@@ -70,7 +70,7 @@ Placa que conecta un Arduino Nano con un conjunto de periféricos listos para us
 | Indicadores | 2 LED rojos de 5 mm |
 | Alimentación | Jack de DC PJ-002BH |
 
-Archivos: [BOM en Excel](3_Arduino_Nano_Evaluation_Kit/Kit_Arduino_R00_Corregido_Costarelli.xlsx) y [modelo 3D STEP](3_Arduino_Nano_Evaluation_Kit/Kit_Arduino_R00_Corregido_Costarelli.step). Es la versión corregida, aprobada en febrero de 2023.
+Archivos: [BOM en Excel](3_Arduino_Nano_Evaluation_Kit/Kit_Arduino_R00_Corregido_Costarelli.xlsx) y [modelo 3D STEP](3_Arduino_Nano_Evaluation_Kit/Kit_Arduino_R00_Corregido_Costarelli.step). Es la versión corregida, aprobada en febrero de 2023. La PCB y su biblioteca de footprints son obra de Briia.
 
 ---
 
@@ -115,6 +115,7 @@ Este proyecto está licenciado bajo la Licencia Pública General GNU v3.0. Ver e
 
 ## Autores
 - Facundo Costarelli
+- Briia: PCB y biblioteca de footprints del Proyecto 3 (kit de evaluación Arduino Nano)
 
 ---
 

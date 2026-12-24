@@ -70,7 +70,7 @@ Board that plugs an Arduino Nano into a set of ready-to-use peripherals. The sch
 | Indicators | 2 red 5 mm LEDs |
 | Supply | PJ-002BH DC jack |
 
-Files: [Excel BOM](3_Arduino_Nano_Evaluation_Kit/Kit_Arduino_R00_Corregido_Costarelli.xlsx) and [STEP 3D model](3_Arduino_Nano_Evaluation_Kit/Kit_Arduino_R00_Corregido_Costarelli.step). This is the corrected version, approved in February 2023.
+Files: [Excel BOM](3_Arduino_Nano_Evaluation_Kit/Kit_Arduino_R00_Corregido_Costarelli.xlsx) and [STEP 3D model](3_Arduino_Nano_Evaluation_Kit/Kit_Arduino_R00_Corregido_Costarelli.step). This is the corrected version, approved in February 2023. The PCB and its footprint library are the work of Briia.
 
 ---
 
@@ -115,6 +115,7 @@ This project is licensed under the GNU General Public License v3.0. See the [LIC
 
 ## Authors
 - Facundo Costarelli
+- Briia: PCB and footprint library of Project 3 (Arduino Nano evaluation kit)
 
 ---
 
