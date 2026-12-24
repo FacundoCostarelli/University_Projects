@@ -2,9 +2,6 @@
 
 **Descripción Breve:** Este repositorio contiene una colección integral de scripts y funciones en MATLAB desarrollados para la asignatura de Análisis de Señales y Sistemas. El proyecto aborda desde los fundamentos matemáticos (números complejos y matrices) hasta el modelado avanzado de sistemas físicos (circuitos RLC), pasando por el análisis temporal de señales (convolución).
 
-- [Youtube Presentación Parte A](LINK_A_TU_VIDEO_AQUI)
-- [Youtube Presentación Parte B](LINK_A_TU_VIDEO_AQUI)
-- [Youtube Presentación Parte C](LINK_A_TU_VIDEO_AQUI)
 
 ---
 
@@ -36,7 +33,9 @@ Guía para preparar el entorno de MATLAB y ejecutar las simulaciones.
 **Pasos De Instalación:**
 1. Clonar el repositorio o descargar los archivos:
    ```bash
-   git clone [https://github.com/TU_USUARIO/TU_REPO_SENALES.git](https://github.com/TU_USUARIO/TU_REPO_SENALES.git)
+   git clone https://github.com/FacundoCostarelli/University_Projects.git
+   cd "University_Projects/MATLAB_Signal_Analysis_&_Processing"
+   ```
 
 2. Configurar el entorno en MATLAB:
     - Abrir MATLAB.
@@ -70,8 +69,8 @@ Esta sección establece las bases del cálculo numérico, abarcando números com
 | Validación de Euler (`script_a6`) | Visualización de Raíces (`script_a4`) |
 | :---: | :---: |
 | **Aproximación Numérica** | **Plano Complejo y Fasores** |
-| [Ver Reporte Completo](html/script_a6.html) | [Ver Reporte Completo](html/script_a4.html) |
-| *(Consola: e_aprox vs e_real)* | [![Gráfico Raíces](html/script_a4_01.png)](html/script_a4.html) |
+| [Ver Reporte Completo](Scripts/Part_A/publish_script_a6/script_a6.html) | [Ver Reporte Completo](Scripts/Part_A/publish_script_a4/script_a4.html) |
+| *(Consola: e_aprox vs e_real)* | [![Gráfico Raíces](Scripts/Part_A/publish_script_a4/script_a4_01.png)](Scripts/Part_A/publish_script_a4/script_a4.html) |
 
 ---
 
@@ -98,8 +97,8 @@ Profundiza en la generación de señales, propiedades de simetría y la respuest
 | Respuesta al Impulso y Convolución (`script_b5`) |
 | :---: |
 | **Entrada, Respuesta al Impulso h(t) y Salida y(t)** |
-| [Ver Reporte Completo](html/script_b5.html) |
-| [![Gráfico Convolución](html/script_b5_01.png)](html/script_b5.html) |
+| [Ver Reporte Completo](Scripts/Part_B/publish_script_b5/script_b5.html) |
+| [![Gráfico Convolución](Scripts/Part_B/publish_script_b5/script_b5_01.png)](Scripts/Part_B/publish_script_b5/script_b5.html) |
 | *La gráfica muestra la dinámica de salida calculada mediante la integral de convolución.* |
 
 ---
@@ -123,10 +122,10 @@ Resolución de Ecuaciones Diferenciales Ordinarias (EDO) para modelar circuitos 
 | Circuito RL (1er Orden) | Circuito RLC (2do Orden) |
 | :---: | :---: |
 | **Deducción del Modelo** | **Deducción del Modelo** |
-| ![Derivación RL](Obtención%20EDO%20script_c2.jpeg) | ![Derivación RLC](Obtención%20EDO%20script_c4.jpeg) |
+| ![Derivación RL](Scripts/Part_C/publish_script_c2/Obtención%20EDO%20script_c2.jpeg) | ![Derivación RLC](Scripts/Part_C/publish_script_c4/Obtención%20EDO%20script_c4.jpeg) |
 | **Respuesta al Pulso** | **Respuesta Subamortiguada** |
-| [Ver Reporte Completo](html/script_c2.html) | [Ver Reporte Completo](html/script_c4.html) |
-| [![Gráfico RL](html/script_c2_01.png)](html/script_c2.html) | [![Gráfico RLC](html/script_c4_03.png)](html/script_c4.html) |
+| [Ver Reporte Completo](Scripts/Part_C/publish_script_c2/script_c2.html) | [Ver Reporte Completo](Scripts/Part_C/publish_script_c4/script_c4.html) |
+| [![Gráfico RL](Scripts/Part_C/publish_script_c2/script_c2_01.png)](Scripts/Part_C/publish_script_c2/script_c2.html) | [![Gráfico RLC](Scripts/Part_C/publish_script_c4/script_c4_03.png)](Scripts/Part_C/publish_script_c4/script_c4.html) |
 
 ---
 

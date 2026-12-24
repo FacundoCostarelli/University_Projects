@@ -1,0 +1,146 @@
+/*
+ * MdeAlarma.cpp
+ *
+ *  Created on: 3 dic. 2024
+ *      Author: Facun
+ */
+
+#include "MdeAlarma.h"
+
+extern gpio_out *ptr_buzzer;
+extern PinInt *ptr_pulsador;
+extern Timer *ptr_t_periodo_inicial;
+extern Timer *ptr_t_periodo_final;
+extern Timer*ptr_t_periodo_encendido;
+extern Timer *ptr_t_periodo_apagado;
+
+
+//NO IRIA LA PALABRA PERIODO DADO QUE TENGO TIEMPOS DE ENCENDIDO Y APAGADO QUE NO SE REPITEN CON FRENCUNCIA INDIVIDUAL CADA UNO
+//SINO QUE COMBINO LAS DEMORAS DE ENCENDIDO Y APAGADO PARA FORMA UN "DUTY CYCLE". LO MISMO OCURRE CON EL PERIODO DE 10 SEG DE TRABAJO Y DE 5 SEGUNDOS
+//DE CICLO EN ALTO. COMBINADOS FORMAN EL PERIODO DE TRABAJO
+bool flag_pulsador = false;
+bool flag_t_periodo_inicial = false;
+bool flag_t_periodo_final = false;
+bool flag_t_periodo_encendido = false;
+bool flag_t_periodo_apagado = false;
+
+void Mde_Alarma()
+{
+	static uint8_t estado = ESPERAR_PULSADOR;
+
+	switch(estado)
+	{
+		case ESPERAR_PULSADOR:
+			if(flag_pulsador == true)
+			{
+				flag_pulsador = false;
+				ptr_buzzer->setValor(true);
+				ptr_t_periodo_inicial->start();
+				ptr_t_periodo_encendido->start();
+
+				estado = PRIMER_CICLO;
+			}
+			break;
+		case PRIMER_CICLO:
+
+			if(flag_t_periodo_encendido == true)
+			{
+				flag_t_periodo_encendido = false;
+				ptr_buzzer->setValor(false);
+				ptr_t_periodo_encendido->stop();
+				ptr_t_periodo_apagado->start();
+			}
+
+			if(flag_t_periodo_apagado == true)
+			{
+				flag_t_periodo_apagado = false;
+				ptr_buzzer->setValor(true);
+				ptr_t_periodo_apagado->stop();
+				ptr_t_periodo_encendido->start();
+			}
+
+			if(flag_t_periodo_inicial == true && flag_pulsador == false)
+			{
+				flag_t_periodo_inicial = false;
+				ptr_buzzer->setValor(true);
+				ptr_t_periodo_apagado->stop();
+				ptr_t_periodo_inicial->stop();
+				ptr_t_periodo_encendido->stop();
+				ptr_t_periodo_final->start();
+				estado = SEGUNDO_CICLO;
+			}
+
+
+			if(flag_t_periodo_inicial == false && flag_pulsador == true)
+			{
+				flag_pulsador = false;
+				ptr_buzzer->setValor(false);
+				ptr_t_periodo_inicial->stop();
+				ptr_t_periodo_encendido->stop();
+				ptr_t_periodo_apagado->stop();
+				estado = ESPERAR_PULSADOR;
+			}
+
+			break;
+
+		case SEGUNDO_CICLO:
+
+			if(flag_t_periodo_final == true)
+			{
+				flag_t_periodo_final = false;
+				ptr_buzzer->setValor(false);
+				ptr_t_periodo_inicial->start();
+				ptr_t_periodo_encendido->start();
+				ptr_buzzer->setValor(true);
+				estado = PRIMER_CICLO;
+			}
+
+			if(flag_t_periodo_final == false && flag_pulsador == true)
+			{
+				flag_pulsador = false;
+				ptr_buzzer->setValor(false);
+				ptr_t_periodo_inicial->stop();
+				ptr_t_periodo_final->stop();
+				ptr_t_periodo_encendido->stop();
+				ptr_t_periodo_apagado->stop();
+				estado = ESPERAR_PULSADOR;
+			}
+
+			break;
+	}
+
+}
+
+//FUNCIONES AUXILIARES
+//ptr_buzzer->setValor(false);//apagar
+//ptr_buzzer->setValor(true);//encender
+void Init_Mde_Alarma()
+{
+	ptr_buzzer->setValor(false);
+	ptr_t_periodo_inicial->stop();
+	ptr_t_periodo_final->stop();
+	ptr_t_periodo_encendido->stop();
+	ptr_t_periodo_apagado->stop();
+}
+
+void func_pulsador()
+{
+	flag_pulsador = true;
+}
+
+void func_t_periodo_inicial()
+{
+	flag_t_periodo_inicial = true;
+}
+void func_t_periodo_final()
+{
+	flag_t_periodo_final = true;
+}
+void func_t_periodo_encendido()
+{
+	flag_t_periodo_encendido = true;
+}
+void func_t_periodo_apagado()
+{
+	flag_t_periodo_apagado = true;
+}

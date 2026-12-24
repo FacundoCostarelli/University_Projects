@@ -13,11 +13,7 @@ Este repositorio contiene el diseño e implementación completa de un **Sistema 
 
 El sistema fue diseñado utilizando **VHDL** y sintetizado/simulado en **AMD Vivado 2024.2**. El diseño cuenta con una Arquitectura de Set de Instrucciones (ISA) de 32 bits que procesa datos de 16 bits, capaz de realizar cálculos aritméticos, operaciones lógicas, gestión de memoria y comunicación serie vía RS-232 (UART).
 
-**Especificaciones:** [Descargar Especificaciones Oficiales (18.microIO.pdf)](./docs/18.microIO.pdf)
-
-### Video Demostración
-Mira la explicación completa y el análisis de la simulación en el siguiente video/playlist:
-[![Video Demo](https://img.youtube.com/vi/ID_DE_TU_VIDEO/0.jpg)](LINK_A_TU_PLAYLIST_YOUTUBE)
+**Especificaciones:** [Descargar Especificaciones Oficiales (Project_Guide.pdf)](./Documents_And_Reference_Sources/Project_Guide.pdf)
 
 ---
 
@@ -25,8 +21,20 @@ Mira la explicación completa y el análisis de la simulación en el siguiente v
 
 El proyecto está estructurado jerárquicamente, con `microIO.vhd` actuando como la **Entidad Top Level**. Este módulo interconecta la Unidad de Control con el camino de datos y las interfaces de E/S.
 
-![Diagrama de Bloques](./images/block_diagram_placeholder.png)
-*(Diagrama de bloques detallado mostrando las conexiones entre UC, ALU, PC y UART)*
+```mermaid
+flowchart LR
+    PC["PC + pcMem (ROM)"] -- "pcData [31:0]" --> UC["UC (FSM) + ramMem (RAM)"]
+    UC -- "pcEna, pcPl, pcPlAddr" --> PC
+    UC -- "aluEna, aluCode, aluOp" --> ALU["ALU + rot"]
+    ALU -- "aluAcc, flags Z/N/V/C" --> UC
+    UC -- "portWrEna, portWrReg" --> IO["portIO"]
+    IO -- "portRdReg" --> UC
+    UC -- "uartDataWr, uartDataTx" --> UART["UART Tx/Rx"]
+    UART -- "uartDataRx" --> UC
+    IO <--> PINS["portRd / portWr"]
+    UART <--> SER["uartRx / uartTx"]
+```
+*Diagrama en bloques obtenido de los port maps de `microIO.vhd`.*
 
 ### 1. Unidad de Control (UC) - El "Cerebro"
 La **UC** es el módulo más complejo. Implementa una **Máquina de Estados Finitos (FSM)** que decodifica las instrucciones de 32 bits recibidas del PC.
@@ -67,93 +75,79 @@ El procesador utiliza un ancho de instrucción fijo de 32 bits para manipular da
 | **[16]** | **Sel. Fuente** | Selecciona entre Valor Literal o contenido de RAM |
 | **[15:0]** | **Operando** | Valor Literal o Dirección |
 
-**Documentación:** [Descargar PDF del Set de Instrucciones](./docs/microIO_2023setDeInstruccion.pdf)
+**Documentación:** [Descargar PDF del Set de Instrucciones](./Documents_And_Reference_Sources/microIO_2023InstructionSet.pdf)
 
 ---
 
 ## Simulación y Pruebas
 
-El sistema fue validado utilizando un **Testbench** (`microIO_tb.vhd`). Se utilizaron dos archivos COE principales para cargar la ROM de Instrucciones:
+El sistema fue validado utilizando un **Testbench** (`microIO_tb.vhd`). Se utilizaron tres archivos COE para cargar la ROM de Instrucciones:
 
 1.  **`test00.coe`**: Prueba de sanidad inicial (toggling básico de puertos).
 2.  **`test01.coe`**: Suite de validación completa incluyendo aritmética, saturación y saltos condicionales.
 3.  **`test02.coe`**: Suite de validación específico para caso especial donde en la suma, uno de los operandos vale 1 literal.
 
 ### Cómo correr la simulación
-Para reproducir las vistas de señales exactas mostradas abajo, carga el archivo de configuración de ondas personalizado provisto en el repositorio:
-* Archivo: `sim/microIO_tb_behaveFacundo.wcfg`
+Para obtener la vista de señales ya preparada, carga el archivo de configuración de ondas personalizado provisto en el repositorio:
+* Archivo: `Code_Templates/waveform/microIO_tb_behaveFacundo.wcfg`
 
 ### Análisis del Caso de Prueba: `test01.coe`
-Este programa valida la tabla de verdad `test01.pdf`. Ejecuta:
+Este programa valida la tabla de verdad `Instruction_test01.pdf`. Ejecuta:
 1.  **Movimiento de Datos:** Carga de valores en el acumulador.
 2.  **Aritmética:** Realización de sumas que disparan la saturación.
 3.  **Saltos:** Prueba de Saltos Condicionales (`JMP Z`, `JMP N`) basados en los flags de la ALU.
 
-#### Análisis de Waveforms
-A continuación se muestran los resultados de la simulación del ciclo de ejecución:
-
-![Waveform 1](./images/waveform_overview.png)
-*Figura 1: Vista general del ciclo Fetch-Decode-Execute usando `test01.coe`.*
-
-![Waveform 2](./images/waveform_zoom_alu.png)
-*Figura 2: Zoom en la ejecución de la ALU mostrando la activación del flag de Saturación.*
-
-**Verificación:** [Descargar Tabla de Verdad Test01 (PDF)](./docs/test01.pdf)
+**Verificación:** [Descargar Tabla de Verdad Test01 (PDF)](./Documents_And_Reference_Sources/Instruction_test01.pdf)
 
 ---
 
 ## Estructura del Proyecto y Submódulos
 
-```bash
-├── src/
-│   ├── microIO.vhd              # Entidad Top Level (Conecta todo el sistema)
-│   │
-│   ├── uc.vhd                   # Unidad de Control (Máquina de Estados)
-│   │   └── ramMem.xci           # IP Core: Memoria RAM de Datos
-│   │
-│   ├── alu.vhd                  # Unidad Aritmético-Lógica
-│   │   └── rot.vhd              # Rotador combinacional (Barrel Shifter)
-│   │
-│   ├── pc.vhd                   # Program Counter (Top)
-│   │   ├── pcMem.xci            # IP Core: Memoria ROM de Instrucciones
-│   │   └── myCntBinarioPl.vhd   # Contador con Carga Paralela
-│   │       # ¿Por qué? Permite incrementar (PC+1) o cargar dirección de salto (JMP)
-│   │
-│   ├── uart/
-│   │   ├── uart.vhd             # Top Level de Comunicación
-│   │   │   ├── uartTx.vhd       # Módulo Transmisor
-│   │   │   │   ├── myCnt.vhd    # Generador de Baud Rate (Temporización)
-│   │   │   │   ├── mySingleModuleCnt.vhd # Contador de bits enviados (0 a 9)
-│   │   │   │   └── myShiftReg_dir.vhd    # Serializador (Piso)
-│   │   │   │       # ¿Por qué? Permite elegir orden de bits (LSB/MSB first)
-│   │   │   │
-│   │   │   └── uartRx.vhd       # Módulo Receptor
-│   │   │       ├── SckRisingAndFallingEdgeDetector.vhd # Detector de Start Bit
-│   │   │       │   # ¿Por qué? Sincroniza el inicio de recepción asíncrona
-│   │   │       ├── myCnt.vhd    # Temporizador de Muestreo (Sampling a M/2)
-│   │   │       ├── mySingleModuleCnt.vhd # Contador de bits recibidos
-│   │   │       └── myShiftReg.vhd        # Deserializador (Sipo)
-│   │
-│   └── portIO.vhd               # Controlador de E/S Registrado
-│
-├── sim/
-│   ├── microIO_tb.vhd           # Testbench Principal
-│   ├── test00.coe               # Archivo de inicialización ROM (Básico)
-│   ├── test01.coe               # Archivo de inicialización ROM (Completo)
-│   ├── microIO_tb_behaveFacundo.wcfg  # Waveform Config (Señales personalizadas)
-│   └── microIO_tb_behav.wcfg          # Waveform Config (Default)
-│
-├── docs/
-│   ├── 18.microIO.pdf           # Especificaciones del Proyecto
-│   ├── microIO_2023setDeInstruccion.pdf
-│   └── test01.pdf               # Tabla de Verdad de Resultados
-└── README.md
+```text
+Code_Templates/
+├── src/microIO/
+│   ├── microIO.vhd                                     # Entidad top level (conecta todo el sistema)
+│   ├── uc/uc.vhd                                       # Unidad de Control (máquina de estados)
+│   │   └── sub_modules/ramMem/ramMem.xci               # IP core: RAM de datos
+│   ├── alu/alu.vhd                                     # Unidad Aritmético-Lógica
+│   │   └── sub_modules/rot.vhd                         # Rotador combinacional (barrel shifter)
+│   ├── pc/pc.vhd                                       # Contador de programa (top)
+│   │   ├── sub_modules/myCntBinarioPl.vhd              # Contador con carga paralela (PC+1 o dirección de JMP)
+│   │   └── sub_modules/pcMem/pcMem.xci                 # IP core: ROM de instrucciones
+│   ├── portIO/portIO.vhd                               # Controlador de E/S registrado
+│   └── uart/uart.vhd                                   # Top level de la UART
+│       ├── uartTX/uartTx.vhd                           # Transmisor
+│       │   └── sub_modules/
+│       │       ├── myCnt.vhd                           # Temporización del baud rate
+│       │       ├── mySingleModuleCnt.vhd               # Contador de bits
+│       │       ├── myShiftReg_dir.vhd                  # Serializador (LSB/MSB primero)
+│       │       └── SckRisingAndFallingEdgeDetector.vhd # Detector de flancos
+│       └── uartRX/uartRx.vhd                           # Receptor
+│           └── sub_modules/
+│               ├── myCnt.vhd                           # Temporizador de muestreo (M/2)
+│               ├── mySingleModuleCnt.vhd               # Contador de bits
+│               ├── myShiftReg.vhd                      # Deserializador
+│               └── SckRisingAndFallingEdgeDetector.vhd # Detector de flancos
+├── sim/microIO_tb.vhd                                  # Testbench principal
+├── coe/
+│   ├── test00.coe                                      # Prueba básica de inicialización
+│   ├── test01.coe                                      # Prueba de validación principal
+│   └── test02.coe                                      # Caso especial de suma (operando igual a 1 literal)
+└── waveform/
+    ├── microIO_tb_behav.wcfg                           # Configuración de ondas por defecto
+    └── microIO_tb_behaveFacundo.wcfg                   # Configuración de ondas personalizada
+Documents_And_Reference_Sources/
+├── Project_Guide.pdf                                   # Especificaciones del proyecto
+├── microIO_2023InstructionSet.pdf                      # Set de instrucciones
+└── Instruction_test01.pdf                              # Programa test01 y resultados esperados
+Project_Files_&_Folders/                                # Proyecto completo de Vivado (incluye los IP cores pcMem y ramMem)
+```
 
 ---
 
 ## Herramientas y Tecnologías
 - Lenguaje: VHDL (Estándar IEEE 1076)
-- Síntesis y Simulación: AMD Xilinx Vivado 2023
+- Síntesis y Simulación: AMD Xilinx Vivado 2024.2
 - Plataforma FPGA: Digilent Zybo / Arty Z7 (Zynq-7000)
 - Control de Versiones: Git & GitHub
 

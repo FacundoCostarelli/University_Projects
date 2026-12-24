@@ -358,11 +358,11 @@ fseek(*ptr_in, (*p)->InicioImagen, SEEK_CUR); // Line 603
 ---
 
 ## Documentation & Reference Sources
-For more information and details, refer to the following links. You can also check the "Documents_And_Datasheets" folder inside the "BMP_Image_Processing_Filters" directory in the "University_Proyects" repository.
+For more information and details, refer to the following links. You can also check the "Documents_And_Reference_Sources" folder inside the "C_BMP_Image_Processing_Filters" directory in the "University_Projects" repository.
 
 - Videos and Notes from the Informatics I Course by Mariano Gonzalez.
-- [C_Language_PDFs - ENG](https://github.com/FacundoCostarelli/University_Proyects/tree/master/BMP_Image_Processing_Filters/Documents_And_Reference_Sources/C_Language_PDFs/ENG)
-- [Image_Processing_PDFs - ENG](https://github.com/FacundoCostarelli/University_Proyects/tree/master/BMP_Image_Processing_Filters/Documents_And_Reference_Sources/Image_Processing_PDFs/ENG)
+- [C_Language_PDFs - ENG](https://github.com/FacundoCostarelli/University_Projects/tree/master/C_BMP_Image_Processing_Filters/Documents_And_Reference_Sources/C_Language_PDFs/ENG)
+- [Image_Processing_PDFs - ENG](https://github.com/FacundoCostarelli/University_Projects/tree/master/C_BMP_Image_Processing_Filters/Documents_And_Reference_Sources/Image_Processing_PDFs/ENG)
 - [Processing Images in C - Second Edition - Dwayne Phillips](https://homepages.inf.ed.ac.uk/rbf/BOOKS/PHILLIPS/cips2ed.pdf)
 - [BMP File Format](https://gibberlings3.github.io/iesdp/file_formats/ie_formats/bmp.htm)
 - [RGB To Grayscale Image Using C - Explanation and Example Code](https://abhijitnathwani.github.io/blog/2018/01/08/rgbtogray-Image-using-C)

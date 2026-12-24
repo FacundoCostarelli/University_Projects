@@ -2,8 +2,6 @@
 
 **Descripción Breve:** Desarrollo de un sistema de software en MATLAB para la generación y detección de señales DTMF (Dual-Tone Multi-Frequency).
 Este proyecto implementa un codificador que genera señales de audio correspondientes a los dígitos telefónicos (0-9) y un decodificador basado en un banco de filtros FIR de ventana Kaiser para identificar las frecuencias presentes y reconstruir el número marcado.
-- [Youtube Presentación DTMF PT1](LINK_A_TU_VIDEO_AQUI)
-- [Youtube Presentación DTMF PT2](LINK_A_TU_VIDEO_AQUI)
 
 ---
 
@@ -33,7 +31,9 @@ Se presenta una guía escrita de cómo preparar el entorno de MATLAB para la eje
 **Pasos De Instalación:**
 1. Clonar el repositorio o descargar los archivos:
    ```bash
-   git clone [https://github.com/FacundoCostarelli/TU_REPO_DTMF](https://github.com/FacundoCostarelli/TU_REPO_DTMF)
+   git clone https://github.com/FacundoCostarelli/University_Projects.git
+   cd "University_Projects/MATLAB_DTMF_Signal_Encoding_&_Decoding"
+   ```
 
 2. Configurar el entorno en MATLAB:
     - Abrir MATLAB.

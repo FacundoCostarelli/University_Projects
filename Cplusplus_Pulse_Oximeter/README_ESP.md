@@ -40,7 +40,7 @@ Se deja también un link a una lista de reproducción de un canal de youtube con
 
 **Pasos De Instalación:**
 1. Clonar el repositorio:
-	git clone https://github.com/FacundoCostarelli/University_Proyects/tree/master/Pulse_Oximeter
+	git clone https://github.com/FacundoCostarelli/University_Projects.git
 2. Configurar paquete de software del LPC845 y MCUXpresso IDE pre-ejecución del programa:
 
 	**Instalación MCUXPRESSO IDE:**
@@ -91,8 +91,8 @@ Se deja también un link a una lista de reproducción de un canal de youtube con
 	- Bajar en la página y elegir “Download the Qt Online Installer”.
 	- Seleccionamos la última versión cuidando la selección del compilador GCC o en caso de Windows MinGW
 	- Para la descarga e instalación debe considerar SOLAMENTE los siguientes paquetes de software:
-	![QT Software Packages 1](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/QT_GraphicUserInterface/Software%20Packages%20ScreenShots/Picture1.jpeg)
-	![QT Software Packages 2](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/QT_GraphicUserInterface/Software%20Packages%20ScreenShots/Picture2.jpeg)
+	![QT Software Packages 1](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/QT_Graphic_UserInterface/Software_Packages_ScreenShots/Picture1.jpeg)
+	![QT Software Packages 2](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/QT_Graphic_UserInterface/Software_Packages_ScreenShots/Picture2.jpeg)
 
 4. Configurar SSID y dirección IP de WIFI del ESP8266
 	- Recordar que este proyecto utiliza una red wifi donde el celular trabaja como servidor en modo hotspot con roaming data donde el ESP8266 y el PC tipo notebook son clientes. 
@@ -104,7 +104,7 @@ Se deja también un link a una lista de reproducción de un canal de youtube con
 5. Ensamblar hardware y ejecutar paquete de software del LPC845 y la aplicación de interfaz de QT
 	- Calibrar el móduo regulador DC-DC mini360 de color verde debajo de donde va el LPC845. Para esto girar el pequeño tornillo gris con un destornillador paleta o cruz de punta pequeña. Se deben alcanzar 3,3V a la salida del regulador. Para verificarlo, conectar una fuente de tensión directa a la entrada y medir con un voltimetro la tensión de salida en los bornes del regulador mientras se gira el tornillo en simultaneo.
 	- Colocar modulos wifi, sensor MAX30102 y microcontrolador en la placa previamente construida. Se deben colocar en las tiras de pines correspondientes como indica el plano esquemático de Kicad. 
-	- El plano se y el modelado 3D se puede ver en archivo PDF de nombre "oximeter_max30102_LPC845" o en el siguiente link [PulseOximeter Hardware](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/Hardware/oximeter_max30102_LPC845.pdf)
+	- El plano se y el modelado 3D se puede ver en archivo PDF de nombre "oximeter_max30102_LPC845" o en el siguiente link [PulseOximeter Hardware](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Hardware/oximeter_max30102_LPC845.pdf)
 	
 ---
 
@@ -184,21 +184,21 @@ Una vez realizados todos los pasos de instalación y configuración, se deben re
 ---
 
 ## Documentación
-Para mayor información y detalles se sugiere consultar los siguientes enlaces. También puede consultar la carpeta "Documents_And_Datasheets" dentro de la carpeta "Pulse_Oximeter" en el repositorio de "University_Proyects"
+Para mayor información y detalles se sugiere consultar los siguientes enlaces. También puede consultar la carpeta "Documents_And_Datasheets" dentro de la carpeta "Cplusplus_Pulse_Oximeter" en el repositorio de "University_Projects"
 
-- [Informe Técnico En ESP](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/DocumentsAndDatasheets/Informe_T%C3%A9cnico_PulseOximeter.pdf)
-- [Informe Idea Fuerza En ESP](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/DocumentsAndDatasheets/Informe_Idea_Fuerza_PulseOximeter.pdf)
+- [Informe Técnico En ESP](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Documents_And_Datasheets/Informe_T%C3%A9cnico_PulseOximeter.pdf)
+- [Informe Idea Fuerza En ESP](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Documents_And_Datasheets/Informe_Idea_Fuerza_PulseOximeter.pdf)
 
 Para más detalles técnicos, consulta las hojas de datos de los componentes:
 
-- [Datasheet Module MAX30102](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/DocumentsAndDatasheets/Module_MAX30102_Datasheet.pdf)
-- [Recommended Configurations Module MAX3010x](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/DocumentsAndDatasheets/Module_MAX3010x_ev_kits_recommended_configurations_and_operating_profiles.pdf)
-- [Datasheet Module ESP8266](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/DocumentsAndDatasheets/Module_ESP8266_Datasheet.pdf)
-- [Instruction Set ESP8266](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/DocumentsAndDatasheets/Module_esp8266_at_instruction_set_en.pdf)
-- [Command Examples ES8266](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/DocumentsAndDatasheets/Module_esp8266_at_command_examples_en.pdf)
-- [Datasheet Module LPC845](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/DocumentsAndDatasheets/LPC84X_User_Manual.pdf)
-- [Datasheet Breakout Board LPC845](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/DocumentsAndDatasheets/LPC845_Breakout_board_User_Manual.pdf)
-- [Schematic Breakout Board LPC845](https://github.com/FacundoCostarelli/University_Proyects/blob/master/Pulse_Oximeter/DocumentsAndDatasheets/Schematic_LPC845_BRK_RevA.PDF)
+- [Datasheet Module MAX30102](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Documents_And_Datasheets/Module_MAX30102_Datasheet.pdf)
+- [Recommended Configurations Module MAX3010x](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Documents_And_Datasheets/Module_MAX3010x_ev_kits_recommended_configurations_and_operating_profiles.pdf)
+- [Datasheet Module ESP8266](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Documents_And_Datasheets/Module_ESP8266_Datasheet.pdf)
+- [Instruction Set ESP8266](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Documents_And_Datasheets/Module_ESP8266_at_instruction_set_en.pdf)
+- [Command Examples ES8266](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Documents_And_Datasheets/Module_ESP8266_at_command_examples_en.pdf)
+- [Datasheet Module LPC845](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Documents_And_Datasheets/LPC84X_User_Manual.pdf)
+- [Datasheet Breakout Board LPC845](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Documents_And_Datasheets/LPC845_Breakout_board_User_Manual.pdf)
+- [Schematic Breakout Board LPC845](https://github.com/FacundoCostarelli/University_Projects/blob/master/Cplusplus_Pulse_Oximeter/Documents_And_Datasheets/Schematic_LPC845_BRK_RevA.PDF)
 
 ---
 
