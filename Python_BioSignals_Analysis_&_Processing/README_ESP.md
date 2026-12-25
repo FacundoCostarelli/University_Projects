@@ -38,7 +38,7 @@ Cadena de procesamiento: carga del registro, filtro Butterworth pasa banda, dete
 | Notebook | Registro | Resultado |
 | :--- | :--- | :--- |
 | [Ejercicio 1](2_ECG_Evaluation_&_Pathology_Determination/ESP/ESP_Ejercicio_1_Actividad3_ECG_MIT_ARR_100_.ipynb) | MIT ARR 100, 360 Hz | 75 lpm, ritmo normal, QTc de unos 0,46 s |
-| [Ejercicio 2](2_ECG_Evaluation_&_Pathology_Determination/ESP/ESP_Ejercicio_2_Actividad3_ECG_MIT_LST_s2031.ipynb) | MIT LST s2031 | En revisión, ver [Problemas Comunes](#problemas-comunes) |
+| [Ejercicio 2](2_ECG_Evaluation_&_Pathology_Determination/ESP/ESP_Ejercicio_2_Actividad3_ECG_MIT_LST_s2031.ipynb) | MIT LST s2031, 250 Hz | 77 lpm, ritmo sinusal normal |
 | [Ejercicio 3](2_ECG_Evaluation_&_Pathology_Determination/ESP/ESP_Ejercicio_3_Actividad3_ECG_MIT_RSIN_16265.ipynb) | MIT RSIN 16265, 128 Hz | 98,5 lpm, ritmo sinusal normal |
 | [Ejercicio 4](2_ECG_Evaluation_&_Pathology_Determination/ESP/ESP_Ejercicio_4_Actividad3_ECG_MIT_RSIN_17052.ipynb) | MIT RSIN 17052, 128 Hz | 67,5 lpm, ritmo sinusal normal |
 
@@ -80,7 +80,7 @@ Para el uso local, cambiar las rutas `/content/` por la ubicación del archivo `
 ---
 
 ## Problemas Comunes
-1. **Frecuencia de muestreo en el Ejercicio 2:** el notebook usa 125 Hz, pero las marcas de tiempo de `ECG_MIT_LST_s2031.txt` avanzan 4 ms por muestra (250 Hz). Con ese valor hay que recalcular la frecuencia cardíaca informada (38 lpm) y todos los intervalos, por lo que el resultado de bradicardia no es válido tal como está.
+1. **PR y QT en el Ejercicio 2:** el notebook mide hasta los picos de las ondas (pico de P a Q, y Q a pico de T), por lo que ambos valores son menores que los intervalos clínicos y no se usan para clasificar el PR.
 2. **Ejercicios 3 y 4 en español:** usan 125 Hz, mientras que los notebooks en inglés usan 128 Hz, el valor que corresponde a los registros. La diferencia es de un 2 %.
 3. **Archivo no encontrado:** el registro no se subió a Colab o la ruta es incorrecta.
 

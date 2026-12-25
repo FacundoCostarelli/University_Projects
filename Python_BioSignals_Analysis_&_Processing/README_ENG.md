@@ -38,7 +38,7 @@ Processing chain: loading of the record, band-pass Butterworth filter, detection
 | Notebook | Record | Result reported in the notebook |
 | :--- | :--- | :--- |
 | [Exercise 1](2_ECG_Evaluation_&_Pathology_Determination/ENG/ENG_Exercise_1_Activity3_ECG_MIT_ARR_100_.ipynb) | MIT ARR 100, 360 Hz | 75 bpm, normal rhythm, QTc of about 0.46 s |
-| [Exercise 2](2_ECG_Evaluation_&_Pathology_Determination/ENG/ENG_Exercise_2_Activity3_ECG_MIT_LST_s2031.ipynb) | MIT LST s2031 | Under review, see [Common Issues](#common-issues) |
+| [Exercise 2](2_ECG_Evaluation_&_Pathology_Determination/ENG/ENG_Exercise_2_Activity3_ECG_MIT_LST_s2031.ipynb) | MIT LST s2031, 250 Hz | 77 bpm, normal sinus rhythm |
 | [Exercise 3](2_ECG_Evaluation_&_Pathology_Determination/ENG/ENG_Exercise_3_Activity3_ECG_MIT_RSIN_16265.ipynb) | MIT RSIN 16265, 128 Hz | 98.5 bpm, normal sinus rhythm |
 | [Exercise 4](2_ECG_Evaluation_&_Pathology_Determination/ENG/ENG_Exercise_4_Activity3_ECG_MIT_RSIN_17052.ipynb) | MIT RSIN 17052, 128 Hz | 67.5 bpm, normal sinus rhythm |
 
@@ -78,7 +78,7 @@ For local use, change the `/content/` paths to the location of the `.txt` file.
 ---
 
 ## Common Issues
-1. **Sampling frequency in Exercise 2:** the notebook uses 125 Hz, but the time stamps of `ECG_MIT_LST_s2031.txt` advance 4 ms per sample (250 Hz). With that value the reported heart rate (38 bpm) and all the intervals must be recalculated, so the bradycardia result is not valid as it stands.
+1. **PR and QT in Exercise 2:** the notebook measures up to the wave peaks (P peak to Q, and Q to T peak), so both values are shorter than the clinical intervals and are not used to classify the PR.
 2. **File not found:** the record was not uploaded to Colab or the path is wrong.
 
 ---
