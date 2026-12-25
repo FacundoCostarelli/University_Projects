@@ -42,11 +42,9 @@ int16_t MdeRecepcion( )
 				{
 					data_array[indice] = data;
 					indice++;
-				}
-				else if(indice == CANT_DATA_TRAMA && data == FIN_TRAMA)
-				{
-					estado = ESPERAR_FIN_TRAMA;
-					indice = 0;
+					//Con todos los digitos guardados solo queda esperar el fin de trama
+					if(indice == CANT_DATA_TRAMA)
+						estado = ESPERAR_FIN_TRAMA;
 				}
 				else
 				{

@@ -94,7 +94,7 @@ A button sends `AT` through the UART. If `OK` arrives within 5 s the green LED t
 - `main8_y_9` (active): typed code on one display row and received code on the other, with `#ddd$` frames.
 
 ### 6. Serial frame to 7-segment display (practice exam)
-Receives three digits between `0xEE` and `0xAA`, converts them to a number and shows it on a 3-digit display with automatic turn-off after 5 s.
+Receives three digits between `0xEE` and `0xAA`, converts them to a number and, when the button is pressed, shows it on a 3-digit display with automatic turn-off after 5 s.
 
 ### 7. Alarm state machine (exam)
 A button starts and stops the alarm. While active, it alternates 10 s of intermittent buzzer (500 ms on, 1 s off) with 5 s of continuous sound.
@@ -107,9 +107,8 @@ A button starts and stops the alarm. While active, it alternates 10 s of intermi
 
 ## Common Issues
 1. **Build status:** all source files were compiled with Arm GNU Toolchain 16.2 for Cortex-M0+, with a single `main` per project. This version was not rebuilt in MCUXpresso nor tested again on the board.
-2. **Project 4, `main3`:** the received data is stored in a `char`, which is unsigned by default on ARM, so the comparison with `-1` (no data) is always true and the parser also processes empty reads. Declare it as `int16_t` or build with `-fsigned-char`.
-3. **Project 6, `MdeRecepcion()`:** the state machine expects the end byte twice and does not limit the number of digits stored. Send exactly three digits.
-4. **Two definitions of `main`:** more than one exercise is uncommented.
+2. **Digit order in Project 6:** the first digit received is the units digit, so the frame `1 2 3` is shown as 321. In Project 5 the first one is the hundreds digit.
+3. **Two definitions of `main`:** more than one exercise is uncommented.
 
 ---
 

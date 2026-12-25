@@ -16,8 +16,7 @@ int16_t MdeRecepcion( )
 	static uint8_t indice = 0;
 	static uint8_t data_array[CANT_DATA_TRAMA];
 
-	uint8_t factor_decimal = 1;
-	uint8_t processed_data = 0;
+	int16_t processed_data = 0;
 	int16_t returned_value = -1;
 	int16_t data = ptrSerialCom->Recibir();
 
@@ -39,11 +38,9 @@ int16_t MdeRecepcion( )
 				{
 					data_array[indice] = data;
 					indice++;
-				}
-				else if(indice == CANT_DATA_TRAMA && data == FIN_TRAMA)
-				{
-					estado = ESPERAR_FIN_TRAMA;
-					indice = 0;
+					//Con todos los digitos guardados solo queda esperar el fin de trama
+					if(indice == CANT_DATA_TRAMA)
+						estado = ESPERAR_FIN_TRAMA;
 				}
 				else
 				{
@@ -60,11 +57,10 @@ int16_t MdeRecepcion( )
 
 					for (int i = 0; i < CANT_DATA_TRAMA; i++)
 					{
-						processed_data += (data_array[i] - '0') * factor_decimal;
-						factor_decimal *= 10;
+						//El primer digito recibido es la centena, igual que en la trama que se envia
+						processed_data = processed_data * 10 + (data_array[i] - '0');
 					}
 
-					//processed_data = data_array[0] + data_array[1] * 10 + data_array[2] * 100; /*Procesar la información según necesario*/
 					returned_value = processed_data;
 					estado = ESPERAR_ENCABEZADOR;
 					indice = 0;

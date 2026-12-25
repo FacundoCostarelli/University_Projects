@@ -29,7 +29,7 @@ int main(void)
 	InicializarHW();
 
 	char caracter_enviado = '1';
-	char caracter_recibido = '\0';
+	int16_t caracter_recibido = -1;	//int16_t para distinguir el -1 (sin datos) de un caracter
 	PinInt pulsUsr(0, 4, pulsador, 0 ,1);
 	serialCom comTP(115200, 16, 17);
 

@@ -758,13 +758,15 @@ void Conversion_RGB_a_Grayscale(DatosBMP **p, Paleta_de_colores **p1, FILE **ptr
     
     //ESP: Algoritmo que convierte cada pixel RGB a escala de grises y realiza el relleno de bytes al final de cada fila.
     //ENG: Algorithm that converts each RGB pixel to grayscale and performs byte padding at the end of each row.
+    //ESP: En un BMP de 24 bits los bytes de cada pixel estan en orden azul, verde y rojo.
+    //ENG: In a 24-bit BMP the bytes of each pixel are stored in blue, green and red order.
     unsigned char pixel[3];
     for ( y = 0; y < (*p)->Altura; ++y)
     {
         for ( x = 0; x < (*p)->Ancho; ++x)
         {
             fread(pixel, 3, 1, *ptr_in);
-            unsigned char gris = pixel[0] * 0.3 + pixel[1] * 0.58 + pixel[2] * 0.11;
+            unsigned char gris = pixel[2] * 0.3 + pixel[1] * 0.59 + pixel[0] * 0.11;
             memset(pixel, gris, sizeof(pixel));
             fwrite(pixel, 3, 1, *ptr_out);
         }

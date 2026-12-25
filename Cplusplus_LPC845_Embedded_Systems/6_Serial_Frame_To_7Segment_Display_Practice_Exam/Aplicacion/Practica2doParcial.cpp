@@ -90,7 +90,10 @@ int main(void) {
 	Display7Segs display ( CANT_DIGITOS , &segmentos , &digitos);
 
 	//8. Creo variables, objetos e ejecuto inicilizaciones necesarias por mi durante el examen
-	int16_t data = 0;
+	int16_t data = serialCom::NO_DATA;
+	int16_t ultimo_dato = serialCom::NO_DATA;
+	const uint8_t display_apagado[CANT_DIGITOS] = {17,17,17};//17 es el codigo APAGADO de la tabla de segmentos
+	display.setValor(display_apagado);
 	DigitalInput pulsador_mostrar_data(0,4);
 	serialCom comPC(9600,25,24);//Asumo Tx P0.25 y Rx P0.24
 	ptrSerialCom = &comPC;
@@ -98,28 +101,27 @@ int main(void) {
 	uint32_t tiempo_display = 5000;
 	Timer Timer_Display(tiempo_display, func_control_display,true);
 	//Timer ( uint32_t _tiempo , void (*_Handler) (void) , bool _recargar = false );
-	Timer_Display.start();
 
     while(1)
     {
 
     	data = MdeRecepcion();
 
-    	if(data != serialCom::NO_DATA && flag_timer_out_display == false)
+    	//Guardo el ultimo dato recibido, ya que el pulsador se puede presionar en cualquier momento
+    	if(data != serialCom::NO_DATA)
+    		ultimo_dato = data;
+
+    	if(pulsador_mostrar_data.getFlanco() == DigitalInput::PRESIONADO && ultimo_dato != serialCom::NO_DATA)
     	{
-    		if(pulsador_mostrar_data.getFlanco() == DigitalInput::PRESIONADO)
-    		{
-    			display.setValor((uint32_t)data);
-    		}
-    		else if(pulsador_mostrar_data.getFlanco() == DigitalInput::SUELTO)
-    		{
-    			display.setValorEnColumna(1,(uint8_t)data);
-    		}
+    		display.setValor((uint32_t)ultimo_dato);
+    		flag_timer_out_display = false;
+    		Timer_Display.start();
     	}
-    	else if( data == serialCom::NO_DATA && flag_timer_out_display == true)
+    	else if(flag_timer_out_display == true)
     	{
     		Timer_Display.stop();
-    		display.apagar();
+    		//El barrido del display redibuja cada digito, por eso cargo el codigo de apagado en todos
+    		display.setValor(display_apagado);
     		flag_timer_out_display = false;
     	}
 

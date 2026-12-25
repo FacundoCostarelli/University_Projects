@@ -94,7 +94,7 @@ Un pulsador envía `AT` por la UART. Si llega `OK` antes de 5 s se enciende el L
 - `main8_y_9` (activo): código ingresado en una fila del display y código recibido en la otra, con tramas `#ddd$`.
 
 ### 6. Trama serie a display de 7 segmentos (práctica de parcial)
-Recibe tres dígitos entre `0xEE` y `0xAA`, los convierte en un número y lo muestra en un display de 3 dígitos con apagado automático a los 5 s.
+Recibe tres dígitos entre `0xEE` y `0xAA`, los convierte en un número y al presionar el pulsador lo muestra en un display de 3 dígitos con apagado automático a los 5 s.
 
 ### 7. Máquina de estados de una alarma (examen)
 Un pulsador inicia y detiene la alarma. Mientras está activa, alterna 10 s de buzzer intermitente (500 ms encendido, 1 s apagado) con 5 s de sonido continuo.
@@ -107,9 +107,8 @@ Un pulsador inicia y detiene la alarma. Mientras está activa, alterna 10 s de b
 
 ## Problemas Comunes
 1. **Estado de compilación:** todos los archivos fuente se compilaron con Arm GNU Toolchain 16.2 para Cortex-M0+, con un solo `main` por proyecto. Esta versión no se volvió a compilar en MCUXpresso ni a probar en la placa.
-2. **Proyecto 4, `main3`:** el dato recibido se guarda en un `char`, que en ARM es sin signo por defecto, por lo que la comparación con `-1` (sin datos) siempre es verdadera y la máquina de estados también procesa lecturas vacías. Declararlo como `int16_t` o compilar con `-fsigned-char`.
-3. **Proyecto 6, `MdeRecepcion()`:** la máquina de estados espera dos veces el byte de fin y no limita la cantidad de dígitos guardados. Enviar exactamente tres dígitos.
-4. **Dos definiciones de `main`:** hay más de un ejercicio descomentado.
+2. **Orden de los dígitos en el proyecto 6:** el primer dígito recibido es la unidad, por lo que la trama `1 2 3` se muestra como 321. En el proyecto 5 el primero es la centena.
+3. **Dos definiciones de `main`:** hay más de un ejercicio descomentado.
 
 ---
 

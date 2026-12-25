@@ -140,7 +140,7 @@ void Copia_Imagen( DatosBMP **p, Paleta_de_colores **p1, unsigned char **BufferD
 
 - For example, consider that each color pixel is 24 bits, meaning it has 3 bytes, where each byte corresponds to a small pixel of a different RGB color: the 1st byte represents the "red pixel," the 2nd byte represents the "green pixel," and the 3rd byte represents the "blue pixel." Thus, 3 small 8-bit pixels form a complete 24-bit mixed RGB color pixel.
 
-- Each byte of a single image data pixel is taken from the input file and initially stored in an array called "pixel," where each element represents a byte associated with a different RGB color. Then, each element of the array, i.e., each byte of each RGB color, is multiplied by a constant: 0.3 for red, 0.59 for green, and 0.11 for blue. The results of these multiplications are summed, producing a value stored in an unsigned char variable called "gray."
+- Each byte of a single image data pixel is taken from the input file and initially stored in an array called "pixel," where each element represents a byte associated with a different color, in the order used by BMP files: blue, green and red. Then, each element of the array, i.e., each byte of each RGB color, is multiplied by a constant: 0.3 for red, 0.59 for green, and 0.11 for blue. The results of these multiplications are summed, producing a value stored in an unsigned char variable called "gray."
 
 - Next, using `memset`, the "pixel" array is completely filled with bytes (3 in total) whose values are set to the "gray" byte value obtained in the previous step. As the next step, these bytes from the "pixel" array are written to the output file.
 
@@ -169,7 +169,7 @@ void Conversion_RGB_a_Grayscale(DatosBMP **p, Paleta_de_colores **p1, FILE **ptr
             for ( x = 0; x < (*p)->Ancho; ++x)
             {
                   fread(pixel, 3, 1, *ptr_in);
-                  unsigned char gray = pixel[0] * 0.3 + pixel[1] * 0.58 + pixel[2] * 0.11;
+                  unsigned char gray = pixel[2] * 0.3 + pixel[1] * 0.59 + pixel[0] * 0.11;
                   memset(pixel, gray, sizeof(pixel));
                   fwrite(pixel, 3, 1, *ptr_out);
             }

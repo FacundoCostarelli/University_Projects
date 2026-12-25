@@ -33,7 +33,8 @@ z_7 = z_1 ^ 3;
 %[ENG] Creating a column vector with all the complex numbers.
 % Creo un vector "z" de números complejos y le calculo la traspuesta para
 % mejor visualización
-z = [z_1 z_2 z_3 z_4 z_5 z_6 z_7]'
+% Uso .' porque ' también conjuga los números y cambia el signo de las fases
+z = [z_1 z_2 z_3 z_4 z_5 z_6 z_7].'
 
 %[ESP] Cálculo de las propiedades de los números complejos.
 %[ENG] Calculating the properties of the complex numbers.

@@ -112,7 +112,7 @@ float Cuadratica( float coef1, float coef2, float coef3, float x1 );
 void VectorDatosyPuntosRectaTangenteEnUnPuntoDeCuadratica( int *fd, char *M, float *Xmin, float *Xmax, float coef1, float coef2, float coef3 );
 float RectaTgDerivada( float xrtg, float a, float pendiente_en_a, float imagen_en_a );
 
-void DatosPolinomio( float Coeficientes[], int n );
+void DatosPolinomio( float Coeficientes[], int *n );
 void VectorPuntosPolinomio( float *VectorCoefPolinomio, int n, int *fd, char *M, int *cantvectores );
 float Polinomio( float *VectorCoefPolinomio, float xp, int n );
 
@@ -215,7 +215,7 @@ int main(void)
 
     //ESP: Vector de coeficientes para la función polinomica de grado a elección.
     //ENG: Array of coefficients for the polynomial function of degree of choice.
-    float Coeficientes[10];
+    float Coeficientes[11];
 
     //ESP: Variable reutilizable asociada al grado de polinomio y de cantidad de terminos que se necesitan para formar las funciones:
     //ln(x) por Serie de Taylor, sen(x) por Serie de Maclaurin, cos(x) por Serie de Maclaurin, tang(x) por Serie de Maclaurin.
@@ -428,7 +428,7 @@ int main(void)
                     
                     //ESP: Los datos del polinomio los pido primero con un vector que se carga con los coeficientes según el grado n.
                     //ENG: Request the polynomial data first with a vector that is loaded with the coefficients according to the degree n.
-                    DatosPolinomio( Coeficientes, n );
+                    DatosPolinomio( Coeficientes, &n );
                     
                     //ESP: Los datos restantes del polinomio los pido por teclado con una función, resuelvo la función y armo el vector de puntos x e y del polinomio.
                     //ENG: Request the remaining polynomial data through a function, solve the function and build the vector of x and y points for the polynomial.
@@ -1273,37 +1273,37 @@ float RectaTgDerivada( float xrtg, float a, float pendiente_en_a, float imagen_e
 /* ESP
  * @brief Solicita los datos necesarios para construir un polinomio.
  *
- * @param Coeficientes Vector de coeficientes del polinomio.
- * @param n Grado del polinomio.
+ * @param Coeficientes Vector de coeficientes del polinomio, de mayor a menor grado.
+ * @param n Puntero al grado del polinomio. Se actualiza si se vuelve a pedir.
  */
 /* ENG
  * @brief Requests the necessary data to construct a polynomial.
  *
- * @param Coeficientes Array of polynomial coefficients.
- * @param n Degree of the polynomial.
+ * @param Coeficientes Array of polynomial coefficients, from highest to lowest degree.
+ * @param n Pointer to the degree of the polynomial. Updated if it is requested again.
  */
-void DatosPolinomio( float Coeficientes[], int n )
+void DatosPolinomio( float Coeficientes[], int *n )
 {
     int cont;
     
     //ESP: Estructura de proteccion contra grado de polinomio mal ingresado por teclado.
     //ENG: Protection structure against polynomial degree incorrectly entered by keyboard.
-    if ( n > 10 || n < 0  ) 
+    if ( *n > 10 || *n < 0  ) 
     {
         do
         {   
             printf("Ingrese un numero valido de n grado: ");
-            scanf("%i", &n);
+            scanf("%i", n);
             __fpurge(stdin);
         }
-        while ( n > 10 || n < 0 );
+        while ( *n > 10 || *n < 0 );
     }
     
     //ESP: Pido datos de los coeficientes del polinomio y los guardo en un vector.
     //ENG: I ask for data of the coefficients of the polynomial and save them in a vector.
-    printf("De acuerdo al n = %d indicando el grado y la cantidad de coeficientes %d, ingrese los valores de los coeficientes de forma secuencial: \n", n, n+1);
+    printf("De acuerdo al n = %d indicando el grado y la cantidad de coeficientes %d, ingrese los valores de los coeficientes de forma secuencial, de mayor a menor grado: \n", *n, *n+1);
     
-    for( cont=0; cont <= n; cont++ )
+    for( cont=0; cont <= *n; cont++ )
     {
         scanf("%f", &Coeficientes[cont]);
     }
@@ -1398,9 +1398,9 @@ float Polinomio( float *Coeficientes, float xp, int n )
 
     for ( cont = 0; cont <= n; cont++)
     {
-        //ESP: Obtengo la coordenada "y" del polinomio.
-        //ENG: I get the "y" coordinate of the polynomial.
-        Polinomio +=  ( (powf(xp,(float) n) ) * ( Coeficientes[cont] ) );
+        //ESP: Obtengo la coordenada "y" del polinomio. Coeficientes[0] corresponde al grado n.
+        //ENG: I get the "y" coordinate of the polynomial. Coeficientes[0] corresponds to degree n.
+        Polinomio +=  ( (powf(xp,(float) (n - cont)) ) * ( Coeficientes[cont] ) );
     }
     
     return Polinomio;

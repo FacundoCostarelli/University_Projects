@@ -31,7 +31,7 @@ int main(void)
 
 	char caracter_enviado = '1';
 	char caracter_recibido = '\0';
-	char dato = '\0';
+	int16_t dato = -1;	//int16_t para distinguir el -1 (sin datos) de un caracter
 	PinInt pulsUsr(0, 4, pulsador, 0 ,1);
 	serialCom comTP(115200, 16, 17);
 
@@ -56,7 +56,7 @@ int main(void)
         dato = comTP.Recibir();
 		if(dato != -1)
 		{
-			caracter_recibido = MdE(dato);
+			caracter_recibido = MdE((char)dato);
 			switch (caracter_recibido)
 			{
 				case '1':

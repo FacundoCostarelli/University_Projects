@@ -138,7 +138,7 @@ void Copia_Imagen( DatosBMP **p, Paleta_de_colores **p1, unsigned char **BufferD
 
 - Para esto, se considera como ejemplo que cada píxel de color es de 24 bit, entonces, tiene 3 bytes y donde cada byte está asociado a un pequeño píxel de un color distinto RGB siendo 1.º byte equivalente a "píxel rojo", 2.º byte equivalente a "píxel verde", 3.º byte equivalente a "píxel azul". Por lo que 3 píxeles pequeños de 8 bits cada uno, forman un píxel de color completo mezclado RGB de 24 bits.
 
-- Cada byte de 1 píxel de data de imagen, es tomado del archivo de entrada y almacenado en principio en un array "píxel" donde cada elemento entonces será un byte asociado a un color RGB diferente. Luego a cada elemento del vector, es decir, a cada byte de cada color RGB lo multiplico por una constante siendo para el rojo el 0.3, para el verde el 0.59 y para el azul el 0.11. Luego sumo los resultados de dicha multiplicación, lo que devuelve un valor que se almacena en una variable del tipo unsigned char llamada "gris".
+- Cada byte de 1 píxel de data de imagen, es tomado del archivo de entrada y almacenado en principio en un array "píxel" donde cada elemento entonces será un byte asociado a un color diferente, en el orden en que los guarda un BMP: azul, verde y rojo. Luego a cada elemento del vector, es decir, a cada byte de cada color RGB lo multiplico por una constante siendo para el rojo el 0.3, para el verde el 0.59 y para el azul el 0.11. Luego sumo los resultados de dicha multiplicación, lo que devuelve un valor que se almacena en una variable del tipo unsigned char llamada "gris".
 
 - Después, a través de `memset`, se rellena el array "pixel" por completo con todos bytes (3 en total) asociados sus valores al valor del byte "gris", el cual fue obtenido en la línea anterior. Como siguiente paso, se cargan esos bytes del array "pixel" ahora en el archivo de salida.
 
@@ -167,7 +167,7 @@ void Conversion_RGB_a_Grayscale(DatosBMP **p, Paleta_de_colores **p1, FILE **ptr
         for ( x = 0; x < (*p)->Ancho; ++x)
         {
             fread(pixel, 3, 1, *ptr_in);
-            unsigned char gris = pixel[0] * 0.3 + pixel[1] * 0.58 + pixel[2] * 0.11;
+            unsigned char gris = pixel[2] * 0.3 + pixel[1] * 0.59 + pixel[0] * 0.11;
             memset(pixel, gris, sizeof(pixel));
             fwrite(pixel, 3, 1, *ptr_out);
         }
