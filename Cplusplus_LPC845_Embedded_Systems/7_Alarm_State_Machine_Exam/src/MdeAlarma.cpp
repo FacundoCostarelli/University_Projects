@@ -4,6 +4,8 @@
  *  Created on: 3 dic. 2024
  *      Author: Facun
  */
+/* [ESP] Máquina de estados de la alarma: buzzer intermitente y continuo.
+ * [ENG] Alarm state machine: intermittent and continuous buzzer. */
 
 #include "MdeAlarma.h"
 
@@ -15,9 +17,11 @@ extern Timer*ptr_t_periodo_encendido;
 extern Timer *ptr_t_periodo_apagado;
 
 
-//NO IRIA LA PALABRA PERIODO DADO QUE TENGO TIEMPOS DE ENCENDIDO Y APAGADO QUE NO SE REPITEN CON FRENCUNCIA INDIVIDUAL CADA UNO
+// [ESP] NO IRIA LA PALABRA PERIODO DADO QUE TENGO TIEMPOS DE ENCENDIDO Y APAGADO QUE NO SE REPITEN CON FRENCUNCIA INDIVIDUAL CADA UNO
 //SINO QUE COMBINO LAS DEMORAS DE ENCENDIDO Y APAGADO PARA FORMA UN "DUTY CYCLE". LO MISMO OCURRE CON EL PERIODO DE 10 SEG DE TRABAJO Y DE 5 SEGUNDOS
 //DE CICLO EN ALTO. COMBINADOS FORMAN EL PERIODO DE TRABAJO
+// [ENG] "PERIODO" (PERIOD) IS NOT THE RIGHT WORD: THE ON AND OFF TIMES DO NOT REPEAT ON THEIR OWN,
+// THEY COMBINE TO FORM A DUTY CYCLE. THE 10 S INTERMITTENT AND 5 S CONTINUOUS TIMES ALSO COMBINE TO FORM THE WORKING PERIOD
 bool flag_pulsador = false;
 bool flag_t_periodo_inicial = false;
 bool flag_t_periodo_final = false;
@@ -111,9 +115,9 @@ void Mde_Alarma()
 
 }
 
-//FUNCIONES AUXILIARES
-//ptr_buzzer->setValor(false);//apagar
-//ptr_buzzer->setValor(true);//encender
+// [ESP] FUNCIONES AUXILIARES / [ENG] AUXILIARY FUNCTIONS
+//ptr_buzzer->setValor(false);//[ESP] apagar / [ENG] turn off
+//ptr_buzzer->setValor(true);//[ESP] encender / [ENG] turn on
 void Init_Mde_Alarma()
 {
 	ptr_buzzer->setValor(false);

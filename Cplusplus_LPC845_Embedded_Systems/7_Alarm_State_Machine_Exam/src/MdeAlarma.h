@@ -4,6 +4,8 @@
  *  Created on: 3 dic. 2024
  *      Author: Facun
  */
+/* [ESP] Estados y prototipos de la máquina de estados de la alarma.
+ * [ENG] States and prototypes of the alarm state machine. */
 
 #ifndef MDEALARMA_H_
 #define MDEALARMA_H_
@@ -19,7 +21,7 @@
 #include "../Drivers/Timer.h"
 #include "../Drivers/DR_Init.h"
 
-//PROTOTIPOS DE FUNCIONES AUXILIARES
+// [ESP] PROTOTIPOS DE FUNCIONES AUXILIARES / [ENG] AUXILIARY FUNCTION PROTOTYPES
 void Mde_Alarma();
 void Init_Mde_Alarma();
 void func_pulsador();

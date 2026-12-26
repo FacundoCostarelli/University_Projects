@@ -76,6 +76,9 @@ python NewInterfaz.py
 
 PyAudio requests blocks of 1024 samples through a callback. Each block goes through echo, filter and gain, in that order, is limited to the range from -1 to 1 and is sent to the sound card. A queue passes the same blocks to the interface, which redraws the plot every 100 ms with up to about 1500 points.
 
+![Frequency response of the filters](Images/Filters_Frequency_Response.png)
+*Response of the four filters for a selected frequency of 1 kHz, calculated with the functions of `New_Funciones.py` at 44.1 kHz.*
+
 ---
 
 ## Common Issues

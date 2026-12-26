@@ -4,6 +4,8 @@
  *  Created on: 2 oct. 2023
  *      Author: chor
  */
+/* [ESP] Buffer circular de bytes para la comunicación serie.
+ * [ENG] Circular byte buffer for serial communication. */
 
 #ifndef BUFFERCIRC_H_
 #define BUFFERCIRC_H_

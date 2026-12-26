@@ -34,6 +34,9 @@
 
 Para cada función el programa pide los coeficientes, el intervalo de x y la cantidad de puntos. En las series también pide la cantidad de términos, lo que permite ver cómo mejora la aproximación.
 
+![Seno con distinta cantidad de términos](Images/Sine_Maclaurin_Terms.png)
+*Seno calculado por el programa con 1, 3, 6 y 9 términos (azul), comparado con sen(x) (gris). Dibujado con Matplotlib a partir del archivo generado.*
+
 ![Cuadrática con su recta tangente](Images/Quadratic_And_Tangent_Line.png)
 *Cuadrática x² − 2x − 3 con su recta tangente en a = 3. La pendiente se obtiene con la derivada 2ax + b.*
 

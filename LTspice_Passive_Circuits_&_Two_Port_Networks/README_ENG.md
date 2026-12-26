@@ -23,11 +23,11 @@
 ---
 
 ## Works
-Each folder contains `ENG` and `ESP`, with the same work in English and Spanish, except the first one, which is only in Spanish.
+Each folder contains `ENG` and `ESP`, with the same work in English and Spanish.
 
 | Folder | Topic | Report | Other files |
 | :--- | :--- | :--- | :--- |
-| [1_Real_Components_&_Series_RLC_Circuit](1_Real_Components_&_Series_RLC_Circuit) | Real capacitors and inductors, and step response of a series RLC circuit (Spanish only) | [PDF](1_Real_Components_&_Series_RLC_Circuit/ESP/ESP_Informe_Completo.pdf) | - |
+| [1_Real_Components_&_Series_RLC_Circuit](1_Real_Components_&_Series_RLC_Circuit) | Real capacitors and inductors, and step response of a series RLC circuit | [PDF](1_Real_Components_&_Series_RLC_Circuit/ENG/ENG_Complete_Report.pdf) | - |
 | [2_Two_Port_Network_Parameters](2_Two_Port_Network_Parameters) | Z, Y and T matrices, lattice equivalents and Y parameters of a BS170 MOSFET | [PDF](2_Two_Port_Network_Parameters/ENG/ENG_Complete_Report_Quadrupoles_Parameters.pdf) | DOCX, LTspice, solutions |
 | [3_Synthesis_Of_Two_Port_Networks](3_Synthesis_Of_Two_Port_Networks) | RC, LC and lattice networks obtained from a transfer function | [PDF](3_Synthesis_Of_Two_Port_Networks/ENG/ENG_Complete_Report_Synthesis_Of_Quadrupoles_translated_eng.pdf) | DOCX, LTspice, solutions |
 | [4_Two_Port_Networks_Laboratory](4_Two_Port_Networks_Laboratory) | 50 Ω attenuator and constant-impedance band-pass filter | [PDF](4_Two_Port_Networks_Laboratory/ENG/ENG_Complete_Report.pdf) | LTspice |

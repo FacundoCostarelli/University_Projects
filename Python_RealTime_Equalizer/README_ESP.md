@@ -76,6 +76,9 @@ python NewInterfaz.py
 
 PyAudio pide bloques de 1024 muestras mediante un callback. Cada bloque pasa por eco, filtro y ganancia, en ese orden, se limita al rango de -1 a 1 y se envía a la placa de sonido. Una cola entrega los mismos bloques a la interfaz, que redibuja el gráfico cada 100 ms con unos 1500 puntos como máximo.
 
+![Respuesta en frecuencia de los filtros](Images/Filters_Frequency_Response.png)
+*Respuesta de los cuatro filtros para una frecuencia elegida de 1 kHz, calculada con las funciones de `New_Funciones.py` a 44,1 kHz.*
+
 ---
 
 ## Problemas Comunes

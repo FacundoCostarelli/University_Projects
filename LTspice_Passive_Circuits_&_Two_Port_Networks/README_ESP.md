@@ -23,11 +23,11 @@
 ---
 
 ## Trabajos
-Cada carpeta contiene `ENG` y `ESP`, con el mismo trabajo en inglés y español, salvo la primera, que está solo en español.
+Cada carpeta contiene `ENG` y `ESP`, con el mismo trabajo en inglés y español.
 
 | Carpeta | Tema | Informe | Otros archivos |
 | :--- | :--- | :--- | :--- |
-| [1_Real_Components_&_Series_RLC_Circuit](1_Real_Components_&_Series_RLC_Circuit) | Capacitores e inductores reales, y respuesta al escalón de un circuito RLC serie (solo en español) | [PDF](1_Real_Components_&_Series_RLC_Circuit/ESP/ESP_Informe_Completo.pdf) | - |
+| [1_Real_Components_&_Series_RLC_Circuit](1_Real_Components_&_Series_RLC_Circuit) | Capacitores e inductores reales, y respuesta al escalón de un circuito RLC serie | [PDF](1_Real_Components_&_Series_RLC_Circuit/ESP/ESP_Informe_Completo.pdf) | - |
 | [2_Two_Port_Network_Parameters](2_Two_Port_Network_Parameters) | Matrices Z, Y y T, equivalentes lattice y parámetros Y de un MOSFET BS170 | [PDF](2_Two_Port_Network_Parameters/ESP/ESP_Informe_Completo_Par%C3%A1metros_De_Cuadripolos.pdf) | DOCX, LTspice, resoluciones |
 | [3_Synthesis_Of_Two_Port_Networks](3_Synthesis_Of_Two_Port_Networks) | Redes RC, LC y lattice obtenidas a partir de una transferencia | [PDF](3_Synthesis_Of_Two_Port_Networks/ESP/ESP_Informe_Completo_S%C3%ADntesis_De_Cuadripolos.pdf) | DOCX, LTspice, resoluciones |
 | [4_Two_Port_Networks_Laboratory](4_Two_Port_Networks_Laboratory) | Atenuador de 50 Ω y filtro pasa banda de impedancia constante | [PDF](4_Two_Port_Networks_Laboratory/ESP/ESP_Informe_Completo.pdf) | DOCX, LTspice |

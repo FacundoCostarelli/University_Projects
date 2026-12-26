@@ -107,6 +107,14 @@ stateDiagram-v2
 - `TPL4_1` a `TPL4_4`: contador con tecla sin rebote, display multiplexado de 3 dígitos, ajuste de la frecuencia de refresco y apagado tras 10 s sin actividad.
 - `TPL4_5` (activo): el contador se maneja desde el teclado matricial.
 
+![Multiplexado del display](Images/Display_Multiplexing_Timing.png)
+*Multiplexado del número 247 con cambio de dígito cada 4 ms. RST vuelve al primer dígito y cada pulso de CLK pasa al siguiente.*
+
+![Antirrebote de una tecla](Images/Debounce_Timing.png)
+*Antirrebote: la salida cambia solo cuando la entrada se mantiene estable durante 5 lecturas seguidas, una por ms.*
+
+> Las señales de esta sección y de la 7 se obtuvieron ejecutando en una PC el código de los proyectos con pines simulados. No son mediciones en la placa.
+
 ### 4. Protocolo UART con trama
 - `main1` y `main2`: un pulsador envía `1`, `2` o `3`, y el carácter recibido selecciona el color del LED.
 - `main3` (activo): el mismo dato viaja dentro de una trama `#x$`, enviada por interrupción y validada con una máquina de estados.
@@ -125,6 +133,10 @@ Recibe tres dígitos entre `0xEE` y `0xAA`, los convierte en un número y al pre
 Un pulsador inicia y detiene la alarma. Mientras está activa, alterna 10 s de buzzer intermitente (500 ms encendido, 1 s apagado) con 5 s de sonido continuo.
 
 ![Diagrama de estados de la alarma](7_Alarm_State_Machine_Exam/Alarm_State_Machine_Diagram.jpeg)
+*Diagrama de estados del examen.*
+
+![Señal del buzzer](Images/Alarm_Buzzer_Timing.png)
+*Señal del buzzer durante la primera vuelta, simulada en una PC. La segunda pulsación detiene la alarma.*
 
 > El examen se resolvió sin los drivers completos. Para que compile, esta versión agrega los archivos de drivers faltantes, la llamada a `InicializarHW()` y los prototipos de los callbacks, corrige dos constantes mal escritas, y reemplaza `SetPin()`, `ClrPin()` y `PinInt::falling_edge` por sus equivalentes en estos drivers. La lógica de la máquina de estados no se modificó.
 
@@ -133,7 +145,8 @@ Un pulsador inicia y detiene la alarma. Mientras está activa, alterna 10 s de b
 ## Problemas Comunes
 1. **Estado de compilación:** todos los archivos fuente se compilaron con Arm GNU Toolchain 16.2 para Cortex-M0+, con un solo `main` por proyecto. Esta versión no se volvió a compilar en MCUXpresso ni a probar en la placa.
 2. **Orden de los dígitos en el proyecto 6:** el primer dígito recibido es la unidad, por lo que la trama `1 2 3` se muestra como 321. En el proyecto 5 el primero es la centena.
-3. **Dos definiciones de `main`:** hay más de un ejercicio descomentado.
+3. **Tono continuo del proyecto 7:** el timer de 5 s no se detiene al terminar el primer tono continuo. Si la alarma sigue activa, desde la segunda vuelta el tono continuo no se escucha y el buzzer queda intermitente.
+4. **Dos definiciones de `main`:** hay más de un ejercicio descomentado.
 
 ---
 

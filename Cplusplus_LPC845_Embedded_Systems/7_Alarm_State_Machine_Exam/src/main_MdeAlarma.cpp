@@ -1,3 +1,5 @@
+/* [ESP] Examen: alarma con buzzer que se activa y se detiene con un pulsador.
+ * [ENG] Exam: buzzer alarm started and stopped with a push button. */
 /*
  * Copyright 2022 NXP
  * NXP confidential.
@@ -26,19 +28,22 @@ Timer *ptr_t_periodo_apagado =nullptr;
 int main(void)
 {
 
-	//Inicializo PLL y Systick (base de tiempo de los Timers)
+	// [ESP] Inicializo PLL y Systick (base de tiempo de los Timers)
+	// [ENG] Initialize the PLL and SysTick (time base of the timers)
 	InicializarHW();
 
-	//Instancio pulsador de interrupcion externo
-	//1er opcion (requiere un PinInt con enum de flancos, no incluido en estos drivers)
+	// [ESP] Instancio pulsador de interrupcion externo / [ENG] Create the external interrupt push button
+	// [ESP] 1er opcion (requiere un PinInt con enum de flancos, no incluido en estos drivers)
+	// [ENG] 1st option (needs a PinInt with an edge enum, not included in these drivers)
 	//ptr_pulsador = new PinInt(PORT,PIN,func_pulsador,PinInt::falling_edge);
-	//2do opcion: flanco descendente
+	// [ESP] 2do opcion: flanco descendente / [ENG] 2nd option: falling edge
 	ptr_pulsador = new PinInt(PORT,PIN,func_pulsador,0,1);
 
-	//Instancio gpio_out para el buzzer
+	// [ESP] Instancio gpio_out para el buzzer / [ENG] Create the gpio_out for the buzzer
 	ptr_buzzer= new gpio_out(0,4);
 
-	//Instancio Timers correspondientes al manejo de la alarma
+	// [ESP] Instancio Timers correspondientes al manejo de la alarma
+	// [ENG] Create the timers that control the alarm
 	ptr_t_periodo_inicial = new Timer(10000,func_t_periodo_inicial,true);
 	ptr_t_periodo_final = new Timer(5000,func_t_periodo_final,true);
 	ptr_t_periodo_encendido = new Timer(500,func_t_periodo_encendido,true);

@@ -107,6 +107,14 @@ stateDiagram-v2
 - `TPL4_1` to `TPL4_4`: counter with a debounced key, 3-digit multiplexed display, refresh rate adjustment and display off after 10 s without activity.
 - `TPL4_5` (active): the counter is controlled from the matrix keypad.
 
+![Display multiplexing](Images/Display_Multiplexing_Timing.png)
+*Multiplexing of the number 247, changing digit every 4 ms. RST returns to the first digit and each CLK pulse moves to the next one.*
+
+![Key debounce](Images/Debounce_Timing.png)
+*Debounce: the output changes only when the input stays stable for 5 readings in a row, one per ms.*
+
+> The signals in this section and in section 7 were obtained by running the project code on a PC with simulated pins. They are not measurements on the board.
+
 ### 4. UART framed protocol
 - `main1` and `main2`: a button sends `1`, `2` or `3`, and the received character selects the LED color.
 - `main3` (active): the same data travels inside a `#x$` frame, sent by interrupt and validated by a state machine.
@@ -125,6 +133,10 @@ Receives three digits between `0xEE` and `0xAA`, converts them to a number and, 
 A button starts and stops the alarm. While active, it alternates 10 s of intermittent buzzer (500 ms on, 1 s off) with 5 s of continuous sound.
 
 ![Alarm state diagram](7_Alarm_State_Machine_Exam/Alarm_State_Machine_Diagram.jpeg)
+*State diagram of the exam, in Spanish.*
+
+![Buzzer signal](Images/Alarm_Buzzer_Timing.png)
+*Buzzer signal during the first round, simulated on a PC. The second press stops the alarm.*
 
 > The exam was solved without the complete drivers. To make it compile, this version adds the missing driver files, the call to `InicializarHW()` and the callback prototypes, fixes two misspelled constants, and replaces `SetPin()`, `ClrPin()` and `PinInt::falling_edge` with their equivalents in these drivers. The state machine logic was not changed.
 
@@ -133,7 +145,8 @@ A button starts and stops the alarm. While active, it alternates 10 s of intermi
 ## Common Issues
 1. **Build status:** all source files were compiled with Arm GNU Toolchain 16.2 for Cortex-M0+, with a single `main` per project. This version was not rebuilt in MCUXpresso nor tested again on the board.
 2. **Digit order in Project 6:** the first digit received is the units digit, so the frame `1 2 3` is shown as 321. In Project 5 the first one is the hundreds digit.
-3. **Two definitions of `main`:** more than one exercise is uncommented.
+3. **Continuous sound in Project 7:** the 5 s timer is not stopped when the first continuous sound ends. If the alarm stays active, from the second round on the continuous sound is not heard and the buzzer stays intermittent.
+4. **Two definitions of `main`:** more than one exercise is uncommented.
 
 ---
 

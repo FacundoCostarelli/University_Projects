@@ -34,6 +34,9 @@
 
 For each function the program asks for the coefficients, the x interval and the number of points. For the series it also asks for the number of terms, which shows how the approximation improves. The program messages are in Spanish.
 
+![Sine with different numbers of terms](Images/Sine_Maclaurin_Terms.png)
+*Sine computed by the program with 1, 3, 6 and 9 terms (blue), compared with sin(x) (gray). Drawn with Matplotlib from the generated file.*
+
 ![Quadratic with its tangent line](Images/Quadratic_And_Tangent_Line.png)
 *Quadratic x² − 2x − 3 with its tangent line at a = 3. The slope comes from the derivative 2ax + b.*
 
