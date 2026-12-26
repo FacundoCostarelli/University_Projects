@@ -8,7 +8,7 @@ Proyecto de **Medidas Electrónicas I (R4053), Grupo 5**, Departamento de Ingeni
 - **Alcance comprometido:** Monofásico (un canal de tensión y un canal de corriente sincrónicos). *(La ampliación a trifásico queda como línea de desarrollo futura para 2027).*
 - **Instrumento patrón de referencia:** Fluke 435-II
 - **Manual de usuario:** [docs/manuals/manual_usuario_vatimetro.pdf](docs/manuals/manual_usuario_vatimetro.pdf) *(operación, seguridad, escalas y visor en PC)*
-- **Release de entrega (visor Windows/Linux):** [v1.0.0](https://github.com/ebelmonteutn/power-meter/releases/tag/v1.0.0) *(ejecutables autocontenidos, `LICENSE`, `THIRD_PARTY_NOTICES.md` y `SHA256SUMS`; última versión en [Releases](https://github.com/ebelmonteutn/power-meter/releases/latest))*
+- **Release de entrega (visor Windows/Linux):** v1.0.0 *(ejecutables autocontenidos, `LICENSE`, `THIRD_PARTY_NOTICES.md` y `SHA256SUMS`; está en el repositorio privado del grupo. En esta copia, el visor se ejecuta con Python, ver 4.4)*
 
 ## Licencia y uso
 
@@ -198,7 +198,7 @@ python tools/build_firmware.py --test
 
 ### 4.4. Software de PC y suite de pruebas Python
 
-Para usar el visor sin instalar Python, descargá el ejecutable de la release [**v1.0.0**](https://github.com/ebelmonteutn/power-meter/releases/tag/v1.0.0) (Windows/Linux) y verificá su integridad con `SHA256SUMS`.
+La release **v1.0.0** (Windows/Linux), que permite usar el visor sin instalar Python, está en el repositorio privado del grupo y no se incluye en esta copia.
 
 Para ejecutar el visor en tiempo real y correr las pruebas Python:
 
