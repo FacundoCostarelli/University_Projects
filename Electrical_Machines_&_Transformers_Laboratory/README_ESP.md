@@ -34,17 +34,17 @@ Seis trabajos prácticos sobre las máquinas que mueven la industria: sistemas t
 
 | Carpeta | Pregunta que responde | Informe | Otros archivos |
 | :--- | :--- | :---: | :--- |
-| [1_Three_Phase_Systems](1_Three_Phase_Systems) | ¿Cómo se calculan la corriente y la potencia de una carga trifásica? | [PDF](1_Three_Phase_Systems/ESP_Three_Phase_Systems_Exercises.pdf) | |
-| [2_Transformer_Open_&_Short_Circuit_Tests](2_Transformer_Open_&_Short_Circuit_Tests) | ¿Cómo se caracteriza un transformador sin cargarlo? | [PDF](2_Transformer_Open_&_Short_Circuit_Tests/ESP_Transformer_Open_&_Short_Circuit_Tests.pdf) | [XLSX](2_Transformer_Open_&_Short_Circuit_Tests/Measurements_&_Charts.xlsx) |
-| [3_Inductors_&_Hysteresis_Loop](3_Inductors_&_Hysteresis_Loop) | ¿Cómo cambia una bobina según el material del núcleo? | [PDF](3_Inductors_&_Hysteresis_Loop/ESP_Inductors_&_Hysteresis_Loop.pdf) | [XLSX](3_Inductors_&_Hysteresis_Loop/Measurements_&_Charts.xlsx) |
-| [4_Three_Phase_Transformer_Bank](4_Three_Phase_Transformer_Bank) | ¿Cómo se conectan tres transformadores para que trabajen como uno? | [PDF](4_Three_Phase_Transformer_Bank/ESP_Three_Phase_Transformer_Bank.pdf) | |
-| [5_Induction_Motor_Starting](5_Induction_Motor_Starting) | ¿Cómo se arranca un motor sin afectar la red? | [PDF](5_Induction_Motor_Starting/ESP_Induction_Motor_Starting.pdf) | [Videos](5_Induction_Motor_Starting/Videos) |
-| [6_Low_Inertia_Servomotors](6_Low_Inertia_Servomotors) | ¿Cómo se logra un movimiento rápido y preciso? | [PDF](6_Low_Inertia_Servomotors/ESP_Low_Inertia_Servomotors_Slides.pdf) | |
+| [1_Three_Phase_Systems](1_Three_Phase_Systems) | ¿Cómo se calculan la corriente y la potencia de una carga trifásica? | [Español](1_Three_Phase_Systems/ESP_Three_Phase_Systems_Exercises.pdf) · [Inglés](1_Three_Phase_Systems/ENG_Three_Phase_Systems_Exercises.pdf) | |
+| [2_Transformer_Open_&_Short_Circuit_Tests](2_Transformer_Open_&_Short_Circuit_Tests) | ¿Cómo se caracteriza un transformador sin cargarlo? | [Español](2_Transformer_Open_&_Short_Circuit_Tests/ESP_Transformer_Open_&_Short_Circuit_Tests.pdf) · [Inglés](2_Transformer_Open_&_Short_Circuit_Tests/ENG_Transformer_Open_&_Short_Circuit_Tests.pdf) | XLSX: [Español](2_Transformer_Open_&_Short_Circuit_Tests/Measurements_&_Charts.xlsx) · [Inglés](2_Transformer_Open_&_Short_Circuit_Tests/ENG_Measurements_&_Charts.xlsx) |
+| [3_Inductors_&_Hysteresis_Loop](3_Inductors_&_Hysteresis_Loop) | ¿Cómo cambia una bobina según el material del núcleo? | [Español](3_Inductors_&_Hysteresis_Loop/ESP_Inductors_&_Hysteresis_Loop.pdf) · [Inglés](3_Inductors_&_Hysteresis_Loop/ENG_Inductors_&_Hysteresis_Loop.pdf) | XLSX: [Español](3_Inductors_&_Hysteresis_Loop/Measurements_&_Charts.xlsx) · [Inglés](3_Inductors_&_Hysteresis_Loop/ENG_Measurements_&_Charts.xlsx) |
+| [4_Three_Phase_Transformer_Bank](4_Three_Phase_Transformer_Bank) | ¿Cómo se conectan tres transformadores para que trabajen como uno? | [Español](4_Three_Phase_Transformer_Bank/ESP_Three_Phase_Transformer_Bank.pdf) · [Inglés](4_Three_Phase_Transformer_Bank/ENG_Three_Phase_Transformer_Bank.pdf) | |
+| [5_Induction_Motor_Starting](5_Induction_Motor_Starting) | ¿Cómo se arranca un motor sin afectar la red? | [Español](5_Induction_Motor_Starting/ESP_Induction_Motor_Starting.pdf) · [Inglés](5_Induction_Motor_Starting/ENG_Induction_Motor_Starting.pdf) | [Videos](5_Induction_Motor_Starting/Videos) |
+| [6_Low_Inertia_Servomotors](6_Low_Inertia_Servomotors) | ¿Cómo se logra un movimiento rápido y preciso? | [Español](6_Low_Inertia_Servomotors/ESP_Low_Inertia_Servomotors_Slides.pdf) · [Inglés](6_Low_Inertia_Servomotors/ENG_Low_Inertia_Servomotors_Slides.pdf) | |
 
 ---
 
 ## Videos de demostración
-Grabaciones cortas de los ensayos de motores. Hacé clic en una imagen para abrir el archivo en este repositorio.
+Grabaciones cortas de los ensayos de motores. Los rótulos están en español y en inglés. Hacé clic en una imagen para abrir el archivo en este repositorio.
 
 | Arranque del motor en vacío (18 s) | Tensión de bobina en el arranque suave (13 s) |
 | :---: | :---: |
@@ -57,7 +57,7 @@ Grabaciones cortas de los ensayos de motores. Hacé clic en una imagen para abri
 ---
 
 ## 1. Sistemas trifásicos
-Ejercicios resueltos de cargas en estrella y triángulo, equilibradas y desequilibradas: corrientes de fase y de línea, diagramas fasoriales, triángulos de potencia, corrimiento del neutro y elección de la conexión de un motor. Es un trabajo individual manuscrito, en su versión corregida.
+Ejercicios resueltos de cargas en estrella y triángulo, equilibradas y desequilibradas: corrientes de fase y de línea, diagramas fasoriales, triángulos de potencia, corrimiento del neutro y elección de la conexión de un motor. Es un trabajo individual manuscrito, en su versión corregida; la versión en inglés está pasada en limpio, con las figuras redibujadas.
 
 ---
 
@@ -161,6 +161,7 @@ Abrí el informe de cada carpeta. Los informes y las fotos se ven directamente e
 ## Problemas Comunes
 1. **Un video no se reproduce en GitHub:** presioná *View raw* o *Download raw file*.
 2. **La carátula del segundo trabajo nombra otro tema:** el título de la carátula no se actualizó en el original. El contenido es el correcto.
+3. **Un valor cambia de un idioma a otro:** las versiones en inglés corrigen pequeños errores de los originales en español. Por ejemplo, la resistencia de entrada de la pinza en el trabajo 5 es de 0,97 MΩ, no de 1,600 MΩ.
 
 ---
 

@@ -32,19 +32,19 @@ Six practical works on the machines that move industry: three-phase systems, tra
 
 ## Works
 
-| Folder | Question it answers | Report (Spanish) | Other files |
+| Folder | Question it answers | Report | Other files |
 | :--- | :--- | :---: | :--- |
-| [1_Three_Phase_Systems](1_Three_Phase_Systems) | How are the current and power of a three-phase load calculated? | [PDF](1_Three_Phase_Systems/ESP_Three_Phase_Systems_Exercises.pdf) | |
-| [2_Transformer_Open_&_Short_Circuit_Tests](2_Transformer_Open_&_Short_Circuit_Tests) | How is a transformer characterized without loading it? | [PDF](2_Transformer_Open_&_Short_Circuit_Tests/ESP_Transformer_Open_&_Short_Circuit_Tests.pdf) | [XLSX](2_Transformer_Open_&_Short_Circuit_Tests/Measurements_&_Charts.xlsx) |
-| [3_Inductors_&_Hysteresis_Loop](3_Inductors_&_Hysteresis_Loop) | How does the core material change the behaviour of a coil? | [PDF](3_Inductors_&_Hysteresis_Loop/ESP_Inductors_&_Hysteresis_Loop.pdf) | [XLSX](3_Inductors_&_Hysteresis_Loop/Measurements_&_Charts.xlsx) |
-| [4_Three_Phase_Transformer_Bank](4_Three_Phase_Transformer_Bank) | How are three transformers connected to work as one? | [PDF](4_Three_Phase_Transformer_Bank/ESP_Three_Phase_Transformer_Bank.pdf) | |
-| [5_Induction_Motor_Starting](5_Induction_Motor_Starting) | How is a motor started without affecting the mains? | [PDF](5_Induction_Motor_Starting/ESP_Induction_Motor_Starting.pdf) | [Videos](5_Induction_Motor_Starting/Videos) |
-| [6_Low_Inertia_Servomotors](6_Low_Inertia_Servomotors) | How is fast and precise movement achieved? | [PDF](6_Low_Inertia_Servomotors/ESP_Low_Inertia_Servomotors_Slides.pdf) | |
+| [1_Three_Phase_Systems](1_Three_Phase_Systems) | How are the current and power of a three-phase load calculated? | [English](1_Three_Phase_Systems/ENG_Three_Phase_Systems_Exercises.pdf) · [Spanish](1_Three_Phase_Systems/ESP_Three_Phase_Systems_Exercises.pdf) | |
+| [2_Transformer_Open_&_Short_Circuit_Tests](2_Transformer_Open_&_Short_Circuit_Tests) | How is a transformer characterized without loading it? | [English](2_Transformer_Open_&_Short_Circuit_Tests/ENG_Transformer_Open_&_Short_Circuit_Tests.pdf) · [Spanish](2_Transformer_Open_&_Short_Circuit_Tests/ESP_Transformer_Open_&_Short_Circuit_Tests.pdf) | XLSX: [English](2_Transformer_Open_&_Short_Circuit_Tests/ENG_Measurements_&_Charts.xlsx) · [Spanish](2_Transformer_Open_&_Short_Circuit_Tests/Measurements_&_Charts.xlsx) |
+| [3_Inductors_&_Hysteresis_Loop](3_Inductors_&_Hysteresis_Loop) | How does the core material change the behaviour of a coil? | [English](3_Inductors_&_Hysteresis_Loop/ENG_Inductors_&_Hysteresis_Loop.pdf) · [Spanish](3_Inductors_&_Hysteresis_Loop/ESP_Inductors_&_Hysteresis_Loop.pdf) | XLSX: [English](3_Inductors_&_Hysteresis_Loop/ENG_Measurements_&_Charts.xlsx) · [Spanish](3_Inductors_&_Hysteresis_Loop/Measurements_&_Charts.xlsx) |
+| [4_Three_Phase_Transformer_Bank](4_Three_Phase_Transformer_Bank) | How are three transformers connected to work as one? | [English](4_Three_Phase_Transformer_Bank/ENG_Three_Phase_Transformer_Bank.pdf) · [Spanish](4_Three_Phase_Transformer_Bank/ESP_Three_Phase_Transformer_Bank.pdf) | |
+| [5_Induction_Motor_Starting](5_Induction_Motor_Starting) | How is a motor started without affecting the mains? | [English](5_Induction_Motor_Starting/ENG_Induction_Motor_Starting.pdf) · [Spanish](5_Induction_Motor_Starting/ESP_Induction_Motor_Starting.pdf) | [Videos](5_Induction_Motor_Starting/Videos) |
+| [6_Low_Inertia_Servomotors](6_Low_Inertia_Servomotors) | How is fast and precise movement achieved? | [English](6_Low_Inertia_Servomotors/ENG_Low_Inertia_Servomotors_Slides.pdf) · [Spanish](6_Low_Inertia_Servomotors/ESP_Low_Inertia_Servomotors_Slides.pdf) | |
 
 ---
 
 ## Demo videos
-Short recordings of the motor tests. Click on an image to open the file in this repository.
+Short recordings of the motor tests. The captions are in Spanish and English. Click on an image to open the file in this repository.
 
 | Motor starting with no load (18 s) | Winding voltage during soft start (13 s) |
 | :---: | :---: |
@@ -57,7 +57,7 @@ Short recordings of the motor tests. Click on an image to open the file in this 
 ---
 
 ## 1. Three-phase systems
-Solved exercises on star and delta loads, balanced and unbalanced: phase and line currents, phasor diagrams, power triangles, neutral displacement and the choice of a motor connection. It is an individual handwritten work, in its corrected version.
+Solved exercises on star and delta loads, balanced and unbalanced: phase and line currents, phasor diagrams, power triangles, neutral displacement and the choice of a motor connection. It is an individual work, handwritten in Spanish; the English version is typed and has the figures redrawn.
 
 ---
 
@@ -66,7 +66,7 @@ Two tests describe a transformer without connecting a load. The **open-circuit t
 
 | Open-circuit test bench | Short-circuit impedance |
 | :---: | :---: |
-| ![Open-circuit test bench](Images/TP2_Open_Circuit_Test.jpg) | ![Short-circuit impedance](Images/TP2_Short_Circuit_Impedance.png) |
+| ![Open-circuit test bench](Images/TP2_Open_Circuit_Test.jpg) | ![Short-circuit impedance](Images/ENG_TP2_Short_Circuit_Impedance.png) |
 
 | Measurement on a 220/400 V transformer | Result |
 | :--- | :---: |
@@ -94,7 +94,7 @@ Then the waveforms of a real transformer were observed on the oscilloscope. The 
 ## 4. Three-phase transformer bank
 Three 380/220 V, 1 kVA single-phase transformers are joined to form a three-phase one. The work determines the polarity of the windings and analyses the Yd11, Dy11, Dy5 and Yd5 groups, which define the phase shift between input and output.
 
-![Yd11 connection and its phasor diagram](Images/TP4_Group_Yd11.png)
+![Yd11 connection and its phasor diagram](Images/ENG_TP4_Group_Yd11.png)
 
 *Yd11 connection and its phasor diagram, drawn to scale.*
 
@@ -127,9 +127,9 @@ Class given by the group to its classmates, with 69 slides. A **servomotor** is 
 
 The topics are AC and DC servomotors, position sensors, the comparison with stepper motors, the connection and configuration of a Yaskawa Sigma-7 system and brushless motors.
 
-![Open loop and closed loop](Images/TP6_Open_vs_Closed_Loop.png)
+![Open loop and closed loop](Images/ENG_TP6_Open_vs_Closed_Loop.png)
 
-*A stepper motor (top) does not notice if it loses a step. A servomotor (bottom) measures its position and corrects it. Labels in Spanish.*
+*A stepper motor (top) does not notice if it loses a step. A servomotor (bottom) measures its position and corrects it.*
 
 ---
 
@@ -160,7 +160,8 @@ Open the report of each folder. The reports and photos open directly on GitHub.
 
 ## Common Issues
 1. **A video does not play on GitHub:** press *View raw* or *Download raw file*.
-2. **The cover of the second work names another topic:** the title of the cover was not updated in the original. The content is the correct one.
+2. **The Spanish cover of the second work names another topic:** the title was not updated in the original. The content is the correct one.
+3. **A value differs between the two languages:** the English versions correct small slips of the Spanish originals. For example, the clamp meter input resistance in work 5 is 0.97 MΩ, not 1.600 MΩ.
 
 ---
 
