@@ -5,7 +5,9 @@
 [![Online ISBN](https://img.shields.io/badge/Online_ISBN-978--3--032--06401--1-lightgrey.svg)](#978-3-032-06401-1)
 [![Conference](https://img.shields.io/badge/Congress-SABI_2025-success.svg)](https://sabi.org.ar/congresos/)
 
-🎥 **[Mirá el video de la presentación en el SABI 2025 en YouTube](https://www.youtube.com/watch?v=1K4XcBGGPJE)**
+🎥 **Video de la presentación en el SABI 2025:**
+
+[![Presentación en el congreso SABI 2025](https://img.youtube.com/vi/1K4XcBGGPJE/hqdefault.jpg)](https://www.youtube.com/watch?v=1K4XcBGGPJE)
 
 ## 📌 Resumen del Proyecto
 La saturación periférica de oxígeno (SpO₂) es un parámetro no invasivo clave para evaluar la oxigenación sistémica. Aunque la oximetría de pulso en el dedo es el estándar clínico, su fiabilidad suele verse comprometida por artefactos de movimiento, mala perfusión periférica y factores anatómicos.
@@ -21,10 +23,19 @@ El dispositivo nFISIO es inalámbrico y autónomo, e integra:
 * **Carcasa:** Diseño ergonómico impreso en 3D (ABS mediante FDM para la estructura principal y resina para la cápsula del sensor, garantizando un buen acople óptico).
 * **Interfaz de Software:** Interfaz gráfica de usuario multiplataforma desarrollada en **Qt (v5.13)** con la biblioteca QCustomPlot para visualización en tiempo real y almacenamiento en formato .csv.
 
+![Sonda nFISIO](Images/nFISIO_Probe.png)
+*La sonda nFISIO con la medición en pantalla. Figura 1 del artículo (Contreras et al., 2025, DOI 10.1007/978-3-032-06401-1_33).*
+
+![Interfaz de adquisición](Images/Acquisition_Interface.png)
+*Interfaz en Qt con las señales de los LEDs rojo e infrarrojo y el valor de SpO₂. Detalle de la figura 2 del artículo (Contreras et al., 2025, DOI 10.1007/978-3-032-06401-1_33).*
+
 ## 📊 Resultados Preliminares
 El dispositivo fue evaluado en 16 sujetos, comparando las mediciones del cuello, lóbulo de la oreja, brazo, muñeca y dedo con un oxímetro de pulso comercial.
 * **Métricas de Error:** Error Absoluto Medio (MAE): 1.51%, Error Cuadrático Medio (MSE): 2.98%, Raíz del Error Cuadrático Medio (RMSE): 1.73%.
 * **Conclusión:** Los hallazgos demuestran la viabilidad de obtener señales consistentes de SpO₂ desde ubicaciones alternativas bajo diversas condiciones fisiológicas, mitigando artefactos mediante la redundancia multisitio.
+
+![SpO₂ por sitio de medición](Images/SpO2_By_Measurement_Site.png)
+*Distribución de SpO₂ en dedo, muñeca, antebrazo, cuello y lóbulo de la oreja. Figura 3 del artículo (Contreras et al., 2025, DOI 10.1007/978-3-032-06401-1_33).*
 
 ## 👥 Autores
 * Nahuel Contreras¹, Facundo Costarelli¹, Maximiliano Montenegro¹, Martín De Luca¹, Diego E. Nuñez², Ricardo L. Armentano¹, Leandro J. Cymberknop¹

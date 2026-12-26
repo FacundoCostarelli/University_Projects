@@ -6,14 +6,15 @@
 
 ## Tabla de Contenidos
 1. [Módulos](#módulos)
-2. [Estructura de Carpetas](#estructura-de-carpetas)
-3. [Instalación y Uso](#instalación-y-uso)
-4. [Problemas Comunes](#problemas-comunes)
-5. [Fuentes De Consulta](#fuentes-de-consulta)
-6. [Contribución](#contribución)
-7. [Licencia](#licencia)
-8. [Autores](#autores)
-9. [Reconocimientos](#reconocimientos)
+2. [Simulaciones](#simulaciones)
+3. [Estructura de Carpetas](#estructura-de-carpetas)
+4. [Instalación y Uso](#instalación-y-uso)
+5. [Problemas Comunes](#problemas-comunes)
+6. [Fuentes De Consulta](#fuentes-de-consulta)
+7. [Contribución](#contribución)
+8. [Licencia](#licencia)
+9. [Autores](#autores)
+10. [Reconocimientos](#reconocimientos)
 
 ---
 
@@ -71,6 +72,48 @@
 | [ProgramCounter](ProgramCounter) | Contador de programa con memoria de instrucciones |
 | [Uart](Uart) | Transmisor, receptor y top level de UART |
 | [Top](Top) | Envoltorio para probar en placa un LFSR de 1024 bits |
+
+---
+
+## Simulaciones
+Formas de onda obtenidas al ejecutar los testbenches de la biblioteca en el simulador de Vivado 2024.2 (xsim).
+
+### ALU de 16 bits
+
+El acumulador `acc` se actualiza en cada flanco de reloj con `ena` activo: carga `5555`, AND con `AAAA` (resultado 0, se activa `zero`), OR y XOR con `BBBB`, y la suma 3 + 2 = 5. Luego `7FFE` + 2 produce overflow (`8000`). Con la saturación activada, la misma suma se limita a `7FFF`.
+
+![Simulación de la ALU](Images/ALU_Simulation.png)
+
+### UART
+
+El transmisor envía cuatro bytes: `AA`, `00`, `FF` y `55`. Cada trama tiene un bit de inicio, ocho de datos (primero el menos significativo) y uno de parada.
+
+![Simulación del transmisor UART](Images/UART_Transmitter_Simulation.png)
+
+El receptor recupera el byte de la línea `rx` y avisa con un pulso en `dataRd`:
+
+![Simulación del receptor UART](Images/UART_Receiver_Simulation.png)
+
+```mermaid
+stateDiagram-v2
+    [*] --> stIdle
+    stIdle --> stReceiveBits: flanco descendente en rx (bit de inicio)
+    stReceiveBits --> stEofRx: todos los bits recibidos
+    stEofRx --> stIdle: activa dataRd
+```
+*Máquina de estados del receptor.*
+
+### LFSR de Fibonacci
+
+Con 4 bits recorre los 15 valores distintos de cero antes de repetir la secuencia:
+
+![Simulación del LFSR](Images/LFSR_Fibonacci_Simulation.png)
+
+### Contador Johnson
+
+Realimenta el bit de salida invertido, por lo que solo cambia un bit en cada paso:
+
+![Simulación del contador Johnson](Images/Johnson_Counter_Simulation.png)
 
 ---
 

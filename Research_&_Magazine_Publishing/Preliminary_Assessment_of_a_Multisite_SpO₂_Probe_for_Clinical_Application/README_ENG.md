@@ -5,7 +5,9 @@
 [![Online ISBN](https://img.shields.io/badge/Online_ISBN-978--3--032--06401--1-lightgrey.svg)](#978-3-032-06401-1)
 [![Conference](https://img.shields.io/badge/Congress-SABI_2025-success.svg)](https://sabi.org.ar/congresos/)
 
-🎥 **[Watch the SABI 2025 Presentation Video on YouTube](https://www.youtube.com/watch?v=1K4XcBGGPJE)**
+🎥 **SABI 2025 presentation video (in Spanish):**
+
+[![Presentation at the SABI 2025 congress](https://img.youtube.com/vi/1K4XcBGGPJE/hqdefault.jpg)](https://www.youtube.com/watch?v=1K4XcBGGPJE)
 
 ## 📌 Overview
 Peripheral oxygen saturation (SpO₂) is a key non-invasive parameter for assessing systemic oxygenation. While fingertip pulse oximetry remains the clinical standard, its reliability is often compromised by motion artifacts, poor peripheral perfusion, and anatomical factors. 
@@ -21,10 +23,19 @@ The nFISIO device is fully wireless and autonomous, integrating:
 * **Housing:** Custom ergonomic 3D-printed enclosure (FDM ABS for the main structure, Resin for the sensor housing to ensure optical coupling).
 * **Software Interface:** A multi-platform GUI developed with the **Qt framework (v5.13)** and QCustomPlot library for real-time visualization and .csv data storage.
 
+![nFISIO probe](Images/nFISIO_Probe.png)
+*The nFISIO probe showing a measurement. Figure 1 of the paper (Contreras et al., 2025, DOI 10.1007/978-3-032-06401-1_33).*
+
+![Acquisition interface](Images/Acquisition_Interface.png)
+*Qt interface with the red and infrared LED signals and the SpO₂ value. Detail of figure 2 of the paper (Contreras et al., 2025, DOI 10.1007/978-3-032-06401-1_33).*
+
 ## 📊 Preliminary Results
 The device was tested on 16 subjects comparing measurements from the neck, earlobe, upper arm, wrist, and fingertip against a commercial pulse oximeter. 
 * **Error Metrics:** Mean Absolute Error (MAE): 1.51%, Mean Square Error (MSE): 2.98%, Root Mean Square Error (RMSE): 1.73%.
 * **Conclusion:** The findings demonstrate the feasibility of obtaining consistent SpO₂ signals from alternative locations under varied physiological conditions, mitigating artifacts through multi-site redundancy.
+
+![SpO₂ by measurement site](Images/SpO2_By_Measurement_Site.png)
+*SpO₂ distribution at the finger, wrist, forearm, neck and earlobe. Figure 3 of the paper (Contreras et al., 2025, DOI 10.1007/978-3-032-06401-1_33).*
 
 ## 👥 Authors
 * Nahuel Contreras¹, Facundo Costarelli¹, Maximiliano Montenegro¹, Martín De Luca¹, Diego E. Nuñez², Ricardo L. Armentano¹, Leandro J. Cymberknop¹

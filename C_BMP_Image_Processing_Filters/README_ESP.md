@@ -1,88 +1,96 @@
 # Procesamiento de Imágenes BMP - Proyecto Integrado
 
-**Descripción Breve:**  
-Este proyecto realiza el procesamiento de imágenes BMP, permitiendo la lectura, escritura y manipulación de archivos BMP. Utiliza un enfoque modular para facilitar la implementación de diversas funciones de procesamiento de imágenes.
-- [Youtube Presentación Procesamiento de Imágenes BMP ](.........)
+**Descripción Breve:** Programa en C que lee una imagen BMP, muestra su cabecera y le aplica cinco operaciones desde un menú: copia, conversión de RGB a escala de grises, binarización, rotación y detección de bordes. Todo el procesamiento está escrito a mano sobre los bytes de la imagen, sin bibliotecas gráficas.
+
+![Detección de bordes](Images/Edge_Detection.png)
+*`houses.bmp` y el resultado de las cuatro máscaras de detección de bordes: vertical, horizontal y las dos diagonales.*
 
 ---
 
 ## Tabla de Contenidos
-
 1. [Descripción Detallada](#descripción-detallada)
-2. [Instalación](#instalación)
-3. [Uso](#uso)
-4. [Problemas Comunes](#problemas-comunes)
-5. [Algoritmos Implementados](#algoritmos-implementados)
-6. [Consideraciones Adicionales](#consideraciones-adicionales)
-7. [Documentación & Fuentes De Consulta](#documentación--fuentes-de-consulta)
-8. [Contribución](#contribución)
-9. [Licencia](#licencia)
-10. [Autores](#autores)
-11. [Reconocimientos Y Colaboraciones](#reconocimientos-y-colaboraciones)
+2. [Resultados](#resultados)
+3. [Instalación](#instalación)
+4. [Uso](#uso)
+5. [Problemas Comunes](#problemas-comunes)
+6. [Algoritmos Implementados](#algoritmos-implementados)
+7. [Consideraciones Adicionales](#consideraciones-adicionales)
+8. [Documentación & Fuentes De Consulta](#documentación--fuentes-de-consulta)
+9. [Contribución](#contribución)
+10. [Licencia](#licencia)
+11. [Autores](#autores)
+12. [Reconocimientos Y Colaboraciones](#reconocimientos-y-colaboraciones)
 
 ---
 
 ## Descripción Detallada
-* Este programa utiliza un código `main.c` como fuente principal, donde se llama a las diversas funciones y se las utiliza. 
-* Este fuente a su vez, posee declaraciones de punteros que se utilizan en las diversas funciones. 
-* También dicho archivo fuente contiene las instrucciones de uso de:
-  - Comandos por argumento de `main`.
-  - De la ejecución del archivo ejecutable.
-  - De la imagen.bmp a procesar.
-Dichas instrucciones, se presentan en pantalla durante la ejecución del programa. Debe leer atentamente los mensajes presentados al usuario.
-* En términos mas detallados, el programa realiza la lectura obligatoria del archivo de entrada BMP a través de una función que lee el header, tabla de colores (si existiese) y la data imagen. Además, imprime dicho header y tabla de colores (si existiese) en pantalla a través de otra función y finalmente y más importante es que posee un menú recursivo con diferentes opciones de procesamiento de imágenes donde todos estos procesamientos son realizados a través del llamado de diversas funciones.
-El archivo `.bmp` de entrada puede ser del tipo:
-- 1) Blanco y negro,
-- 2) En escala de grises, o sea en GrayshadeScale 
-- 3) Color RGB
- 
-* En particular, las diferentes opciones de procesamiento en funcionamiento son:
-- A) Copiar_imagen 
-     Aplicable para los tipos de imágenes 1), 2), 3) y para tamaño de píxel de 2, 4, 8, 16, 24 y 32 bits.
+El programa recibe el archivo BMP como argumento, lee la cabecera, la tabla de colores (si existe) y los datos de la imagen, e imprime esa información en pantalla. Después muestra un menú que se repite hasta ingresar EOF (`Ctrl+D`). Cada opción guarda el resultado en un archivo nuevo, sin modificar el original:
 
-- B) Conversión_RGB_a_Grayscale 
-     Aplicable para los tipos de imágenes 3), mientras que para 2) y 1) también es posible, pero es no recomendable porque se adquiere un resultado distinto al buscado. Es aplicable para tamaño de pixel de 2, 4, 8, 16, 24 y 32 bits. Posee un único algoritmo de conversión de colores a grises llamado "The Weighted Method". Este método, también llamado "Metodo de luminosidad", consiste en "pesar" el color rojo, verde y azul de acuerdo a sus longitudes de onda "landa". 
-     La fórmula es:
-     `Grayscale = 0.299R + 0.587G + 0.114B`
-  
-- C) Conversión_Grayscale_a_BlancoyNegro 
-     Aplicable para los tipos de imágenes 2), mientras que para 3) y 1) también es posible, pero no es recomendable porque se adquiere un resultado distinto al buscado. Es aplicable para tamaño de píxel de 2, 4, 8, 16, 24 y 32 bits. Posee un solo algoritmo de conversión de grises a blanco y negro llamado "binarización", que consiste en convertir el valor entero de cada byte a 0 o 1. Se toma byte a byte de data de imagen tal que el valor entero propiamente dicho de ese byte valga 0 o 1, donde 0 equivale al negro binario y donde 1 equivale al blanco binario. Se usa además un valor entero de "Threshold" o también llamado "umbral", tal que los valores enteros de bytes que superen dicho umbral se les asigne el valor de 1 y los valores que no superen el umbral se les asigne el valor de 0. En el código se usan 3 macros, BLANCO para 1, NEGRO para 0 y UMBRAL para un valor entero definido por el programador ej: 150. Al cambiar este valor, cambia qué tan oscuro se ve el negro y qué tan claro se ve el blanco en la imagen blanco y negro de salida.
+| Opción | Operación | Imagen de entrada | Archivo de salida |
+| :---: | :--- | :--- | :--- |
+| A | Copiar imagen | Cualquiera | `copia.bmp` |
+| B | RGB a escala de grises | Color, 24 bits | `copia_RGB_a_Grayscale.bmp` |
+| C | Escala de grises a blanco y negro | Escala de grises | `copia_Grayscale_a_BlancoyNegro.bmp` |
+| D | Rotación: 90° a izquierda, 90° a derecha con espejado, o inversión de 180° | Escala de grises de 8 bits, **cuadrada** | `copia_Rotacion.bmp` |
+| E | Detección lineal de bordes: vertical, horizontal, diagonal izquierda o derecha | Escala de grises de 8 bits | `copia_Deteccion_de_Bordes_lineal.bmp` |
 
-- D) Rotación_Imagen
-     Aplicable para los tipos de imágenes 1), 2) y 3). Es aplicable para tamaño de píxel de 2, 4, 8, 16, 24 y 32 bits. Posee un solo algoritmo de rotación. La rotación en un sentido u otro no es realizado en este programa a través de la transformación lineal, sino a partir de asignar cada píxel del array `BufferCopiaLocalIn` de 2 dimensiones, en el array `BufferCopiaLocalOut` de 2 dimensiones, pero ubicando cada uno de ellos en las coordenadas "x e y" asociadas a los indexes "i e j" que se van modificando según unas operaciones matemáticas durante la asignación de cada píxel en el array `BufferCopiaLocalOut` de 2D. Dicho proceso de asignación se ejecuta a través de 2 ciclos por por cada case de rotación debido a que los píxeles se encuentran ubicados en arreglos de 2 dimensiones.
+La carpeta [BMP_Images](BMP_Images) incluye imágenes de prueba en color y en escala de grises.
 
-- E) Detección_De_Bordes_Lineal
-    Aplicable para los tipos de imágenes 1), 2) y 3). Es aplicable para tamaño de píxel de 2, 4, 8, 16, 24 y 32 bits. Realiza la detección de bordes a partir de una máscara, es decir, un array de 2 dimensiones de 3x3 con valores pre-cargados. Dicho algoritmo utiliza 4 ciclos por: 
-    - El 1.º es para recorrer todas las filas.
-    - El 2.º para recorrer todas las columnas. 
-    - El 3.º y el 4.º que realizan cambio de valor en un píxel a otro valor, y además se carga el nuevo valor del píxel en determinada posición del buffer de salida de data imagen. Este algoritmo utiliza el operador de "gradientes", el cual computa las derivadas primeras en la imagen digital procesada.
+**Atención:** las funciones `Lectura_Imagen` y `Copia_Imagen` usan descriptores de archivo y llamadas al sistema POSIX (`open`, `read`, `write`, `close`). El resto usa streams del C estándar (`fopen`, `fread`, `fwrite`, `fclose`). La mezcla es intencional: permite practicar ambas formas de manejar archivos.
 
-* Todos estas operaciones de procesamiento de imagenes fueron testeadas con exito de forma exhaustiva para "tamanio de pixel o profundidad de bit" de 24 bits osea cada pixel compuesto por 3bytes. El tamanio de pixel lo llamo en el codigo `Tampunto`. 
+---
 
-**Atención:** 
-En las funciones `Lectura_Imagen` y `Copia_Imagen` se usan files descriptors y por ende POSIX System Calls (`open`, `read`, `write`, `close`, etc). En el resto de funciones se usan "Streams" y por ende FILE pointers y las respectivas funciones para punteros a FILE(`fopen`, `fread`, `fwrite`, `fclose`, etc.). Estas son del Standard C. La finalidad de esta mezcla fue usar distintas sintaxis y recursos para resolver diversos problemas asociados al manejo de archivos.
+## Resultados
+Las siguientes imágenes se obtuvieron ejecutando el programa sobre archivos de [BMP_Images](BMP_Images).
+
+### B. RGB a escala de grises
+Cada píxel se reemplaza por su luminosidad: `0.3 R + 0.59 G + 0.11 B`.
+
+![RGB a escala de grises](Images/RGB_To_Grayscale.png)
+
+### C. Escala de grises a blanco y negro
+Los valores mayores que `UMBRAL` (150) pasan a blanco y el resto a negro.
+
+![Escala de grises a blanco y negro](Images/Grayscale_To_Black_And_White.png)
+
+### D. Rotación
+Rotación de 90° a izquierda de una imagen cuadrada.
+
+![Rotación](Images/Rotation_90_Degrees.png)
+
+### E. Detección de bordes
+La imagen del comienzo muestra las cuatro máscaras de 3x3. Cada una responde a las líneas de una dirección: vertical (1), horizontal (2), diagonal izquierda (3) y diagonal derecha (4).
 
 ---
 
 ## Instalación
-Para instalar el software y configurar el entorno, siga estos pasos:
+**Requisitos Previos:** Linux o WSL (Windows Subsystem for Linux) con GCC. El código usa `stdio_ext.h` y llamadas al sistema POSIX.
 
-1. Asegúrese de tener un compilador de C instalado.
-2. Descargue el archivo `mainV1.c` y colóquelo en su directorio de trabajo.
-3. Compile el archivo utilizando el comando:
-   ```
-   gcc mainV1.c -o procesador_bmp
-   ```
-4. Ejecute el programa con el archivo BMP como argumento:
-   ```
-   ./procesador_bmp imagen.bmp
-   ```
+1. Clonar el repositorio:
+
+```bash
+git clone https://github.com/FacundoCostarelli/University_Projects.git
+cd "University_Projects/C_BMP_Image_Processing_Filters"
+```
+
+2. Compilar el programa:
+
+```bash
+gcc Program/mainV1.c -o procesador_bmp -lm
+```
 
 ---
 
 ## Uso
-Una vez que el programa esté compilado, puede utilizarlo para procesar imágenes BMP. Simplemente, proporcione el archivo BMP que desea procesar como argumento al ejecutar el programa y siga las instrucciones dadas en pantalla. Puede observar la siguiente playlist de vídeos donde se muestra cómo utilizar el programa y cuál es el resultado para cada caso.
-[Youtube Playlist Procesamiento de Imágenes BMP](.........)
+1. Ejecutar el programa con una imagen como argumento:
+
+```bash
+./procesador_bmp BMP_Images/fruits.bmp
+```
+
+2. Elegir una opción del menú (de `A` a `E`). Las opciones D y E piden además el sentido de rotación o la dirección de los bordes.
+3. El resultado se guarda en la carpeta desde la que se ejecutó el programa.
+4. Para salir, presionar `Ctrl+D`.
 
 ---
 
@@ -91,6 +99,8 @@ Una vez que el programa esté compilado, puede utilizarlo para procesar imágene
 2. **Problemas De Permisos**: Verifique que tenga permisos de lectura y escritura en el directorio donde está ejecutando el programa.
 3. **Problemas De Uso**: Siga los pasos indicados en pantalla, en caso de equivocarse en alguna opción o carga de datos por teclado, por favor cierre el programa y vuelva a comenzar.
 4. **Problemas De Filtros**: La aplicación de filtros a imágenes BMP en escala de colores incorrecta o en formato incorrecto puede resultar en efectos inesperados.
+5. **Rotación Incompleta O Fallida**: la función reserva un byte por píxel y supone una imagen cuadrada. Use imágenes de 8 bits con igual alto y ancho, por ejemplo `houses.bmp`.
+6. **Error De Compilación `undefined reference to powf`**: agregue `-lm` al final del comando.
 
 ---
 

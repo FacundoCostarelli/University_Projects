@@ -57,6 +57,15 @@ Projects developed during the Electronic Engineering degree at the National Tech
 
 ---
 
+## Videos
+Demos published on the channel [Electronics With Facundo](https://www.youtube.com/@ElectronicsWithFacundo):
+
+| [![Pulse oximeter](https://img.youtube.com/vi/URdDrjCLyfk/hqdefault.jpg)](https://www.youtube.com/watch?v=URdDrjCLyfk) | [![Real-time equalizer](https://img.youtube.com/vi/2fusliT_QJ0/hqdefault.jpg)](https://www.youtube.com/watch?v=2fusliT_QJ0) | [![DTMF encoder and decoder](https://img.youtube.com/vi/3kiu5b1uXbg/hqdefault.jpg)](https://www.youtube.com/watch?v=3kiu5b1uXbg) | [![Mathematical graphics menu](https://img.youtube.com/vi/Cr-MmHAJQ5A/hqdefault.jpg)](https://www.youtube.com/watch?v=Cr-MmHAJQ5A) |
+| :---: | :---: | :---: | :---: |
+| [Pulse oximeter](Cplusplus_Pulse_Oximeter/README_ENG.md) | [Real-time equalizer](Python_RealTime_Equalizer/README_ENG.md) | [DTMF encoder and decoder](MATLAB_DTMF_Signal_Encoding_&_Decoding/README_ENG.md) | [Mathematical graphics menu](C_Mathematical_Graphics_Menu/README_ENG.md) |
+
+---
+
 ## Getting Started
 ```bash
 git clone https://github.com/FacundoCostarelli/University_Projects.git

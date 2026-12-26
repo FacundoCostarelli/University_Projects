@@ -1,25 +1,68 @@
-# Pulseoxímeter - Integrated Proyect
+# Pulse Oximeter - Integrated Project
 
 **Brief Description:**  
 Development of a prototype pulse oximeter device that combines basic software and hardware. 
 This project measures blood oxygen saturation (SPO2) and heart rate using the MAX30102 sensor, the LPC845 microcontroller, and the ESP8266 module for WiFi transmission to a PC. 
 It includes a Qt graphical interface for data visualization.
-- [Youtube Presentation PulseOximeter PT1](https://youtu.be/URdDrjCLyfk)
-- [Youtube Presentation PulseOximeter PT2](https://youtu.be/5oK6cyuanyA)
+
+![Measurement window](Images/GUI_Measurements.png)
+*Measurement window of the Qt interface, with heart rate and oxygen saturation.*
 
 ---
 
 ## Table Of Contents
+1. [Demo Videos](#demo-videos)
+2. [How It Works](#how-it-works)
+3. [Installation](#installation)
+4. [Usage](#usage)
+5. [Common Issues](#common-issues)
+6. [Documentation](#documentation)
+7. [References](#references)
+8. [Contribution](#contribution)
+9. [License](#license)
+10. [Authors](#authors)
+11. [Acknowledgments And Collaborations](#acknowledgments-and-collaborations)
 
-1. [Installation](#installation)
-2. [Usage](#usage)
-3. [Common Issues](#common-issues)
-4. [Documentation](#documentation)
-5. [References](#references)
-6. [Contribution](#contribution)
-7. [License](#license)
-8. [Authors](#authors)
-9. [Acknowledgments And Collaborations](#acknowledgments-and-collaborations)
+---
+
+## Demo Videos
+Full playlist: [Pulse oximeter tutorial](https://www.youtube.com/playlist?list=PLJ6_LB1a1MI0CGqnPWMbReCNobSWlScEj).
+
+| [![Presentation, part 1](https://img.youtube.com/vi/URdDrjCLyfk/hqdefault.jpg)](https://www.youtube.com/watch?v=URdDrjCLyfk) | [![Presentation, part 2](https://img.youtube.com/vi/5oK6cyuanyA/hqdefault.jpg)](https://www.youtube.com/watch?v=5oK6cyuanyA) |
+| :---: | :---: |
+| Presentation, part 1 | Presentation, part 2 |
+| [![Project configuration, option 1](https://img.youtube.com/vi/lj2HqsI22eU/hqdefault.jpg)](https://www.youtube.com/watch?v=lj2HqsI22eU) | [![Project configuration, option 2](https://img.youtube.com/vi/MLE5tej_Frc/hqdefault.jpg)](https://www.youtube.com/watch?v=MLE5tej_Frc) |
+| Project configuration, option 1 | Project configuration, option 2 |
+
+---
+
+## How It Works
+The MAX30102 sensor lights the finger with red and infrared light and measures the reflected light. The LPC845 reads the samples over I2C, computes the oxygen saturation and heart rate, and sends them over UART to the ESP8266 module, which transmits them to the PC over WiFi (TCP). The Qt interface then displays them and can save them.
+
+![Block diagram](Images/Block_Diagram.png)
+*System block diagram.*
+
+### Hardware
+The modules are mounted on a custom board designed in KiCad, which replaced the breadboard prototype to avoid noise and loose contacts. The full PDF is in [Hardware](Hardware/oximeter_max30102_LPC845.pdf).
+
+![Schematic and 3D model](Images/KiCad_Schematic_And_3D_View.png)
+*KiCad schematic and 3D views of the board.*
+
+### Firmware
+Three state machines organize the microcontroller program: the first detects the `OK` reply from the ESP8266, the second establishes the WiFi and TCP connection, and the third alternates between reading the sensor and sending the measurements.
+
+![State machines](Images/State_Machines.png)
+*State machines: `OK` detection (orange), WiFi connection (blue) and application (green).*
+
+![Class diagram](Images/Class_Diagram.png)
+*Class diagram of the C++ drivers.*
+
+### Graphical interface
+
+![Main menu](Images/GUI_Main_Menu.png)
+*Main menu of the Qt application (labels in Spanish): measurement and history.*
+
+*Figures taken from the [technical report](Documents_And_Datasheets/PulseOximeter_Technical_Report.pdf).*
 
 ---
 
@@ -62,7 +105,7 @@ A link to a YouTube playlist with explanatory videos for each installation step 
     - The project is now open with all configurations and folders containing .cpp and .h files.
     - Compile with the "Hammer" symbol located in the top bar, verify there are no errors, and ignore Warnings.
 
-    **Project Configuration Option 2:** --> [Project Configuration Video Option 2](...............)
+    **Project Configuration Option 2:** --> [Project Configuration Video Option 2](https://youtu.be/MLE5tej_Frc)
     - Open MCUXpresso IDE, select the desired workspace. Typically, it defaults to the path:
     C:\Users\your_pc_username\Documents\MCUXpressoIDE_11.10.0_3148\workspace
     - Create a new project from "File"-->"New"-->"Create a C/C++ project" and choose "Target" as "LPC84x"-->"LPC845".

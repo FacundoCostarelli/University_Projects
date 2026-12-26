@@ -41,6 +41,47 @@ It serves as a professional portfolio of C programming skills covering data stru
 
 ---
 
+## Code Samples
+Every function is commented in Spanish and English. Some samples:
+
+![Linked list insertion](Code%20Snippet%20Screenshots/Screenshot_LinkedLists.png)
+*`LinkedLists/`: inserting a node at the head of a list.*
+
+![Bitwise operations](Code%20Snippet%20Screenshots/Screenshot_Bitwise.png)
+*`Bitwise/`: setting and clearing a bit with masks.*
+
+![Socket connection](Code%20Snippet%20Screenshots/Screenshot_Networking.png)
+*`Networking/`: connecting a client to a TCP server.*
+
+More screenshots are in the [Code Snippet Screenshots](Code%20Snippet%20Screenshots) folder.
+
+---
+
+## Installation and Usage
+```bash
+git clone https://github.com/FacundoCostarelli/University_Projects.git
+cd "University_Projects/C_Multiple_Purpose_Functions_Libraries/Libraries"
+```
+
+Each module has its sources (`.c`) and header (`.h`), and most include an example `main.c`. To try one, for instance the bitwise module:
+
+```bash
+cd Bitwise
+gcc main.c bit_ops.c -o example
+./example
+```
+
+```text
+=== PrintBits ===
+b:10100101
+En hexadecimal / In hexadecimal: (0xA5)
+```
+*Excerpt of the output.*
+
+To use it in another program, copy the `.c` and `.h` files, include the header and compile both files together. Each module is documented in [Libraries](Libraries/README_ENG.md).
+
+---
+
 ## Course Information
 
 - **Subject**: Informática 1
@@ -54,3 +95,9 @@ It serves as a professional portfolio of C programming skills covering data stru
 ## Author
 
 **Facundo Costarelli** — Electronics Engineering Student, UTNBA
+
+---
+
+## License
+
+This project is licensed under the GNU General Public License v3.0. See the [LICENSE](../LICENSE) file.

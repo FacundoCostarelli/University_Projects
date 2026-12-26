@@ -6,16 +6,50 @@ This project implements an encoder that generates audio signals corresponding to
 ---
 
 ## Table of Contents
+1. [Demo Video](#demo-video)
+2. [How It Works](#how-it-works)
+3. [Installation](#installation)
+4. [Usage](#usage)
+5. [Common Issues](#common-issues)
+6. [Documentation](#documentation)
+7. [References](#references)
+8. [Contribution](#contribution)
+9. [License](#license)
+10. [Authors](#authors)
+11. [Acknowledgments](#acknowledgments)
 
-1. [Installation](#installation)
-2. [Usage](#usage)
-3. [Common Issues](#common-issues)
-4. [Documentation](#documentation)
-5. [References](#references)
-6. [Contribution](#contribution)
-7. [License](#license)
-8. [Authors](#authors)
-9. [Acknowledgments](#acknowledgments)
+---
+
+## Demo Video
+[![DTMF signal encoding and decoding in MATLAB](https://img.youtube.com/vi/3kiu5b1uXbg/hqdefault.jpg)](https://www.youtube.com/watch?v=3kiu5b1uXbg)
+
+*DTMF signal encoding and decoding in MATLAB (36 s).*
+
+---
+
+## How It Works
+Each telephone key is sent as the sum of two tones: one identifies the row and the other the column.
+
+| | 1209 Hz | 1336 Hz | 1477 Hz |
+| :---: | :---: | :---: | :---: |
+| **697 Hz** | 1 | 2 | 3 |
+| **770 Hz** | 4 | 5 | 6 |
+| **852 Hz** | 7 | 8 | 9 |
+| **941 Hz** | * | 0 | # |
+
+**1. Encoding.** `make_signal_dtmf` adds the two cosines of the key, sampled at 8 kHz. The spectrum of digit 5 shows its two tones, 770 Hz and 1336 Hz:
+
+![Signal and spectrum of digit 5](Images/Signal_And_Spectrum_ENG.png)
+
+**2. Filtering.** The signal goes through seven FIR bandpass filters, one per row and column frequency:
+
+![Filter bank response](Images/Filter_Bank_ENG.png)
+
+**3. Decision.** The energy at the output of each filter is compared with the input energy. Since each tone carries half the energy, only the correct row and column filters exceed the 0.45 threshold:
+
+![Energy ratio](Images/Energy_Ratio_ENG.png)
+
+*The three figures were computed in Python with the same parameters as the MATLAB scripts, and all ten digits were identified correctly.*
 
 ---
 
@@ -37,7 +71,7 @@ Below is a written guide on how to prepare the MATLAB environment for running th
 
 2. Configure the MATLAB environment:
     - Open MATLAB.
-    - Navigate to the folder where the .m files were downloaded (all files must be in the same directory: tp2.m, rowX.m, colX.m, make_signal_dtmf.m, etc.).
+    - Navigate to the `Scripts` folder, which contains the .m files (all files must be in the same directory: tp2.m, rowX.m, colX.m, make_signal_dtmf.m, etc.).
     - Right-click on the folder in the MATLAB file browser and select "Add to Path" > "Selected Folders". This ensures MATLAB can locate the filter functions and auxiliary scripts.
 
 ---

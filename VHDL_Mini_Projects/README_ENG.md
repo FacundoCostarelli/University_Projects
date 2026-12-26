@@ -37,6 +37,12 @@ The reusable modules of these exercises are collected in the [VHDL Multiple Purp
 ![UART receiver simulation](Project_Exercise_Guide/Exercise_Guide_Chapter_16/guia_16/Screen1_WaveForm_uartRx.png)
 *Simulation of the UART receiver (chapter 16).*
 
+![Internal signals of the UART receiver](Project_Exercise_Guide/Exercise_Guide_Chapter_16/guia_16/Screen2_WaveForm_uartRx.png)
+*Internal signals of the same receiver: states, counters and shift register.*
+
+![Block diagram of the Fibonacci counter](Project_Exercise_Guide/Exercise_Guide_Chapter_15/Diagrama%20en%20bloques%20ej%204%20guia%2015.jpg)
+*Hand-drawn block diagram of the Fibonacci counter (chapter 15): two registers and an adder.*
+
 ---
 
 ## Project Structure

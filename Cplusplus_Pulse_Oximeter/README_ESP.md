@@ -3,22 +3,65 @@
 **Descripción Breve:**  
 Desarrollo de un dispositivo prototipo de pulsioxímetro que combina software y hardware básico. 
 Este proyecto mide saturación de oxígeno en sangre (SPO2) y frecuencia cardíaca (Heart Rate) utilizando el sensor MAX30102, el microcontrolador LPC845 y el módulo ESP8266 para transmisión WiFi hacia una PC. Incluye una interfaz gráfica Qt para visualización de datos.
-- [Youtube Presentación PulseOximeter PT1](https://youtu.be/6Oj863C7EKM)
-- [Youtube Presentación PulseOximeter PT2](https://www.youtube.com/watch?v=Ok4IE8EWSyQ)
+
+![Ventana de mediciones](Images/GUI_Measurements.png)
+*Ventana de mediciones de la interfaz Qt, con la frecuencia cardíaca y la saturación de oxígeno.*
 
 ---
 
 ## Tabla de Contenidos
+1. [Videos Demostrativos](#videos-demostrativos)
+2. [Cómo Funciona](#cómo-funciona)
+3. [Instalación](#instalación)
+4. [Uso](#uso)
+5. [Problemas comunes](#problemas-comunes)
+6. [Documentación](#documentación)
+7. [Fuentes De Consulta](#fuentes-de-consulta)
+8. [Contribución](#contribución)
+9. [Licencia](#licencia)
+10. [Autores](#autores)
+11. [Reconocimientos Y Colaboraciones](#reconocimientos-y-colaboraciones)
 
-1. [Instalación](#instalación)
-2. [Uso](#uso)
-3. [Problemas Comunes](#problemas-comunes)
-4. [Documentación](#documentación)
-5. [Fuentes De Consulta](#fuentes-de-consulta)
-6. [Contribución](#contribución)
-7. [Licencia](#licencia)
-8. [Autores](#autores)
-9. [Reconocimientos Y Colaboraciones](#reconocimientos-y-colaboraciones)
+---
+
+## Videos Demostrativos
+Lista de reproducción completa: [Tutorial del pulsioxímetro](https://www.youtube.com/playlist?list=PLJ6_LB1a1MI06xPoo7MHM6bcKQjcWh7LC).
+
+| [![Presentación, parte 1](https://img.youtube.com/vi/6Oj863C7EKM/hqdefault.jpg)](https://www.youtube.com/watch?v=6Oj863C7EKM) | [![Presentación, parte 2](https://img.youtube.com/vi/Ok4IE8EWSyQ/hqdefault.jpg)](https://www.youtube.com/watch?v=Ok4IE8EWSyQ) |
+| :---: | :---: |
+| Presentación, parte 1 | Presentación, parte 2 |
+| [![Configuración del proyecto, opción 1](https://img.youtube.com/vi/mEhIXuK23LE/hqdefault.jpg)](https://www.youtube.com/watch?v=mEhIXuK23LE) | [![Configuración del proyecto, opción 2](https://img.youtube.com/vi/ol-p68hnu50/hqdefault.jpg)](https://www.youtube.com/watch?v=ol-p68hnu50) |
+| Configuración del proyecto, opción 1 | Configuración del proyecto, opción 2 |
+
+---
+
+## Cómo Funciona
+El sensor MAX30102 ilumina el dedo con luz roja e infrarroja y mide la luz reflejada. El LPC845 lee las muestras por I2C, calcula la saturación de oxígeno y la frecuencia cardíaca, y las envía por UART al módulo ESP8266, que las transmite por WiFi (TCP) a la PC. Allí la interfaz Qt las muestra y permite guardarlas.
+
+![Diagrama en bloques](Images/Block_Diagram.png)
+*Diagrama en bloques del sistema.*
+
+### Hardware
+Los módulos se montan en una placa propia diseñada en KiCad, que reemplazó al prototipo en protoboard para evitar ruido y falsos contactos. El PDF completo está en [Hardware](Hardware/oximeter_max30102_LPC845.pdf).
+
+![Esquemático y modelo 3D](Images/KiCad_Schematic_And_3D_View.png)
+*Esquemático en KiCad y vistas 3D de la placa.*
+
+### Firmware
+Tres máquinas de estados organizan el programa del microcontrolador: la primera detecta la respuesta `OK` del ESP8266, la segunda establece la conexión WiFi y TCP, y la tercera alterna entre leer el sensor y enviar las mediciones.
+
+![Máquinas de estados](Images/State_Machines.png)
+*Máquinas de estados: detección de `OK` (naranja), conexión WiFi (azul) y aplicación (verde).*
+
+![Diagrama de clases](Images/Class_Diagram.png)
+*Diagrama de clases de los drivers en C++.*
+
+### Interfaz gráfica
+
+![Menú principal](Images/GUI_Main_Menu.png)
+*Menú principal de la aplicación Qt: medición e historial.*
+
+*Figuras tomadas del [informe técnico](Documents_And_Datasheets/Informe_T%C3%A9cnico_PulseOximeter.pdf).*
 
 ---
 

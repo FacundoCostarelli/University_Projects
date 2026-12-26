@@ -1,89 +1,96 @@
 # BMP Image Processing - Integrated Project
 
-**Brief Description:**  
-This project performs BMP image processing, allowing reading, writing, and manipulation of BMP files. It uses a modular approach to facilitate the implementation of various image processing functions.  
-- [YouTube Presentation BMP Image Processing](.........)
+**Brief Description:** C program that reads a BMP image, prints its header and applies five operations from a menu: copy, RGB to grayscale conversion, binarization, rotation and edge detection. All the processing is written by hand on the image bytes, with no graphics libraries.
+
+![Edge detection](Images/Edge_Detection.png)
+*`houses.bmp` and the output of the four edge detection masks: vertical, horizontal and both diagonals.*
 
 ---
 
 ## Table of Contents
-
 1. [Detailed Description](#detailed-description)
-2. [Installation](#installation)
-3. [Usage](#usage)
-4. [Common Issues](#common-issues)
-5. [Implemented Algorithms](#implemented-algorithms)
-6. [Additional Considerations](#additional-considerations)
-7. [Documentation & Reference Sources](#documentation--reference-sources)
-8. [Contribution](#contribution)
-9. [License](#license)
-10. [Authors](#authors)
-11. [Acknowledgments And Collaborations](#acknowledgments-and-collaborations)
+2. [Results](#results)
+3. [Installation](#installation)
+4. [Usage](#usage)
+5. [Common Issues](#common-issues)
+6. [Implemented Algorithms](#implemented-algorithms)
+7. [Additional Considerations](#additional-considerations)
+8. [Documentation & Reference Sources](#documentation--reference-sources)
+9. [Contribution](#contribution)
+10. [License](#license)
+11. [Authors](#authors)
+12. [Acknowledgments And Collaborations](#acknowledgments-and-collaborations)
 
 ---
 
 ## Detailed Description
-* This program uses a `main.c` file as the main source, where various functions are called and utilized.  
-* This source file also contains pointer declarations used in the various functions.  
-* Additionally, the source file includes usage instructions for:
-  - Command-line arguments for `main`.
-  - Executing the executable file.
-  - The BMP image to be processed.
-These instructions are displayed on the screen during program execution. Users must carefully read the messages presented.
+The program takes the BMP file as an argument, reads the header, the color table (if any) and the image data, and prints that information on screen. It then shows a menu that repeats until EOF (`Ctrl+D`) is entered. Each option saves its result to a new file and leaves the original untouched:
 
-* In more detail, the program performs mandatory reading of the input BMP file through a function that reads the header, color table (if any), and image data. It also prints the header and color table (if any) on the screen through another function. Most importantly, it features a recursive menu with different image processing options, all performed through various function calls.  
-The input `.bmp` file can be of the following types:
-- 1) Black and white,
-- 2) Grayscale (GrayshadeScale),
-- 3) RGB color.
+| Option | Operation | Input image | Output file |
+| :---: | :--- | :--- | :--- |
+| A | Copy image | Any | `copia.bmp` |
+| B | RGB to grayscale | Color, 24-bit | `copia_RGB_a_Grayscale.bmp` |
+| C | Grayscale to black and white | Grayscale | `copia_Grayscale_a_BlancoyNegro.bmp` |
+| D | Rotation: 90° left, 90° right with mirroring, or 180° inversion | 8-bit grayscale, **square** | `copia_Rotacion.bmp` |
+| E | Linear edge detection: vertical, horizontal, left or right diagonal | 8-bit grayscale | `copia_Deteccion_de_Bordes_lineal.bmp` |
 
-* Specifically, the different processing options available are:
-- A) Copy_Image  
-     Applicable for image types 1), 2), 3) and pixel sizes of 2, 4, 8, 16, 24, and 32 bits.
+The [BMP_Images](BMP_Images) folder includes color and grayscale test images. The program messages are in Spanish.
 
-- B) RGB_to_Grayscale Conversion  
-     Applicable for image type 3). For types 2) and 1), it is also possible but not recommended as it produces an unintended result. It is applicable for pixel sizes of 2, 4, 8, 16, 24, and 32 bits. It uses a single color-to-grayscale conversion algorithm called "The Weighted Method." This method, also known as the "Luminosity Method," "weights" the red, green, and blue colors according to their wavelength.  
-     The formula is:  
-     `Grayscale = 0.299R + 0.587G + 0.114B`
+**Note:** the `Lectura_Imagen` and `Copia_Imagen` functions use file descriptors and POSIX system calls (`open`, `read`, `write`, `close`). The rest use standard C streams (`fopen`, `fread`, `fwrite`, `fclose`). The mix is intentional, to practice both ways of handling files.
 
-- C) Grayscale_to_BlackAndWhite Conversion  
-     Applicable for image type 2). For types 3) and 1), it is also possible but not recommended as it produces an unintended result. It is applicable for pixel sizes of 2, 4, 8, 16, 24, and 32 bits. It uses a single grayscale-to-black-and-white conversion algorithm called "binarization," which converts the integer value of each byte to 0 or 1. Each byte of image data is evaluated such that its integer value is either 0 (black) or 1 (white). A "Threshold" value is used, defined by the programmer (e.g., 150). Changing this value alters how dark the black and how light the white appears in the output black-and-white image.
+---
 
-- D) Image_Rotation  
-     Applicable for image types 1), 2), and 3). It is applicable for pixel sizes of 2, 4, 8, 16, 24, and 32 bits. It uses a single rotation algorithm. The rotation is not performed using linear transformation but by assigning each pixel from the 2D array `BufferCopiaLocalIn` to the 2D array `BufferCopiaLocalOut`, placing each pixel at coordinates "x and y" associated with the indexes "i and j," which are modified through mathematical operations during the assignment process. This assignment process is executed through two loops for each rotation case, as the pixels are located in 2D arrays.
+## Results
+The following images were obtained by running the program on files from [BMP_Images](BMP_Images).
 
-- E) Linear_Edge_Detection  
-    Applicable for image types 1), 2), and 3). It is applicable for pixel sizes of 2, 4, 8, 16, 24, and 32 bits. It performs edge detection using a mask, i.e., a 3x3 2D array with preloaded values. This algorithm uses four loops:
-    - The 1st loop iterates through all rows.
-    - The 2nd loop iterates through all columns.
-    - The 3rd and 4th loops modify the value of one pixel to another and load the new pixel value into a specific position in the output image data buffer. This algorithm uses the "gradient" operator, which computes the first derivatives in the processed digital image.
+### B. RGB to grayscale
+Each pixel is replaced by its luminosity: `0.3 R + 0.59 G + 0.11 B`.
 
-* All these image processing operations were successfully tested for a "pixel size or bit depth" of 24 bits, i.e., each pixel composed of 3 bytes. The pixel size is referred to in the code as `Tampunto`.
+![RGB to grayscale](Images/RGB_To_Grayscale.png)
 
-**Note:**  
-In the `Lectura_Imagen` and `Copia_Imagen` functions, file descriptors are used, and therefore POSIX System Calls (`open`, `read`, `write`, `close`, etc.) are employed. In the other functions, "Streams" are used, and therefore FILE pointers and the respective functions for FILE pointers (`fopen`, `fread`, `fwrite`, `fclose`, etc.) are employed. These are part of Standard C. The purpose of this mix was to use different syntax and resources to solve various problems associated with file handling.
+### C. Grayscale to black and white
+Values above `UMBRAL` (150) become white and the rest black.
+
+![Grayscale to black and white](Images/Grayscale_To_Black_And_White.png)
+
+### D. Rotation
+90° left rotation of a square image.
+
+![Rotation](Images/Rotation_90_Degrees.png)
+
+### E. Edge detection
+The image at the top shows the four 3x3 masks. Each one responds to lines in one direction: vertical (1), horizontal (2), left diagonal (3) and right diagonal (4).
 
 ---
 
 ## Installation
-To install the software and set up the environment, follow these steps:
+**Prerequisites:** Linux or WSL (Windows Subsystem for Linux) with GCC. The code uses `stdio_ext.h` and POSIX system calls.
 
-1. Ensure you have a C compiler installed.
-2. Download the `mainV1.c` file and place it in your working directory.
-3. Compile the file using the command:
-   ```
-   gcc mainV1.c -o bmp_processor
-   ```
-4. Run the program with the BMP file as an argument:
-   ```
-   ./bmp_processor image.bmp
-   ```
+1. Clone the repository:
+
+```bash
+git clone https://github.com/FacundoCostarelli/University_Projects.git
+cd "University_Projects/C_BMP_Image_Processing_Filters"
+```
+
+2. Compile the program:
+
+```bash
+gcc Program/mainV1.c -o bmp_processor -lm
+```
 
 ---
 
 ## Usage
-Once the program is compiled, you can use it to process BMP images. Simply provide the BMP file you want to process as an argument when running the program and follow the on-screen instructions. You can watch the following video playlist to see how to use the program and the results for each case.  
-[YouTube Playlist BMP Image Processing](.........)
+1. Run the program with an image as its argument:
+
+```bash
+./bmp_processor BMP_Images/fruits.bmp
+```
+
+2. Choose a menu option (`A` to `E`). Options D and E also ask for the rotation direction or the edge direction.
+3. The result is saved in the folder the program was run from.
+4. Press `Ctrl+D` to exit.
 
 ---
 
@@ -92,6 +99,8 @@ Once the program is compiled, you can use it to process BMP images. Simply provi
 2. **Permission Issues**: Verify that you have read and write permissions in the directory where the program is being executed.
 3. **Usage Issues**: Follow the steps indicated on the screen. If you make a mistake in any option or data input via the keyboard, please close the program and start again.
 4. **Filter Issues**: Applying filters to BMP images in the wrong color scale or format may result in unexpected effects.
+5. **Incomplete Or Failed Rotation**: the function allocates one byte per pixel and assumes a square image. Use 8-bit images with equal height and width, such as `houses.bmp`.
+6. **Build Error `undefined reference to powf`**: add `-lm` at the end of the command.
 
 ---
 

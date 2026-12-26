@@ -4,6 +4,9 @@
 
 > Academic work. It is not a medical device and must not be used for diagnosis.
 
+![PQRST wave detection](Images/ECG_PQRST_Detection_ENG.png)
+*P, Q, R, S and T points detected in record s2031 (Exercise 2).*
+
 ---
 
 ## Table of Contents
@@ -42,6 +45,12 @@ Processing chain: loading of the record, band-pass Butterworth filter, detection
 | [Exercise 3](2_ECG_Evaluation_&_Pathology_Determination/ENG/ENG_Exercise_3_Activity3_ECG_MIT_RSIN_16265.ipynb) | MIT RSIN 16265, 128 Hz | 97 bpm, normal sinus rhythm |
 | [Exercise 4](2_ECG_Evaluation_&_Pathology_Determination/ENG/ENG_Exercise_4_Activity3_ECG_MIT_RSIN_17052.ipynb) | MIT RSIN 17052, 128 Hz | 67 bpm, normal sinus rhythm |
 
+![Original and filtered ECG](Images/ECG_Filtering_ENG.png)
+*Exercise 2: the bandpass filter reduces baseline wander and noise before detection.*
+
+![ST segment on the averaged beat](Images/ECG_ST_Segment_ENG.png)
+*Exercise 2: ST segment analysis on the averaged beat of each channel. It stays within the ±0.1 mV limits.*
+
 ---
 
 ## Windkessel Model
@@ -54,6 +63,15 @@ The arterial system is represented as an electrical circuit: arterial compliance
 | [1 c](3_Sistemic_Circulation_Modelling_by_Windkessel_Circuit_Model/ENG/ENG_Ejercicio_1_c_Actividad4.ipynb) | Septic shock: the fall in resistance causes severe hypotension |
 | [2 a](3_Sistemic_Circulation_Modelling_by_Windkessel_Circuit_Model/ENG/ENG_Ejercicio_2_a_Actividad4.ipynb) | Comparison of the two-element and three-element models |
 | [2 b](3_Sistemic_Circulation_Modelling_by_Windkessel_Circuit_Model/ENG/ENG_Ejercicio_2_b_Actividad4.ipynb) | Effect of the characteristic impedance on each pathological state |
+
+![Effect of aging](Images/Windkessel_Aging_ENG.png)
+*Exercise 1 a: with the same ventricular flow, lower compliance raises the peak pressure.*
+
+![Effect of septic shock](Images/Windkessel_Septic_Shock_ENG.png)
+*Exercise 1 c: drop in aortic pressure during septic shock.*
+
+![Two- and three-element models](Images/Windkessel_Two_Vs_Three_Elements_ENG.png)
+*Exercise 2 a: the characteristic impedance changes the shape of the pressure wave.*
 
 ---
 

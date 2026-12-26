@@ -2,19 +2,23 @@
 
 **Brief Description:** Desktop application that plays a WAV file, applies digital filters, gain and echo while it is playing, and plots the output signal in real time. The interface is built with CustomTkinter and the processing with NumPy, SciPy and PyAudio.
 
+![Equalizer interface](Images/Interface_Original_Signal.png)
+*Interface showing the first seconds of `marcha-san-lorenzo.wav`, unfiltered. The labels are in Spanish.*
+
 ---
 
 ## Table of Contents
 1. [Features](#features)
-2. [Installation](#installation)
-3. [Usage](#usage)
-4. [How It Works](#how-it-works)
-5. [Common Issues](#common-issues)
-6. [References](#references)
-7. [Contribution](#contribution)
-8. [License](#license)
-9. [Authors](#authors)
-10. [Acknowledgments](#acknowledgments)
+2. [Demo Video](#demo-video)
+3. [Installation](#installation)
+4. [Usage](#usage)
+5. [How It Works](#how-it-works)
+6. [Common Issues](#common-issues)
+7. [References](#references)
+8. [Contribution](#contribution)
+9. [License](#license)
+10. [Authors](#authors)
+11. [Acknowledgments](#acknowledgments)
 
 ---
 
@@ -23,6 +27,13 @@
 - Gain from 0.1 to 3 and echo delay from 0 to 1.5 s.
 - Live time-domain plot of the processed signal.
 - Stereo files are mixed down to mono.
+
+---
+
+## Demo Video
+[![Real-time audio equalizer](https://img.youtube.com/vi/2fusliT_QJ0/hqdefault.jpg)](https://www.youtube.com/watch?v=2fusliT_QJ0)
+
+*Demo with sound: filters, gain and echo on "Marcha de San Lorenzo" (2 min 27 s).*
 
 ---
 
@@ -50,6 +61,9 @@ python NewInterfaz.py
 2. **Graficar y Reproducir**: starts playback and the plot.
 3. Set the sliders and press a filter button or **Delay**. **Limpiar Filtros** removes the active filter.
 4. **Reiniciar y Reproducir** plays from the beginning; **Cerrar** exits.
+
+![Low-pass filter applied](Images/Interface_Low_Pass_Filter.png)
+*At 4 s the low-pass filter is enabled with a 300 Hz cutoff and a gain of 1.5. The change appears in the plot without restarting playback.*
 
 ---
 

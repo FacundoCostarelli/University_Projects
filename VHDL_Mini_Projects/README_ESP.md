@@ -37,6 +37,12 @@ Los módulos reutilizables de estos ejercicios están reunidos en la [biblioteca
 ![Simulación del receptor UART](Project_Exercise_Guide/Exercise_Guide_Chapter_16/guia_16/Screen1_WaveForm_uartRx.png)
 *Simulación del receptor UART (capítulo 16).*
 
+![Señales internas del receptor UART](Project_Exercise_Guide/Exercise_Guide_Chapter_16/guia_16/Screen2_WaveForm_uartRx.png)
+*Señales internas del mismo receptor: estados, contadores y registro de desplazamiento.*
+
+![Diagrama en bloques del contador de Fibonacci](Project_Exercise_Guide/Exercise_Guide_Chapter_15/Diagrama%20en%20bloques%20ej%204%20guia%2015.jpg)
+*Diagrama en bloques a mano del contador de Fibonacci (capítulo 15): dos registros y un sumador.*
+
 ---
 
 ## Estructura del Proyecto

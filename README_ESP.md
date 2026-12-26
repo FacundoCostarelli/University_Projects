@@ -57,6 +57,15 @@ Proyectos desarrollados durante la carrera de Ingeniería Electrónica en la Uni
 
 ---
 
+## Videos
+Demostraciones publicadas en el canal [Electronics With Facundo](https://www.youtube.com/@ElectronicsWithFacundo):
+
+| [![Oxímetro de pulso](https://img.youtube.com/vi/6Oj863C7EKM/hqdefault.jpg)](https://www.youtube.com/watch?v=6Oj863C7EKM) | [![Ecualizador en tiempo real](https://img.youtube.com/vi/2fusliT_QJ0/hqdefault.jpg)](https://www.youtube.com/watch?v=2fusliT_QJ0) | [![Codificador y decodificador DTMF](https://img.youtube.com/vi/3kiu5b1uXbg/hqdefault.jpg)](https://www.youtube.com/watch?v=3kiu5b1uXbg) | [![Menú de gráficos matemáticos](https://img.youtube.com/vi/Cr-MmHAJQ5A/hqdefault.jpg)](https://www.youtube.com/watch?v=Cr-MmHAJQ5A) |
+| :---: | :---: | :---: | :---: |
+| [Oxímetro de pulso](Cplusplus_Pulse_Oximeter/README_ESP.md) | [Ecualizador en tiempo real](Python_RealTime_Equalizer/README_ESP.md) | [Codificador y decodificador DTMF](MATLAB_DTMF_Signal_Encoding_&_Decoding/README_ESP.md) | [Menú de gráficos matemáticos](C_Mathematical_Graphics_Menu/README_ESP.md) |
+
+---
+
 ## Primeros Pasos
 ```bash
 git clone https://github.com/FacundoCostarelli/University_Projects.git

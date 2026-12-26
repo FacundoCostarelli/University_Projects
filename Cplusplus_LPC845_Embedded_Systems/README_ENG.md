@@ -40,6 +40,23 @@
 
 `PerifericoTemporizado` is the base class of every time-driven object. The SysTick interrupt fires every 1 ms and calls the `callback()` method of each registered object, so timers, debouncing and display refresh share a single time base. Application callbacks only set flags; the main loop and the state machines do the work.
 
+```mermaid
+flowchart LR
+    ST["SysTick (1 ms)"] --> PT["PerifericoTemporizado<br/>callback()"]
+    PT --> TI[Timer]
+    PT --> DI["Digital_Input<br/>debounce"]
+    PT --> TE[Teclado / TecladoLineal]
+    PT --> D7[Display7Segs]
+    TI --> FL[Flags]
+    DI --> FSM
+    TE --> FSM
+    FL --> FSM["Main loop and<br/>state machines"]
+    UA["UART with circular buffers"] <--> FSM
+    FSM --> D7
+    FSM --> OUT["LEDs and buzzer"]
+```
+*Data flow between the drivers and the application.*
+
 ---
 
 ## Installation
@@ -77,6 +94,14 @@ Every project has one active `main`. The rest of the exercises are commented out
 
 ### 2. AT commands state machine
 A button sends `AT` through the UART. If `OK` arrives within 5 s the green LED turns on; otherwise the red one does.
+
+```mermaid
+stateDiagram-v2
+    [*] --> ENVIAR
+    ENVIAR --> RECIBIR: button / send AT, start 5 s timer
+    RECIBIR --> ENVIAR: OK received / green LED
+    RECIBIR --> ENVIAR: timeout / red LED
+```
 
 ### 3. Debounce, 7-segment display and keypad
 - `TPL4_1` to `TPL4_4`: counter with a debounced key, 3-digit multiplexed display, refresh rate adjustment and display off after 10 s without activity.

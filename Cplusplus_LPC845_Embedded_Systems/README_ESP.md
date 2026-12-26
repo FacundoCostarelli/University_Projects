@@ -40,6 +40,23 @@
 
 `PerifericoTemporizado` es la clase base de todo objeto que depende del tiempo. La interrupción de SysTick ocurre cada 1 ms y llama al método `callback()` de cada objeto registrado, de modo que timers, antirrebote y refresco del display comparten una única base de tiempo. Los callbacks de la aplicación solo levantan flags; el trabajo lo hacen el lazo principal y las máquinas de estados.
 
+```mermaid
+flowchart LR
+    ST["SysTick (1 ms)"] --> PT["PerifericoTemporizado<br/>callback()"]
+    PT --> TI[Timer]
+    PT --> DI["Digital_Input<br/>antirrebote"]
+    PT --> TE[Teclado / TecladoLineal]
+    PT --> D7[Display7Segs]
+    TI --> FL[Flags]
+    DI --> FSM
+    TE --> FSM
+    FL --> FSM["Lazo principal y<br/>máquinas de estados"]
+    UA["UART con buffers circulares"] <--> FSM
+    FSM --> D7
+    FSM --> OUT["LEDs y buzzer"]
+```
+*Flujo de datos entre los drivers y la aplicación.*
+
 ---
 
 ## Instalación
@@ -77,6 +94,14 @@ Cada proyecto tiene un único `main` activo. El resto de los ejercicios está co
 
 ### 2. Máquina de estados con comandos AT
 Un pulsador envía `AT` por la UART. Si llega `OK` antes de 5 s se enciende el LED verde; si no, el rojo.
+
+```mermaid
+stateDiagram-v2
+    [*] --> ENVIAR
+    ENVIAR --> RECIBIR: pulsador / envía AT, inicia timer de 5 s
+    RECIBIR --> ENVIAR: llega OK / LED verde
+    RECIBIR --> ENVIAR: vence el timer / LED rojo
+```
 
 ### 3. Antirrebote, display de 7 segmentos y teclado
 - `TPL4_1` a `TPL4_4`: contador con tecla sin rebote, display multiplexado de 3 dígitos, ajuste de la frecuencia de refresco y apagado tras 10 s sin actividad.

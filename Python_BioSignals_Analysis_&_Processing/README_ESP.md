@@ -4,6 +4,9 @@
 
 > Trabajo académico. No es un dispositivo médico ni debe usarse para diagnóstico.
 
+![Detección de las ondas PQRST](Images/ECG_PQRST_Detection_ESP.png)
+*Puntos P, Q, R, S y T detectados en el registro s2031 (Ejercicio 2).*
+
 ---
 
 ## Tabla de Contenidos
@@ -42,6 +45,12 @@ Cadena de procesamiento: carga del registro, filtro Butterworth pasa banda, dete
 | [Ejercicio 3](2_ECG_Evaluation_&_Pathology_Determination/ESP/ESP_Ejercicio_3_Actividad3_ECG_MIT_RSIN_16265.ipynb) | MIT RSIN 16265, 128 Hz | 97 lpm, ritmo sinusal normal |
 | [Ejercicio 4](2_ECG_Evaluation_&_Pathology_Determination/ESP/ESP_Ejercicio_4_Actividad3_ECG_MIT_RSIN_17052.ipynb) | MIT RSIN 17052, 128 Hz | 67 lpm, ritmo sinusal normal |
 
+![ECG original y filtrado](Images/ECG_Filtering_ESP.png)
+*Ejercicio 2: el filtro pasa banda reduce la deriva de la línea de base y el ruido antes de la detección.*
+
+![Segmento ST sobre el latido promedio](Images/ECG_ST_Segment_ESP.png)
+*Ejercicio 2: análisis del segmento ST sobre el latido promedio de cada canal. Se mantiene dentro de los límites de ±0,1 mV.*
+
 ---
 
 ## Modelo Windkessel
@@ -54,6 +63,15 @@ El sistema arterial se representa como un circuito eléctrico: la compliance art
 | [1 c](3_Sistemic_Circulation_Modelling_by_Windkessel_Circuit_Model/ESP/ESP_Ejercicio_1_c_Actividad4.ipynb) | Shock séptico: la caída de la resistencia causa hipotensión severa |
 | [2 a](3_Sistemic_Circulation_Modelling_by_Windkessel_Circuit_Model/ESP/ESP_Ejercicio_2_a_Actividad4.ipynb) | Comparación de los modelos de dos y tres elementos |
 | [2 b](3_Sistemic_Circulation_Modelling_by_Windkessel_Circuit_Model/ESP/ESP_Ejercicio_2_b_Actividad4.ipynb) | Efecto de la impedancia característica en cada estado patológico |
+
+![Efecto del envejecimiento](Images/Windkessel_Aging_ESP.png)
+*Ejercicio 1 a: con el mismo flujo ventricular, la menor compliance eleva la presión máxima.*
+
+![Efecto del shock séptico](Images/Windkessel_Septic_Shock_ESP.png)
+*Ejercicio 1 c: caída de la presión aórtica en el shock séptico.*
+
+![Modelos de dos y tres elementos](Images/Windkessel_Two_Vs_Three_Elements_ESP.png)
+*Ejercicio 2 a: la impedancia característica cambia la forma de la onda de presión.*
 
 ---
 

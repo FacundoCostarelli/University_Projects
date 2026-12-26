@@ -1,24 +1,56 @@
 # Menú de Gráficas Matemáticas - Proyecto Integrado
 
-**Descripción Breve:**  
-Este proyecto permite al usuario graficar diferentes funciones matemáticas, incluyendo rectas, cuadráticas, polinomios, hipérbolas, módulos, logaritmos naturales con series de Taylor, seno, coseno y tangente con series de Maclaurin. Es posible calcular múltiples puntos, definir los coeficientes y cantidad de términos por entrada de comandos de main. El programa genera archivos de salida con los datos y comandos necesarios para graficar en Octave. Podremos graficar diversas funciones en una misma ventana particionada como matriz de hasta 9 subventanas. 
+**Descripción Breve:** Programa de consola en C que calcula los puntos de funciones matemáticas elegidas por el usuario y genera un archivo `.m` listo para graficar en GNU Octave. Permite reunir hasta 9 gráficos en una misma ventana.
 
-En la siguiente playlist encontrarás todo lo necesario para poder ejecutar este proyecto y una demostración del funcionamiento del mismo.
-[Youtube GraphicsMenu Playlist](.....)
+![Nueve funciones en una ventana](Images/Nine_Functions_Plot.png)
+*Las nueve funciones disponibles en una sola ventana. Los puntos y la disposición salen del archivo generado por el programa, dibujado aquí con Matplotlib y con títulos agregados.*
 
 ---
 
 ## Tabla de Contenidos
+1. [Funciones Disponibles](#funciones-disponibles)
+2. [Videos Demostrativos](#videos-demostrativos)
+3. [Instalación](#instalación)
+4. [Uso](#uso)
+5. [Problemas Comunes](#problemas-comunes)
+6. [Fuentes De Consulta](#fuentes-de-consulta)
+7. [Contribución](#contribución)
+8. [Licencia](#licencia)
+9. [Autores](#autores)
+10. [Reconocimientos Y Colaboraciones](#reconocimientos-y-colaboraciones)
 
-1. [Instalación](#instalación)
-2. [Uso](#uso)
-3. [Problemas Comunes](#problemas-comunes)
-4. [Documentación](#documentación)
-5. [Fuentes De Consulta](#fuentes-de-consulta)
-6. [Contribución](#contribución)
-7. [Licencia](#licencia)
-8. [Autores](#autores)
-9. [Reconocimientos Y Colaboraciones](#reconocimientos-y-colaboraciones)
+---
+
+## Funciones Disponibles
+| Tecla | Función | Cálculo |
+| :---: | :--- | :--- |
+| `R` | Recta, por fórmula o por dos puntos | Directo |
+| `C` | Cuadrática, con recta tangente opcional | Directo |
+| `P` | Polinomio de grado 0 a 10 | Directo |
+| `H` | Hipérbola `(ax + b)/(cx + d)` | Directo |
+| `M` | Módulo | Directo |
+| `L` | Logaritmo natural | Serie de Taylor |
+| `S`, `O`, `T` | Seno, coseno y tangente | Series de Maclaurin |
+
+Para cada función el programa pide los coeficientes, el intervalo de x y la cantidad de puntos. En las series también pide la cantidad de términos, lo que permite ver cómo mejora la aproximación.
+
+![Cuadrática con su recta tangente](Images/Quadratic_And_Tangent_Line.png)
+*Cuadrática x² − 2x − 3 con su recta tangente en a = 3. La pendiente se obtiene con la derivada 2ax + b.*
+
+---
+
+## Videos Demostrativos
+Lista de reproducción completa: [Menú de gráficos matemáticos](https://www.youtube.com/playlist?list=PLJ6_LB1a1MI28qo2MP76MHQNBKqyr4AbD).
+
+| [![Presentación del proyecto](https://img.youtube.com/vi/Cr-MmHAJQ5A/hqdefault.jpg)](https://www.youtube.com/watch?v=Cr-MmHAJQ5A) | [![Recta por fórmula, pendiente positiva](https://img.youtube.com/vi/C2E35_QoPp8/hqdefault.jpg)](https://www.youtube.com/watch?v=C2E35_QoPp8) | [![Recta por fórmula, pendiente negativa](https://img.youtube.com/vi/hVBKYAiRzoM/hqdefault.jpg)](https://www.youtube.com/watch?v=hVBKYAiRzoM) |
+| :---: | :---: | :---: |
+| Presentación del proyecto | Recta por fórmula, pendiente positiva | Recta por fórmula, pendiente negativa |
+| [![Recta por 2 puntos, pendiente positiva](https://img.youtube.com/vi/WKuoYZIoVls/hqdefault.jpg)](https://www.youtube.com/watch?v=WKuoYZIoVls) | [![Recta por 2 puntos, pendiente negativa](https://img.youtube.com/vi/qPZtRjohn_w/hqdefault.jpg)](https://www.youtube.com/watch?v=qPZtRjohn_w) | [![Cuadrática, efecto de `a`, parte 1](https://img.youtube.com/vi/V0M6DApv3N0/hqdefault.jpg)](https://www.youtube.com/watch?v=V0M6DApv3N0) |
+| Recta por 2 puntos, pendiente positiva | Recta por 2 puntos, pendiente negativa | Cuadrática, efecto de `a`, parte 1 |
+| [![Cuadrática, efecto de `a`, parte 2](https://img.youtube.com/vi/UjKJQen7Q4E/hqdefault.jpg)](https://www.youtube.com/watch?v=UjKJQen7Q4E) | [![Cuadrática, efecto de `b`, parte 1](https://img.youtube.com/vi/4yP01GGCswo/hqdefault.jpg)](https://www.youtube.com/watch?v=4yP01GGCswo) | [![Cuadrática, efecto de `b`, parte 2](https://img.youtube.com/vi/BtDMYjIsHB0/hqdefault.jpg)](https://www.youtube.com/watch?v=BtDMYjIsHB0) |
+| Cuadrática, efecto de `a`, parte 2 | Cuadrática, efecto de `b`, parte 1 | Cuadrática, efecto de `b`, parte 2 |
+| [![Cuadrática, efecto de `c`](https://img.youtube.com/vi/0MAq2Ajylwc/hqdefault.jpg)](https://www.youtube.com/watch?v=0MAq2Ajylwc) |  |  |
+| Cuadrática, efecto de `c` |  |  |
 
 ---
 
@@ -31,25 +63,42 @@ Para instalar y ejecutar este proyecto, siga los siguientes pasos:
 
 **Pasos De Instalación:**
 1. Clonar el repositorio:
-    git clone
-2. Navegar al directorio del proyecto:
-    cd 
-3. Compilar el archivo `GraphicsMenu.c`:
-    Forma 1:
-     - gcc GraphicsMenu.c -o GraphicsMenu -lm
-    Forma 2:
-     - gcc -c GraphicsMenu.c -o GraphicsMenu.o
-     - gcc    GraphicsMenu.o -o GraphicsMenu -lm
+
+```bash
+git clone https://github.com/FacundoCostarelli/University_Projects.git
+cd "University_Projects/C_Mathematical_Graphics_Menu/Program"
+```
+
+2. Compilar el programa:
+
+```bash
+gcc GraphicsMenu.c -o GraphicsMenu -lm
+```
 
 ---
 
 ## Uso
-Una vez completada la instalación, siga estos pasos para usar el programa:
-
 1. Ejecutar el programa:
-    ./GraphicsMenu
-2. Seguir las instrucciones en pantalla para ingresar los datos necesarios para las gráficas.
-3. El programa generará archivos `.m` que pueden ser ejecutados en Octave para visualizar las gráficas.
+
+```bash
+./GraphicsMenu
+```
+
+2. Responder las preguntas en pantalla. Cada dato se confirma con Enter. Por ejemplo, para graficar una cuadrática con su recta tangente:
+
+```text
+S                   <- crear un gráfico / create a plot
+parabola            <- nombre del archivo / file name
+C                   <- cuadrática / quadratic
+1 ⏎ -2 ⏎ -3 ⏎       <- a, b, c
+-4 ⏎ 6 ⏎ 60 ⏎       <- x inicial, x final, puntos / first x, last x, points
+S                   <- agregar recta tangente / add tangent line
+3                   <- punto de tangencia / tangent point
+0 ⏎ 6 ⏎ 30 ⏎        <- x inicial, x final, puntos / first x, last x, points
+Ctrl+D              <- terminar y guardar / finish and save
+```
+
+3. Abrir el archivo generado (`parabola.m`) en Octave y ejecutarlo para ver el gráfico.
 
 ---
 
@@ -73,11 +122,6 @@ Una vez completada la instalación, siga estos pasos para usar el programa:
      - La cantidad de puntos que en general con un 10<=n<=20 debería funcionar sin problema y con una cantidad de puntos de entre 10 a 20.
    - Solución: Ajustar los parámetros de la gráfica según sea necesario.
    
----
-
-## Documentación
-Para más detalles sobre el proyecto, consulte los siguientes documentos:
-
 ---
 
 ## Fuentes De Consulta

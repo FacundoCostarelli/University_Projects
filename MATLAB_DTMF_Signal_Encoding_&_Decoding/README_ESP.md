@@ -6,16 +6,50 @@ Este proyecto implementa un codificador que genera señales de audio correspondi
 ---
 
 ## Tabla de Contenidos
+1. [Video Demostrativo](#video-demostrativo)
+2. [Cómo Funciona](#cómo-funciona)
+3. [Instalación](#instalación)
+4. [Uso](#uso)
+5. [Problemas Comunes](#problemas-comunes)
+6. [Documentación](#documentación)
+7. [Fuentes De Consulta](#fuentes-de-consulta)
+8. [Contribución](#contribución)
+9. [Licencia](#licencia)
+10. [Autores](#autores)
+11. [Reconocimientos Y Colaboraciones](#reconocimientos-y-colaboraciones)
 
-1. [Instalación](#instalación)
-2. [Uso](#uso)
-3. [Problemas Comunes](#problemas-comunes)
-4. [Documentación](#documentación)
-5. [Fuentes De Consulta](#fuentes-de-consulta)
-6. [Contribución](#contribución)
-7. [Licencia](#licencia)
-8. [Autores](#autores)
-9. [Reconocimientos Y Colaboraciones](#reconocimientos-y-colaboraciones)
+---
+
+## Video Demostrativo
+[![Codificación y decodificación DTMF en MATLAB](https://img.youtube.com/vi/3kiu5b1uXbg/hqdefault.jpg)](https://www.youtube.com/watch?v=3kiu5b1uXbg)
+
+*Codificación y decodificación de señales DTMF en MATLAB (en inglés, 36 s).*
+
+---
+
+## Cómo Funciona
+Cada tecla del teléfono se transmite como la suma de dos tonos: uno indica la fila y el otro la columna.
+
+| | 1209 Hz | 1336 Hz | 1477 Hz |
+| :---: | :---: | :---: | :---: |
+| **697 Hz** | 1 | 2 | 3 |
+| **770 Hz** | 4 | 5 | 6 |
+| **852 Hz** | 7 | 8 | 9 |
+| **941 Hz** | * | 0 | # |
+
+**1. Codificación.** `make_signal_dtmf` suma los dos cosenos de la tecla, muestreados a 8 kHz. El espectro del dígito 5 muestra sus dos tonos, 770 Hz y 1336 Hz:
+
+![Señal y espectro del dígito 5](Images/Signal_And_Spectrum_ESP.png)
+
+**2. Filtrado.** La señal pasa por siete filtros FIR pasabanda, uno por cada frecuencia de fila y de columna:
+
+![Respuesta del banco de filtros](Images/Filter_Bank_ESP.png)
+
+**3. Decisión.** Se compara la energía a la salida de cada filtro con la de entrada. Como cada tono lleva la mitad de la energía, solo superan el umbral de 0,45 el filtro de la fila y el de la columna correctos:
+
+![Relación de energías](Images/Energy_Ratio_ESP.png)
+
+*Las tres figuras se calcularon en Python con los mismos parámetros que los scripts de MATLAB, y los diez dígitos se identificaron correctamente.*
 
 ---
 
@@ -37,7 +71,7 @@ Se presenta una guía escrita de cómo preparar el entorno de MATLAB para la eje
 
 2. Configurar el entorno en MATLAB:
     - Abrir MATLAB.
-    - Navegar hasta la carpeta donde se descargaron los archivos .m (deben estar todos en el mismo directorio: tp2.m, rowX.m, colX.m, make_signal_dtmf.m, etc.).
+    - Navegar hasta la carpeta `Scripts`, donde están los archivos .m (deben estar todos en el mismo directorio: tp2.m, rowX.m, colX.m, make_signal_dtmf.m, etc.).
     - Hacer clic derecho en la carpeta en el navegador de archivos de MATLAB y seleccionar "Add to Path" > "Selected Folders". Esto asegura que MATLAB encuentre las funciones de los filtros y scripts auxiliares.
 
 ---

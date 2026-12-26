@@ -6,14 +6,15 @@
 
 ## Table of Contents
 1. [Modules](#modules)
-2. [Folder Structure](#folder-structure)
-3. [Installation and Usage](#installation-and-usage)
-4. [Common Issues](#common-issues)
-5. [References](#references)
-6. [Contribution](#contribution)
-7. [License](#license)
-8. [Authors](#authors)
-9. [Acknowledgments](#acknowledgments)
+2. [Simulations](#simulations)
+3. [Folder Structure](#folder-structure)
+4. [Installation and Usage](#installation-and-usage)
+5. [Common Issues](#common-issues)
+6. [References](#references)
+7. [Contribution](#contribution)
+8. [License](#license)
+9. [Authors](#authors)
+10. [Acknowledgments](#acknowledgments)
 
 ---
 
@@ -71,6 +72,48 @@
 | [ProgramCounter](ProgramCounter) | Program counter with instruction memory |
 | [Uart](Uart) | UART transmitter, receiver and top level |
 | [Top](Top) | Board wrapper for a 1024-bit LFSR |
+
+---
+
+## Simulations
+Waveforms obtained by running the library testbenches in the Vivado 2024.2 simulator (xsim).
+
+### 16-bit ALU
+
+The `acc` accumulator updates on each clock edge while `ena` is high: load `5555`, AND with `AAAA` (result 0, `zero` is set), OR and XOR with `BBBB`, and the sum 3 + 2 = 5. Then `7FFE` + 2 overflows (`8000`). With saturation enabled, the same sum is limited to `7FFF`.
+
+![ALU simulation](Images/ALU_Simulation.png)
+
+### UART
+
+The transmitter sends four bytes: `AA`, `00`, `FF` and `55`. Each frame has a start bit, eight data bits (least significant first) and a stop bit.
+
+![UART transmitter simulation](Images/UART_Transmitter_Simulation.png)
+
+The receiver recovers the byte from the `rx` line and signals it with a pulse on `dataRd`:
+
+![UART receiver simulation](Images/UART_Receiver_Simulation.png)
+
+```mermaid
+stateDiagram-v2
+    [*] --> stIdle
+    stIdle --> stReceiveBits: falling edge on rx (start bit)
+    stReceiveBits --> stEofRx: all bits received
+    stEofRx --> stIdle: sets dataRd
+```
+*Receiver state machine.*
+
+### Fibonacci LFSR
+
+With 4 bits it goes through the 15 nonzero values before repeating the sequence:
+
+![LFSR simulation](Images/LFSR_Fibonacci_Simulation.png)
+
+### Johnson counter
+
+It feeds back the inverted output bit, so only one bit changes at each step:
+
+![Johnson counter simulation](Images/Johnson_Counter_Simulation.png)
 
 ---
 

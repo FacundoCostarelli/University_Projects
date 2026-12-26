@@ -2,19 +2,23 @@
 
 **Descripción Breve:** Aplicación de escritorio que reproduce un archivo WAV, le aplica filtros digitales, ganancia y eco durante la reproducción, y grafica la señal de salida en tiempo real. La interfaz está hecha con CustomTkinter y el procesamiento con NumPy, SciPy y PyAudio.
 
+![Interfaz del ecualizador](Images/Interface_Original_Signal.png)
+*Interfaz con los primeros segundos de `marcha-san-lorenzo.wav`, sin filtro.*
+
 ---
 
 ## Tabla de Contenidos
 1. [Funciones](#funciones)
-2. [Instalación](#instalación)
-3. [Uso](#uso)
-4. [Cómo Funciona](#cómo-funciona)
-5. [Problemas Comunes](#problemas-comunes)
-6. [Fuentes De Consulta](#fuentes-de-consulta)
-7. [Contribución](#contribución)
-8. [Licencia](#licencia)
-9. [Autores](#autores)
-10. [Reconocimientos](#reconocimientos)
+2. [Video Demostrativo](#video-demostrativo)
+3. [Instalación](#instalación)
+4. [Uso](#uso)
+5. [Cómo Funciona](#cómo-funciona)
+6. [Problemas Comunes](#problemas-comunes)
+7. [Fuentes De Consulta](#fuentes-de-consulta)
+8. [Contribución](#contribución)
+9. [Licencia](#licencia)
+10. [Autores](#autores)
+11. [Reconocimientos](#reconocimientos)
 
 ---
 
@@ -23,6 +27,13 @@
 - Ganancia de 0,1 a 3 y retardo de eco de 0 a 1,5 s.
 - Gráfico temporal en vivo de la señal procesada.
 - Los archivos estéreo se mezclan a mono.
+
+---
+
+## Video Demostrativo
+[![Ecualizador de audio en tiempo real](https://img.youtube.com/vi/2fusliT_QJ0/hqdefault.jpg)](https://www.youtube.com/watch?v=2fusliT_QJ0)
+
+*Demostración con sonido: filtros, ganancia y eco sobre "Marcha de San Lorenzo" (2 min 27 s).*
 
 ---
 
@@ -50,6 +61,9 @@ python NewInterfaz.py
 2. **Graficar y Reproducir**: inicia la reproducción y el gráfico.
 3. Ajustar los sliders y presionar el botón de un filtro o **Delay**. **Limpiar Filtros** quita el filtro activo.
 4. **Reiniciar y Reproducir** vuelve al comienzo; **Cerrar** termina el programa.
+
+![Filtro pasa bajos aplicado](Images/Interface_Low_Pass_Filter.png)
+*A los 4 s se activa el filtro pasa bajos con corte en 300 Hz y ganancia 1,5. El cambio se ve en el gráfico sin reiniciar la reproducción.*
 
 ---
 

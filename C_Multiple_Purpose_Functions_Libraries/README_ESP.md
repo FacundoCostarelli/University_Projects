@@ -41,6 +41,47 @@ Funciona como un portfolio profesional de habilidades de programación en C, aba
 
 ---
 
+## Ejemplos de Código
+Todas las funciones están comentadas en español e inglés. Algunas muestras:
+
+![Inserción en una lista enlazada](Code%20Snippet%20Screenshots/Screenshot_LinkedLists.png)
+*`LinkedLists/`: inserción de un nodo al principio de una lista.*
+
+![Operaciones a nivel de bits](Code%20Snippet%20Screenshots/Screenshot_Bitwise.png)
+*`Bitwise/`: encendido y apagado de un bit con máscaras.*
+
+![Conexión por sockets](Code%20Snippet%20Screenshots/Screenshot_Networking.png)
+*`Networking/`: conexión de un cliente a un servidor TCP.*
+
+Hay más capturas en la carpeta [Code Snippet Screenshots](Code%20Snippet%20Screenshots).
+
+---
+
+## Instalación y Uso
+```bash
+git clone https://github.com/FacundoCostarelli/University_Projects.git
+cd "University_Projects/C_Multiple_Purpose_Functions_Libraries/Libraries"
+```
+
+Cada módulo tiene sus fuentes (`.c`) y su cabecera (`.h`), y la mayoría incluye un `main.c` de ejemplo. Para probar uno, por ejemplo el de operaciones con bits:
+
+```bash
+cd Bitwise
+gcc main.c bit_ops.c -o ejemplo
+./ejemplo
+```
+
+```text
+=== PrintBits ===
+b:10100101
+En hexadecimal / In hexadecimal: (0xA5)
+```
+*Fragmento de la salida.*
+
+Para usarlo en otro programa, copiar el `.c` y el `.h`, incluir la cabecera y compilar ambos archivos juntos. La documentación de cada módulo está en [Libraries](Libraries/README_ESP.md).
+
+---
+
 ## Información de la Materia
 
 - **Materia**: Informática 1
@@ -54,3 +95,9 @@ Funciona como un portfolio profesional de habilidades de programación en C, aba
 ## Autor
 
 **Facundo Costarelli** — Estudiante de Ingeniería Electrónica, UTNBA
+
+---
+
+## Licencia
+
+Este proyecto está licenciado bajo la Licencia Pública General GNU v3.0. Ver el archivo [LICENSE](../LICENSE).
