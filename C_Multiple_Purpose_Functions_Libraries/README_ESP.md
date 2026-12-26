@@ -29,7 +29,7 @@ Funciona como un portfolio profesional de habilidades de programación en C, aba
 | `Strings/` | Funciones de manipulación de strings (copiar, comparar, tokenizar, etc.) |
 | `Sorting/` | Algoritmos de ordenamiento (burbuja, selección, inserción, etc.) |
 | `LinkedLists/` | Listas enlazadas simples/dobles, colas, pilas y algoritmos recursivos |
-| `Matrix/` | Operaciones con matrices (creación, transposición, multiplicación, etc.) |
+| `Matrix/` | Operaciones con matrices (creación, suma, multiplicación, etc.) |
 | `FileIO/` | Utilidades de manejo de archivos: lectura/escritura binaria, copia, renombrado, filtrado |
 | `Math/` | Funciones matemáticas |
 | `Bitwise/` | Utilidades de operaciones a nivel de bits |
