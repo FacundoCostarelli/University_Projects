@@ -1,0 +1,314 @@
+1
+00:00:03,000 --> 00:00:11,930
+Hi, how are you? In this video we continue
+with the quadratic and the effect of a,
+
+2
+00:00:12,000 --> 00:00:19,930
+changing the coefficient a. This time we
+will also plot a tangent line
+
+3
+00:00:20,000 --> 00:00:25,930
+at an interior point of the domain
+of that quadratic function.
+
+4
+00:00:26,000 --> 00:00:33,930
+So we will use the option
+
+5
+00:00:34,000 --> 00:00:41,930
+of drawing plots in different subwindows,
+
+6
+00:00:42,000 --> 00:00:48,930
+always inside one main figure.
+
+7
+00:00:49,000 --> 00:00:56,930
+One subwindow will have a
+parabola and its tangent line,
+
+8
+00:00:57,000 --> 00:01:05,930
+and the other one another parabola with its
+tangent line. Two subwindows in total.
+
+9
+00:01:06,000 --> 00:01:13,930
+This is a feature of both the
+program and Octave.
+
+10
+00:01:14,000 --> 00:01:22,930
+The code is already compiled, so we
+run it, say that we want a plot
+
+11
+00:01:23,000 --> 00:01:30,930
+and enter the name of the output file.
+Remember that you do not type the .m,
+
+12
+00:01:31,000 --> 00:01:37,930
+because the program adds it. Now it
+asks for the type of plot.
+
+13
+00:01:38,000 --> 00:01:45,930
+We choose the quadratic.
+The coefficient a is
+
+14
+00:01:46,000 --> 00:01:54,930
+the first one to enter. Let's use 1, then 0
+for b and 0 for c. The initial x is
+
+15
+00:01:55,000 --> 00:01:59,455
+-10 and the final x is 10, with 100 points.
+
+16
+00:01:59,475 --> 00:02:03,930
+Tangent line? Yes. Now it asks for a value.
+
+17
+00:02:04,000 --> 00:02:11,930
+This "a" is not the coefficient a of the
+function: it is a point inside the domain.
+
+18
+00:02:12,000 --> 00:02:18,930
+It has to do with the derivative at an
+interior point of the domain,
+
+19
+00:02:19,000 --> 00:02:25,930
+and the line is tangent to the
+function at that point.
+
+20
+00:02:26,000 --> 00:02:32,930
+Of course, the tangent line
+also contains that point.
+
+21
+00:02:33,000 --> 00:02:36,692
+So we have two domains: the
+one of the original
+
+22
+00:02:36,712 --> 00:02:39,930
+function and the one of the tangent line.
+
+23
+00:02:40,000 --> 00:02:48,930
+Now it asks where we want the tangent.
+
+24
+00:02:49,000 --> 00:02:56,930
+When you enter the initial x and
+the final x of a function,
+
+25
+00:02:57,000 --> 00:03:05,930
+you are already defining its
+domain by hand. In this case
+
+26
+00:03:06,000 --> 00:03:10,144
+it goes from -10 to 10, so an interior point
+
+27
+00:03:10,164 --> 00:03:13,930
+is one inside that range, for example 5.
+
+28
+00:03:14,000 --> 00:03:20,930
+Now it asks for an initial x again, but for
+the tangent line. We are building
+
+29
+00:03:21,000 --> 00:03:29,930
+the domain of the tangent line. Let's
+use -15 and a final x of 15,
+
+30
+00:03:30,000 --> 00:03:32,630
+with 100 points, a good number.
+
+31
+00:03:32,650 --> 00:03:37,930
+To enter another quadratic, press C,
+or choose another option.
+
+32
+00:03:38,000 --> 00:03:45,930
+We press C, and now we plot
+another parabola,
+
+33
+00:03:46,000 --> 00:03:54,930
+this time with a negative.
+
+34
+00:03:55,000 --> 00:04:01,930
+The initial x is -10 and the final x is
+10. Remember that if a is positive
+
+35
+00:04:02,000 --> 00:04:07,930
+it opens upward, and if a is negative it
+opens downward. The number of points
+
+36
+00:04:08,000 --> 00:04:11,482
+is 100. We do want the tangent line.
+
+37
+00:04:11,502 --> 00:04:16,930
+It has to be an interior point,
+so we keep the same one.
+
+38
+00:04:17,000 --> 00:04:24,930
+Then it asks for the initial x
+of the tangent line.
+
+39
+00:04:25,000 --> 00:04:30,930
+Again -15 and 15, and the number of
+points. The same idea as before.
+
+40
+00:04:31,000 --> 00:04:38,930
+So we will have one subwindow
+
+41
+00:04:39,000 --> 00:04:43,162
+with a parabola that opens
+upward and its tangent,
+
+42
+00:04:43,182 --> 00:04:47,930
+and another with one that opens
+downward and its tangent.
+
+43
+00:04:48,000 --> 00:04:56,930
+In both cases the tangent touches the curve
+at x = 5. No other plot this time,
+
+44
+00:04:57,000 --> 00:05:03,930
+so Ctrl+D, the end of file, to
+exit. We clear the screen.
+
+45
+00:05:04,000 --> 00:05:11,930
+The file has been generated, so we go to
+Octave, open it, and this is what we find.
+
+46
+00:05:12,000 --> 00:05:17,930
+These are the generated vectors:
+
+47
+00:05:18,000 --> 00:05:25,930
+each vector is all this data.
+
+48
+00:05:26,000 --> 00:05:33,930
+To make the subwindows it uses subplot, and
+after each plot comes "hold on".
+
+49
+00:05:34,000 --> 00:05:41,930
+I added it in the code so that you do
+not have to do it by hand.
+
+50
+00:05:42,000 --> 00:05:50,930
+Why "hold on" after each plot? To
+avoid problems in the plotter.
+
+51
+00:05:51,000 --> 00:05:57,930
+When there are two or more plots
+in the same subwindow,
+
+52
+00:05:58,000 --> 00:06:05,930
+Octave tends to draw only the last
+one. If I want plots 1, 2 and 3
+
+53
+00:06:06,000 --> 00:06:12,930
+in the same subwindow and there is no
+"hold on" after each plot,
+
+54
+00:06:13,000 --> 00:06:22,480
+it only draws the last one and
+discards the others.
+
+55
+00:06:23,000 --> 00:06:26,992
+With "hold on" we are telling it: wait,
+
+56
+00:06:27,012 --> 00:06:31,930
+I am going to draw another
+one, and another one.
+
+57
+00:06:32,000 --> 00:06:41,480
+That is why it is repeated. Let's
+press the Play button.
+
+58
+00:06:42,000 --> 00:06:47,930
+There it is, excellent. We have a parabola
+
+59
+00:06:48,000 --> 00:06:55,930
+whose tangent line touches it at
+5. Without zooming in,
+
+60
+00:06:56,000 --> 00:07:04,930
+it is a bit difficult to see
+exactly where the point is,
+
+61
+00:07:05,000 --> 00:07:11,930
+but it is at 5, as we entered it. We would
+have to zoom in to see it more closely.
+
+62
+00:07:12,000 --> 00:07:21,480
+Let's move a little to this side.
+
+63
+00:07:22,000 --> 00:07:31,480
+It does not touch here, nor here. It is
+right here. We can zoom in further.
+
+64
+00:07:43,000 --> 00:07:48,480
+The same happens with the other
+one: it opens downward,
+
+65
+00:07:48,500 --> 00:07:52,480
+with its tangent line at 5. That is all.
+
+66
+00:07:53,000 --> 00:07:59,171
+I hope you liked it. Any
+suggestion or comment is welcome.
+
+67
+00:07:59,191 --> 00:08:02,480
+See you in the next video. Bye!

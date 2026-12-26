@@ -1,0 +1,337 @@
+1
+00:00:03,000 --> 00:00:10,930
+Hi, how are you? In this video we are going to
+study what happens to the quadratic
+
+2
+00:00:11,000 --> 00:00:17,930
+with the effect of the coefficient c.
+
+3
+00:00:18,000 --> 00:00:27,480
+This coefficient lets us move the parabola
+along the vertical axis, up or down.
+
+4
+00:00:30,000 --> 00:00:36,930
+We start by running the program,
+saying that we want a plot
+
+5
+00:00:37,000 --> 00:00:44,930
+and entering the name of the output
+file. Remember, without the .m.
+
+6
+00:00:45,000 --> 00:00:53,930
+We press C to plot a quadratic. We will
+use three cases, three plots.
+
+7
+00:00:54,000 --> 00:00:59,227
+The first one is x². The
+coefficient c can be zero,
+
+8
+00:00:59,247 --> 00:01:02,930
+greater than zero or less than zero.
+
+9
+00:01:03,000 --> 00:01:09,930
+So there are three cases, each in its own
+subwindow. We will also see what happens
+
+10
+00:01:10,000 --> 00:01:16,930
+when the parabola opens upward and when
+it opens downward. Let's start
+
+11
+00:01:17,000 --> 00:01:24,930
+with the upward ones. I enter 1 for
+the coefficient a, for example.
+
+12
+00:01:25,000 --> 00:01:31,192
+In this case the quadratic is x². The
+coefficient b is 0 and c is 0.
+
+13
+00:01:31,212 --> 00:01:34,480
+The initial x is -10 and the final x
+
+14
+00:01:35,000 --> 00:01:39,455
+is 10. Remember that the
+initial and final x set the
+
+15
+00:01:39,475 --> 00:01:43,930
+domain of the function. The
+number of points is 100.
+
+16
+00:01:44,000 --> 00:01:52,930
+We will not add the tangent line now,
+
+17
+00:01:53,000 --> 00:02:01,930
+because I want us to see it in another
+video. We say no. It asks if we want
+
+18
+00:02:02,000 --> 00:02:08,930
+another quadratic. We press C to
+keep plotting quadratics.
+
+19
+00:02:09,000 --> 00:02:16,930
+The coefficient a is 1 again. For b
+
+20
+00:02:17,000 --> 00:02:22,475
+we enter 0, and for c we enter 3.
+Here c is greater than 0.
+
+21
+00:02:22,495 --> 00:02:26,480
+The initial x is -10 and the final x is 10,
+
+22
+00:02:30,000 --> 00:02:38,930
+with 100 points and no tangent. We
+press C again for the third plot.
+
+23
+00:02:39,000 --> 00:02:43,930
+Again, the coefficient a is
+positive, 1, and b is 0.
+
+24
+00:02:44,000 --> 00:02:47,860
+The coefficient c is -3. The initial x is
+
+25
+00:02:47,880 --> 00:02:51,930
+-10 and the final x is 10. No tangent line.
+
+26
+00:02:52,000 --> 00:03:00,930
+And we press Ctrl+D when it asks
+if we want another plot.
+
+27
+00:03:01,000 --> 00:03:05,930
+We clear the screen and go to Octave.
+
+28
+00:03:06,000 --> 00:03:13,930
+We open the .m file and press Play.
+What do you think will happen?
+
+29
+00:03:14,000 --> 00:03:22,930
+Here we have them.
+
+30
+00:03:23,000 --> 00:03:31,930
+When c is equal to 0, the plot is
+centered at the origin.
+
+31
+00:03:32,000 --> 00:03:40,930
+When c is greater than 0, the
+parabola moves up.
+
+32
+00:03:41,000 --> 00:03:49,930
+Here we can see that this
+parabola is a little higher
+
+33
+00:03:50,000 --> 00:03:58,930
+with respect to the center.
+And in the other case
+
+34
+00:03:59,000 --> 00:04:04,930
+it is below: when c is less than 0, the
+parabola goes down along the y axis.
+
+35
+00:04:05,000 --> 00:04:11,930
+Maybe it is not very noticeable here.
+
+36
+00:04:12,000 --> 00:04:20,930
+There, now you can see it. This is zero,
+and the plot is a little below it.
+
+37
+00:04:21,000 --> 00:04:27,930
+The vertex went down, and the whole
+parabola went down with it.
+
+38
+00:04:28,000 --> 00:04:35,930
+In this case, the vertex went up,
+
+39
+00:04:36,000 --> 00:04:42,930
+and so did the whole parabola. c
+greater than 0, c less than 0,
+
+40
+00:04:43,000 --> 00:04:51,930
+and here c is 0, so it is centered
+at the origin. Now I close
+
+41
+00:04:52,000 --> 00:04:56,348
+this and delete the file, because we are
+
+42
+00:04:56,368 --> 00:05:01,480
+going to do one more thing.
+We run the program.
+
+43
+00:05:03,000 --> 00:05:09,930
+Yes, we want a plot, with the name
+
+44
+00:05:10,000 --> 00:05:13,930
+graphics menu.
+
+45
+00:05:14,000 --> 00:05:21,930
+We start with C for quadratic. Now
+they will all open downward,
+
+46
+00:05:22,000 --> 00:05:29,930
+so the coefficient a is -1. Any
+negative number works;
+
+47
+00:05:30,000 --> 00:05:36,930
+I use -1 because it is simple. The
+coefficients b and c are 0.
+
+48
+00:05:37,000 --> 00:05:44,930
+The initial x is -10 and the final
+x is 10, with 100 points.
+
+49
+00:05:45,000 --> 00:05:52,930
+No tangent. Another quadratic?
+Yes, so we press C.
+
+50
+00:05:53,000 --> 00:05:55,930
+The first coefficient is -1.
+
+51
+00:05:56,000 --> 00:06:04,930
+Now I want a larger positive
+coefficient. Sorry, b is 0.
+
+52
+00:06:05,000 --> 00:06:12,930
+And what if c is larger and
+positive? Instead of 3,
+
+53
+00:06:13,000 --> 00:06:20,930
+I will enter 10, for example. The x goes
+from -10 to 10, with 100 points.
+
+54
+00:06:21,000 --> 00:06:28,930
+No tangent. Another plot? Yes. a is
+-1, so that it opens downward.
+
+55
+00:06:29,000 --> 00:06:37,930
+The coefficient b is 0, and
+the coefficient c
+
+56
+00:06:38,000 --> 00:06:45,930
+is now negative, also a larger number: -10,
+
+57
+00:06:46,000 --> 00:06:50,583
+more negative than before.
+The initial x is -10
+
+58
+00:06:50,603 --> 00:06:55,480
+and the final x is 10, with
+100 points. No tangent
+
+59
+00:06:56,000 --> 00:06:59,831
+and no more plots, so Ctrl+D to exit.
+
+60
+00:06:59,851 --> 00:07:04,930
+We clear the screen, open the
+.m file and run it,
+
+61
+00:07:05,000 --> 00:07:13,930
+always from the folder where
+we keep our project.
+
+62
+00:07:14,000 --> 00:07:21,930
+Interesting. Here we can see it
+better. The first case
+
+63
+00:07:22,000 --> 00:07:30,930
+is -x². Its vertex and the whole plot
+are centered at the origin.
+
+64
+00:07:31,000 --> 00:07:38,930
+This one is -x², and this one is -x² + 10.
+
+65
+00:07:39,000 --> 00:07:43,844
+The coefficient b is 0, but c
+is 10, greater than 0.
+
+66
+00:07:43,864 --> 00:07:46,930
+We can see that the plot went up.
+
+67
+00:07:47,000 --> 00:07:53,930
+This section shows how much it moved up.
+
+68
+00:07:54,000 --> 00:08:02,930
+The vertex went up, and the whole plot
+went up with it, along the y axis.
+
+69
+00:08:03,000 --> 00:08:08,930
+In the other case, where c is negative, -10,
+
+70
+00:08:09,000 --> 00:08:15,930
+the vertex went down, and the whole
+plot went down along the y axis.
+
+71
+00:08:16,000 --> 00:08:24,930
+That is all for this video. Thank you
+very much for watching. I hope
+
+72
+00:08:25,000 --> 00:08:34,480
+it was clear and that you enjoyed it. Any
+comment or suggestion is welcome. Bye!

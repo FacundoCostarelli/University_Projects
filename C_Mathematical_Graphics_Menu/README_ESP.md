@@ -45,6 +45,8 @@ Para cada función el programa pide los coeficientes, el intervalo de x y la can
 ## Videos Demostrativos
 Lista de reproducción completa: [Menú de gráficos matemáticos](https://www.youtube.com/playlist?list=PLJ6_LB1a1MI28qo2MP76MHQNBKqyr4AbD).
 
+Subtítulos en inglés de los 10 videos (archivos `.srt`, en el mismo orden que la tabla): [Subtitles](Subtitles).
+
 | [![Presentación del proyecto](https://img.youtube.com/vi/Cr-MmHAJQ5A/hqdefault.jpg)](https://www.youtube.com/watch?v=Cr-MmHAJQ5A) | [![Recta por fórmula, pendiente positiva](https://img.youtube.com/vi/C2E35_QoPp8/hqdefault.jpg)](https://www.youtube.com/watch?v=C2E35_QoPp8) | [![Recta por fórmula, pendiente negativa](https://img.youtube.com/vi/hVBKYAiRzoM/hqdefault.jpg)](https://www.youtube.com/watch?v=hVBKYAiRzoM) |
 | :---: | :---: | :---: |
 | Presentación del proyecto | Recta por fórmula, pendiente positiva | Recta por fórmula, pendiente negativa |

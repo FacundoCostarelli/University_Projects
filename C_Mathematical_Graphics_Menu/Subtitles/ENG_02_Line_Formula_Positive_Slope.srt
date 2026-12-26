@@ -1,0 +1,316 @@
+1
+00:00:03,000 --> 00:00:07,169
+In this video we are going to see how to use
+
+2
+00:00:07,189 --> 00:00:11,930
+this project: how to compile
+it, run it and so on.
+
+3
+00:00:12,000 --> 00:00:20,930
+We will start by plotting a
+single function, the line.
+
+4
+00:00:21,000 --> 00:00:27,930
+I have the .c file open in Visual
+Studio Code, just for reference.
+
+5
+00:00:28,000 --> 00:00:34,930
+The most important thing is to have
+our Ubuntu application open,
+
+6
+00:00:35,000 --> 00:00:41,930
+once the Windows Subsystem for
+Linux, WSL, has been installed.
+
+7
+00:00:42,000 --> 00:00:49,930
+With the cd command, go to /mnt/, the
+name of the drive, /Users/,
+
+8
+00:00:50,000 --> 00:00:55,760
+your user name, and Desktop or
+wherever you saved the project.
+
+9
+00:00:55,780 --> 00:00:58,930
+This is my path; yours may differ.
+
+10
+00:00:59,000 --> 00:01:07,930
+I will explain how to compile
+and run it only once.
+
+11
+00:01:08,000 --> 00:01:16,930
+In the other videos I assume you
+already know how. First we run gcc
+
+12
+00:01:17,000 --> 00:01:24,930
+with -Wall, which shows the warnings, if
+there are any, and -c to compile
+
+13
+00:01:25,000 --> 00:01:32,930
+graphicsmenu.c. This
+generates an object file.
+
+14
+00:01:33,000 --> 00:01:41,930
+There are no problems and no errors.
+
+15
+00:01:42,000 --> 00:01:47,930
+Now we use gcc with the
+object file to generate
+
+16
+00:01:48,000 --> 00:01:56,930
+the final output. We also add -lm,
+because we need the pow function,
+
+17
+00:01:57,000 --> 00:02:04,930
+which is in the math library,
+
+18
+00:02:05,000 --> 00:02:10,930
+with the header math.h.
+
+19
+00:02:11,000 --> 00:02:18,930
+Everything is compiled, so
+now we run the file:
+
+20
+00:02:19,000 --> 00:02:25,930
+dot, slash and the name of the output file. It
+asks: do you want to create a plot,
+
+21
+00:02:26,000 --> 00:02:32,930
+yes or no? If we answer no, the
+program simply ends.
+
+22
+00:02:33,000 --> 00:02:41,930
+We run it again and say yes. It asks
+for the name of the file,
+
+23
+00:02:42,000 --> 00:02:51,480
+up to 50 characters, and then Enter.
+I will type "graphics menu"
+
+24
+00:02:52,000 --> 00:03:00,930
+again, the same name. Do not type ".m",
+
+25
+00:03:01,000 --> 00:03:08,930
+because the program adds it at
+the end of the name.
+
+26
+00:03:09,000 --> 00:03:15,930
+I programmed it so that the format
+is added automatically.
+
+27
+00:03:16,000 --> 00:03:23,930
+Now another menu appears with the options:
+line, R, in upper or lower case,
+
+28
+00:03:24,000 --> 00:03:30,930
+quadratic C, polynomial P, hyperbola H,
+absolute value M, natural logarithm,
+
+29
+00:03:31,000 --> 00:03:37,930
+sine, cosine and tangent. It also warns
+us that the maximum is nine plots
+
+30
+00:03:38,000 --> 00:03:46,930
+on the same screen. Beyond that,
+only the first nine are drawn.
+
+31
+00:03:47,000 --> 00:03:53,930
+If I enter plot number 12, it asks for the
+data, but the plot is discarded.
+
+32
+00:03:54,000 --> 00:04:03,480
+To finish entering plots, we press Ctrl+D (end
+of file) when it asks for a new plot.
+
+33
+00:04:04,000 --> 00:04:11,930
+We type R for line. It asks whether we want
+a line from its formula, mx + b,
+
+34
+00:04:12,000 --> 00:04:17,024
+or a line through two points. I
+will use the formula first.
+
+35
+00:04:17,044 --> 00:04:19,930
+The slope could be 3, for example,
+
+36
+00:04:20,000 --> 00:04:28,930
+the y-intercept 2, the initial x -10
+
+37
+00:04:29,000 --> 00:04:37,930
+and the final x 10. For the number
+of points, 100 seems good.
+
+38
+00:04:38,000 --> 00:04:41,955
+It asks if I want the tangent
+line at an interior
+
+39
+00:04:41,975 --> 00:04:45,930
+point of the domain. It asks
+this for every plot,
+
+40
+00:04:46,000 --> 00:04:49,579
+although not all of them can show it.
+
+41
+00:04:49,599 --> 00:04:54,930
+We will say yes, but you will
+see that nothing changes.
+
+42
+00:04:55,000 --> 00:05:03,930
+Now it asks for the next step:
+
+43
+00:05:04,000 --> 00:05:11,930
+press R to enter another line, or
+another option for a different plot.
+
+44
+00:05:12,000 --> 00:05:20,930
+We will finish here with Ctrl+D. The number
+of tangent lines to plot is zero.
+
+45
+00:05:21,000 --> 00:05:29,930
+The tangent to a line at an interior point
+would lie on top of the line itself,
+
+46
+00:05:30,000 --> 00:05:38,930
+so it is not plotted.
+
+47
+00:05:39,000 --> 00:05:46,930
+That is why nothing happens whether you
+answer yes or no. What do we do now?
+
+48
+00:05:47,000 --> 00:05:53,930
+We look in the folder where
+we keep the project.
+
+49
+00:05:54,000 --> 00:06:01,930
+Here is the .m file. We open it with Octave.
+
+50
+00:06:02,000 --> 00:06:09,930
+We have to wait a little,
+because it takes some time.
+
+51
+00:06:10,000 --> 00:06:16,930
+Let's close some applications, if possible.
+
+52
+00:06:17,000 --> 00:06:26,480
+It is trying to open.
+
+53
+00:06:33,000 --> 00:06:41,930
+There it is, it opened. The only
+thing left to do is press Play.
+
+54
+00:06:42,000 --> 00:06:47,930
+We click on save and run. I will
+explain this only once:
+
+55
+00:06:48,000 --> 00:06:55,930
+-10 is the value of x.
+
+56
+00:06:56,000 --> 00:07:03,930
+First the x coordinate, then the y
+coordinate, a semicolon, and so on
+
+57
+00:07:04,000 --> 00:07:11,930
+until the vector has 100 pairs of points.
+Here we have the plot command,
+
+58
+00:07:12,000 --> 00:07:19,930
+the instruction for drawing. It
+tells Octave to plot
+
+59
+00:07:20,000 --> 00:07:28,930
+the whole vector A, and the "b"
+sets the color, blue.
+
+60
+00:07:29,000 --> 00:07:37,930
+Let's press Play. Figure 1.
+
+61
+00:07:38,000 --> 00:07:47,480
+There it is: our first line, the
+first plot we generated.
+
+62
+00:07:48,000 --> 00:07:56,930
+This is the plot. Notice that it goes
+
+63
+00:07:57,000 --> 00:08:03,930
+from -10 to 10. This part is missing
+
+64
+00:08:04,000 --> 00:08:11,930
+because I told it to start at
+-10 and finish at 10.
+
+65
+00:08:12,000 --> 00:08:21,480
+At x = -10 there should be a y value close
+to -30. It is -28, quite close.
+
+66
+00:08:29,000 --> 00:08:35,930
+That is all. I will close this and
+see you in the next video.
+
+67
+00:08:36,000 --> 00:08:45,480
+Thank you for watching. Any comment or
+suggestion is welcome. Bye!

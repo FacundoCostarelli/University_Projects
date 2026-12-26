@@ -1,0 +1,639 @@
+1
+00:00:04,000 --> 00:00:10,930
+Hi, how are you? In this video we are
+going to look at another project.
+
+2
+00:00:11,000 --> 00:00:16,930
+This one is called Graphics Menu, a
+mathematical graphics menu.
+
+3
+00:00:17,000 --> 00:00:23,930
+It is a single .c file.
+
+4
+00:00:24,000 --> 00:00:31,930
+Here is a general description of what it
+does and what to expect from it,
+
+5
+00:00:32,000 --> 00:00:38,930
+along with some typical problems
+and tips on how to use it.
+
+6
+00:00:39,000 --> 00:00:48,480
+Everything is explained in much more detail in
+the README, which is also in Spanish.
+
+7
+00:00:49,000 --> 00:00:53,428
+I have it open in Visual
+Studio Code right now,
+
+8
+00:00:53,448 --> 00:00:56,930
+but you can also open it from GitHub.
+
+9
+00:00:57,000 --> 00:01:03,930
+This project should be available on GitHub.
+
+10
+00:01:04,000 --> 00:01:11,930
+As it says here, the project lets the user
+plot different mathematical functions:
+
+11
+00:01:12,000 --> 00:01:15,828
+lines, quadratics, polynomials, hyperbolas,
+
+12
+00:01:15,848 --> 00:01:20,930
+absolute value, natural logarithm
+with the Taylor series,
+
+13
+00:01:21,000 --> 00:01:26,930
+and sine, cosine and tangent, these
+three with the Maclaurin series.
+
+14
+00:01:27,000 --> 00:01:34,930
+We can calculate many points and define the
+coefficients and the number of terms.
+
+15
+00:01:35,000 --> 00:01:42,930
+We build the function ourselves, and the
+program generates an output file
+
+16
+00:01:43,000 --> 00:01:46,830
+with the data and commands
+needed to plot it in Octave.
+
+17
+00:01:46,850 --> 00:01:48,930
+Why Octave? Because it is free
+
+18
+00:01:49,000 --> 00:01:56,930
+and the closest thing to MATLAB. Many of these
+commands should also work in MATLAB,
+
+19
+00:01:57,000 --> 00:02:04,930
+so I invite you to try it.
+
+20
+00:02:05,000 --> 00:02:09,275
+This program was originally
+designed for Linux.
+
+21
+00:02:09,295 --> 00:02:12,930
+It was developed in a Linux environment,
+
+22
+00:02:13,000 --> 00:02:19,930
+Ubuntu, an LTS version, 17 if
+I remember correctly.
+
+23
+00:02:20,000 --> 00:02:27,930
+As far as I remember, MATLAB could not be
+installed on that operating system.
+
+24
+00:02:28,000 --> 00:02:34,930
+There will be a playlist
+with all these videos.
+
+25
+00:02:35,000 --> 00:02:41,930
+This is the first one, a
+general presentation.
+
+26
+00:02:42,000 --> 00:02:47,930
+In the Octave plotter we will be able
+to plot one or more functions,
+
+27
+00:02:48,000 --> 00:02:56,930
+all of them in separate windows,
+
+28
+00:02:57,000 --> 00:03:03,930
+inside one large window
+divided into subwindows.
+
+29
+00:03:04,000 --> 00:03:11,930
+For example, with three plots we
+would have a large window
+
+30
+00:03:12,000 --> 00:03:20,930
+with three small subwindows, one for each
+plot. We can have up to nine plots
+
+31
+00:03:21,000 --> 00:03:30,480
+at the same time in the main window, because
+the largest grid has nine subwindows.
+
+32
+00:03:31,000 --> 00:03:37,930
+That comes from how the
+Octave plot is arranged.
+
+33
+00:03:38,000 --> 00:03:47,480
+The README also explains how to install it
+and so on. I invite you to read it.
+
+34
+00:03:48,000 --> 00:03:56,930
+Now, a few things about the code.
+
+35
+00:03:57,000 --> 00:04:04,930
+This is more or less what we should expect:
+
+36
+00:04:05,000 --> 00:04:11,930
+this is the type of file generated for
+Octave, graphics menu, a .m file.
+
+37
+00:04:12,000 --> 00:04:15,216
+The first command is "hold on".
+
+38
+00:04:15,236 --> 00:04:21,480
+It tells the plotter not to draw
+one thing and then another,
+
+39
+00:04:22,000 --> 00:04:28,930
+but to wait and draw everything together.
+Then we have vectors of points
+
+40
+00:04:29,000 --> 00:04:35,930
+and the subplot and plot commands.
+
+41
+00:04:36,000 --> 00:04:42,930
+I think this example had a
+line and a hyperbola.
+
+42
+00:04:43,000 --> 00:04:50,930
+In other videos I will show the
+functions one by one and then combined,
+
+43
+00:04:51,000 --> 00:04:59,930
+including what happens with an
+even or odd number of plots.
+
+44
+00:05:00,000 --> 00:05:05,930
+In the .c file, you will see
+that the whole project
+
+45
+00:05:06,000 --> 00:05:14,930
+is in one single file. We were not allowed
+to split it into several files.
+
+46
+00:05:15,000 --> 00:05:23,930
+At that time it was a C programming
+project in a Linux environment,
+
+47
+00:05:24,000 --> 00:05:32,930
+written with a text editor. It could
+not be an IDE, so we used Kate,
+
+48
+00:05:33,000 --> 00:05:39,930
+and we debugged with printf and
+other more rudimentary methods.
+
+49
+00:05:40,000 --> 00:05:46,930
+So you will find quite a long
+project for a single file.
+
+50
+00:05:47,000 --> 00:05:54,930
+At the top you will find the
+declarations of the functions.
+
+51
+00:05:55,000 --> 00:06:02,930
+Declarations, sorry, not definitions.
+
+52
+00:06:03,000 --> 00:06:07,930
+And also the different libraries.
+
+53
+00:06:08,000 --> 00:06:17,480
+This is perhaps the most important library,
+and the one that may cause problems:
+
+54
+00:06:19,000 --> 00:06:26,930
+stdio_ext.h. This project has several
+functions that only work on Linux.
+
+55
+00:06:27,000 --> 00:06:35,930
+How do we solve that? I
+recommend that you download
+
+56
+00:06:36,000 --> 00:06:41,930
+the Windows Subsystem for Linux.
+
+57
+00:06:42,000 --> 00:06:51,480
+To get it, open Windows PowerShell.
+
+58
+00:06:56,000 --> 00:07:04,930
+You can ask ChatGPT, GitHub
+Copilot or similar
+
+59
+00:07:05,000 --> 00:07:10,930
+how to download and install
+WSL, as it is called.
+
+60
+00:07:11,000 --> 00:07:17,930
+Once that is done, a very
+small part of our machine
+
+61
+00:07:18,000 --> 00:07:26,930
+will run a Linux operating system,
+using very little memory,
+
+62
+00:07:27,000 --> 00:07:34,930
+enough to run a program and see that
+it works. Why do I say this?
+
+63
+00:07:35,000 --> 00:07:42,930
+Because you will find functions such as
+__fpurge(stdin), which is a Linux function.
+
+64
+00:07:43,000 --> 00:07:51,930
+The Windows equivalent would be fflush.
+But there is another one, dprintf,
+
+65
+00:07:52,000 --> 00:07:57,930
+and replacing it means changing a
+large part of the project.
+
+66
+00:07:58,000 --> 00:08:07,480
+It exists on Linux, and the Windows
+equivalent would be fprintf.
+
+67
+00:08:08,000 --> 00:08:15,930
+To avoid changing the code too much,
+and to keep the original idea
+
+68
+00:08:16,000 --> 00:08:23,930
+of programming in a Linux environment, I
+am going to leave it like this.
+
+69
+00:08:24,000 --> 00:08:31,930
+Still, you can make any change you
+want: it is a public project.
+
+70
+00:08:32,000 --> 00:08:39,930
+Anything else? You will find a menu,
+
+71
+00:08:40,000 --> 00:08:43,544
+the variables, which are declared here,
+
+72
+00:08:43,564 --> 00:08:47,930
+several printf calls that
+give you instructions,
+
+73
+00:08:48,000 --> 00:08:53,930
+and a menu built with a while
+loop, using getchar
+
+74
+00:08:54,000 --> 00:09:03,480
+and an end of file (EOF) to finish
+entering data from the keyboard.
+
+75
+00:09:06,000 --> 00:09:14,930
+You will also find a switch case to choose
+between the different types of plots.
+
+76
+00:09:15,000 --> 00:09:23,930
+Further down are the
+definitions of the functions.
+
+77
+00:09:24,000 --> 00:09:32,930
+Almost all of them follow the
+same idea. For example,
+
+78
+00:09:33,000 --> 00:09:41,930
+the line is made of several
+parts. First, the line data,
+
+79
+00:09:42,000 --> 00:09:48,930
+where I ask for the slope, the
+y-intercept, the initial x coordinate,
+
+80
+00:09:49,000 --> 00:09:54,930
+the final x coordinate and the number of
+points to generate in Octave.
+
+81
+00:09:55,000 --> 00:09:58,335
+It should normally be a large number: 100,
+
+82
+00:09:58,355 --> 00:10:01,930
+1,000 or 10,000. With 100
+it is already fine.
+
+83
+00:10:02,000 --> 00:10:08,930
+Then comes the vector of points of the
+line. Once the data are known,
+
+84
+00:10:09,000 --> 00:10:16,930
+I build that vector of points,
+which is what we see here.
+
+85
+00:10:17,000 --> 00:10:24,930
+This is a vector of points.
+Knowing the number of points,
+
+86
+00:10:25,000 --> 00:10:27,930
+I build it with this small algorithm.
+
+87
+00:10:28,000 --> 00:10:34,930
+The dprintf is what writes to the .m file.
+
+88
+00:10:35,000 --> 00:10:43,930
+It writes "A = [" and everything you see
+here with the different dprintf calls.
+
+89
+00:10:44,000 --> 00:10:53,480
+And with this small for loop,
+for each value of x
+
+90
+00:10:54,000 --> 00:11:02,930
+I get the corresponding value of y.
+
+91
+00:11:03,000 --> 00:11:09,930
+To give the x and y values,
+
+92
+00:11:10,000 --> 00:11:16,930
+they must be written in this format: first
+the x value and then the y value.
+
+93
+00:11:17,000 --> 00:11:25,930
+And what separates two pairs of
+coordinates? A semicolon.
+
+94
+00:11:26,000 --> 00:11:34,930
+So, briefly, the algorithm first
+writes the x coordinate
+
+95
+00:11:35,000 --> 00:11:44,480
+and then calculates the y coordinate,
+practically at the same time.
+
+96
+00:11:47,000 --> 00:11:55,930
+We already know x because it is a variable,
+
+97
+00:11:56,000 --> 00:12:04,930
+and we have the data for the
+minimum x and the maximum x.
+
+98
+00:12:05,000 --> 00:12:12,930
+The step comes from here: the
+maximum value minus the minimum,
+
+99
+00:12:13,000 --> 00:12:16,635
+divided by the number of points we want.
+
+100
+00:12:16,655 --> 00:12:20,930
+That sets the number of
+iterations of the loop.
+
+101
+00:12:21,000 --> 00:12:24,884
+In each iteration I write the
+pair of coordinates:
+
+102
+00:12:24,904 --> 00:12:27,930
+x goes in this place and y in this one,
+
+103
+00:12:28,000 --> 00:12:35,930
+and I check whether I have reached the end,
+
+104
+00:12:36,000 --> 00:12:43,930
+that is, whether I have already loaded
+all the pairs of points I wanted.
+
+105
+00:12:44,000 --> 00:12:52,930
+I also add a semicolon after
+each pair of points.
+
+106
+00:12:53,000 --> 00:12:59,930
+Now, how do I calculate the values of y?
+
+107
+00:13:00,000 --> 00:13:09,480
+The values of y come from another function.
+
+108
+00:13:14,000 --> 00:13:18,387
+This one is the simplest:
+the formula mx + b.
+
+109
+00:13:18,407 --> 00:13:23,480
+Whatever can be done with a
+formula is done with it.
+
+110
+00:13:24,000 --> 00:13:33,480
+I will show how each plot was
+designed in individual videos.
+
+111
+00:13:34,000 --> 00:13:36,930
+A few more brief notes.
+
+112
+00:13:37,000 --> 00:13:43,930
+I have some vectors here,
+
+113
+00:13:44,000 --> 00:13:52,930
+one called M and another one with
+the number of vectors.
+
+114
+00:13:53,000 --> 00:14:02,480
+M represents... I think we
+have it around here.
+
+115
+00:14:09,000 --> 00:14:18,480
+Where is it?
+
+116
+00:14:20,000 --> 00:14:25,930
+Here it is. It is a pointer to the character
+
+117
+00:14:26,000 --> 00:14:35,480
+that represents the vector.
+
+118
+00:14:36,000 --> 00:14:45,480
+Well, never mind. I store the
+different plot options.
+
+119
+00:14:46,000 --> 00:14:53,930
+Forget what I said before about M. I
+keep the different plot options,
+
+120
+00:14:54,000 --> 00:15:00,930
+for example O, S, L, M and so on:
+
+121
+00:15:01,000 --> 00:15:08,930
+types of plots identified by
+their first letter
+
+122
+00:15:09,000 --> 00:15:15,930
+or by a special character that I
+chose. I store them in a vector
+
+123
+00:15:16,000 --> 00:15:24,930
+to know how many plots I have made so far.
+
+124
+00:15:25,000 --> 00:15:31,930
+So I store the characters that were chosen.
+
+125
+00:15:32,000 --> 00:15:40,930
+I also store the decisions, yes or no,
+with the characters S and N,
+
+126
+00:15:41,000 --> 00:15:50,480
+in another vector, a vector of decisions.
+
+127
+00:15:51,000 --> 00:15:55,679
+That tells me how many
+functions were accepted
+
+128
+00:15:55,699 --> 00:16:00,480
+or rejected, and how many
+can still be plotted.
+
+129
+00:16:02,000 --> 00:16:10,930
+It is a way of controlling the space
+available in the Octave window,
+
+130
+00:16:11,000 --> 00:16:16,930
+because I cannot plot more than it allows,
+and I want to know how much is left.
+
+131
+00:16:17,000 --> 00:16:26,480
+So that was just a clarification. What
+I have just mentioned is here.
+
+132
+00:16:29,000 --> 00:16:34,930
+And one last thing:
+
+133
+00:16:35,000 --> 00:16:42,930
+I invite you to read the code. It is fully
+commented in Spanish and in English.
+
+134
+00:16:43,000 --> 00:16:52,480
+That is all for this video.
+
+135
+00:16:54,000 --> 00:17:00,930
+Thank you for watching. I hope
+everything was clear.
+
+136
+00:17:01,000 --> 00:17:10,480
+You can leave any comment or
+suggestion below. Goodbye!

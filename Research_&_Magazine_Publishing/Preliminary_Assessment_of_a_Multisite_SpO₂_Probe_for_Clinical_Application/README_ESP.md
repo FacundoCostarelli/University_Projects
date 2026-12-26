@@ -9,6 +9,8 @@
 
 [![Presentación en el congreso SABI 2025](https://img.youtube.com/vi/1K4XcBGGPJE/hqdefault.jpg)](https://www.youtube.com/watch?v=1K4XcBGGPJE)
 
+Subtítulos en inglés: [ENG_SABI_2025_Presentation.srt](Subtitles/ENG_SABI_2025_Presentation.srt)
+
 ## 📌 Resumen del Proyecto
 La saturación periférica de oxígeno (SpO₂) es un parámetro no invasivo clave para evaluar la oxigenación sistémica. Aunque la oximetría de pulso en el dedo es el estándar clínico, su fiabilidad suele verse comprometida por artefactos de movimiento, mala perfusión periférica y factores anatómicos.
 

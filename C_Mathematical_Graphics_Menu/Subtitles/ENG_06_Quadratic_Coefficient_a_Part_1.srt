@@ -1,0 +1,488 @@
+1
+00:00:04,000 --> 00:00:12,930
+Hi, how are you? In this video we will use this
+program to plot a quadratic function
+
+2
+00:00:13,000 --> 00:00:21,930
+and see its interesting cases in the
+Octave plotter. As always, we start
+
+3
+00:00:22,000 --> 00:00:30,930
+by compiling, and then we generate the
+executable from the object file.
+
+4
+00:00:31,000 --> 00:00:38,930
+We run it. It asks if we
+want to make a plot,
+
+5
+00:00:39,000 --> 00:00:47,930
+and we say yes. We enter the name of the
+output file. Remember that the .m
+
+6
+00:00:48,000 --> 00:00:56,930
+is added automatically. We choose the
+letter C for quadratic, press Enter,
+
+7
+00:00:57,000 --> 00:01:06,480
+and it asks for the first coefficient, a.
+Remember that the formula is ax² + bx + c:
+
+8
+00:01:07,000 --> 00:01:13,930
+one coefficient times x squared, plus another
+times x, plus another one without x.
+
+9
+00:01:14,000 --> 00:01:20,930
+Let's take the case where a
+is greater than 0,
+
+10
+00:01:21,000 --> 00:01:29,930
+for example 1, with the other
+coefficients equal to 0.
+
+11
+00:01:30,000 --> 00:01:38,930
+That gives x squared. It asks for the
+initial x, -10, and the final x, 10.
+
+12
+00:01:39,000 --> 00:01:43,678
+They can be any others. The
+number of points is 100.
+
+13
+00:01:43,698 --> 00:01:46,930
+It asks if we want the tangent line.
+
+14
+00:01:47,000 --> 00:01:55,930
+We will not do it now, but in another
+video with this type of function.
+
+15
+00:01:56,000 --> 00:01:59,390
+It asks if we want another plot.
+
+16
+00:01:59,410 --> 00:02:04,930
+We press Ctrl+D to leave the
+menu and draw only one.
+
+17
+00:02:05,000 --> 00:02:11,930
+There it is.
+
+18
+00:02:12,000 --> 00:02:19,930
+What do you think should appear if I
+open the file and run it?
+
+19
+00:02:20,000 --> 00:02:29,480
+It should be a parabola that opens
+upward. Let's press the Play button.
+
+20
+00:02:32,000 --> 00:02:40,930
+Perfect: it opens upward and
+is centered at zero.
+
+21
+00:02:41,000 --> 00:02:48,930
+Now we close it and delete the .m file.
+
+22
+00:02:49,000 --> 00:02:56,930
+This is very important: we
+always delete the .m file,
+
+23
+00:02:57,000 --> 00:03:01,045
+because we keep generating
+new files with the
+
+24
+00:03:01,065 --> 00:03:04,930
+same name and we want to avoid mixing code.
+
+25
+00:03:05,000 --> 00:03:11,930
+As it is already compiled, now I
+only run the executable.
+
+26
+00:03:12,000 --> 00:03:17,930
+I want a plot, so I enter the
+name of the output file
+
+27
+00:03:18,000 --> 00:03:26,930
+and choose the quadratic. What
+happens if the first coefficient
+
+28
+00:03:27,000 --> 00:03:33,930
+is less than zero? We enter -1, and
+the other coefficients are 0.
+
+29
+00:03:34,000 --> 00:03:40,930
+Again, the initial x is -10,
+
+30
+00:03:41,000 --> 00:03:48,930
+the final x is 10 and there are 100
+points. All of these can be different.
+
+31
+00:03:49,000 --> 00:03:57,930
+We do not want the tangent
+line, or another plot,
+
+32
+00:03:58,000 --> 00:04:04,930
+so I press Ctrl+D and clear the screen.
+Which plot should we get now?
+
+33
+00:04:05,000 --> 00:04:13,930
+A parabola that opens downward. We open
+the file and press the Play button.
+
+34
+00:04:14,000 --> 00:04:19,930
+And here we have a parabola that opens
+downward, centered exactly at zero.
+
+35
+00:04:20,000 --> 00:04:26,930
+Its maximum is at (0, 0). In the
+previous case, (0, 0) was the minimum.
+
+36
+00:04:27,000 --> 00:04:33,930
+Now it takes negative values, while the
+previous one took positive values.
+
+37
+00:04:34,000 --> 00:04:42,930
+Let's close this and delete the file.
+
+38
+00:04:43,000 --> 00:04:50,930
+Now we come back here.
+
+39
+00:04:51,000 --> 00:04:57,930
+We run the executable again,
+say that we want a plot,
+
+40
+00:04:58,000 --> 00:05:05,930
+enter the output file name and
+choose the quadratic.
+
+41
+00:05:06,000 --> 00:05:11,930
+What would happen if, for example,
+
+42
+00:05:12,000 --> 00:05:19,930
+a is positive, greater than zero,
+
+43
+00:05:20,000 --> 00:05:26,930
+but quite large? Let's enter 5, for example.
+
+44
+00:05:27,000 --> 00:05:33,930
+The other coefficients are 0, the initial
+x is -10 and the final x is 10.
+
+45
+00:05:34,000 --> 00:05:37,655
+The number of points is 100,
+without a tangent
+
+46
+00:05:37,675 --> 00:05:40,930
+line and without another plot, so Ctrl+D.
+
+47
+00:05:41,000 --> 00:05:44,541
+We clear the screen and go to Octave.
+
+48
+00:05:44,561 --> 00:05:49,930
+What should happen if I increase
+a, keeping it positive?
+
+49
+00:05:50,000 --> 00:05:58,930
+It should open upward, because
+the value is positive,
+
+50
+00:05:59,000 --> 00:06:06,930
+but it should be narrower. We press Play.
+
+51
+00:06:07,000 --> 00:06:16,480
+And we find that it is indeed narrower.
+
+52
+00:06:20,000 --> 00:06:28,930
+We close the figure, delete this file
+and go back to the console.
+
+53
+00:06:29,000 --> 00:06:35,930
+We run the program again. We want a
+plot. The output file name,
+
+54
+00:06:36,000 --> 00:06:42,930
+and again the type of plot, C for quadratic.
+
+55
+00:06:43,000 --> 00:06:50,930
+What happens if this coefficient
+is small and positive,
+
+56
+00:06:51,000 --> 00:06:58,930
+greater than 0 but less than 1?
+0.2 should work. The other
+
+57
+00:06:59,000 --> 00:07:07,930
+coefficients are 0, x goes from
+-10 to 10, with 100 points.
+
+58
+00:07:08,000 --> 00:07:15,930
+The tangent line will be for another video,
+and we do not want another plot.
+
+59
+00:07:16,000 --> 00:07:23,930
+We clear the screen, go to Octave and
+open the file. What should happen?
+
+60
+00:07:24,000 --> 00:07:31,930
+If it was narrow before, now
+it should be wider.
+
+61
+00:07:32,000 --> 00:07:41,480
+It is a little noticeable. The change is
+here: in this case y reaches 20
+
+62
+00:07:42,000 --> 00:07:51,480
+for x = -10, while in the
+previous case, for x = -10,
+
+63
+00:07:52,000 --> 00:07:59,930
+it reached 500. I don't know if you noticed
+the values. Before, it was narrower,
+
+64
+00:08:00,000 --> 00:08:06,930
+when a was 5. It looked more like this.
+
+65
+00:08:07,000 --> 00:08:13,930
+Now the parabola opens more, and for
+the selected range of the domain
+
+66
+00:08:14,000 --> 00:08:20,930
+it covers fewer values of y,
+fewer output values.
+
+67
+00:08:21,000 --> 00:08:29,930
+With that done, we close the figure
+
+68
+00:08:30,000 --> 00:08:36,930
+and delete the Octave file. Now we need to
+see what happens when a is negative
+
+69
+00:08:37,000 --> 00:08:43,930
+and is between -1 and 0, or much
+more negative than -1.
+
+70
+00:08:44,000 --> 00:08:50,930
+The same should happen, except that
+the parabola opens downward.
+
+71
+00:08:51,000 --> 00:09:00,480
+Let's do it. We run the
+program, enter graphics menu,
+
+72
+00:09:01,000 --> 00:09:07,930
+then C, and now a is -5 and the rest are 0.
+
+73
+00:09:08,000 --> 00:09:15,930
+The initial x is -10, the final x is 10,
+with 100 points and no tangent.
+
+74
+00:09:16,000 --> 00:09:25,480
+No other plot either. We clear the
+screen and go to what interests us.
+
+75
+00:09:26,000 --> 00:09:33,930
+What will happen if a is negative
+and more negative than -1,
+
+76
+00:09:34,000 --> 00:09:41,930
+-5 for example? It should open downward,
+because the coefficient is negative,
+
+77
+00:09:42,000 --> 00:09:48,930
+and it should also be
+narrower, with narrower arms,
+
+78
+00:09:49,000 --> 00:09:55,930
+so that for the same range of the domain it
+covers more negative values of y.
+
+79
+00:09:56,000 --> 00:10:02,930
+We press Play and get our
+plot. Look: for x = -10
+
+80
+00:10:03,000 --> 00:10:10,930
+we reach y = -500, and the same for x = 10.
+
+81
+00:10:11,000 --> 00:10:16,930
+So for a domain from -10 to 10,
+
+82
+00:10:17,000 --> 00:10:24,930
+the output values go from 0 to
+-500. It is quite narrow,
+
+83
+00:10:25,000 --> 00:10:31,930
+as if the arms of the parabola had been
+stretched, but opening downward.
+
+84
+00:10:32,000 --> 00:10:40,930
+Finally, the last case. We close the
+figure and delete the file.
+
+85
+00:10:41,000 --> 00:10:49,930
+In the console we run graphics menu again.
+We want a plot, with the file name.
+
+86
+00:10:50,000 --> 00:10:55,930
+We choose C, quadratic, again,
+and the first coefficient
+
+87
+00:10:56,000 --> 00:11:02,930
+will now be -0.2.
+
+88
+00:11:03,000 --> 00:11:09,930
+It is between -1 and 0, so it
+is a small coefficient.
+
+89
+00:11:10,000 --> 00:11:16,930
+The rest are 0. The initial x is -10 and
+the final x is 10, as always,
+
+90
+00:11:17,000 --> 00:11:25,930
+with 100 points. We do not want the tangent
+line; that is for another video.
+
+91
+00:11:26,000 --> 00:11:29,319
+We end the program with
+Ctrl+D, because we do not
+
+92
+00:11:29,339 --> 00:11:32,930
+want another plot, clear the
+screen and go to Octave.
+
+93
+00:11:33,000 --> 00:11:40,930
+What do you think will happen now that the
+coefficient is between -1 and 0?
+
+94
+00:11:41,000 --> 00:11:49,930
+We should have a parabola that
+opens downward, but wider.
+
+95
+00:11:50,000 --> 00:11:53,867
+For the same range of the domain, there will
+
+96
+00:11:53,887 --> 00:11:57,930
+be a smaller range of y
+values. We press Play.
+
+97
+00:11:58,000 --> 00:12:05,930
+We have the figure. Indeed, for x = -10
+
+98
+00:12:06,000 --> 00:12:14,930
+the furthest value in this range is y = -20,
+
+99
+00:12:15,000 --> 00:12:22,930
+and for x = 10 it also reaches -20. So
+the output goes from 0 to -20
+
+100
+00:12:23,000 --> 00:12:32,480
+for a domain from -10 to 10. The image of
+the function goes from 0 to -20.
+
+101
+00:12:38,000 --> 00:12:45,930
+That is all for this video. I hope you
+liked it. See you in the next one.
+
+102
+00:12:46,000 --> 00:12:52,930
+Thank you very much. Any
+suggestion or comment is welcome
+
+103
+00:12:53,000 --> 00:13:00,930
+in the comments section. Bye!

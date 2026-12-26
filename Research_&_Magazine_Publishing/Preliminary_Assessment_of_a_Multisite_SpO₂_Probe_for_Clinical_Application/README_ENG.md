@@ -9,6 +9,8 @@
 
 [![Presentation at the SABI 2025 congress](https://img.youtube.com/vi/1K4XcBGGPJE/hqdefault.jpg)](https://www.youtube.com/watch?v=1K4XcBGGPJE)
 
+English subtitles: [ENG_SABI_2025_Presentation.srt](Subtitles/ENG_SABI_2025_Presentation.srt)
+
 ## 📌 Overview
 Peripheral oxygen saturation (SpO₂) is a key non-invasive parameter for assessing systemic oxygenation. While fingertip pulse oximetry remains the clinical standard, its reliability is often compromised by motion artifacts, poor peripheral perfusion, and anatomical factors. 
 

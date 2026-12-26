@@ -45,6 +45,8 @@ For each function the program asks for the coefficients, the x interval and the 
 ## Demo Videos
 Full playlist, in Spanish: [Mathematical Graphics Menu](https://www.youtube.com/playlist?list=PLJ6_LB1a1MI28qo2MP76MHQNBKqyr4AbD).
 
+English subtitles for the 10 videos (`.srt` files, in the same order as the table): [Subtitles](Subtitles).
+
 | [![Project presentation](https://img.youtube.com/vi/Cr-MmHAJQ5A/hqdefault.jpg)](https://www.youtube.com/watch?v=Cr-MmHAJQ5A) | [![Line from its formula, positive slope](https://img.youtube.com/vi/C2E35_QoPp8/hqdefault.jpg)](https://www.youtube.com/watch?v=C2E35_QoPp8) | [![Line from its formula, negative slope](https://img.youtube.com/vi/hVBKYAiRzoM/hqdefault.jpg)](https://www.youtube.com/watch?v=hVBKYAiRzoM) |
 | :---: | :---: | :---: |
 | Project presentation | Line from its formula, positive slope | Line from its formula, negative slope |

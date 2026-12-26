@@ -1,0 +1,117 @@
+1
+00:00:03,000 --> 00:00:09,930
+Hi, how are you? In this video we are
+going to plot the line again,
+
+2
+00:00:10,000 --> 00:00:17,930
+from its formula, but changing the slope.
+
+3
+00:00:18,000 --> 00:00:24,930
+The previous video used a positive
+slope. Here I want to show
+
+4
+00:00:25,000 --> 00:00:33,930
+how it works with a negative
+slope. As always, we compile,
+
+5
+00:00:34,000 --> 00:00:37,376
+link and generate the executable. We run it,
+
+6
+00:00:37,396 --> 00:00:41,930
+say that we want to create a plot,
+and enter the file name.
+
+7
+00:00:42,000 --> 00:00:49,930
+I always use the same one, the name of the
+project. We want a line, so we type R,
+
+8
+00:00:50,000 --> 00:00:55,930
+option 1. It asks for the slope of the line.
+
+9
+00:00:56,000 --> 00:01:02,930
+Let's use a negative slope, -3,
+and a y-intercept of 2.
+
+10
+00:01:03,000 --> 00:01:08,930
+The initial x is -10, the final x is
+10, and the number of points
+
+11
+00:01:09,000 --> 00:01:16,930
+is 100. We do not want the tangent,
+because it makes little sense here.
+
+12
+00:01:17,000 --> 00:01:22,930
+It asks if we want to enter another
+line or another plot. We say no.
+
+13
+00:01:23,000 --> 00:01:29,930
+With this done, we go to the folder
+
+14
+00:01:30,000 --> 00:01:39,480
+where we keep the project, the executable and
+the Octave file, and we open Octave.
+
+15
+00:01:47,000 --> 00:01:53,930
+Here it is. We press the Play button
+
+16
+00:01:54,000 --> 00:02:03,480
+and we see the line with a negative
+slope, with x from -10 to 10.
+
+17
+00:02:05,000 --> 00:02:13,930
+The slope is -3 and the y-intercept is 2.
+
+18
+00:02:14,000 --> 00:02:23,480
+So this point should be around 2.
+
+19
+00:02:24,000 --> 00:02:31,930
+Here it is, more or less 2.
+
+20
+00:02:32,000 --> 00:02:40,930
+It crosses zero around here.
+It looks a bit odd
+
+21
+00:02:41,000 --> 00:02:47,930
+because it is a fraction, so it is
+
+22
+00:02:48,000 --> 00:02:56,930
+a rather particular number: x is about 0.65,
+
+23
+00:02:57,000 --> 00:03:06,480
+where the height is 0. That is
+where it crosses the x axis.
+
+24
+00:03:07,000 --> 00:03:10,408
+That is all. Thank you for watching.
+
+25
+00:03:10,428 --> 00:03:15,930
+I hope you liked it. Any question
+or suggestion is welcome
+
+26
+00:03:16,000 --> 00:03:23,930
+in the comments. Bye!

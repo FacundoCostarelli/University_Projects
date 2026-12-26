@@ -1,0 +1,456 @@
+1
+00:00:04,000 --> 00:00:07,872
+Hi, how are you? In this
+video we look again at
+
+2
+00:00:07,892 --> 00:00:11,930
+the effect of the coefficient
+b on the quadratic,
+
+3
+00:00:12,000 --> 00:00:18,930
+but this time we also add the derivative
+at an interior point of the domain
+
+4
+00:00:19,000 --> 00:00:25,930
+to each plot, for each value of b.
+
+5
+00:00:26,000 --> 00:00:34,930
+We run the program, say that we want a
+plot, and enter the output file name,
+
+6
+00:00:35,000 --> 00:00:41,930
+graphics menu. I do not type the .m,
+because it is added automatically.
+
+7
+00:00:42,000 --> 00:00:50,930
+Then the letter C for the first
+plot. We will have three plots,
+
+8
+00:00:51,000 --> 00:01:00,480
+because b can be zero, less than zero or
+greater than zero. Our first plot...
+
+9
+00:01:02,000 --> 00:01:09,930
+For all of them we will first
+assume that they open upward,
+
+10
+00:01:10,000 --> 00:01:16,930
+with their tangent lines, and later we
+will make them all open downward.
+
+11
+00:01:17,000 --> 00:01:25,930
+The first coefficient is 1, and here we
+enter 0 and 0. The initial x
+
+12
+00:01:26,000 --> 00:01:29,821
+is -10, the final x is 10, with 100 points.
+
+13
+00:01:29,841 --> 00:01:33,930
+We already have a quadratic
+that opens upward,
+
+14
+00:01:34,000 --> 00:01:38,408
+centered at the origin. Do
+we want the tangent?
+
+15
+00:01:38,428 --> 00:01:42,930
+Yes. It must be an interior
+point of the domain.
+
+16
+00:01:43,000 --> 00:01:49,930
+Remember that this has to do with the
+derivative: the point must be inside
+
+17
+00:01:50,000 --> 00:01:56,255
+the original domain, the x values
+that the function can take.
+
+18
+00:01:56,275 --> 00:01:58,930
+We choose, for example, 5.
+
+19
+00:01:59,000 --> 00:02:05,930
+It could be any other point inside the
+range. Now it asks for the domain
+
+20
+00:02:06,000 --> 00:02:12,930
+of the tangent line, to
+generate its values of y.
+
+21
+00:02:13,000 --> 00:02:21,930
+Let's use from -15 to 15, with 100 points.
+
+22
+00:02:22,000 --> 00:02:30,930
+Another plot? Yes, the second one, C for
+quadratic. Now the first coefficient.
+
+23
+00:02:31,000 --> 00:02:40,480
+We could play with it a little.
+
+24
+00:02:41,000 --> 00:02:49,930
+Let's keep the same coefficient,
+
+25
+00:02:50,000 --> 00:02:56,930
+so that we can compare the vertex
+easily. Now b is 4, greater than 0.
+
+26
+00:02:57,000 --> 00:03:01,930
+If it is greater, it moves to the
+left. Coefficient c is 0,
+
+27
+00:03:02,000 --> 00:03:09,930
+the initial x is -10 and the final
+x is 10, with 100 points.
+
+28
+00:03:10,000 --> 00:03:16,930
+Do we want the tangent line? Yes.
+We have to choose a point:
+
+29
+00:03:17,000 --> 00:03:26,480
+5. The domain of the tangent
+line goes from -15 to 15,
+
+30
+00:03:28,000 --> 00:03:29,930
+where it starts and where it ends.
+
+31
+00:03:30,000 --> 00:03:37,930
+It asks if we want another
+function. Yes, our third
+
+32
+00:03:38,000 --> 00:03:43,930
+and last one, with 1 for the coefficient a,
+
+33
+00:03:44,000 --> 00:03:50,930
+-4 for the second coefficient
+and 0 for the third one.
+
+34
+00:03:51,000 --> 00:03:59,930
+The initial x is -10 and the final x is 10,
+with 100 points. The tangent? Yes.
+
+35
+00:04:00,000 --> 00:04:07,930
+At which point of the domain? 5 again, to
+compare always at the same place.
+
+36
+00:04:08,000 --> 00:04:15,930
+The range of the tangent line
+is from -15 to 15,
+
+37
+00:04:16,000 --> 00:04:18,612
+and the number of points.
+
+38
+00:04:18,632 --> 00:04:24,930
+We already have the three cases, so
+we press Ctrl+D to exit.
+
+39
+00:04:25,000 --> 00:04:32,930
+We should have three parabolas that
+open upward: one centered in x,
+
+40
+00:04:33,000 --> 00:04:41,930
+one moved to the left and one moved to the
+right, each in a different subwindow.
+
+41
+00:04:42,000 --> 00:04:46,557
+Each plot has its tangent
+line at an interior
+
+42
+00:04:46,577 --> 00:04:50,930
+point of its domain, 5. We clear the screen
+
+43
+00:04:51,000 --> 00:04:59,930
+and go to Octave. Here is the generated
+.m file, with the first plot,
+
+44
+00:05:00,000 --> 00:05:09,480
+the second one and the third
+one. Let's press Play.
+
+45
+00:05:11,000 --> 00:05:18,930
+There it is. Which one is the
+first, x²? This one is x²,
+
+46
+00:05:19,000 --> 00:05:24,930
+with coefficient b = 0. In this one,
+
+47
+00:05:25,000 --> 00:05:32,930
+the vertex moved to the left.
+
+48
+00:05:33,000 --> 00:05:41,930
+So this is the plot of x² + 4x,
+where b is greater than 0.
+
+49
+00:05:42,000 --> 00:05:46,930
+Here the vertex moved to the
+left, and this one
+
+50
+00:05:47,000 --> 00:05:54,930
+is x² - 4x, because the vertex
+moved to the right.
+
+51
+00:05:55,000 --> 00:06:02,930
+The coefficient b is negative, -4,
+
+52
+00:06:03,000 --> 00:06:06,478
+and the vertex moved to the right.
+
+53
+00:06:06,498 --> 00:06:11,930
+We can see that the tangent is
+at 5 in all the cases.
+
+54
+00:06:12,000 --> 00:06:20,930
+The difference is not very noticeable,
+because of the shape of the curve.
+
+55
+00:06:21,000 --> 00:06:27,930
+So we could see how the function moves,
+and also calculate the tangent line
+
+56
+00:06:28,000 --> 00:06:35,930
+of a function that is moved away from the
+origin. Lastly, let's see what happens
+
+57
+00:06:36,000 --> 00:06:42,930
+if they all open downward. We delete
+this .m file to avoid conflicts
+
+58
+00:06:43,000 --> 00:06:50,930
+when we create another one with the
+same name. We run the program
+
+59
+00:06:51,000 --> 00:06:57,930
+and say that we want a plot, with
+the file name graphics menu.
+
+60
+00:06:58,000 --> 00:07:06,930
+We choose C for quadratic. Now we will
+make them all open downward,
+
+61
+00:07:07,000 --> 00:07:15,930
+with a negative number for a, for
+example -1. The coefficient b
+
+62
+00:07:16,000 --> 00:07:19,717
+is 0 and c is 0. The initial x is -10,
+
+63
+00:07:19,737 --> 00:07:24,930
+the final x is 10, with 100
+points. The tangent? Yes,
+
+64
+00:07:25,000 --> 00:07:30,930
+at the point 5, with a range from -15
+
+65
+00:07:31,000 --> 00:07:39,930
+to 15 and 100 points. Another
+plot? Yes, the second one.
+
+66
+00:07:40,000 --> 00:07:45,930
+The coefficient a is -1, to open
+downward, and b is 4.
+
+67
+00:07:46,000 --> 00:07:52,930
+If b is positive, it should
+move to the left, right?
+
+68
+00:07:53,000 --> 00:07:59,930
+The third coefficient is 0. The x of the
+quadratic goes from -10 to 10,
+
+69
+00:08:00,000 --> 00:08:07,930
+always the same range as an example. Do we
+want the tangent? Yes. At which point?
+
+70
+00:08:08,000 --> 00:08:14,930
+5. The initial x of the tangent is
+
+71
+00:08:15,000 --> 00:08:22,930
+-15, up to 15, with 100 points.
+Finally, we make a third plot.
+
+72
+00:08:23,000 --> 00:08:29,930
+Again, the coefficient a is -1,
+
+73
+00:08:30,000 --> 00:08:39,480
+and b is now -4, the same number but
+negative. c is 0, the initial x is -10
+
+74
+00:08:40,000 --> 00:08:46,930
+and the final x of the quadratic is 10,
+with 100 points. It asks if we want
+
+75
+00:08:47,000 --> 00:08:53,930
+the tangent, and at which point: 5. The
+initial x of the tangent line
+
+76
+00:08:54,000 --> 00:09:02,930
+is -15 and the final x is 15, with 100
+points. And that's it: Ctrl+D.
+
+77
+00:09:03,000 --> 00:09:11,930
+We clear the screen, and here is our
+generated file, with new vectors, of course.
+
+78
+00:09:12,000 --> 00:09:15,955
+We should see all the
+parabolas opening downward:
+
+79
+00:09:15,975 --> 00:09:19,930
+one centered at the origin,
+one moved to the left
+
+80
+00:09:20,000 --> 00:09:22,630
+and another one to the right.
+
+81
+00:09:22,650 --> 00:09:27,930
+Each subwindow has a different
+plot with its tangent line.
+
+82
+00:09:28,000 --> 00:09:37,480
+We press the Play button. There
+it is. The first one
+
+83
+00:09:40,000 --> 00:09:47,930
+is the centered one, -x². This
+one, moved to the left,
+
+84
+00:09:48,000 --> 00:09:54,930
+would be -x² + 4x, because
+the vertex has moved
+
+85
+00:09:55,000 --> 00:10:04,480
+to the left and b is positive. If b was
+negative, we said it moved to the right.
+
+86
+00:10:05,000 --> 00:10:09,930
+The vertex is more or less around here.
+
+87
+00:10:10,000 --> 00:10:19,480
+When it opens downward, we should check.
+
+88
+00:10:22,000 --> 00:10:30,930
+No, it is right: here it moves to the
+right, and here it moved to the left.
+
+89
+00:10:31,000 --> 00:10:39,930
+If b was greater than 0, it moved to the
+left. So it was inverted: that was true
+
+90
+00:10:40,000 --> 00:10:47,930
+when the parabola opened upward.
+
+91
+00:10:48,000 --> 00:10:55,930
+When it opens downward, the function seems
+to have moved to the right instead.
+
+92
+00:10:56,000 --> 00:11:04,930
+In the other case, -x² - 4x, the
+vertex seems to have moved
+
+93
+00:11:05,000 --> 00:11:12,930
+to the left, when the coefficient is
+negative. So each plot has its tangent,
+
+94
+00:11:13,000 --> 00:11:22,480
+and that would be all. Thank
+you for watching.
+
+95
+00:11:23,000 --> 00:11:29,930
+I hope you liked it. Any comment or suggestion
+is welcome. See you in the next one.
+
+96
+00:11:30,000 --> 00:11:38,930
+Goodbye!

@@ -1,0 +1,361 @@
+1
+00:00:04,000 --> 00:00:08,367
+At the beginning of the year,
+the Campana hospital
+
+2
+00:00:08,387 --> 00:00:12,930
+asked our bioengineering group
+about the possibility
+
+3
+00:00:13,000 --> 00:00:16,225
+of measuring SpO₂ at the carotid artery.
+
+4
+00:00:16,245 --> 00:00:20,930
+This led us to carry out a study:
+not only at the carotid,
+
+5
+00:00:21,000 --> 00:00:24,696
+but also at the finger, the arm, the radial
+
+6
+00:00:24,716 --> 00:00:28,930
+artery and the earlobe, to
+see how feasible it is
+
+7
+00:00:29,000 --> 00:00:31,429
+and how much the value
+varies compared with the
+
+8
+00:00:31,449 --> 00:00:33,930
+usual hospital device, a
+clinical clip oximeter.
+
+9
+00:00:34,000 --> 00:00:41,930
+For this we created a device, nFISIO,
+designed to be as portable as possible
+
+10
+00:00:42,000 --> 00:00:50,930
+and to let us measure clearly at
+those measurement points.
+
+11
+00:00:51,000 --> 00:00:54,930
+Let's look at how it works.
+
+12
+00:00:55,000 --> 00:01:03,930
+The idea is very simple. The heart pumps blood
+and produces a pressure difference.
+
+13
+00:01:04,000 --> 00:01:10,930
+That blood flows through the veins,
+similar to an electric current,
+
+14
+00:01:11,000 --> 00:01:14,489
+and also through the arteries.
+If we take an artery
+
+15
+00:01:14,509 --> 00:01:17,930
+such as the one in the finger,
+the easiest to see,
+
+16
+00:01:18,000 --> 00:01:27,480
+and we measure with a sensor like
+the one we use, the MAX30102,
+
+17
+00:01:30,000 --> 00:01:35,329
+part of the light is absorbed and part
+is reflected by the tissues.
+
+18
+00:01:35,349 --> 00:01:39,480
+The sensor captures the data,
+which we then process.
+
+19
+00:01:44,000 --> 00:01:52,930
+In the processing we apply a
+band-pass filter to obtain
+
+20
+00:01:53,000 --> 00:01:57,930
+the AC signal, and a low-pass
+filter to obtain the DC signal.
+
+21
+00:01:58,000 --> 00:02:05,930
+We also use the Beer-Lambert method, which
+involves a linear approximation
+
+22
+00:02:06,000 --> 00:02:13,930
+of the behavior of oxygen saturation.
+It has two constants, A and B,
+
+23
+00:02:14,000 --> 00:02:19,227
+which are defined and adjusted
+at the design stage.
+
+24
+00:02:19,247 --> 00:02:22,930
+The variable R is a ratio of ratios.
+
+25
+00:02:23,000 --> 00:02:30,930
+The numerator is the AC component
+divided by the DC component
+
+26
+00:02:31,000 --> 00:02:39,930
+of the red light, and the denominator is
+the same for the infrared light.
+
+27
+00:02:40,000 --> 00:02:45,081
+With all this we obtain a
+signal like the one in red,
+
+28
+00:02:45,101 --> 00:02:48,930
+a PPG signal, from photoplethysmography.
+
+29
+00:02:49,000 --> 00:02:57,930
+With that signal we can see approximately how
+the cardiac cycles are.
+
+30
+00:02:58,000 --> 00:03:01,264
+However, if we measure at different points,
+
+31
+00:03:01,284 --> 00:03:04,930
+as the image shows, the
+signal changes a little.
+
+32
+00:03:05,000 --> 00:03:14,480
+It is deformed and changes
+depending on where we measure.
+
+33
+00:03:18,000 --> 00:03:26,930
+As I mentioned before, the idea is
+for the device to be portable,
+
+34
+00:03:27,000 --> 00:03:33,930
+with an OLED screen that shows the
+SpO₂ and heart rate values
+
+35
+00:03:34,000 --> 00:03:40,930
+as well as the waveform. We also designed a
+desktop application in Qt to measure
+
+36
+00:03:41,000 --> 00:03:50,480
+SpO₂ and to save the patient data and some
+parameters in a kind of database.
+
+37
+00:03:51,000 --> 00:03:54,147
+This is our current prototype.
+
+38
+00:03:54,167 --> 00:04:00,480
+We also had a board designed to
+integrate all the components
+
+39
+00:04:02,000 --> 00:04:05,496
+and the sensor, mainly to make it easier to
+
+40
+00:04:05,516 --> 00:04:08,930
+measure at the carotid, which was the goal
+
+41
+00:04:09,000 --> 00:04:15,930
+the hospital had asked us about,
+and to view the data.
+
+42
+00:04:16,000 --> 00:04:20,145
+Now, the measurements,
+results and conclusions.
+
+43
+00:04:20,165 --> 00:04:24,930
+At the university we measured 16
+healthy young people,
+
+44
+00:04:25,000 --> 00:04:34,480
+aged 23 ± 3 years. We gathered the data and
+drew a box plot to analyze them.
+
+45
+00:04:35,000 --> 00:04:42,930
+The value shown is the median of the
+measurements. At the finger
+
+46
+00:04:43,000 --> 00:04:49,930
+there is very little variance, with a value
+of about 99%. Then there is a trend
+
+47
+00:04:50,000 --> 00:04:57,930
+for the measured SpO₂ value to go
+down. However, at the ear
+
+48
+00:04:58,000 --> 00:05:06,930
+the value is quite high. To compare these
+data with a clinical oximeter,
+
+49
+00:05:07,000 --> 00:05:11,066
+for the finger we calculated the errors:
+
+50
+00:05:11,086 --> 00:05:16,480
+a MAE of 1.51%, an MSE of 2.98%
+and an RMSE of 1.73%.
+
+51
+00:05:19,000 --> 00:05:26,930
+We also put the data in a table with
+the average of the values.
+
+52
+00:05:27,000 --> 00:05:36,480
+All of them are around or above 95%, and the
+variance is not very significant.
+
+53
+00:05:44,000 --> 00:05:51,930
+The first conclusion we can draw from this
+device and this research project
+
+54
+00:05:52,000 --> 00:05:56,488
+is that we can measure in places
+other than the finger.
+
+55
+00:05:56,508 --> 00:05:59,930
+We can measure at the neck, our main goal,
+
+56
+00:06:00,000 --> 00:06:07,930
+and also at other points such as
+the wrist or the earlobe.
+
+57
+00:06:08,000 --> 00:06:17,480
+Looking at the data, 95% is the usual
+reference to say that a person is well.
+
+58
+00:06:19,000 --> 00:06:25,930
+Some values are close to 95%, and some
+are below it, such as the forearm.
+
+59
+00:06:26,000 --> 00:06:31,930
+The earlobe and the finger are
+the ones above 95%.
+
+60
+00:06:32,000 --> 00:06:35,832
+One conclusion, which we are
+still researching,
+
+61
+00:06:35,852 --> 00:06:39,930
+is that perhaps different
+references should be set
+
+62
+00:06:40,000 --> 00:06:47,930
+depending on where the measurement is made.
+Another one is that the prototype
+
+63
+00:06:48,000 --> 00:06:52,831
+is easy to use. It does not
+need to be fastened:
+
+64
+00:06:52,851 --> 00:06:57,480
+you just place it and can
+change its position.
+
+65
+00:07:00,000 --> 00:07:06,930
+To confirm the trend seen in the box plot,
+the next steps would be to increase
+
+66
+00:07:07,000 --> 00:07:14,930
+the number of patients, to see whether
+these results hold and to evaluate
+
+67
+00:07:15,000 --> 00:07:20,930
+a possible new reference.
+Another future step would be
+
+68
+00:07:21,000 --> 00:07:27,930
+to evaluate by gender, because we
+measured both men and women
+
+69
+00:07:28,000 --> 00:07:31,929
+and found it harder to measure women.
+
+70
+00:07:31,949 --> 00:07:37,480
+We would have to see how much
+that affects the data,
+
+71
+00:07:38,000 --> 00:07:41,930
+or improve our current measurement methods.
+
+72
+00:07:42,000 --> 00:07:46,189
+Something else we noticed: when
+measuring at the neck,
+
+73
+00:07:46,209 --> 00:07:49,930
+for example, the position of
+the person matters.
+
+74
+00:07:50,000 --> 00:07:59,480
+The values changed depending on how the
+person was standing or sitting.
+
+75
+00:08:09,000 --> 00:08:18,480
+The paper is listed there in
+the presentation.

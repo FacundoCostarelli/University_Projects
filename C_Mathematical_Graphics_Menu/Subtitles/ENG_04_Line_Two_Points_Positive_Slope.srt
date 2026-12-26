@@ -1,0 +1,131 @@
+1
+00:00:05,000 --> 00:00:14,480
+Hi, how are you? In this video we are going
+to plot a line given by two points.
+
+2
+00:00:18,000 --> 00:00:25,930
+We compile the code
+
+3
+00:00:26,000 --> 00:00:33,930
+and create the object file, then we
+link it with the libraries
+
+4
+00:00:34,000 --> 00:00:39,409
+to get the output file.
+Remember -lm at the end,
+
+5
+00:00:39,429 --> 00:00:43,480
+to use the pow function from math.h.
+
+6
+00:00:45,000 --> 00:00:51,930
+Now we run the program.
+
+7
+00:00:52,000 --> 00:00:56,356
+We say that we want a plot and enter a name.
+
+8
+00:00:56,376 --> 00:01:00,930
+I always use this one, but
+it can be any name:
+
+9
+00:01:01,000 --> 00:01:09,930
+graphics menu. The program adds the
+.m extension automatically.
+
+10
+00:01:10,000 --> 00:01:18,930
+We select R, for the line,
+
+11
+00:01:19,000 --> 00:01:22,845
+and now option 2, given by two points.
+
+12
+00:01:22,865 --> 00:01:27,930
+We enter the x coordinate of
+the first point, -10,
+
+13
+00:01:28,000 --> 00:01:34,930
+and then its y coordinate, -5.
+
+14
+00:01:35,000 --> 00:01:41,930
+Then the coordinates of the second
+point, for example x = 10
+
+15
+00:01:42,000 --> 00:01:51,480
+and y = 5. First x and y of point
+1, then x and y of point 2.
+
+16
+00:01:52,000 --> 00:02:00,930
+It asks if we want a tangent line at an
+interior point of the domain.
+
+17
+00:02:01,000 --> 00:02:05,317
+As we saw in the previous
+video, the tangent to
+
+18
+00:02:05,337 --> 00:02:09,930
+a line makes little sense, so
+nothing will happen.
+
+19
+00:02:10,000 --> 00:02:19,480
+We say no. I do not want to enter another
+plot, only one this time, so Ctrl+D.
+
+20
+00:02:20,000 --> 00:02:29,480
+Now we go to the folder of the project and
+open the .m file that was created.
+
+21
+00:02:31,000 --> 00:02:39,930
+Octave opens.
+
+22
+00:02:40,000 --> 00:02:49,480
+We press the Play button and there it is.
+
+23
+00:02:50,000 --> 00:02:59,480
+Here is our line. Notice the
+point at -5 and -10.
+
+24
+00:03:00,000 --> 00:03:07,930
+Yes, it was x = -10 and y = -5, remember?
+
+25
+00:03:08,000 --> 00:03:15,930
+If you look down here, y is about -5.
+
+26
+00:03:16,000 --> 00:03:25,480
+The other point was x = 10 and y = 5.
+
+27
+00:03:27,000 --> 00:03:30,575
+It read the two points and plotted a line.
+
+28
+00:03:30,595 --> 00:03:36,480
+This shows how a line given by two
+points works. I hope you liked it.
+
+29
+00:03:40,000 --> 00:03:49,480
+Any suggestion or comment is
+welcome. See you later. Bye!
