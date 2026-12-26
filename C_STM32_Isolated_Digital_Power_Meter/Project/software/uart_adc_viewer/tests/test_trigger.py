@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Pruebas del disparo temporal compartido del oscilograma."""
+"""ESP: Pruebas del disparo temporal compartido del oscilograma.
+ENG: Tests of the shared time trigger of the oscillogram.
+"""
 
 import math
 import unittest
@@ -23,7 +25,9 @@ from adc_viewer.acquisition import triggered_window
 
 
 class TriggerTests(unittest.TestCase):
-    """Comprueba estabilidad y fallback del trigger."""
+    """ESP: Comprueba estabilidad y fallback del trigger.
+    ENG: Checks the stability and fallback of the trigger.
+    """
 
     def test_rising_edge_is_kept_at_fixed_position(self):
         values = [100.0 * math.sin(2 * math.pi * index / 20) for index in range(200)]

@@ -1,0 +1,84 @@
+1
+00:00:00,000 --> 00:00:05,300
+Well, here we are testing the voltage
+channel with an autotransformer.
+
+2
+00:00:05,400 --> 00:00:12,800
+We are applying 35 V RMS,
+which is a little less
+
+3
+00:00:12,900 --> 00:00:15,800
+than 100 V peak to peak.
+
+4
+00:00:15,900 --> 00:00:20,300
+Here is the variable resistor
+we are using, the input.
+
+5
+00:00:20,400 --> 00:00:24,200
+100 mA are flowing.
+
+6
+00:00:25,900 --> 00:00:31,500
+Here is the output, the circuit powered
+by the DC supply,
+
+7
+00:00:31,600 --> 00:00:35,000
+the OWON oscilloscope, isolated channels.
+
+8
+00:00:35,100 --> 00:00:42,300
+Of the two channels, red is the input
+and blue is the output.
+
+9
+00:00:42,400 --> 00:00:46,200
+As you can see, there is
+only a small phase shift.
+
+10
+00:00:46,300 --> 00:00:51,000
+That is adjusted here,
+with the trimmers.
+
+11
+00:00:51,100 --> 00:00:55,400
+And there we are measuring
+how much there is at the output.
+
+12
+00:01:01,200 --> 00:01:07,000
+It shows nothing, peak.
+Well, we will look at it later.
+
+13
+00:01:07,100 --> 00:01:14,000
+There is also a thermal camera photo
+that shows no heating here.
+
+14
+00:01:14,400 --> 00:01:20,700
+Here you can see the 50 Hz frequency
+on both channels.
+
+15
+00:01:20,800 --> 00:01:26,800
+The input voltage,
+measured with the multimeter.  [33.9 V]
+
+16
+00:01:27,000 --> 00:01:30,800
+It is in RMS, right?  - Yes, yes.
+
+17
+00:01:30,900 --> 00:01:37,200
+Good, that is all. There is
+the current meter,
+
+18
+00:01:37,300 --> 00:01:42,200
+but we are not using it at the moment.

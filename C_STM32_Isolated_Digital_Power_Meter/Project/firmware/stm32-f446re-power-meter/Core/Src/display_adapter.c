@@ -15,14 +15,14 @@ static uint32_t last_refresh_ms;
 
 __weak bool display_platform_init(void)
 {
-  /* Wrapper point: call the colleague's TFT initialization here. */
+  /* ESP: Punto de enganche: acá va la inicialización del TFT. | ENG: Wrapper point: call the colleague's TFT initialization here. */
   return true;
 }
 
 __weak bool display_platform_present(
     const DisplayMeasurementSnapshot *snapshot)
 {
-  /* Wrapper point: pass snapshot->measurement fields to the TFT driver. */
+  /* ESP: Punto de enganche: acá se pasan los campos de snapshot->measurement al driver del TFT. | ENG: Wrapper point: pass snapshot->measurement fields to the TFT driver. */
   (void)snapshot;
   return true;
 }

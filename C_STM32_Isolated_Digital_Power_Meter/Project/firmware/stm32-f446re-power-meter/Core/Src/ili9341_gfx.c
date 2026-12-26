@@ -47,7 +47,7 @@ ili9341_color_t const ILI9341_PINK         = (ili9341_color_t)0xF81F;
 
 // ------------------------------------------------------- private variables --
 
-static uint16_t spi_tx_block[__SPI_TX_BLOCK_MAX__]; // default DMA TX buffer
+static uint16_t spi_tx_block[__SPI_TX_BLOCK_MAX__]; //ESP: buffer de transmisión DMA por defecto //ENG: default DMA TX buffer
 
 // ------------------------------------------------------ function prototypes --
 
@@ -96,17 +96,20 @@ void ili9341_spi_tft_set_address_rect(ili9341_t *lcd,
 {
   ili9341_spi_tft_select(lcd);
 
-  // column address set
+  //ESP: dirección de columna
+  //ENG: column address set
   ili9341_spi_write_command_data(lcd, issNONE,
       0x2A, 4, (uint8_t[]){ (x0 >> 8) & 0xFF, x0 & 0xFF,
                             (x1 >> 8) & 0xFF, x1 & 0xFF });
 
-  // row address set
+  //ESP: dirección de fila
+  //ENG: row address set
   ili9341_spi_write_command_data(lcd, issNONE,
       0x2B, 4, (uint8_t[]){ (y0 >> 8) & 0xFF, y0 & 0xFF,
                             (y1 >> 8) & 0xFF, y1 & 0xFF });
 
-  // write to RAM
+  //ESP: escritura en la RAM
+  //ENG: write to RAM
   ili9341_spi_write_command(lcd, issNONE, 0x2C);
 
   ili9341_spi_tft_release(lcd);
@@ -122,7 +125,7 @@ void ili9341_transmit_wait(ili9341_t *lcd)
 }
 
 void ili9341_transmit_color(ili9341_t *lcd, uint16_t size,
-    uint16_t color[]/* already byte-swapped (LE) */, ili9341_bool_t wait)
+    uint16_t color[]/* ESP: con los bytes ya intercambiados (LE) | ENG: already byte-swapped (LE) */, ili9341_bool_t wait)
 {
   if ((NULL == lcd) || (0 == size) || (NULL == color))
     { return; }
@@ -141,7 +144,8 @@ void ili9341_draw_pixel(ili9341_t *lcd, ili9341_color_t color,
 
   uint16_t color_le = __LEu16(&color);
 
-  // select target region
+  //ESP: elige la zona de destino
+  //ENG: select target region
   ili9341_spi_tft_set_address_rect(lcd, x, y, x + 1, y + 1);
 
   ili9341_spi_tft_select(lcd);
@@ -163,16 +167,18 @@ void ili9341_draw_line(ili9341_t *lcd, ili9341_color_t color,
   int16_t step;
 
   if (0 == dx) {
-    // vertical line
+    //ESP: línea vertical
+    //ENG: vertical line
     if (0 == dy)
-      { return; } // distance = 0, no line to draw
+      { return; } //ESP: distancia 0: no hay línea que dibujar //ENG: distance = 0, no line to draw
     ili9341_fill_rect(lcd, color, x0, y0, 1, abs(dy));
     return;
   }
   else if (0 == dy) {
-    // horizontal line
+    //ESP: línea horizontal
+    //ENG: horizontal line
     if (0 == dx)
-      { return; } // distance = 0, no line to draw
+      { return; } //ESP: distancia 0: no hay línea que dibujar //ENG: distance = 0, no line to draw
     ili9341_fill_rect(lcd, color, x0, y0, abs(dx), 1);
     return;
   }
@@ -204,9 +210,11 @@ void ili9341_draw_line(ili9341_t *lcd, ili9341_color_t color,
     else
       { x = x0; y = y0; }
 
-    // continue algorithm even if current pixel is outside of screen
+    //ENG: continue algorithm even if current pixel is outside of screen
     // bounds, so that the line is drawn at correct position once
     // it actually enters screen bounds (if ever).
+    //ESP: sigue aunque el píxel actual esté fuera de la pantalla, para que la línea salga en su
+    // lugar cuando entre.
     if ( (x >= 0) && (x <= lcd->screen_size.width) &&
          (y >= 0) && (y <= lcd->screen_size.height) ) {
       ili9341_draw_pixel(lcd, color, x, y);
@@ -234,7 +242,8 @@ void ili9341_draw_rect(ili9341_t *lcd, ili9341_color_t color,
 void ili9341_fill_rect(ili9341_t *lcd, ili9341_color_t color,
     int16_t x, int16_t y, uint16_t w, uint16_t h)
 {
-  // verify we have something within screen dimensions to be drawn
+  //ESP: verifica que haya algo que dibujar dentro de la pantalla
+  //ENG: verify we have something within screen dimensions to be drawn
   if (ibNOT(ili9341_clip_rect(lcd, &x, &y, &w, &h)))
     { return; }
 
@@ -245,25 +254,28 @@ void ili9341_fill_rect(ili9341_t *lcd, ili9341_color_t color,
   if (block_wc > __SPI_TX_BLOCK_MAX__)
     { block_wc = __SPI_TX_BLOCK_MAX__; }
 
-  // fill entire block with ordered color data
+  //ESP: llena todo el bloque con el color
+  //ENG: fill entire block with ordered color data
   uint16_t color_le = __LEu16(&color);
   for (uint16_t i = 0; i < block_wc; ++i)
     { spi_tx_block[i] = color_le; }
 
-  // select target region
+  //ESP: elige la zona de destino
+  //ENG: select target region
   ili9341_spi_tft_set_address_rect(lcd, x, y, (x + w - 1), (y + h - 1));
   ili9341_spi_tft_select(lcd);
 
   HAL_GPIO_WritePin(lcd->data_command_port, lcd->data_command_pin, __GPIO_PIN_SET__);
 
-  // repeatedly send MIN(remaining-words, block-words) words of color data until
+  //ENG: repeatedly send MIN(remaining-words, block-words) words of color data until
   // all rect words have been sent.
+  //ESP: envía de a MIN(palabras restantes, palabras del bloque) hasta completar el rectángulo.
   uint32_t curr_wc;
   while (rect_wc > 0) {
     curr_wc = rect_wc;
     if (curr_wc > block_wc)
       { curr_wc = block_wc; }
-    ili9341_transmit_color(lcd, curr_wc * 2/*16-bit words*/, spi_tx_block, ibYes);
+    ili9341_transmit_color(lcd, curr_wc * 2/* ESP: palabras de 16 bits | ENG: 16-bit words */, spi_tx_block, ibYes);
     rect_wc -= curr_wc;
   }
 
@@ -339,7 +351,8 @@ void ili9341_draw_bitmap_1b(ili9341_t *lcd,
   uint16_t fg_le = __LEu16(&(fg_color));
   uint16_t bg_le = __LEu16(&(bg_color));
 
-  // select target region
+  //ESP: elige la zona de destino
+  //ENG: select target region
   ili9341_spi_tft_set_address_rect(lcd, x, y, w, h);
   ili9341_spi_tft_select(lcd);
 
@@ -369,7 +382,8 @@ void ili9341_draw_bitmap_1b(ili9341_t *lcd,
 
 void ili9341_draw_char(ili9341_t *lcd, ili9341_text_attr_t attr, char ch)
 {
-  // verify we have something within screen dimensions to be drawn
+  //ESP: verifica que haya algo que dibujar dentro de la pantalla
+  //ENG: verify we have something within screen dimensions to be drawn
   int16_t  _x = attr.origin_x;
   int16_t  _y = attr.origin_y;
   uint16_t _w = attr.font->width;
@@ -377,7 +391,8 @@ void ili9341_draw_char(ili9341_t *lcd, ili9341_text_attr_t attr, char ch)
   if (ibNOT(ili9341_clip_rect(lcd, &_x, &_y, &_w, &_h)))
     { return; }
 
-  // 16-bit color, so need 2 bytes for each pixel being filled
+  //ESP: color de 16 bits: 2 bytes por píxel
+  //ENG: 16-bit color, so need 2 bytes for each pixel being filled
   uint32_t num_pixels = attr.font->width * attr.font->height;
   uint32_t rect_wc    = num_pixels;
 
@@ -388,7 +403,8 @@ void ili9341_draw_char(ili9341_t *lcd, ili9341_text_attr_t attr, char ch)
   if (block_wc > __SPI_TX_BLOCK_MAX__)
     { block_wc = __SPI_TX_BLOCK_MAX__; }
 
-  // initialize the buffer with glyph from selected font
+  //ESP: carga en el buffer el carácter de la fuente elegida
+  //ENG: initialize the buffer with glyph from selected font
   uint8_t ch_index = glyph_index(ch);
   for (uint32_t yi = 0; yi < attr.font->height; ++yi) {
     uint32_t gl = (uint32_t)attr.font->glyph[ch_index * attr.font->height + yi];
@@ -400,7 +416,8 @@ void ili9341_draw_char(ili9341_t *lcd, ili9341_text_attr_t attr, char ch)
     }
   }
 
-  // select target region
+  //ESP: elige la zona de destino
+  //ENG: select target region
   ili9341_spi_tft_set_address_rect(lcd,
       attr.origin_x, attr.origin_y,
       attr.origin_x + attr.font->width - 1, attr.origin_y + attr.font->height - 1);
@@ -408,14 +425,15 @@ void ili9341_draw_char(ili9341_t *lcd, ili9341_text_attr_t attr, char ch)
 
   HAL_GPIO_WritePin(lcd->data_command_port, lcd->data_command_pin, __GPIO_PIN_SET__);
 
-  // repeatedly send MIN(remaining-words, block-words) words of color data until
+  //ENG: repeatedly send MIN(remaining-words, block-words) words of color data until
   // all rect words have been sent.
+  //ESP: envía de a MIN(palabras restantes, palabras del bloque) hasta completar el rectángulo.
   uint32_t curr_wc;
   while (rect_wc > 0) {
     curr_wc = rect_wc;
     if (curr_wc > block_wc)
       { curr_wc = block_wc; }
-    ili9341_transmit_color(lcd, curr_wc * 2/*16-bit words*/, spi_tx_block, ibYes);
+    ili9341_transmit_color(lcd, curr_wc * 2/* ESP: palabras de 16 bits | ENG: 16-bit words */, spi_tx_block, ibYes);
     rect_wc -= curr_wc;
   }
 
@@ -460,21 +478,25 @@ void ili9341_draw_string(ili9341_t *lcd, ili9341_text_attr_t attr, char str[])
 static ili9341_bool_t ili9341_clip_rect(ili9341_t *lcd,
     int16_t *x, int16_t *y, uint16_t *w, uint16_t *h)
 {
-  // must have an origin to do anything
+  //ESP: hace falta un origen para dibujar
+  //ENG: must have an origin to do anything
   if ((NULL == x) || (NULL == y))
     { return ibFalse; }
 
-  //  1. rect origin beyond screen dimensions, nothing to draw
+  //ESP: 1. origen fuera de la pantalla: nada que dibujar
+  //ENG: 1. rect origin beyond screen dimensions, nothing to draw
   if ((*x >= lcd->screen_size.width) || (*y >= lcd->screen_size.height))
     { return ibFalse; }
 
-  //  2. rect width or height is 0, nothing to draw
+  //ESP: 2. ancho o alto 0: nada que dibujar
+  //ENG: 2. rect width or height is 0, nothing to draw
   if ((NULL != w) && (NULL != h)) {
     if ((0U == *w) || (0U == *h))
       { return ibFalse; }
   }
 
-  // 3. rect origin has negative component, adjust origin and dimensions
+  //ESP: 3. origen con componente negativa: se ajustan origen y dimensiones
+  //ENG: 3. rect origin has negative component, adjust origin and dimensions
   if (*x < 0) {
     if (NULL != w)
       { *w -= *x; }
@@ -488,11 +510,13 @@ static ili9341_bool_t ili9341_clip_rect(ili9341_t *lcd,
 
   if ((NULL != w) && (NULL != h)) {
 
-    //  4. rect width beyond screen width, reduce rect width
+    //ESP: 4. ancho mayor que la pantalla: se reduce
+    //ENG: 4. rect width beyond screen width, reduce rect width
     if ((*x + *w - 1) >= lcd->screen_size.width)
       { *w = lcd->screen_size.width - *x; }
 
-    //  5. rect height beyond screen height, reduce rect height
+    //ESP: 5. alto mayor que la pantalla: se reduce
+    //ENG: 5. rect height beyond screen height, reduce rect height
     if ((*y + *h - 1) >= lcd->screen_size.height)
       { *h = lcd->screen_size.height - *y; }
 

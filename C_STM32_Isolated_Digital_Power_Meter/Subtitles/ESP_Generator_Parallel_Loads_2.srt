@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:04,000
+Dale.  [Conexión de las cargas en paralelo]
+
+2
+00:00:04,100 --> 00:00:11,000
+[Vatímetro: tensión, corriente y potencia]
+
+3
+00:00:11,100 --> 00:00:13,400
+Ahí llega a 200 miliamperes.
+
+4
+00:00:13,500 --> 00:00:18,700
+[41,922 V; 0,170 A; 6,943 W]
+
+5
+00:00:18,800 --> 00:00:22,500
+[35,373 V; 0,153 A; 5,018 W]
+
+6
+00:00:22,600 --> 00:00:28,400
+[Conversación sobre el multímetro,
+que no está conectado]

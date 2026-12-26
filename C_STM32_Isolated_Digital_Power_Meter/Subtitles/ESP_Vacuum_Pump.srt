@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:05,000
+Vamos con la bomba de vacío.
+Dale de vuelta, andá subiendo.
+
+2
+00:00:05,100 --> 00:00:14,000
+[Fluke: 44,78 V; 6,0 A; 200 W;
+270 VA; 170 var; FP 0,76]
+
+3
+00:00:14,100 --> 00:00:23,000
+Bien, seguí, seguí.
+
+4
+00:00:23,100 --> 00:00:26,000
+Bien, y ahora la pantallita nuestra.
+
+5
+00:00:26,100 --> 00:00:29,000
+Página 1.  [44,661 V; 5,972 A;
+207,06 W; FP 0,776 inductivo]
+
+6
+00:00:29,100 --> 00:00:30,800
+Página 2.
+
+7
+00:00:30,900 --> 00:00:34,700
+Y página 3, listo.  [THD de tensión 2,8 %;
+THD de corriente 10,8 %]

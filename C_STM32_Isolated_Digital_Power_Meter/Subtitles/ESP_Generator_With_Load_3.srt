@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:02,800
+[Generador con carga: multímetro 24,64 V]
+
+2
+00:00:02,900 --> 00:00:05,600
+Arranca en 180.
+
+3
+00:00:05,700 --> 00:00:09,600
+40 V... 50 V.
+
+4
+00:00:09,700 --> 00:00:15,500
+[La potencia aparece con signo negativo]
+
+5
+00:00:15,600 --> 00:00:18,600
+[Multímetro: 52,27 V. Vatímetro:
+51,764 V; 0,172 A; -8,269 W]
+
+6
+00:00:18,700 --> 00:00:21,600
+[El brazo se detiene: casi cero]

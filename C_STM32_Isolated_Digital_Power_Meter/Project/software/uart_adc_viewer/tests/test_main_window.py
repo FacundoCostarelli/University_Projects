@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Pruebas funcionales de GUI sin STM32 física."""
+"""ESP: Pruebas funcionales de GUI sin STM32 física.
+ENG: Functional tests of the GUI without a physical STM32.
+"""
 
 import os
 import tempfile
@@ -44,14 +46,18 @@ from adc_viewer.protocol import (
 
 
 def status_frame(sequence, queue_overruns=0, time_gaps=0):
-    """MSG_STATUS con contadores elegidos y tiempos de una placa sana."""
+    """ESP: MSG_STATUS con contadores elegidos y tiempos de una placa sana.
+    ENG: MSG_STATUS with chosen counters and the times of a healthy board.
+    """
     return StatusFrame(sequence, 0, 1000, 84_000_000, 78, queue_overruns, 0,
                        time_gaps, 0, 116_719, 110_000, 130_000, 260_960,
                        250_000, 270_000)
 
 
 class MainWindowTests(unittest.TestCase):
-    """Ejercita recepción, pausa, timeout, clipping y formato."""
+    """ESP: Ejercita recepción, pausa, timeout, clipping y formato.
+    ENG: Exercises reception, pause, timeout, clipping and format.
+    """
 
     @classmethod
     def setUpClass(cls):
@@ -69,7 +75,9 @@ class MainWindowTests(unittest.TestCase):
         self.window._append_block(sample); self.window._append_block(frame); self.window._flush_measurement()
 
     def test_status_frame_counts_as_received_not_lost_or_corrupt(self):
-        """El MSG_STATUS consume su secuencia: no deja un salto."""
+        """ESP: El MSG_STATUS consume su secuencia: no deja un salto.
+        ENG: MSG_STATUS uses its sequence number: it leaves no jump.
+        """
         self.window._append_block(SampleFrame(1, 0, 1000, 1, 1, 12, (100,)))
         self.window._append_block(status_frame(2))
         self.window._append_block(SampleFrame(3, 1000, 1000, 1, 1, 12, (101,)))
@@ -79,8 +87,11 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(self.window.last_status, status_frame(2))
 
     def test_status_counter_increase_is_logged(self):
-        """Un descarte o un hueco nuevos en el firmware se avisan una vez;
-        un estado igual al anterior no llena el monitor."""
+        """ESP: Un descarte o un hueco nuevos en el firmware se avisan una vez;
+        un estado igual al anterior no llena el monitor.
+        ENG: A new drop or gap in the firmware is warned once; a status equal to the previous one
+        does not fill the monitor.
+        """
         self.window._append_block(status_frame(1))
         self.window._append_block(status_frame(2))
         self.assertNotIn("[WARNING]", self.window.uart_monitor.toPlainText())
@@ -92,8 +103,11 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(monitor.count("MSG_STATUS"), 2)
 
     def test_firmware_reset_breaks_the_curve(self):
-        """Un reinicio del firmware vuelve la secuencia y el timestamp a 0:
-        el visor no une el último bloque anterior con el primero nuevo."""
+        """ESP: Un reinicio del firmware vuelve la secuencia y el timestamp a 0:
+        el visor no une el último bloque anterior con el primero nuevo.
+        ENG: A firmware restart returns the sequence and timestamp to 0: the viewer does not join
+        the last old block with the first new one.
+        """
         self.window._append_block(SampleFrame(500, 6_400_000, 10000, 2, 1, 12, (100, 101)))
         self.window._append_block(SampleFrame(0, 0, 10000, 2, 1, 12, (102, 103)))
         breaks = self.window.break_buffers[0].tail(4)
@@ -406,9 +420,12 @@ class MainWindowTests(unittest.TestCase):
         return next(item for item in self.window.metric_cards if item.property("metricKey") == key)
 
     def test_over_range_flag_raises_the_same_warning_as_the_display(self):
-        """El visor no recalcula el umbral: sigue la bandera del firmware."""
+        """ESP: El visor no recalcula el umbral: sigue la bandera del firmware.
+        ENG: The viewer does not recalculate the threshold: it follows the firmware flag.
+        """
         range_10v = 3 << 8
-        # 1000 V de alterna en el rango de 10 V sin la bandera: no hay aviso.
+        # ESP: 1000 V de alterna en el rango de 10 V sin la bandera: no hay aviso.
+        # ENG: 1000 V AC in the 10 V range without the flag: no warning.
         frame = PowerMeasurementFrame(
             2, 1, 1000.0, 5.0, 1000.0, 4.9, 0.0, 0.0, 50.0,
             995.9, 1150.0, 0.866, 0.05, 0.12, range_10v, -575.0, 575.0, 12.5,
@@ -417,7 +434,8 @@ class MainWindowTests(unittest.TestCase):
         self.assertNotIn("sobre-rango", self.window.banner.text())
         self.assertFalse(self.card("rms").property("warning"))
 
-        # Con la bandera, aviso aunque la tensión informada sea chica.
+        # ESP: Con la bandera, aviso aunque la tensión informada sea chica.
+        # ENG: With the flag, a warning even if the reported voltage is small.
         frame = PowerMeasurementFrame(
             4, 2, 1.0, 5.0, 1.0, 4.9, 0.0, 0.0, 50.0,
             995.9, 1150.0, 0.866, 0.05, 0.12,
@@ -426,11 +444,14 @@ class MainWindowTests(unittest.TestCase):
         self.append_measurement(frame)
         self.assertIn("sobre-rango de tensión", self.window.banner.text())
         self.assertTrue(self.card("rms").property("warning"))
-        # Es un aviso, no una invalidez: los valores se siguen mostrando.
+        # ESP: Es un aviso, no una invalidez: los valores se siguen mostrando.
+        # ENG: It is a warning, not an invalidity: the values are still shown.
         self.assertIn("1,0", self.window.metric_values["rms"].text())
 
     def test_calibration_flag_says_not_validated_for_active_range(self):
-        """El bit 3 significa calibración no validada, no ganancia 1."""
+        """ESP: El bit 3 significa calibración no validada, no ganancia 1.
+        ENG: Bit 3 means calibration not validated, not gain 1.
+        """
         self.append_measurement(self.power_v2(POWER_FLAG_CALIBRATION_IDENTITY | POWER_FLAG_INVALID))
         self.assertIn(
             "calibración no validada para el rango activo (tensión o sensor de corriente)",
@@ -439,7 +460,9 @@ class MainWindowTests(unittest.TestCase):
         self.assertNotIn("identidad", self.window.banner.text())
 
     def test_hsi_fallback_warns_about_frequency(self):
-        """Con el HSI de respaldo el visor advierte que la frecuencia no es confiable."""
+        """ESP: Con el HSI de respaldo el visor advierte que la frecuencia no es confiable.
+        ENG: With the backup HSI the viewer warns that the frequency is not reliable.
+        """
         self.append_measurement(self.power_v2(0))
         self.assertNotIn("HSI", self.window.banner.text())
         self.assertFalse(self.card("frequency").property("warning"))
@@ -453,7 +476,8 @@ class MainWindowTests(unittest.TestCase):
         self.assertIn("reloj HSI de respaldo", self.window.banner.text())
         self.assertIn("frecuencia no confiable", self.window.banner.text())
         self.assertTrue(self.card("frequency").property("warning"))
-        # La tensión no depende de la escala de tiempo: no se marca.
+        # ESP: La tensión no depende de la escala de tiempo: no se marca.
+        # ENG: The voltage does not depend on the time scale: it is not marked.
         self.assertFalse(self.card("rms").property("warning"))
 
     def plotted_voltage(self, blocks):
@@ -462,7 +486,9 @@ class MainWindowTests(unittest.TestCase):
         x, _ = curve.getData(); return x, np.asarray(curve.opts["connect"])
 
     def test_plot_preserves_timestamp_gap(self):
-        """Caso del probe 2026-09-05: bloques en 0 y 12800 us no deben quedar contiguos."""
+        """ESP: Caso del probe 2026-09-05: bloques en 0 y 12800 us no deben quedar contiguos.
+        ENG: Case of the 2026-09-05 probe: blocks at 0 and 12800 us must not be contiguous.
+        """
         x, connect = self.plotted_voltage([
             SampleFrame(1, 0, 10000, 2, 1, 12, (100, 101)),
             SampleFrame(2, 12800, 10000, 2, 1, 12, (200, 201))])
@@ -489,34 +515,43 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(connect.tolist(), [True, False, True, False])
 
     def test_plot_axes_use_protocol_base_units(self):
-        """El oscilograma grafica en V y A; pyqtgraph aplica el prefijo SI del eje."""
+        """ESP: El oscilograma grafica en V y A; pyqtgraph aplica el prefijo SI del eje.
+        ENG: The oscillogram plots in V and A; pyqtgraph applies the SI prefix of the axis.
+        """
         plot_item = self.window.plot.getPlotItem()
         self.assertEqual(plot_item.getAxis("left").labelUnits, "V")
         self.assertEqual(plot_item.getAxis("right").labelUnits, "A")
 
     def card_reading(self, key):
-        """Número y unidad de la línea «Total» de una tarjeta."""
+        """ESP: Número y unidad de la línea «Total» de una tarjeta.
+        ENG: Number and unit of the «Total» line of a card.
+        """
         _, number, unit = self.window.metric_values[key].text().splitlines()[0].split()
         return float(number.replace(",", ".")), unit
 
     @staticmethod
     def axis_reading(axis, physical):
-        """Lo que el eje rotula en el lugar de un valor físico en V o en A."""
+        """ESP: Lo que el eje rotula en el lugar de un valor físico en V o en A.
+        ENG: What the axis shows at the place of a physical value in V or A.
+        """
         scale = axis.autoSIPrefixScale * axis.scale
         text = axis.tickStrings([physical], scale, abs(physical) / 4)[0]
         return float(text), axis.labelUnitPrefix + axis.labelUnits
 
     def test_cards_and_axes_agree_on_units(self):
-        """Tarjeta y eje dan el mismo número en la misma unidad (issue #13).
+        """ESP: Tarjeta y eje dan el mismo número en la misma unidad (issue #13).
 
         Las tarjetas convierten con UNIT_FACTORS y los ejes con el prefijo SI
         automático de pyqtgraph: cuando el eje pasa a mV o a mA, su factor
         tiene que ser el mismo de la tarjeta, y el rótulo del eje en el lugar
         del valor medido tiene que coincidir con el número de la tarjeta.
+        ENG: Card and axis give the same number in the same unit.
+        The cards convert with UNIT_FACTORS and the axes with the automatic SI prefix of pyqtgraph:
+        both factors and numbers must match.
         """
         plot_item = self.window.plot.getPlotItem()
         left, right = plot_item.getAxis("left"), plot_item.getAxis("right")
-        cases = (  # unidad, valor medido y semirrango del eje, en V y en A
+        cases = (  # ESP: unidad, valor medido y semirrango del eje, en V y en A # ENG: unit, measured value and half range of the axis, in V and A
             ("mV", 0.0015, 0.002, "mA", 0.25, 0.5),
             ("V", 1.5, 2.0, "A", 0.25, 100.0),
         )
@@ -592,7 +627,8 @@ class MainWindowTests(unittest.TestCase):
         current_samples = np.array([1926], dtype=np.uint16)
         self.assertAlmostEqual(float(self.window._physical_samples(0, samples)[0]), 0.0, places=4)
         self.assertAlmostEqual(float(self.window._physical_samples(1, current_samples)[0]), 0.0, places=4)
-        # Al cambiar de rango de tensión, el cero tarado (en cuentas) sigue centrado en 0 V:
+        # ESP: Al cambiar de rango de tensión, el cero tarado (en cuentas) sigue centrado en 0 V:
+        # ENG: When the voltage range changes, the tared zero (in counts) stays centred at 0 V:
         self.window.set_voltage_range("220 Vrms (±400 V)")
         self.assertAlmostEqual(float(self.window._physical_samples(0, samples)[0]), 0.0, places=3)
 

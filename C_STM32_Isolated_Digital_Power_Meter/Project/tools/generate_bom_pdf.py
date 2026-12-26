@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Genera un PDF imprimible a partir de una o más BOM CSV de KiCad."""
+"""ESP: Genera un PDF imprimible a partir de una o más BOM CSV de KiCad.
+ENG: Generates a printable PDF from one or more KiCad BOM CSV files.
+"""
 
 from __future__ import annotations
 
@@ -10,7 +12,9 @@ from typing import Iterable
 
 
 def parse_args() -> argparse.Namespace:
-    """Parsea los argumentos de la línea de comandos."""
+    """ESP: Parsea los argumentos de la línea de comandos.
+    ENG: Parses the command line arguments.
+    """
     parser = argparse.ArgumentParser(
         description="Genera un PDF A4 apaisado con una o más BOM CSV."
     )
@@ -30,7 +34,9 @@ def parse_args() -> argparse.Namespace:
 
 
 def read_bom(path: Path) -> tuple[list[str], list[list[str]]]:
-    """Lee una BOM CSV y devuelve encabezados y filas."""
+    """ESP: Lee una BOM CSV y devuelve encabezados y filas.
+    ENG: Reads a BOM CSV and returns headers and rows.
+    """
     with path.open("r", encoding="utf-8-sig", newline="") as csv_file:
         rows = list(csv.reader(csv_file))
 
@@ -41,7 +47,9 @@ def read_bom(path: Path) -> tuple[list[str], list[list[str]]]:
 
 
 def build_document(output: Path, inputs: Iterable[Path]) -> None:
-    """Construye el PDF con tablas legibles y encabezados repetidos."""
+    """ESP: Construye el PDF con tablas legibles y encabezados repetidos.
+    ENG: Builds the PDF with readable tables and repeated headers.
+    """
     try:
         from reportlab.lib import colors
         from reportlab.lib.enums import TA_CENTER, TA_LEFT
@@ -150,7 +158,9 @@ def build_document(output: Path, inputs: Iterable[Path]) -> None:
 
 
 def _column_widths(headers: list[str]) -> list[float]:
-    """Calcula anchos de columna para una hoja A4 apaisada."""
+    """ESP: Calcula anchos de columna para una hoja A4 apaisada.
+    ENG: Calculates the column widths for a landscape A4 page.
+    """
     from reportlab.lib.units import mm
 
     preferred = {
@@ -166,7 +176,9 @@ def _column_widths(headers: list[str]) -> list[float]:
 
 
 def main() -> int:
-    """Punto de entrada del generador."""
+    """ESP: Punto de entrada del generador.
+    ENG: Entry point of the generator.
+    """
     arguments = parse_args()
     inputs = list(arguments.inputs)
     build_document(arguments.output, inputs)

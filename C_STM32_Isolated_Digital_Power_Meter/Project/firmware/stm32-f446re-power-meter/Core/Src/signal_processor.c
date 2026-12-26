@@ -8,18 +8,24 @@
 
 #define SIGNAL_FUNDAMENTAL_MIN_HZ 30.0f
 #define SIGNAL_FUNDAMENTAL_MAX_HZ 100.0f
-/* Tolerancia de estimación en las fronteras de 30 y 100 Hz (H09). */
+/* ESP: Tolerancia de estimación en las fronteras de 30 y 100 Hz (H09).
+ * ENG: Estimation tolerance at the 30 and 100 Hz limits. */
 #define SIGNAL_FUNDAMENTAL_TOLERANCE_HZ 0.05f
-/* Radio de integración espectral por armónico (bins a cada lado del
+/* ESP: Radio de integración espectral por armónico (bins a cada lado del
  * centro). 2 bins: elegido por barrido (error THD máx. 9e-5 contra 9e-4 con
  * radio 1) y sin solapamiento, pues con f1 >= 30 Hz los centros distan >= 6
- * bins y cada ventana ocupa 5. Redefinible en compilación para el barrido. */
+ * bins y cada ventana ocupa 5. Redefinible en compilación para el barrido.
+ * ENG: Spectral integration radius per harmonic (bins on each side of the centre). 2 bins: chosen
+ * by a sweep (maximum THD error 9e-5 against 9e-4 with radius 1) and without overlap, because with
+ * f1 >= 30 Hz the centres are >= 6 bins apart. It can be redefined at compile time. */
 #ifndef SIGNAL_HARMONIC_BIN_RADIUS
 #define SIGNAL_HARMONIC_BIN_RADIUS 2U
 #endif
-/* Umbrales relativos al fondo de escala con histéresis (issue #41):
+/* ESP: Umbrales relativos al fondo de escala con histéresis (issue #41):
  * 2 % (2,5 % al reactivar) para f, FC, FP1, Q1 y D; 10 % (12,5 % al
- * reactivar) para THD y barras (~0,93 A / 0,75 A en escala 100A_1V sin RC). */
+ * reactivar) para THD y barras (~0,93 A / 0,75 A en escala 100A_1V sin RC).
+ * ENG: Thresholds relative to full scale with hysteresis: 2 % (2.5 % to reactivate) for f, CF, PF1,
+ * Q1 and D; 10 % (12.5 % to reactivate) for THD and bars. */
 #define SIGNAL_FUNDAMENTAL_MIN_FS_RATIO 0.02f
 #define SIGNAL_THD_MIN_FS_RATIO 0.10f
 #define SIGNAL_THRESHOLD_HYSTERESIS_FACTOR 1.25f
@@ -28,10 +34,13 @@
 #define SIGNAL_VOLTAGE_CHANNEL 0U
 #define SIGNAL_CURRENT_CHANNEL 1U
 #define SIGNAL_PROCESSOR_PI 3.14159265358979323846f
-/* Pasabajos Butterworth de 2.º orden para cruces por cero de f (issue #41).
+/* ESP: Pasabajos Butterworth de 2.º orden para cruces por cero de f (issue #41).
  * En la primera ventana tras init/reset se omiten los primeros 10 ms
  * (100 muestras a 10 kS/s) para evitar el transitorio inicial del filtro;
- * desde la segunda ventana corre continuo sobre las 2000 muestras. */
+ * desde la segunda ventana corre continuo sobre las 2000 muestras.
+ * ENG: 2nd order Butterworth low-pass filter for the zero crossings of f. In the first window after
+ * init/reset the first 10 ms (100 samples) are skipped because of the filter transient; from the
+ * second window it runs continuously over the 2000 samples. */
 #define SIGNAL_FREQ_LPF_CUTOFF_HZ 150.0f
 #define SIGNAL_FREQ_LPF_SETTLE_SAMPLES 100U
 #define SIGNAL_FREQ_LPF_MIN_SKIP_WINDOW 400U
@@ -142,20 +151,23 @@ static bool calculate_harmonics_rfft(const float *signal,
          (fabsf(harmonics[0]) >= minimum_fundamental);
 }
 
-/*! @brief Amplitud pico del fondo de escala del canal en unidades físicas. */
+/*! @brief ESP: Amplitud pico del fondo de escala del canal en unidades físicas.
+ * ENG: Peak amplitude of the channel full scale, in physical units. */
 static float channel_full_scale_peak(const SignalChannel *channel)
 {
   return fabsf(channel->config.calibration.gain) *
          (SIGNAL_HALF_SCALE_RATIO * channel->config.reference_voltage);
 }
 
-/*! @brief RMS sinusoidal equivalente del fondo de escala del canal. */
+/*! @brief ESP: RMS sinusoidal equivalente del fondo de escala del canal.
+ * ENG: Equivalent sine RMS of the channel full scale. */
 static float channel_full_scale_rms(const SignalChannel *channel)
 {
   return channel_full_scale_peak(channel) / SIGNAL_PROCESSOR_SQRT2;
 }
 
-/*! @brief Evalúa un umbral con histéresis de reactivación (1,25 · T). */
+/*! @brief ESP: Evalúa un umbral con histéresis de reactivación (1,25 · T).
+ * ENG: Evaluates a threshold with reactivation hysteresis (1.25 · T). */
 static bool threshold_hysteresis_update(bool active, float value,
                                         float threshold)
 {
@@ -170,7 +182,8 @@ static bool threshold_hysteresis_update(bool active, float value,
   return value >= limit;
 }
 
-/*! @brief Reinicia el estado interno del pasabajos manteniendo sus coeficientes. */
+/*! @brief ESP: Reinicia el estado interno del pasabajos manteniendo sus coeficientes.
+ * ENG: Resets the internal state of the low-pass filter and keeps its coefficients. */
 static void freq_lpf_reset(FrequencyLowPassFilter *filter)
 {
   filter->x1 = 0.0f;
@@ -180,7 +193,8 @@ static void freq_lpf_reset(FrequencyLowPassFilter *filter)
   filter->initialized = false;
 }
 
-/*! @brief Calcula los coeficientes bilineales del Butterworth 2.º orden a 150 Hz. */
+/*! @brief ESP: Calcula los coeficientes bilineales del Butterworth 2.º orden a 150 Hz.
+ * ENG: Computes the bilinear coefficients of the 2nd order Butterworth at 150 Hz. */
 static void freq_lpf_init(FrequencyLowPassFilter *filter, float sample_rate_hz)
 {
   float k;
@@ -206,7 +220,8 @@ static void freq_lpf_init(FrequencyLowPassFilter *filter, float sample_rate_hz)
   filter->enabled = true;
 }
 
-/*! @brief Filtra una muestra de tensión de manera continua entre ventanas. */
+/*! @brief ESP: Filtra una muestra de tensión de manera continua entre ventanas.
+ * ENG: Filters a voltage sample, continuously between windows. */
 static float freq_lpf_process(FrequencyLowPassFilter *filter, float sample)
 {
   float output;
@@ -230,7 +245,8 @@ static float freq_lpf_process(FrequencyLowPassFilter *filter, float sample)
   return output;
 }
 
-/*! @brief Estima la frecuencia de tensión sobre la ventana filtrada a 150 Hz. */
+/*! @brief ESP: Estima la frecuencia de tensión sobre la ventana filtrada a 150 Hz.
+ * ENG: Estimates the voltage frequency over the window filtered at 150 Hz. */
 static float voltage_filtered_frequency(SignalProcessor *processor)
 {
   const SignalChannel *voltage = &processor->channels[SIGNAL_VOLTAGE_CHANNEL];
@@ -249,7 +265,8 @@ static float voltage_filtered_frequency(SignalProcessor *processor)
   return frequency_estimate(segment, count, voltage->config.sample_rate_hz);
 }
 
-/*! @brief Reinicia los estados de histéresis de los umbrales relativos. */
+/*! @brief ESP: Reinicia los estados de histéresis de los umbrales relativos.
+ * ENG: Resets the hysteresis states of the relative thresholds. */
 static void reset_threshold_hysteresis(SignalProcessor *processor)
 {
   uint8_t channel;
@@ -264,11 +281,14 @@ static void reset_threshold_hysteresis(SignalProcessor *processor)
   processor->current_thd_active = false;
 }
 
-/*! @brief Completa Q1 y D de processor->power si la fundamental es válida:
+/*! @brief ESP: Completa Q1 y D de processor->power si la fundamental es válida:
  *  f1 dentro de SIGNAL_FUNDAMENTAL_MIN_HZ..MAX_HZ ± SIGNAL_FUNDAMENTAL_
  *  TOLERANCE_HZ (0,05 Hz; ver validated_fundamental_hz; fundamental_hz > 0) y
  *  amplitud de V1 e I1 por encima del umbral relativo (2 % / 2,5 % FS).
- *  En caso contrario Q1 = D = 0 y fundamental_valid queda en false. */
+ *  En caso contrario Q1 = D = 0 y fundamental_valid queda en false.
+ * ENG: Completes Q1 and D of processor->power if the fundamental is valid: f1 inside the accepted
+ * range ± SIGNAL_FUNDAMENTAL_TOLERANCE_HZ (0.05 Hz) and V1 and I1 above the relative threshold (2 %
+ * / 2.5 % FS). Otherwise Q1 = D = 0 and fundamental_valid stays false. */
 static void calculate_fundamental_power(SignalProcessor *processor,
                                         uint32_t window_size,
                                         float fundamental_hz)
@@ -316,9 +336,11 @@ static float raw_to_physical(uint16_t code, const SignalChannel *channel)
          channel->physical_offset;
 }
 
-/*! @brief Devuelve la fundamental estimada si cae en el rango válido
+/*! @brief ESP: Devuelve la fundamental estimada si cae en el rango válido
  *  ampliado por SIGNAL_FUNDAMENTAL_TOLERANCE_HZ (H09: frontera exacta de 30 y
- *  100 Hz con error de estimación) o 0 Hz si no es utilizable. */
+ *  100 Hz con error de estimación) o 0 Hz si no es utilizable.
+ * ENG: Returns the estimated fundamental if it is inside the valid range widened by
+ * SIGNAL_FUNDAMENTAL_TOLERANCE_HZ, or 0 Hz if it cannot be used. */
 static float validated_fundamental_hz(const SignalProcessor *processor)
 {
   float fundamental_hz = processor->channels[SIGNAL_VOLTAGE_CHANNEL]
@@ -335,9 +357,11 @@ static float validated_fundamental_hz(const SignalProcessor *processor)
   return fundamental_hz;
 }
 
-/*! @brief Calcula P, S, FP y N sobre el prefijo coherente de coherent_count
+/*! @brief ESP: Calcula P, S, FP y N sobre el prefijo coherente de coherent_count
  *  muestras. La media de cada canal se obtiene del prefijo y se resta de la
- *  ventana completa, que queda centrada para los consumidores espectrales. */
+ *  ventana completa, que queda centrada para los consumidores espectrales.
+ * ENG: Calculates P, S, PF and N over the coherent prefix of coherent_count samples. The mean of
+ * each channel comes from the prefix and is subtracted from the whole window. */
 static void calculate_active_power(SignalProcessor *processor,
                                    uint32_t window_size,
                                    uint32_t coherent_count)
@@ -352,14 +376,18 @@ static void calculate_active_power(SignalProcessor *processor,
   power_calculate(&processor->power, voltage, current, coherent_count);
 }
 
-/*! @brief Factor de cresta de un canal: el mayor apartamiento de sus
+/*! @brief ESP: Factor de cresta de un canal: el mayor apartamiento de sus
  *  extremos crudos respecto de la continua, sobre su RMS de alterna.
  *
  *  Los extremos son de los códigos crudos de la ventana, de antes del
  *  retardo fraccionario: con la cuadrada y +50 µs, la interpolación subía el
  *  pico de la corriente un 27 % (revisión del PR #32). La continua y el RMS
  *  son los del acumulador crudo del canal, los mismos que muestra la
- *  pantalla; la ganancia de calibración se cancela en el cociente. */
+ *  pantalla; la ganancia de calibración se cancela en el cociente.
+ * ENG: Crest factor of a channel: the largest deviation of its raw extremes from the DC value, over
+ * its AC RMS.
+ * The extremes are raw codes from before the fractional delay: with a square wave, the
+ * interpolation raised the current peak by 27 %. The calibration gain cancels out in the ratio. */
 static float channel_crest_factor(const SignalChannel *channel,
                                   uint16_t minimum_code,
                                   uint16_t maximum_code)
@@ -378,7 +406,8 @@ static float channel_crest_factor(const SignalChannel *channel,
                              channel->result.ac_rms_volts);
 }
 
-/*! @brief Factor de cresta de los dos canales al cerrar la ventana. */
+/*! @brief ESP: Factor de cresta de los dos canales al cerrar la ventana.
+ * ENG: Crest factor of both channels when the window closes. */
 static void calculate_crest_factors(SignalProcessor *processor)
 {
   processor->voltage_crest_factor = channel_crest_factor(
@@ -391,9 +420,11 @@ static void calculate_crest_factors(SignalProcessor *processor)
       processor->window_code_max[SIGNAL_CURRENT_CHANNEL]);
 }
 
-/*! @brief Guarda los armónicos 2 a 15 de la corriente en fracción de la
+/*! @brief ESP: Guarda los armónicos 2 a 15 de la corriente en fracción de la
  *  fundamental, o ceros si no valen (issue #31). Con f1 dentro de 30 a
- *  100 Hz siempre hay 40, pero un armónico que falte queda en 0. */
+ *  100 Hz siempre hay 40, pero un armónico que falte queda en 0.
+ * ENG: Stores current harmonics 2 to 15 as a fraction of the fundamental, or zeros if not valid.
+ * With f1 between 30 and 100 Hz there are always 40, but a missing harmonic stays at 0. */
 static void store_current_harmonic_ratios(SignalProcessor *processor,
                                           const float *harmonics,
                                           uint32_t harmonic_count)
@@ -411,8 +442,10 @@ static void store_current_harmonic_ratios(SignalProcessor *processor,
   }
 }
 
-/*! @brief THD de los dos canales sobre la ventana completa sin continua, y
- *  los armónicos de la corriente que muestra la página 3. */
+/*! @brief ESP: THD de los dos canales sobre la ventana completa sin continua, y
+ *  los armónicos de la corriente que muestra la página 3.
+ * ENG: THD of both channels over the whole window without DC, and the current harmonics shown on
+ * page 3. */
 static void calculate_harmonic_quality(SignalProcessor *processor,
                                        uint32_t window_size,
                                        float fundamental_hz)
@@ -478,10 +511,13 @@ static void calculate_power_quality(SignalProcessor *processor)
   processor->power_quality_ready = true;
 }
 
-/*! @brief Aplica la calibración al resultado de un canal. Nota: rms_volts se
+/*! @brief ESP: Aplica la calibración al resultado de un canal. Nota: rms_volts se
  *  recalcula con la ventana completa, mientras que dc_volts y ac_rms_volts
  *  provienen del prefijo coherente (adc_rms_finalize_window); la discrepancia
- *  en el rms recalculado es de segundo orden. */
+ *  en el rms recalculado es de segundo orden.
+ * ENG: Applies the calibration to the result of a channel. rms_volts is recalculated with the whole
+ * window, while dc_volts and ac_rms_volts come from the coherent prefix; the difference is of
+ * second order. */
 static void apply_result_calibration(AdcRmsResult *result,
                                      const Calibration *calibration)
 {
@@ -558,10 +594,13 @@ bool signal_processor_init(SignalProcessor *processor,
   return true;
 }
 
-/*! @brief Pasa un par de muestras a unidades físicas y, con el retardo
+/*! @brief ESP: Pasa un par de muestras a unidades físicas y, con el retardo
  *         activo, por las dos líneas de retardo.
  *  @return false mientras las líneas se ceban: ese par no debe entrar ni a
- *          la ventana de potencia ni a los acumuladores RMS. */
+ *          la ventana de potencia ni a los acumuladores RMS.
+ * ENG: Converts a pair of samples to physical units and, with the delay active, passes it through
+ * both delay lines. Returns false while the lines are priming: that pair enters neither the power
+ * window nor the RMS accumulators. */
 static bool physical_pair(SignalProcessor *processor, const uint16_t *pair,
                           float *voltage, float *current)
 {
@@ -583,7 +622,8 @@ static bool physical_pair(SignalProcessor *processor, const uint16_t *pair,
   return voltage_ready && current_ready;
 }
 
-/*! @brief Suma una muestra de cada canal a su acumulador RMS. */
+/*! @brief ESP: Suma una muestra de cada canal a su acumulador RMS.
+ * ENG: Adds one sample of each channel to its RMS accumulator. */
 static void accumulate_rms(SignalProcessor *processor, const uint16_t *pair)
 {
   uint8_t channel;
@@ -628,9 +668,11 @@ static void accumulate_rms(SignalProcessor *processor, const uint16_t *pair)
   }
 }
 
-/*! @brief Lleva los extremos crudos de cada canal en la ventana en curso,
+/*! @brief ESP: Lleva los extremos crudos de cada canal en la ventana en curso,
  *         para el factor de cresta; el primer par de la ventana los
- *         reinicia. Son códigos de antes del retardo fraccionario. */
+ *         reinicia. Son códigos de antes del retardo fraccionario.
+ * ENG: Tracks the raw extremes of each channel in the current window, for the crest factor; the
+ * first pair of the window resets them. */
 static void track_window_extremes(SignalProcessor *processor,
                                   const uint16_t *pair)
 {
@@ -651,11 +693,14 @@ static void track_window_extremes(SignalProcessor *processor,
   }
 }
 
-/*! @brief Escribe un par en la ventana física y, si se completa, calcula la
+/*! @brief ESP: Escribe un par en la ventana física y, si se completa, calcula la
  *         calidad de potencia.
  *  @param pair Códigos crudos del par, para los extremos de la ventana.
  *  @param voltage Tensión física del par, ya retardada si corresponde.
- *  @param current Corriente física del par, ya retardada si corresponde. */
+ *  @param current Corriente física del par, ya retardada si corresponde.
+ * ENG: Writes a pair in the physical window and, if it is complete, calculates the power quality.
+ * pair: raw codes, for the window extremes. voltage, current: physical values, already delayed if
+ * applicable. */
 static void store_physical_pair(SignalProcessor *processor,
                                 const uint16_t *pair, float voltage,
                                 float current)
@@ -673,7 +718,8 @@ static void store_physical_pair(SignalProcessor *processor,
   }
 }
 
-/*! @brief Indica si todos los canales tienen un resultado RMS listo. */
+/*! @brief ESP: Indica si todos los canales tienen un resultado RMS listo.
+ * ENG: Tells whether all channels have an RMS result ready. */
 static bool all_results_ready(const SignalProcessor *processor)
 {
   uint8_t channel;
@@ -709,8 +755,10 @@ bool signal_processor_process_interleaved(SignalProcessor *processor,
   for (sample_index = 0U; sample_index < samples_per_channel; sample_index++)
   {
     pair = &samples[sample_index * processor->channel_count];
-    /* El cebado frena las dos ventanas a la vez: si sólo frenara la de
-       potencia, quedarían corridas 62 muestras para siempre (D4). */
+    /* ESP: El cebado frena las dos ventanas a la vez: si sólo frenara la de
+       potencia, quedarían corridas 62 muestras para siempre (D4).
+       ENG: Priming holds both windows at once: if it held only the power one, they would stay 62
+       samples apart forever. */
     if (two_channels && !physical_pair(processor, pair, &voltage, &current))
     {
       continue;
@@ -742,8 +790,10 @@ bool signal_processor_take_power_quality(
   {
     return false;
   }
-  /* El resultado entero, relleno incluido: dos resultados iguales quedan
-     iguales byte a byte, que es como los compara test_measurement_window. */
+  /* ESP: El resultado entero, relleno incluido: dos resultados iguales quedan
+     iguales byte a byte, que es como los compara test_measurement_window.
+     ENG: The whole result, padding included: two equal results are equal byte by byte, which is how
+     test_measurement_window compares them. */
   memset(result, 0, sizeof(*result));
   result->power = processor->power;
   result->voltage_thd = processor->voltage_thd;
@@ -779,8 +829,10 @@ void signal_processor_reset(SignalProcessor *processor)
                              processor->channels[channel].config
                                  .rms_window_samples);
   }
-  /* Ninguna salida del FIR puede mezclar muestras de antes y de después de
-     una discontinuidad (#12): las dos líneas se vacían y se vuelven a cebar. */
+  /* ESP: Ninguna salida del FIR puede mezclar muestras de antes y de después de
+     una discontinuidad (#12): las dos líneas se vacían y se vuelven a cebar.
+     ENG: No FIR output can mix samples from before and after a discontinuity: both lines are
+     cleared and primed again. */
   fractional_delay_reset(&processor->voltage_delay);
   fractional_delay_reset(&processor->current_delay);
 }
@@ -841,7 +893,8 @@ bool signal_processor_take_results(SignalProcessor *processor,
   return true;
 }
 
-/*! @brief Actualiza la calibración de un canal y descarta la ventana parcial. */
+/*! @brief ESP: Actualiza la calibración de un canal y descarta la ventana parcial.
+ * ENG: Updates the calibration of a channel and discards the partial window. */
 bool signal_processor_set_channel_calibration(
     SignalProcessor *processor,
     uint8_t channel,

@@ -1,5 +1,5 @@
 /*! @file adc_acquisition.c
- *  @brief Implementación de adquisición simultánea Dual ADC (ADC1 + ADC2) con DMA.
+ *  @brief ESP: Implementación de adquisición simultánea Dual ADC (ADC1 + ADC2) con DMA.
  *
  *  ADC1 convierte PA0 (ADC_CHANNEL_0, tensión) como maestro disparado por
  *  TIM2_TRGO a 10 kHz, y ADC2 convierte PA1 (ADC_CHANNEL_1, corriente) en modo
@@ -11,6 +11,13 @@
  *  TIM5, de 32 bits, cuenta libre a 1 MHz y da la base de tiempo de los
  *  bloques: cada mitad del DMA lo lee y block_timing decide si hubo un hueco
  *  (issue #12).
+ * ENG: Implementation of the simultaneous Dual ADC acquisition (ADC1 + ADC2) with DMA.
+ * ADC1 converts PA0 (voltage) as master, triggered by TIM2_TRGO at 10 kHz, and ADC2 converts PA1
+ * (current) in Dual Regular Simultaneous mode. DMA2_Stream0 moves 32-bit words from
+ * ADC123_COMMON->CDR to a double buffer aligned to 4 bytes, with the samples interleaved as [V0,
+ * I0, V1, I1, ...] in uint16_t.
+ * TIM5, 32 bits, runs freely at 1 MHz and gives the time base: each DMA half reads it and
+ * block_timing decides whether there was a gap.
  */
 #include "adc_acquisition.h"
 
@@ -19,12 +26,15 @@
 #include <stddef.h>
 #include <string.h>
 
-/* TIM2 (disparo del ADC) y TIM5 (base de tiempo) se configuran por
+/* ESP: TIM2 (disparo del ADC) y TIM5 (base de tiempo) se configuran por
  * registros en este archivo y no figuran en el .ioc, así que una
  * regeneración de CubeMX no los toca. CubeMX define HAL_TIM_MODULE_ENABLED
  * en cuanto el .ioc habilita algún timer: si eso pasa, hay que revisar que
  * no sea TIM2 ni TIM5, que este archivo ya usa, y recién entonces ajustar
- * esta guarda. */
+ * esta guarda.
+ * ENG: TIM2 (ADC trigger) and TIM5 (time base) are configured by registers in this file and are not
+ * in the .ioc, so CubeMX does not touch them. CubeMX defines HAL_TIM_MODULE_ENABLED when the .ioc
+ * enables a timer: check that it is neither TIM2 nor TIM5 before changing this guard. */
 #ifdef HAL_TIM_MODULE_ENABLED
 #error "El .ioc habilito un timer: TIM2 y TIM5 los configura adc_acquisition.c y no deben habilitarse en CubeMX"
 #endif
@@ -32,15 +42,18 @@
 #define ADC_BLOCK_PERIOD_US \
   ((ADC_ACQUISITION_SAMPLES_PER_CHANNEL * 1000000UL) / \
    ADC_ACQUISITION_SAMPLE_RATE_HZ)
-/* Desvío del período de bloque que todavía se acepta como continuo: una
+/* ESP: Desvío del período de bloque que todavía se acepta como continuo: una
  * muestra. La latencia de la interrupción del DMA, de prioridad 0, es de
  * microsegundos; una interrupción del disparo más corta que una muestra no
- * pierde ninguna. */
+ * pierde ninguna.
+ * ENG: Deviation of the block period still accepted as continuous: one sample. The latency of the
+ * DMA interrupt, priority 0, is of microseconds. */
 #define ADC_BLOCK_GAP_TOLERANCE_US \
   (1000000UL / ADC_ACQUISITION_SAMPLE_RATE_HZ)
 #define ADC_REGULAR_CONVERSION_COUNT  1U
 #define ADC_REGULAR_FIRST_RANK        1U
-/* TIM2 y TIM5 cuelgan de APB1, con reloj de timers de 84 MHz. */
+/* ESP: TIM2 y TIM5 cuelgan de APB1, con reloj de timers de 84 MHz.
+ * ENG: TIM2 and TIM5 are on APB1, with an 84 MHz timer clock. */
 #define TIMER_PRESCALER_1MHZ          83U
 #define TIM2_PERIOD_10KHZ             99U
 #define TIM5_PERIOD_FREE_RUNNING      0xFFFFFFFFUL
@@ -81,8 +94,9 @@ static volatile uint32_t blocks_published;
 static volatile uint32_t queue_overruns;
 static volatile uint32_t adc_restarts;
 
-/*! @brief Copia una mitad del buffer DMA hacia un bloque libre de la cola.
+/*! @brief ESP: Copia una mitad del buffer DMA hacia un bloque libre de la cola.
  *  @param samples Puntero al inicio de la mitad del buffer DMA como uint16_t.
+ * ENG: Copies one half of the DMA buffer to a free block of the queue. samples: start of the half.
  */
 static void publish_dma_half(const uint16_t *samples)
 {
@@ -91,7 +105,8 @@ static void publish_dma_half(const uint16_t *samples)
   uint32_t timestamp_us;
   bool gap_before;
 
-  /* Primero el contador: cuanto antes se lee, menos latencia le entra. */
+  /* ESP: Primero el contador: cuanto antes se lee, menos latencia le entra.
+   * ENG: Counter first: the sooner it is read, the less latency it takes. */
   timestamp_us = block_timing_on_half(&block_timing, TIM5->CNT, &gap_before);
   destination = NULL;
   for (index = 0U; index < ADC_ACQUISITION_BLOCK_QUEUE_DEPTH; index++)
@@ -106,14 +121,17 @@ static void publish_dma_half(const uint16_t *samples)
 
   if (destination == NULL)
   {
-    /* El bloque descartado igual ocupó su lugar en el tiempo; el próximo
-       que se publique sale marcado con el hueco. */
+    /* ESP: El bloque descartado igual ocupó su lugar en el tiempo; el próximo
+       que se publique sale marcado con el hueco.
+       ENG: The discarded block still took its place in time; the next published one is marked with
+       the gap. */
     queue_overruns++;
     block_timing_mark_gap(&block_timing);
     return;
   }
 
-  /* El consumidor recibe esta copia, nunca memoria aún controlada por DMA. */
+  /* ESP: El consumidor recibe esta copia, nunca memoria aún controlada por DMA.
+   * ENG: The consumer receives this copy, never memory still controlled by the DMA. */
   memcpy(destination->samples, samples, sizeof(destination->samples));
   destination->timestamp_us = timestamp_us;
   destination->gap_before = gap_before;
@@ -122,8 +140,10 @@ static void publish_dma_half(const uint16_t *samples)
   blocks_published++;
 }
 
-/*! @brief Configura ADC1 como maestro en PA0 (ADC_CHANNEL_0) disparado por TIM2.
+/*! @brief ESP: Configura ADC1 como maestro en PA0 (ADC_CHANNEL_0) disparado por TIM2.
  *  @return HAL_OK si la configuración fue exitosa, o error HAL.
+ * ENG: Configures ADC1 as master on PA0 (ADC_CHANNEL_0) triggered by TIM2. Returns HAL_OK or an
+ * error.
  */
 static HAL_StatusTypeDef configure_adc_master(void)
 {
@@ -153,8 +173,9 @@ static HAL_StatusTypeDef configure_adc_master(void)
   return HAL_ADC_ConfigChannel(&hadc1, &channel);
 }
 
-/*! @brief Configura ADC2 como esclavo en PA1 (ADC_CHANNEL_1) para modo Dual.
+/*! @brief ESP: Configura ADC2 como esclavo en PA1 (ADC_CHANNEL_1) para modo Dual.
  *  @return HAL_OK si la configuración fue exitosa, o error HAL.
+ * ENG: Configures ADC2 as slave on PA1 (ADC_CHANNEL_1) for Dual mode. Returns HAL_OK or an error.
  */
 static HAL_StatusTypeDef configure_adc_slave(void)
 {
@@ -184,8 +205,10 @@ static HAL_StatusTypeDef configure_adc_slave(void)
   return HAL_ADC_ConfigChannel(&hadc2, &channel);
 }
 
-/*! @brief Configura el registro común CCR en modo Dual Regular Simultaneous.
+/*! @brief ESP: Configura el registro común CCR en modo Dual Regular Simultaneous.
  *  @return HAL_OK si la configuración multimodo fue exitosa, o error HAL.
+ * ENG: Configures the common CCR register in Dual Regular Simultaneous mode. Returns HAL_OK or an
+ * error.
  */
 static HAL_StatusTypeDef configure_dual_multimode(void)
 {
@@ -198,7 +221,8 @@ static HAL_StatusTypeDef configure_dual_multimode(void)
   return HAL_ADCEx_MultiModeConfigChannel(&hadc1, &multimode);
 }
 
-/*! @brief Configura TIM2 para generar pulsos TRGO a 10 kHz sin arrancarlo. */
+/*! @brief ESP: Configura TIM2 para generar pulsos TRGO a 10 kHz sin arrancarlo.
+ * ENG: Configures TIM2 to generate TRGO pulses at 10 kHz, without starting it. */
 static void configure_trigger_timer(void)
 {
   __HAL_RCC_TIM2_CLK_ENABLE();
@@ -210,12 +234,16 @@ static void configure_trigger_timer(void)
   TIM2->SR = 0U;
 }
 
-/*! @brief Configura TIM5 como contador libre de 32 bits a 1 MHz y lo arranca.
+/*! @brief ESP: Configura TIM5 como contador libre de 32 bits a 1 MHz y lo arranca.
  *
  *  No genera interrupciones ni salidas: sólo se lee su cuenta en cada mitad
  *  del DMA. Desborda cada 2^32 µs (71,6 min); block_timing resta módulo
  *  2^32. Sigue contando con el núcleo detenido por el depurador, así que
  *  una pausa también se mide como hueco.
+ * ENG: Configures TIM5 as a free-running 32-bit counter at 1 MHz and starts it.
+ * It generates no interrupts or outputs. It overflows every 2^32 µs (71.6 min); block_timing
+ * subtracts modulo 2^32. It keeps counting with the core halted by the debugger, so a pause is also
+ * measured as a gap.
  */
 static void configure_timestamp_timer(void)
 {
@@ -228,8 +256,9 @@ static void configure_timestamp_timer(void)
   TIM5->CR1 = TIM_CR1_CEN;
 }
 
-/*! @brief Inicializa DMA2, ADC1 maestro, ADC2 esclavo, modo Dual y TIM2.
+/*! @brief ESP: Inicializa DMA2, ADC1 maestro, ADC2 esclavo, modo Dual y TIM2.
  *  @return HAL_OK si la configuración se completó correctamente, o HAL_ERROR.
+ * ENG: Initializes DMA2, master ADC1, slave ADC2, Dual mode and TIM2. Returns HAL_OK or HAL_ERROR.
  */
 HAL_StatusTypeDef adc_acquisition_init(void)
 {
@@ -258,8 +287,9 @@ HAL_StatusTypeDef adc_acquisition_init(void)
   return HAL_OK;
 }
 
-/*! @brief Inicia ADC2 esclavo, el DMA multimodo en ADC1 y el disparo TIM2.
+/*! @brief ESP: Inicia ADC2 esclavo, el DMA multimodo en ADC1 y el disparo TIM2.
  *  @return Estado HAL resultante de la secuencia de arranque.
+ * ENG: Starts slave ADC2, the multimode DMA on ADC1 and the TIM2 trigger. Returns the HAL status.
  */
 HAL_StatusTypeDef adc_acquisition_start(void)
 {
@@ -284,9 +314,10 @@ HAL_StatusTypeDef adc_acquisition_start(void)
   return HAL_OK;
 }
 
-/*! @brief Obtiene el bloque más antiguo listo para procesar en la cola.
+/*! @brief ESP: Obtiene el bloque más antiguo listo para procesar en la cola.
  *  @param block Estructura de salida donde se publican los metadatos y puntero.
  *  @return true si había un bloque disponible, false en caso contrario.
+ * ENG: Gets the oldest block of the queue that is ready to process. Returns true if there was one.
  */
 bool adc_acquisition_take_block(AdcAcquisitionBlock *block)
 {
@@ -329,8 +360,9 @@ bool adc_acquisition_take_block(AdcAcquisitionBlock *block)
   return oldest_ready != NULL;
 }
 
-/*! @brief Libera un bloque previamente tomado para su reutilización por DMA.
+/*! @brief ESP: Libera un bloque previamente tomado para su reutilización por DMA.
  *  @param block Bloque procesado a devolver a la cola.
+ * ENG: Releases a block taken before, so that the DMA can reuse it.
  */
 void adc_acquisition_release_block(const AdcAcquisitionBlock *block)
 {
@@ -359,8 +391,9 @@ void adc_acquisition_release_block(const AdcAcquisitionBlock *block)
   }
 }
 
-/*! @brief Copia los contadores de la adquisición.
+/*! @brief ESP: Copia los contadores de la adquisición.
  *  @param counters Estructura de salida.
+ * ENG: Copies the acquisition counters.
  */
 void adc_acquisition_get_counters(AdcAcquisitionCounters *counters)
 {
@@ -382,8 +415,9 @@ void adc_acquisition_get_counters(AdcAcquisitionCounters *counters)
   }
 }
 
-/*! @brief Callback de media transferencia DMA del maestro ADC1.
+/*! @brief ESP: Callback de media transferencia DMA del maestro ADC1.
  *  @param hadc Manejador ADC que originó la interrupción.
+ * ENG: DMA half-transfer callback of master ADC1.
  */
 void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
 {
@@ -393,8 +427,9 @@ void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
   }
 }
 
-/*! @brief Callback de transferencia completa DMA del maestro ADC1.
+/*! @brief ESP: Callback de transferencia completa DMA del maestro ADC1.
  *  @param hadc Manejador ADC que originó la interrupción.
+ * ENG: DMA transfer-complete callback of master ADC1.
  */
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
 {
@@ -405,16 +440,19 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
   }
 }
 
-/*! @brief Callback de error ADC/DMA en modo Dual; registra discontinuidad y rearranca.
+/*! @brief ESP: Callback de error ADC/DMA en modo Dual; registra discontinuidad y rearranca.
  *  @param hadc Manejador ADC que reportó el error.
+ * ENG: ADC/DMA error callback in Dual mode; it registers the discontinuity and restarts.
  */
 void HAL_ADC_ErrorCallback(ADC_HandleTypeDef *hadc)
 {
   if ((hadc == &hadc1) || (hadc == &hadc2))
   {
     adc_restarts++;
-    /* El DMA vuelve a empezar por la primera mitad: lo convertido desde la
-       última mitad publicada se pierde, y el próximo bloque sale marcado. */
+    /* ESP: El DMA vuelve a empezar por la primera mitad: lo convertido desde la
+       última mitad publicada se pierde, y el próximo bloque sale marcado.
+       ENG: The DMA starts again at the first half: the data converted since the last published half
+       is lost, and the next block is marked. */
     block_timing_mark_gap(&block_timing);
     TIM2->CR1 &= ~TIM_CR1_CEN;
     (void)HAL_ADCEx_MultiModeStop_DMA(&hadc1);

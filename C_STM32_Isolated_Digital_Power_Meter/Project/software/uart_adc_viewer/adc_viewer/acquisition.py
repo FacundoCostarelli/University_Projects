@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Estado y estadísticas de la adquisición UART."""
+"""ESP: Estado y estadísticas de la adquisición UART.
+ENG: State and statistics of the UART acquisition.
+"""
 
 from dataclasses import dataclass
 from enum import Enum, auto
@@ -27,10 +29,13 @@ MIN_TRIGGER_SPAN = 4.0
 
 
 def triggered_window(values, count, trigger_position=TRIGGER_POSITION):
-    """Devuelve una ventana estable disparada por flanco ascendente.
+    """ESP: Devuelve una ventana estable disparada por flanco ascendente.
 
     El disparo se calcula únicamente sobre el canal de referencia. Los índices
     devueltos se reutilizan para todos los canales y preservan la fase relativa.
+    ENG: Returns a stable window triggered by a rising edge.
+    The trigger is calculated only on the reference channel; the indexes are reused for all
+    channels, which keeps the relative phase.
     """
     length = len(values)
     if count <= 1 or length <= count:
@@ -53,7 +58,9 @@ def triggered_window(values, count, trigger_position=TRIGGER_POSITION):
 
 
 class AcquisitionState(Enum):
-    """Estados mutuamente excluyentes del monitor."""
+    """ESP: Estados mutuamente excluyentes del monitor.
+    ENG: Mutually exclusive states of the monitor.
+    """
 
     DISCONNECTED = auto()
     CONNECTING = auto()
@@ -66,7 +73,9 @@ class AcquisitionState(Enum):
 
 @dataclass
 class AcquisitionStats:
-    """Contadores temporales; nunca se persisten como preferencias."""
+    """ESP: Contadores temporales; nunca se persisten como preferencias.
+    ENG: Temporary counters; they are never saved as preferences.
+    """
 
     received: int = 0
     lost: int = 0
@@ -75,7 +84,9 @@ class AcquisitionStats:
     last_sequence: int | None = None
 
     def accept(self, sequence: int) -> int:
-        """Registra una secuencia y devuelve las tramas faltantes."""
+        """ESP: Registra una secuencia y devuelve las tramas faltantes.
+        ENG: Records a sequence number and returns the missing frames.
+        """
         missing = 0
         if self.last_sequence is not None:
             delta = (sequence - self.last_sequence) % SEQUENCE_MODULUS
@@ -84,7 +95,8 @@ class AcquisitionStats:
                 self.lost += missing
                 self.sequence_jumps += 1
             elif delta > MAX_PLAUSIBLE_SEQUENCE_GAP:
-                # Reinicio del emisor: establece una nueva referencia.
+                # ESP: Reinicio del emisor: establece una nueva referencia.
+                # ENG: Sender restart: sets a new reference.
                 self.last_sequence = sequence
                 self.received += 1
                 return 0
@@ -93,5 +105,7 @@ class AcquisitionStats:
         return missing
 
     def reset_sequence(self) -> None:
-        """Evita mezclar sesiones durante una reconexión."""
+        """ESP: Evita mezclar sesiones durante una reconexión.
+        ENG: Avoids mixing sessions during a reconnection.
+        """
         self.last_sequence = None

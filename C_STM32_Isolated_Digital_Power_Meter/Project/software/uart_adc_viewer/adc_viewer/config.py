@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Configuración validada y persistente del monitor."""
+"""ESP: Configuración validada y persistente del monitor.
+ENG: Validated and persistent configuration of the monitor.
+"""
 
 from copy import deepcopy
 from dataclasses import dataclass
@@ -36,8 +38,10 @@ ADC_MID_CODE = ADC_MAX_CODE / 2.0
 ADC_VREF = 3.3
 CURRENT_FULL_SCALE_A = 100.0
 
-# Rangos simétricos de tensión respecto de 0 V (level shifter Vref/2 restado).
+# ESP: Rangos simétricos de tensión respecto de 0 V (level shifter Vref/2 restado).
 # Coinciden con las entradas del divisor resistivo J18 y el rango directo del ADC.
+# ENG: Voltage ranges symmetrical about 0 V (level shifter Vref/2 subtracted). They match the inputs
+# of the J18 resistive divider and the direct ADC range.
 VOLTAGE_RANGES: dict[str, dict[str, float]] = {
     name: {
         "full_scale_v": full_scale_v,
@@ -129,8 +133,10 @@ RANGES = {
     "logging/max_visible_lines": (100, 100000),
 }
 
-# Unidades de presentación admitidas. El protocolo transporta siempre V y A;
+# ESP: Unidades de presentación admitidas. El protocolo transporta siempre V y A;
 # el factor convierte desde esa unidad base a la unidad elegida.
+# ENG: Accepted display units. The protocol always carries V and A; the factor converts from that
+# base unit to the chosen one.
 UNIT_FACTORS = {"V": 1.0, "mV": 1000.0, "A": 1.0, "mA": 1000.0}
 CHOICES = {
     "scaling/voltage_range": tuple(VOLTAGE_RANGES.keys()),
@@ -141,14 +147,18 @@ CHOICES = {
 
 @dataclass
 class LoadResult:
-    """Resultado de carga con advertencias no fatales."""
+    """ESP: Resultado de carga con advertencias no fatales.
+    ENG: Result of loading, with non-fatal warnings.
+    """
 
     values: dict[str, Any]
     warnings: list[str]
 
 
 class AppConfig:
-    """Acceso central a preferencias y perfiles mediante QSettings."""
+    """ESP: Acceso central a preferencias y perfiles mediante QSettings.
+    ENG: Central access to preferences and profiles with QSettings.
+    """
 
     def __init__(self, settings: QSettings | None = None) -> None:
         self.settings = settings or QSettings(ORGANIZATION_NAME, APPLICATION_NAME)
@@ -157,7 +167,9 @@ class AppConfig:
         self.warnings = result.warnings
 
     def load(self) -> LoadResult:
-        """Carga, migra y valida sin impedir el arranque."""
+        """ESP: Carga, migra y valida sin impedir el arranque.
+        ENG: Loads, migrates and validates without preventing the start.
+        """
         warnings = []
         raw = self.settings.value("preferences_json", "")
         try:
@@ -175,7 +187,9 @@ class AppConfig:
 
     @staticmethod
     def _migrate(source: Any, version: int) -> Any:
-        """Migra escalas heredadas en cuentas crudas (0..4095) al esquema centrado en cero."""
+        """ESP: Migra escalas heredadas en cuentas crudas (0..4095) al esquema centrado en cero.
+        ENG: Migrates old scales in raw counts (0..4095) to the zero-centred scheme.
+        """
         if not isinstance(source, dict):
             return source
         migrated = deepcopy(source)
@@ -197,7 +211,9 @@ class AppConfig:
 
     @staticmethod
     def validate(source: Any, warnings: list[str] | None = None) -> dict[str, Any]:
-        """Conserva campos válidos y reemplaza únicamente los inválidos."""
+        """ESP: Conserva campos válidos y reemplaza únicamente los inválidos.
+        ENG: Keeps the valid fields and replaces only the invalid ones.
+        """
         messages = warnings if warnings is not None else []
         result = deepcopy(DEFAULTS)
         if not isinstance(source, dict):
@@ -241,17 +257,23 @@ class AppConfig:
         return result
 
     def save(self) -> None:
-        """Persiste atómicamente según la implementación nativa de QSettings."""
+        """ESP: Persiste atómicamente según la implementación nativa de QSettings.
+        ENG: Saves atomically according to the native QSettings implementation.
+        """
         document = {"schema_version": SCHEMA_VERSION, "values": self.values}
         self.settings.setValue("preferences_json", json.dumps(document))
         self.settings.sync()
 
     def reset_preferences(self) -> None:
-        """Restaura preferencias sin tocar el grupo independiente calibration."""
+        """ESP: Restaura preferencias sin tocar el grupo independiente calibration.
+        ENG: Restores preferences without touching the separate calibration group.
+        """
         self.values = deepcopy(DEFAULTS)
 
     def export_profile(self, path: str, name: str) -> None:
-        """Exporta preferencias generales legibles; nunca calibración."""
+        """ESP: Exporta preferencias generales legibles; nunca calibración.
+        ENG: Exports readable general preferences; never the calibration.
+        """
         document = {"schema_version": SCHEMA_VERSION,
             "exported_at": datetime.now(timezone.utc).isoformat(),
             "application_version": APPLICATION_VERSION, "profile": name,
@@ -259,7 +281,9 @@ class AppConfig:
         Path(path).write_text(json.dumps(document, indent=2, ensure_ascii=False), encoding="utf-8")
 
     def import_profile(self, path: str) -> tuple[dict[str, Any], list[str]]:
-        """Lee y valida un perfil JSON sin aplicarlo automáticamente."""
+        """ESP: Lee y valida un perfil JSON sin aplicarlo automáticamente.
+        ENG: Reads and validates a JSON profile without applying it.
+        """
         document = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(document, dict) or "values" not in document:
             raise ValueError("archivo de perfil inválido")
@@ -268,7 +292,9 @@ class AppConfig:
         return values, warnings
 
     def profiles(self) -> dict[str, dict[str, Any]]:
-        """Devuelve perfiles integrados y personalizados validados."""
+        """ESP: Devuelve perfiles integrados y personalizados validados.
+        ENG: Returns the validated built-in and custom profiles.
+        """
         profiles = {"Laboratorio": deepcopy(DEFAULTS), "Simulación": deepcopy(DEFAULTS)}
         profiles["Simulación"]["communication"]["baud_rate"] = 921600
         raw = self.settings.value("profiles_json", "{}")
@@ -283,7 +309,9 @@ class AppConfig:
         return profiles
 
     def save_profiles(self, profiles: dict[str, dict[str, Any]]) -> None:
-        """Persiste solo perfiles personalizados."""
+        """ESP: Persiste solo perfiles personalizados.
+        ENG: Saves only custom profiles.
+        """
         custom = {name: self.validate(value) for name, value in profiles.items()
                   if name not in ("Laboratorio", "Simulación")}
         self.settings.setValue("profiles_json", json.dumps(custom))

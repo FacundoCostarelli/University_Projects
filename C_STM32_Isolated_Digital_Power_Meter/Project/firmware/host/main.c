@@ -1,5 +1,6 @@
 /*! @file main.c
- *  @brief Demostración en host del motor DSP y calibración real del STM32. */
+ *  @brief ESP: Demostración en host del motor DSP y calibración real del STM32.
+ * ENG: Host demonstration of the DSP engine and the real calibration of the STM32. */
 
 #include "calibration_data.h"
 #include "calibration_table.h"
@@ -49,7 +50,8 @@ typedef struct
   uint32_t sample_index;
 } HostSimulationContext;
 
-/*! @brief Convierte un valor físico de un canal a código ADC de 12 bits. */
+/*! @brief ESP: Convierte un valor físico de un canal a código ADC de 12 bits.
+ * ENG: Converts a physical value of a channel to a 12-bit ADC code. */
 static uint16_t physical_to_adc_code(float physical_value,
                                      const Calibration *calibration)
 {
@@ -72,7 +74,8 @@ static uint16_t physical_to_adc_code(float physical_value,
   return (uint16_t)rounded;
 }
 
-/*! @brief Carga la calibración compilada R01 y el procesador de señales. */
+/*! @brief ESP: Carga la calibración compilada R01 y el procesador de señales.
+ * ENG: Loads the compiled R01 calibration and the signal processor. */
 static bool setup_calibrated_processor(SignalProcessor *processor,
                                        HostSimulationContext *context)
 {
@@ -110,7 +113,8 @@ static bool setup_calibrated_processor(SignalProcessor *processor,
                                                true);
 }
 
-/*! @brief Genera un bloque intercalado de tensión y corriente a 50 Hz. */
+/*! @brief ESP: Genera un bloque intercalado de tensión y corriente a 50 Hz.
+ * ENG: Generates an interleaved block of voltage and current at 50 Hz. */
 static void generate_adc_block(HostSimulationContext *context,
                                uint16_t *interleaved_block)
 {
@@ -137,7 +141,8 @@ static void generate_adc_block(HostSimulationContext *context,
   }
 }
 
-/*! @brief Verifica las magnitudes IEEE 1459 contra la referencia analítica. */
+/*! @brief ESP: Verifica las magnitudes IEEE 1459 contra la referencia analítica.
+ * ENG: Checks the IEEE 1459 quantities against the analytical reference. */
 static bool verify_results(const AdcRmsResult *rms,
                            const SignalPowerQualityResult *pq)
 {
@@ -172,7 +177,8 @@ static bool verify_results(const AdcRmsResult *rms,
                 HOST_TEST_H3_RATIO) <= HOST_TOL_THD_RATIO);
 }
 
-/*! @brief Imprime la calibración activa y la última ventana medida. */
+/*! @brief ESP: Imprime la calibración activa y la última ventana medida.
+ * ENG: Prints the active calibration and the last measured window. */
 static void print_summary(const HostSimulationContext *context,
                           const AdcRmsResult *rms,
                           const SignalPowerQualityResult *pq)
@@ -200,7 +206,8 @@ static void print_summary(const HostSimulationContext *context,
          pq->voltage_crest_factor, pq->current_crest_factor);
 }
 
-/*! @brief Punto de entrada de la simulación en host Linux/WSL. */
+/*! @brief ESP: Punto de entrada de la simulación en host Linux/WSL.
+ * ENG: Entry point of the host simulation on Linux/WSL. */
 int main(void)
 {
   SignalProcessor processor;

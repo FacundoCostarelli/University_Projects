@@ -1,5 +1,5 @@
 /*! @file test_harmonic_accuracy.c
- *  @brief Error de los armónicos 2 a 15 que calcula el procesador, con una
+ *  @brief ESP: Error de los armónicos 2 a 15 que calcula el procesador, con una
  *         cuadrada y una triangular entre 49,5 y 50,5 Hz.
  *
  *  Medición para la propuesta de armónicos en la página 3 de la pantalla.
@@ -25,6 +25,17 @@
  *
  *  Corre en `tools/build_firmware.py --test` con las mismas fuentes DSP de
  *  test_signal_tools, sin signal_processor.c, que ya entra por el include.
+ * ENG: Error of harmonics 2 to 15 calculated by the processor, with a square and a triangular wave
+ * between 49.5 and 50.5 Hz.
+ * It includes signal_processor.c to call calculate_harmonics_rfft(), which is static: the harmonics
+ * are those of the firmware. In each case it first checks that their THD is, bit by bit, the
+ * published one.
+ * Four signals of 2 Vpp at the pin, the same on both channels: square wave sampled without filter
+ * (harmonics above 5 kHz fold back), band-limited square wave (Fourier series up to 5 kHz),
+ * triangular wave without filter, and pure sine, which gives the floor.
+ * It sweeps from 49.50 to 50.50 Hz every 0.05 Hz, with 8 phases per frequency, and reports the
+ * range and the maximum error in percentage points of the fundamental. It fails if the THD differs
+ * or an error exceeds the regression limits. It runs in `tools/build_firmware.py --test`.
  */
 #include "../Core/Src/signal_processor.c"
 
@@ -46,9 +57,11 @@
 #define TEST_LAST_HARMONIC    15U
 #define TEST_PI               3.14159265358979323846
 #define TEST_PERCENT          100.0
-/* Cotas de regresión, en puntos porcentuales de la fundamental: algo más
+/* ESP: Cotas de regresión, en puntos porcentuales de la fundamental: algo más
  * que el peor error medido el 05/11 con el firmware de main (dcdc877).
- * Redefinibles en compilación para explorar otras señales o radios. */
+ * Redefinibles en compilación para explorar otras señales o radios.
+ * ENG: Regression limits, in percentage points of the fundamental: slightly above the worst
+ * measured error. They can be redefined at compile time. */
 #ifndef TEST_BOUND_ODD_PP
 #define TEST_BOUND_ODD_PP                 0.08
 #endif
@@ -82,18 +95,22 @@ static const char *const wave_names[WAVE_COUNT] = {
   "senoidal pura"
 };
 
-/* El muestreo de los flancos de la cuadrada pone armónicos pares: medio
+/* ESP: El muestreo de los flancos de la cuadrada pone armónicos pares: medio
  * paso de muestreo de asimetría en un período de 200 muestras es un
- * ciclo de trabajo de 50,25 %, y eso da pi·0,0025 = 0,79 % en cada par. */
+ * ciclo de trabajo de 50,25 %, y eso da pi·0,0025 = 0,79 % en cada par.
+ * ENG: Sampling the edges of the square wave adds even harmonics: half a sampling step of asymmetry
+ * in 200 samples is a duty cycle of 50.25 %, which gives pi·0.0025 = 0.79 % in each even one. */
 static const double even_bounds_pp[WAVE_COUNT] = {
   TEST_BOUND_EVEN_SAMPLED_SQUARE_PP, TEST_BOUND_EVEN_PP, TEST_BOUND_EVEN_PP,
   TEST_BOUND_EVEN_PP
 };
 
-/*! @brief Valor de la señal, de amplitud 1, en `cycles` períodos.
+/*! @brief ESP: Valor de la señal, de amplitud 1, en `cycles` períodos.
  *  @param wave Señal.
  *  @param cycles Fase en períodos de la fundamental (f·t más la inicial).
  *  @param fundamental_hz Fundamental, para cortar la serie en 5 kHz.
+ * ENG: Value of the signal, of amplitude 1, at `cycles` periods.
+ * cycles: phase in periods of the fundamental. fundamental_hz: used to cut the series at 5 kHz.
  */
 static double wave_value(Wave wave, double cycles, double fundamental_hz)
 {
@@ -122,7 +139,8 @@ static double wave_value(Wave wave, double cycles, double fundamental_hz)
   }
 }
 
-/*! @brief Armónico teórico de la señal analógica, en % de la fundamental. */
+/*! @brief ESP: Armónico teórico de la señal analógica, en % de la fundamental.
+ * ENG: Theoretical harmonic of the analog signal, in % of the fundamental. */
 static double theory_percent(Wave wave, unsigned harmonic)
 {
   if (((harmonic % 2U) == 0U) || (wave == WAVE_SINE))
@@ -136,10 +154,13 @@ static double theory_percent(Wave wave, unsigned harmonic)
   return TEST_PERCENT / (double)harmonic;
 }
 
-/*! @brief Procesa una ventana y devuelve los armónicos de la corriente.
+/*! @brief ESP: Procesa una ventana y devuelve los armónicos de la corriente.
  *  @param harmonics Recibe HARMONICS_MAX_COUNT amplitudes del firmware.
  *  @param thd Recibe el THD de la corriente que publica el procesador.
  *  @param fundamental_hz Recibe la fundamental que estimó el procesador.
+ * ENG: Processes a window and returns the current harmonics.
+ * harmonics: HARMONICS_MAX_COUNT amplitudes. thd: published current THD. fundamental_hz: estimated
+ * fundamental.
  */
 static void run_window(Wave wave, double frequency_hz, double phase,
                        float *harmonics, float *thd, float *fundamental_hz)
@@ -179,8 +200,10 @@ static void run_window(Wave wave, double frequency_hz, double phase,
   assert(processor.power_quality_ready);
   assert(processor.current_thd_valid);
 
-  /* La ventana física quedó sin continua y sin reemplazar: son las mismas
-     muestras y la misma fundamental que usó calculate_power_quality(). */
+  /* ESP: La ventana física quedó sin continua y sin reemplazar: son las mismas
+     muestras y la misma fundamental que usó calculate_power_quality().
+     ENG: The physical window has no DC and was not replaced: they are the same samples and
+     fundamental used by calculate_power_quality(). */
   *fundamental_hz = validated_fundamental_hz(&processor);
   assert(calculate_harmonics_rfft(
       processor.physical_windows[SIGNAL_CURRENT_CHANNEL], TEST_WINDOW,
@@ -192,8 +215,10 @@ static void run_window(Wave wave, double frequency_hz, double phase,
   *thd = processor.current_thd;
   assert(thd_calculate(harmonics, harmonic_count) == *thd);
 
-  /* Lo que el procesador publica para la página 3 son estos mismos
-     armónicos, divididos por la fundamental (issue #31). */
+  /* ESP: Lo que el procesador publica para la página 3 son estos mismos
+     armónicos, divididos por la fundamental (issue #31).
+     ENG: What the processor publishes for page 3 are these same harmonics, divided by the
+     fundamental. */
   assert(signal_processor_take_power_quality(&processor, &quality));
   for (index = 0U; index < SIGNAL_HARMONIC_RATIO_COUNT; index++)
   {
@@ -203,7 +228,8 @@ static void run_window(Wave wave, double frequency_hz, double phase,
   }
 }
 
-/*! @brief Barre frecuencia y fase y acumula el rango medido. */
+/*! @brief ESP: Barre frecuencia y fase y acumula el rango medido.
+ * ENG: Sweeps frequency and phase and accumulates the measured range. */
 static void sweep(Wave wave, WaveStats *stats)
 {
   float harmonics[HARMONICS_MAX_COUNT];
@@ -248,7 +274,8 @@ static void sweep(Wave wave, WaveStats *stats)
   }
 }
 
-/*! @brief Error máximo, en puntos porcentuales, contra la señal analógica. */
+/*! @brief ESP: Error máximo, en puntos porcentuales, contra la señal analógica.
+ * ENG: Maximum error, in percentage points, against the analog signal. */
 static double max_error_pp(Wave wave, const WaveStats *stats,
                            unsigned harmonic)
 {
@@ -258,7 +285,8 @@ static double max_error_pp(Wave wave, const WaveStats *stats,
               fabs(stats->maximum[harmonic] - theory));
 }
 
-/*! @brief Imprime la tabla de una señal y verifica sus cotas de regresión. */
+/*! @brief ESP: Imprime la tabla de una señal y verifica sus cotas de regresión.
+ * ENG: Prints the table of a signal and checks its regression limits. */
 static void report(Wave wave, const WaveStats *stats)
 {
   unsigned harmonic;

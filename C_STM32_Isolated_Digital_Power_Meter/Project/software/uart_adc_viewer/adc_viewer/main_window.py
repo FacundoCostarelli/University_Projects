@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Interfaz robusta del monitor de adquisición Power Meter."""
+"""ESP: Interfaz robusta del monitor de adquisición Power Meter.
+ENG: Interface of the Power Meter acquisition monitor.
+"""
 
 from collections import defaultdict
 from copy import deepcopy
@@ -89,14 +91,18 @@ STATE_BACKGROUND = {
 
 
 class MainWindow(QMainWindow):
-    """Coordina una única máquina de estados, worker, alarmas y widgets."""
+    """ESP: Coordina una única máquina de estados, worker, alarmas y widgets.
+    ENG: Coordinates a single state machine, worker, alarms and widgets.
+    """
 
     def __init__(self, config=None):
         super().__init__()
         self.config = config or AppConfig(); self.thread = None; self.worker = None
         self.state = AcquisitionState.DISCONNECTED; self.stats = AcquisitionStats()
         self.buffers = defaultdict(lambda: SampleRingBuffer(MAX_BUFFER_SAMPLES)); self.rates = {}; self.curves = {}
-        # Tiempo reconstruido (us, sin desborde) y corte de curva por muestra: evita unir bloques no contiguos.
+        # ESP: Tiempo reconstruido (us, sin desborde) y corte de curva por muestra: evita unir bloques no contiguos.
+        # ENG: Rebuilt time (us, without overflow) and curve cut per sample: it avoids joining
+        # non-contiguous blocks.
         self.time_buffers = defaultdict(lambda: SampleRingBuffer(MAX_BUFFER_SAMPLES, np.float64))
         self.break_buffers = defaultdict(lambda: SampleRingBuffer(MAX_BUFFER_SAMPLES, np.bool_))
         self.next_sample_us = {}; self.last_raw_timestamp = None; self.last_unwrapped_us = 0.0
@@ -173,7 +179,9 @@ class MainWindow(QMainWindow):
         self.current_view = pg.ViewBox(); plot_item = self.plot.getPlotItem(); plot_item.scene().addItem(self.current_view); plot_item.getAxis("right").linkToView(self.current_view); self.current_view.setXLink(plot_item.vb); plot_item.vb.sigResized.connect(self._sync_current_view); self.legend = self.plot.addLegend(); self._sync_current_view(); return self.plot
 
     def _sync_current_view(self):
-        """Mantiene superpuestos los ejes de tensión y corriente."""
+        """ESP: Mantiene superpuestos los ejes de tensión y corriente.
+        ENG: Keeps the voltage and current axes overlapped.
+        """
         voltage_view = self.plot.getPlotItem().vb
         self.current_view.setGeometry(voltage_view.sceneBoundingRect())
         self.current_view.linkedViewChanged(voltage_view, self.current_view.XAxis)
@@ -215,17 +223,23 @@ class MainWindow(QMainWindow):
             self._clear_capture()
 
     def _set_banner(self, message, background, color):
-        """Presenta un mensaje con el estilo uniforme del banner."""
+        """ESP: Presenta un mensaje con el estilo uniforme del banner.
+        ENG: Shows a message with the common banner style.
+        """
         self.banner.setText(message)
         self.banner.setStyleSheet(f"background:{background};color:{color};border-left:4px solid {color};padding:7px 12px")
 
     def _show_alert(self, message):
-        """Mantiene una advertencia visible aunque sigan llegando muestras."""
+        """ESP: Mantiene una advertencia visible aunque sigan llegando muestras.
+        ENG: Keeps a warning visible even if samples keep arriving.
+        """
         self._set_banner(message, "#FFF4DE", "#80500C")
         self.alert_timer.start(ALERT_DISPLAY_MS)
 
     def _restore_state_banner(self):
-        """Restaura el mensaje correspondiente al estado vigente."""
+        """ESP: Restaura el mensaje correspondiente al estado vigente.
+        ENG: Restores the message of the current state.
+        """
         _, color, message = STATE_UI[self.state]
         self._set_banner(message, STATE_BACKGROUND[self.state], color)
 
@@ -290,7 +304,9 @@ class MainWindow(QMainWindow):
         self._summary()
 
     def _status(self, block):
-        """Registra el MSG_STATUS sólo cuando cambia un contador de pérdidas, y avisa lo nuevo."""
+        """ESP: Registra el MSG_STATUS sólo cuando cambia un contador de pérdidas, y avisa lo nuevo.
+        ENG: Logs MSG_STATUS only when a loss counter changes, and warns about what is new.
+        """
         counters = (("queue_overruns", "bloque(s) descartado(s) por cola llena"), ("adc_restarts", "reinicio(s) del ADC"),
                     ("time_gaps", "hueco(s) de adquisición"), ("telemetry_dropped_frames", "trama(s) descartada(s) por la UART"))
         previous = self.last_status; self.last_status = block
@@ -301,7 +317,9 @@ class MainWindow(QMainWindow):
         if news: self._log("WARNING", "Firmware: " + ", ".join(news) + ".")
 
     def _log_frame(self, block):
-        """Registra mediciones y limita el volumen de bloques de muestras."""
+        """ESP: Registra mediciones y limita el volumen de bloques de muestras.
+        ENG: Logs measurements and limits the volume of sample blocks.
+        """
         if isinstance(block, StatusFrame):
             return
         if isinstance(block, SampleFrame):
@@ -312,7 +330,9 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _frame_diagnostic(block):
-        """Describe el tipo y los campos principales de una trama válida."""
+        """ESP: Describe el tipo y los campos principales de una trama válida.
+        ENG: Describes the type and main fields of a valid frame.
+        """
         common = f"secuencia {block.sequence} · timestamp {block.timestamp_us}"
         if isinstance(block, SampleFrame):
             return (f"RX MSG_SAMPLES (0x01) · {common} · "
@@ -339,7 +359,9 @@ class MainWindow(QMainWindow):
                 self.unmatched_measurements.pop(next(iter(self.unmatched_measurements)))
 
     def _has_sample_timestamp(self, timestamp):
-        """Indica si el instante pertenece a algún bloque recibido."""
+        """ESP: Indica si el instante pertenece a algún bloque recibido.
+        ENG: Tells whether the instant belongs to a received block.
+        """
         for start, duration_us in self.sample_timestamps.items():
             if ((timestamp - start) & 0xFFFFFFFF) < duration_us:
                 return True
@@ -360,13 +382,17 @@ class MainWindow(QMainWindow):
             self._reset_voltage_danger_warning()
             self.metric_values["rms"].setText(self._value(block.rms_volts, voltage_unit, "voltage_decimals")); self.metric_values["dc"].setText(self._value(block.dc_volts, voltage_unit, "voltage_decimals")); self.metric_values["frequency"].setText(self._value(block.frequency_hz, "Hz", "frequency_decimals")); self.measurement_status.setText(f"Última medición MSG 0x02 · secuencia {block.sequence} · timestamp {block.timestamp_us}")
         cfg = self.config.values["magnitudes"]; warning = not cfg["frequency_min_hz"] <= block.frequency_hz <= cfg["frequency_max_hz"]
-        # Con el HSI de respaldo la frecuencia hereda hasta ±4 % de error aunque caiga dentro del rango operativo.
+        # ESP: Con el HSI de respaldo la frecuencia hereda hasta ±4 % de error aunque caiga dentro del rango operativo.
+        # ENG: With the backup HSI the frequency has up to ±4 % of error even if it falls within the
+        # operating range.
         clock_fallback = isinstance(block, PowerMeasurementFrame) and bool(block.flags & POWER_FLAG_CLOCK_HSI_FALLBACK)
         self._set_card_warning("frequency", warning or clock_fallback)
         if warning and self.config.values["alarms"]["frequency_warning"]: self._show_alert("Frecuencia fuera del rango operativo"); self._beep_alarm()
 
     def _power_measurement(self, block, voltage_unit):
-        """Presenta MSG 0x06 respetando indicadores de validez del firmware."""
+        """ESP: Presenta MSG 0x06 respetando indicadores de validez del firmware.
+        ENG: Shows MSG 0x06 respecting the validity flags of the firmware.
+        """
         target_range = VOLTAGE_RANGE_BY_ID.get(block.voltage_range_id)
         if target_range and target_range != self.config.values["scaling"]["voltage_range"]:
             self.set_voltage_range(target_range)
@@ -395,13 +421,17 @@ class MainWindow(QMainWindow):
         self._show_power_flags(block.flags)
 
     def _reset_voltage_danger_warning(self):
-        """Oculta la advertencia y descarta su histéresis retenida."""
+        """ESP: Oculta la advertencia y descarta su histéresis retenida.
+        ENG: Hides the warning and discards its retained hysteresis.
+        """
         self.voltage_danger_active = False
         self.voltage_danger_last_active_at = None
         self.voltage_danger_banner.hide()
 
     def _update_voltage_danger_warning(self, block):
-        """Actualiza el aviso auxiliar sólo con RMS AC y una lectura utilizable."""
+        """ESP: Actualiza el aviso auxiliar sólo con RMS AC y una lectura utilizable.
+        ENG: Updates the auxiliary warning only with AC RMS and a usable reading.
+        """
         flags = block.flags
         invalid_without_cause = (
             bool(flags & POWER_FLAG_INVALID)
@@ -435,16 +465,21 @@ class MainWindow(QMainWindow):
         self.voltage_danger_banner.setVisible(self.voltage_danger_active)
 
     def _set_card_warning(self, key, warning):
-        """Resalta una tarjeta con el mismo criterio que la bandera del firmware."""
+        """ESP: Resalta una tarjeta con el mismo criterio que la bandera del firmware.
+        ENG: Highlights a card with the same criterion as the firmware flag.
+        """
         card = next(item for item in self.metric_cards if item.property("metricKey") == key)
         card.setProperty("warning", warning); card.style().unpolish(card); card.style().polish(card)
 
     def _nonactive_powers(self, block):
-        """Presenta Q1, N y D (IEEE 1459) de una trama v2; en v1 no hay dato.
+        """ESP: Presenta Q1, N y D (IEEE 1459) de una trama v2; en v1 no hay dato.
 
         Q1 y D se ocultan con el bit FUNDAMENTAL_INVALID; N se muestra siempre.
         Sin calibración de fase (bit PHASE_UNCALIBRATED, negación de
         Q_sign_valid) el signo de Q1 se marca como provisorio.
+        ENG: Shows Q1, N and D (IEEE 1459) of a v2 frame; v1 has no data.
+        Q1 and D are hidden with the FUNDAMENTAL_INVALID bit; N is always shown. Without phase
+        calibration (PHASE_UNCALIBRATED) the sign of Q1 is marked as provisional.
         """
         if not block.has_nonactive_powers:
             self.metric_values["q"].setText("— var"); self.metric_values["d"].setText("D — var\nN — var"); return
@@ -457,7 +492,9 @@ class MainWindow(QMainWindow):
         self.metric_values["d"].setText(f"D {distortion}\nN {self._value(block.nonactive_power_var, 'var', 'power_decimals')}")
 
     def _show_power_flags(self, flags):
-        """Expone advertencias del firmware sin confundir cero con dato inválido."""
+        """ESP: Expone advertencias del firmware sin confundir cero con dato inválido.
+        ENG: Shows the firmware warnings without confusing zero with invalid data.
+        """
         labels = ((POWER_FLAG_VOLTAGE_CLIPPED, "clipping de tensión"),
                   (POWER_FLAG_CURRENT_CLIPPED, "clipping de corriente"),
                   (POWER_FLAG_VOLTAGE_OVER_RANGE, "sobre-rango de tensión"),
@@ -472,7 +509,9 @@ class MainWindow(QMainWindow):
             self._show_alert("Firmware: " + ", ".join(warnings))
 
     def _unwrap_timestamp(self, timestamp_us):
-        """Extiende el timestamp de 32 bits del firmware a una escala monótona."""
+        """ESP: Extiende el timestamp de 32 bits del firmware a una escala monótona.
+        ENG: Extends the 32-bit firmware timestamp to a monotonic scale.
+        """
         if self.last_raw_timestamp is not None:
             self.last_unwrapped_us += (timestamp_us - self.last_raw_timestamp) % TIMESTAMP_MODULUS
         else:
@@ -481,7 +520,9 @@ class MainWindow(QMainWindow):
         return self.last_unwrapped_us
 
     def _store_timing(self, channel, block, start_us, sequence_gap):
-        """Guarda tiempos por muestra y marca corte ante salto de timestamp, secuencia o tasa."""
+        """ESP: Guarda tiempos por muestra y marca corte ante salto de timestamp, secuencia o tasa.
+        ENG: Saves the time per sample and marks a cut at a timestamp, sequence or rate jump.
+        """
         period_us = 1_000_000 / block.sample_rate_hz
         expected_us = self.next_sample_us.get(channel)
         discontinuous = (expected_us is None or sequence_gap or self.rates.get(channel) != block.sample_rate_hz
@@ -566,7 +607,10 @@ class MainWindow(QMainWindow):
                 curve.setData(times, self._physical_samples(channel, values[window]), connect=connect)
 
     def _plot_timing(self, channel, tail, window):
-        """Devuelve tiempos reales (ms, 0 = última muestra) y conexiones sin cruzar discontinuidades."""
+        """ESP: Devuelve tiempos reales (ms, 0 = última muestra) y conexiones sin cruzar discontinuidades.
+        ENG: Returns real times (ms, 0 = last sample) and connections without crossing
+        discontinuities.
+        """
         times_us = self.time_buffers[channel].tail(tail)[window]
         breaks = self.break_buffers[channel].tail(tail)[window]
         if not len(times_us):
@@ -575,7 +619,9 @@ class MainWindow(QMainWindow):
         return (times_us - times_us[-1]) / 1000.0, connect
 
     def _physical_samples(self, channel, values):
-        """Convierte cuentas ADC mediante la escala lineal configurada."""
+        """ESP: Convierte cuentas ADC mediante la escala lineal configurada.
+        ENG: Converts ADC counts with the configured linear scale.
+        """
         scaling = self.config.values["scaling"]
         prefix = "voltage" if channel == 0 else "current"
         samples = values.astype(np.float64)
@@ -586,7 +632,9 @@ class MainWindow(QMainWindow):
         return samples * scaling[f"{prefix}_gain"] + scaling[f"{prefix}_offset"]
 
     def set_voltage_range(self, range_name: str):
-        """Aplica rango de tensión simétrico centrado en 0 V respetando el código de cero tarado."""
+        """ESP: Aplica rango de tensión simétrico centrado en 0 V respetando el código de cero tarado.
+        ENG: Applies a symmetrical voltage range centred at 0 V, respecting the tared zero code.
+        """
         preset = VOLTAGE_RANGES.get(range_name)
         if not preset:
             return
@@ -607,7 +655,9 @@ class MainWindow(QMainWindow):
         self._update_y_range()
 
     def tare_dc(self) -> bool:
-        """Toma el nivel medio de cuentas actual como nuevo cero físico (0 V / 0 A)."""
+        """ESP: Toma el nivel medio de cuentas actual como nuevo cero físico (0 V / 0 A).
+        ENG: Takes the current mean level in counts as the new physical zero (0 V / 0 A).
+        """
         scaling = self.config.values["scaling"]
         updated = False
         for channel, prefix in ((0, "voltage"), (1, "current")):
@@ -640,7 +690,9 @@ class MainWindow(QMainWindow):
                 self.plot.setYRange(self.y_min_box.value(), self.y_max_box.value(), padding=0)
 
     def _value(self, value, unit, key):
-        """Convierte desde la unidad base del protocolo (V, A, Hz, W, VA) y formatea."""
+        """ESP: Convierte desde la unidad base del protocolo (V, A, Hz, W, VA) y formatea.
+        ENG: Converts from the base unit of the protocol (V, A, Hz, W, VA) and formats.
+        """
         return f"{self._decimal(value * UNIT_FACTORS.get(unit, 1.0), self.config.values['magnitudes'][key])} {unit}"
     def _decimal(self, value, digits): return f"{value:.{digits}f}".replace(".", self.config.values["magnitudes"]["decimal_separator"])
     def _summary(self):

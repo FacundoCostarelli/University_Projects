@@ -1,5 +1,6 @@
 /*! @file display_tft.c
- *  @brief Unión entre la cadena de medición y el display TFT ILI9341.
+ *  @brief ESP: Unión entre la cadena de medición y el display TFT ILI9341.
+ * ENG: Link between the measurement chain and the ILI9341 TFT display.
  */
 #include "display_tft.h"
 
@@ -15,17 +16,20 @@
 
 #include <string.h>
 
-/* La página 3 recibe del adaptador los mismos armónicos de la corriente
- * que publica main.c (issue #31). */
+/* ESP: La página 3 recibe del adaptador los mismos armónicos de la corriente
+ * que publica main.c (issue #31).
+ * ENG: Page 3 receives from the adapter the same current harmonics published by main.c. */
 _Static_assert(DISPLAY_HARMONIC_FIRST == MEDIDAS_ARMONICO_PRIMERO,
                "primer armonico distinto en display_adapter.h y medidas.h");
 _Static_assert(DISPLAY_HARMONIC_COUNT == MEDIDAS_ARMONICOS,
                "cantidad de armonicos distinta en display_adapter.h y medidas.h");
 
-/* `medidas_adaptador` duplica las banderas de `telemetry.h` para no
+/* ESP: `medidas_adaptador` duplica las banderas de `telemetry.h` para no
  * arrastrar el HAL y poder probarse en host. Este archivo incluye los dos
  * encabezados, así que es el lugar donde verificar que la duplicación no se
- * haya desincronizado. */
+ * haya desincronizado.
+ * ENG: `medidas_adaptador` duplicates the flags of `telemetry.h` to avoid the HAL and be tested on
+ * the host. This file includes both headers, so the duplication is checked here. */
 _Static_assert(MEDIDAS_FLAG_VOLTAGE_CLIPPED == MEAS_FLAG_VOLTAGE_CLIPPED,
                "MEDIDAS_FLAG_VOLTAGE_CLIPPED difiere de telemetry.h");
 _Static_assert(MEDIDAS_FLAG_CURRENT_CLIPPED == MEAS_FLAG_CURRENT_CLIPPED,
@@ -57,28 +61,36 @@ _Static_assert(MEDIDAS_FLAG_VOLTAGE_RANGE_MASK == MEAS_FLAG_VOLTAGE_RANGE_MASK,
 _Static_assert(MEDIDAS_FLAG_INVALID == MEAS_FLAG_INVALID,
                "MEDIDAS_FLAG_INVALID difiere de telemetry.h");
 
-/* Registro de bits. Las verificaciones de arriba comparan los bits que el
+/* ESP: Registro de bits. Las verificaciones de arriba comparan los bits que el
  * adaptador conoce; ésta impide que telemetry.h defina uno que el adaptador
  * no conoce. Sin ella, el bit nuevo llegaría a la pantalla como desconocido
  * y la dejaría entera en guiones, y eso se descubriría recién en el banco.
  * Al agregar un bit: definirlo en telemetry.h y sumarlo a
  * MEAS_FLAG_DEFINED_MASK, duplicarlo en medidas_adaptador.h, sumarlo a
  * MEDIDAS_FLAGS_REGISTRADAS (y a MEDIDAS_FLAGS_CAUSAS si invalida algo),
- * agregar su _Static_assert de arriba y documentarlo en PROTOCOL.md. */
+ * agregar su _Static_assert de arriba y documentarlo en PROTOCOL.md.
+ * ENG: Register of bits. The checks above compare the bits known by the adapter; this one prevents
+ * telemetry.h from defining an unknown bit, which would turn the whole screen into dashes.
+ * To add a bit: define it in telemetry.h and in MEAS_FLAG_DEFINED_MASK, duplicate it in
+ * medidas_adaptador.h, add it to MEDIDAS_FLAGS_REGISTRADAS (and to MEDIDAS_FLAGS_CAUSAS if it
+ * invalidates something), add its _Static_assert above and document it in PROTOCOL.md. */
 _Static_assert(MEAS_FLAG_DEFINED_MASK == MEDIDAS_FLAGS_REGISTRADAS,
                "hay bits de flags definidos en telemetry.h que el adaptador "
                "de la pantalla no registra, o al reves: ver "
                "MEDIDAS_FLAGS_REGISTRADAS en medidas_adaptador.h");
 
 static bool display_ready;
-/* Pulsador externo de cambio de página (issue #33). */
+/* ESP: Pulsador externo de cambio de página (issue #33). | ENG: External page button. */
 static PageButton page_button;
 static uint32_t tick_last_ms;
 
-/*! @brief Copia el resultado de la telemetría a la vista del adaptador.
+/*! @brief ESP: Copia el resultado de la telemetría a la vista del adaptador.
  *  @param measurement Resultado publicado por la cadena de medición.
  *  @param quality Calidad de la misma ventana que sólo usa la pantalla.
  *  @param view Vista plana que consume `medidas_adaptador`.
+ * ENG: Copies the telemetry result to the view of the adapter.
+ * measurement: result published by the measurement chain. quality: quality of the same window, used
+ * only by the display. view: flat view used by `medidas_adaptador`.
  */
 static void load_view(const TelemetryPowerMeasurement *measurement,
                       const DisplayPowerQuality *quality,
@@ -103,13 +115,17 @@ static void load_view(const TelemetryPowerMeasurement *measurement,
          sizeof(view->current_harmonic_ratio));
 }
 
-/*! @brief Lee el pulsador externo y le pasa su estado al pie.
+/*! @brief ESP: Lee el pulsador externo y le pasa su estado al pie.
  *  @return true si corresponde cambiar de página.
  *
  *  Sondeo, no interrupción: son un acceso a GPIOB->IDR por vuelta del lazo,
  *  así que no toca las prioridades del ADC ni del DMA, y la falla del
  *  cable, que es un estado y no un flanco, se ve igual. Una pulsación dura
  *  más de 50 ms y una vuelta del lazo, unos pocos ms (issue #33).
+ * ENG: Reads the external button and passes its state to the footer. Returns true if the page must
+ * change.
+ * Polling, not interrupt: one access to GPIOB->IDR per iteration, which does not touch the ADC or
+ * DMA priorities. A press lasts more than 50 ms and an iteration a few ms.
  */
 static bool button_pressed(void)
 {
@@ -128,13 +144,16 @@ bool display_tft_ready(void)
   return display_ready;
 }
 
-/*! @brief Inicializa el SPI, el panel y las páginas del instrumento.
+/*! @brief ESP: Inicializa el SPI, el panel y las páginas del instrumento.
  *  @return true si el display quedó listo para dibujar.
  *
  *  Reemplaza el enganche `__weak` de `display_adapter.c`. Se ejecuta desde
  *  `display_adapter_init()`, antes de `adc_acquisition_start()`, así que el
  *  dibujado completo de la plantilla todavía es gratis: no hay muestras que
  *  perder.
+ * ENG: Initializes the SPI, the panel and the pages. Returns true if the display is ready.
+ * It replaces the `__weak` hook of `display_adapter.c`. It runs before `adc_acquisition_start()`,
+ * so drawing the whole template costs no samples.
  */
 bool display_platform_init(void)
 {
@@ -143,11 +162,14 @@ bool display_platform_init(void)
   display_ready = false;
   page_button_init(&page_button);
 
-  /* Vencido desde el arranque, para que la primera iteracion del lazo
+  /* ESP: Vencido desde el arranque, para que la primera iteracion del lazo
      refresque sin esperar. Si no, el primer refresco llega 250 ms despues y
      la adquisicion ya cerro su primera ventana a los 200 ms: el estado
      ADQ:INIT con todos los campos en guiones no se alcanza a ver nunca, que
-     es lo que paso en el ensayo B7. */
+     es lo que paso en el ensayo B7.
+     ENG: Expired since start-up, so that the first iteration refreshes at once. Otherwise the first
+     refresh comes after 250 ms, the first window has already closed at 200 ms and the ADQ:INIT
+     state is never seen. */
   tick_last_ms = HAL_GetTick() - DISPLAY_TFT_TICK_MS;
 
   medidas_adaptador_reset();
@@ -174,7 +196,7 @@ bool display_platform_init(void)
   return true;
 }
 
-/*! @brief Publica un resultado nuevo en el adaptador de medidas.
+/*! @brief ESP: Publica un resultado nuevo en el adaptador de medidas.
  *  @param snapshot Resultado más reciente de la cadena de medición.
  *  @return true si el resultado quedó aceptado, false para reintentar.
  *
@@ -189,6 +211,11 @@ bool display_platform_init(void)
  *  ventanas, la primera se perdía sin llegar nunca a `medidas_adaptador`. Con
  *  eso se perdía también su alarma, que es justamente lo que la retención de
  *  alarmas tiene que poder acumular.
+ * ENG: Publishes a new result in the measurement adapter. Returns true if it was accepted.
+ * It replaces the `__weak` hook of `display_adapter.c`. It does not use the SPI: it only converts
+ * and publishes; `display_tft_poll()` draws later.
+ * It ALWAYS accepts, even during a page redraw. Otherwise, if two windows closed during the redraw,
+ * the first one and its alarm would be lost.
  */
 bool display_platform_present(const DisplayMeasurementSnapshot *snapshot)
 {
@@ -200,8 +227,10 @@ bool display_platform_present(const DisplayMeasurementSnapshot *snapshot)
   }
   if (!display_ready)
   {
-    /* Sin display no hay nada que reintentar: se acepta el resultado para
-       que el adaptador no quede reintentando para siempre. */
+    /* ESP: Sin display no hay nada que reintentar: se acepta el resultado para
+       que el adaptador no quede reintentando para siempre.
+       ENG: Without a display there is nothing to retry: the result is accepted so that the adapter
+       does not retry forever. */
     return true;
   }
 
@@ -225,10 +254,13 @@ void display_tft_poll(void)
     pantallas_siguiente();
   }
 
-  /* Una sola etapa por iteración: entre una y otra el lazo vuelve a drenar
+  /* ESP: Una sola etapa por iteración: entre una y otra el lazo vuelve a drenar
      los bloques del ADC y a mantener la UART transmitiendo. Sin cambio de
      página pendiente, la etapa es una barra de armónicos de la página 3
-     (issue #31): nunca las dos en la misma vuelta. */
+     (issue #31): nunca las dos en la misma vuelta.
+     ENG: A single stage per iteration, so that the loop serves the ADC blocks and the UART in
+     between. Without a pending page change, the stage is one harmonic bar of page 3: never both in
+     the same iteration. */
   if (pantallas_dibujo_pendiente())
   {
     pantallas_avanzar_dibujo();
@@ -238,14 +270,17 @@ void display_tft_poll(void)
     pantallas_avanzar_barras();
   }
 
-  /* Sin return: el refresco sigue corriendo durante el redibujado. Con la
+  /* ESP: Sin return: el refresco sigue corriendo durante el redibujado. Con la
      página a medio dibujar, pantallas_tick() sólo toca la barra de estado,
      que vive fuera del área de contenido, así que una alarma no espera a
      que el redibujado termine para verse. Son como máximo 36 celdas de
      7x10 sobre la etapa de esta misma iteración: las 19 de la barra de
      estado y el indicador de página, más las 4 del indicador de rango y
      las 13 del estado del pulsador, en el pie, que vive fuera del área de
-     contenido por la misma razón. */
+     contenido por la misma razón.
+     ENG: No return: the refresh continues during the redraw. With the page half drawn,
+     pantallas_tick() only touches the status bar and the footer, at most 36 cells of 7x10, so an
+     alarm does not wait for the end of the redraw. */
   now_ms = HAL_GetTick();
   if ((uint32_t)(now_ms - tick_last_ms) < DISPLAY_TFT_TICK_MS)
   {
@@ -253,9 +288,11 @@ void display_tft_poll(void)
   }
   tick_last_ms = now_ms;
 
-  /* El estado se consulta en cada refresco, aunque no haya llegado un
+  /* ESP: El estado se consulta en cada refresco, aunque no haya llegado un
      resultado nuevo: es así como la pantalla refleja que dejaron de
-     llegar. */
+     llegar.
+     ENG: The state is read in every refresh, even without a new result: that is how the display
+     shows that results stopped arriving. */
   medidas_adaptador_state(now_ms, &measurements);
   pantallas_tick(&measurements);
 }

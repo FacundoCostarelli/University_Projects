@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:03,000
+[Angle grinder fed by the autotransformer]
+
+2
+00:00:03,100 --> 00:00:06,600
+Angle grinder: 60 V and 4.2 A.
+
+3
+00:00:06,700 --> 00:00:10,600
+The power on ours is 255 W,
+
+4
+00:00:10,700 --> 00:00:14,900
+and here, on the Fluke, 250 W, more or less.
+
+5
+00:00:15,000 --> 00:00:17,800
+[Fluke: 250 W, 250 VA, PF 1.00]

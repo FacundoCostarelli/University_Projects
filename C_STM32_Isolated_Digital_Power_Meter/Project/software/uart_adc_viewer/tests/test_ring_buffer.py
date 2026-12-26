@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Pruebas del buffer circular de muestras."""
+"""ESP: Pruebas del buffer circular de muestras.
+ENG: Tests of the circular buffer of samples.
+"""
 
 import unittest
 
@@ -24,7 +26,9 @@ from adc_viewer.ring_buffer import SampleRingBuffer
 
 
 class SampleRingBufferTests(unittest.TestCase):
-    """Valida orden, rollover, recorte y limpieza."""
+    """ESP: Valida orden, rollover, recorte y limpieza.
+    ENG: Checks order, rollover, trimming and clearing.
+    """
 
     def test_tail_before_wrap(self):
         buffer = SampleRingBuffer(5); buffer.extend((1, 2, 3))

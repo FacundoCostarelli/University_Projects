@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:04,000
+[Generator with loads in parallel]
+
+2
+00:00:04,100 --> 00:00:07,000
+[Page 2: powers]
+
+3
+00:00:07,100 --> 00:00:11,000
+[The push button changes to page 1]
+
+4
+00:00:11,100 --> 00:00:17,300
+[Arm stopped: readings almost at zero]

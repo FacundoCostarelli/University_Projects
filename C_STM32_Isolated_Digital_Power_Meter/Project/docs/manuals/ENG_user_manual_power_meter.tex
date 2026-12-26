@@ -1,0 +1,635 @@
+% ============================================================================
+%  USER MANUAL - SINGLE-PHASE POWER METER WITH GALVANIC ISOLATION
+%  Electronic Measurements I (R4053) - Group 5 - UTN.BA - 2026
+%  Build with pdflatex twice (table of contents). img/logo_utnba.png is optional
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric,calc}
+% hyperref is only loaded if the LaTeX kernel is recent (2020-10 or later).
+% Older installations use the url package and the document still builds,
+% only without clickable links.
+\makeatletter
+\@ifundefined{AddToHook}%
+  {\usepackage{url}}%
+  {\usepackage[hidelinks]{hyperref}}
+\makeatother
+% Lets long web addresses also break at hyphens and symbols
+\makeatletter\@ifundefined{UrlBreaks}{}{\g@addto@macro\UrlBreaks{\do\-\do\_\do\=\do\&\do\%}}\makeatother
+
+% ---------------------------------------------------------------------------
+% Markers for pending items
+% ---------------------------------------------------------------------------
+% The elastic skip lets the box move to the next line without overflowing.
+\newcommand{\dato}[1]{\ifhmode\hskip0pt plus 12em\penalty0\hskip0pt plus -12em\relax\fi\colorbox{yellow!55}{\textsf{\footnotesize\bfseries INSERT DATA: #1}}}
+\newcommand{\datocorto}{\colorbox{yellow!55}{\textsf{\scriptsize\bfseries INSERT DATA}}}
+\newcommand{\espacioimagen}[2][5cm]{%
+  \fbox{\parbox[c][#1][c]{0.9\linewidth}{\centering
+    \textsf{\bfseries INSERT IMAGE}\\[4pt]\textsf{\small #2}}}}
+\newcommand{\figurarepo}[3][\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\espacioimagen[6.5cm]{#3}}}
+% Estimated value to be confirmed (printed in italics with an asterisk)
+\newcommand{\est}[1]{\textit{#1}\textsuperscript{*}}
+
+% ---------------------------------------------------------------------------
+% Boxes (without tcolorbox, compatible with older installations)
+% ---------------------------------------------------------------------------
+\newsavebox{\cajaaviso}
+\newenvironment{aviso}[3]{% #1 frame color, #2 background color, #3 title
+  \par\medskip\noindent
+  \def\avisomarco{#1}\def\avisofondo{#2}%
+  \setlength{\fboxsep}{7pt}\setlength{\fboxrule}{1pt}%
+  \begin{lrbox}{\cajaaviso}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \setlength{\parskip}{3pt}%
+  {\sffamily\bfseries\color{#1}#3}\par\smallskip}
+ {\end{minipage}\end{lrbox}%
+  \fcolorbox{\avisomarco}{\avisofondo}{\usebox{\cajaaviso}}\par\medskip}
+\newenvironment{peligro}{\begin{aviso}{red!70!black}{red!6}{DANGER}}{\end{aviso}}
+\newenvironment{advertencia}{\begin{aviso}{orange!80!black}{orange!8}{WARNING}}{\end{aviso}}
+\newenvironment{nota}{\begin{aviso}{blue!55!black}{blue!4}{NOTE}}{\end{aviso}}
+\newenvironment{destacado}{\begin{aviso}{green!40!black}{green!6}{IN SHORT}}{\end{aviso}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\boton}[1]{\textsf{\bfseries #1}}
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\casilla}{$\square$}
+% Visual symbols for the user manual
+\newcommand{\paso}[1]{\tikz[baseline=(n.base)]\node[circle,fill=blue!55!black,text=white,font=\sffamily\bfseries\small,inner sep=1.5pt,minimum size=5mm](n){#1};}
+\newcommand{\simarca}{\tikz[baseline=-0.6ex]\node[circle,fill=green!50!black,text=white,font=\sffamily\bfseries\scriptsize,inner sep=0pt,minimum size=4.5mm]{DO};}
+\newcommand{\nomarca}{\tikz[baseline=-0.6ex]\node[circle,fill=red!70!black,text=white,font=\sffamily\bfseries\scriptsize,inner sep=0pt,minimum size=4.5mm]{NO};}
+\newcommand{\tecla}[1]{\tikz[baseline=(t.base)]\node[draw,rounded corners=2pt,fill=black!5,font=\sffamily\footnotesize\bfseries,inner sep=2pt](t){#1};}
+
+% Perspective sketch of the equipment (enclosure, screen, selector, button, terminals)
+% #1 scale
+\newcommand{\dibujoequipo}[1]{%
+\begin{tikzpicture}[scale=#1,line join=round,font=\sffamily\scriptsize]
+  % oblique projection: x to the right, depth (y) up and to the right
+  \def\W{7.0}\def\D{4.2}\def\H{2.0}\def\dx{0.55}\def\dy{0.45}
+  % front face
+  \fill[black!12] (0,0) rectangle (\W,\H);
+  \draw[line width=0.9pt] (0,0) rectangle (\W,\H);
+  % top face (lid)
+  \fill[black!5] (0,\H) -- (\W,\H) -- ++(\D*\dx,\D*\dy) -- ++(-\W,0) -- cycle;
+  \draw[line width=0.9pt] (0,\H) -- (\W,\H) -- ++(\D*\dx,\D*\dy) -- ++(-\W,0) -- cycle;
+  % right side face
+  \fill[black!20] (\W,0) -- ++(\D*\dx,\D*\dy) -- ++(0,\H) -- (\W,\H) -- cycle;
+  \draw[line width=0.9pt] (\W,0) -- ++(\D*\dx,\D*\dy) -- ++(0,\H) -- (\W,\H) -- cycle;
+  % screen on the lid
+  \fill[blue!30,draw=black] ($(0.6,\H)+(0.6*\dx,0.6*\dy)$) -- ++(2.6,0) -- ++(3.0*\dx,3.0*\dy) -- ++(-2.6,0) -- cycle;
+  \node[font=\sffamily\tiny,text=blue!40!black] at ($(1.9,\H)+(2.1*\dx,2.1*\dy)$) {V\,=\,56.57\,V};
+  % selector
+  \fill[black!75] ($(4.9,\H)+(2.6*\dx,2.6*\dy)$) ellipse (0.55 and 0.32);
+  \draw[white,line width=1pt] ($(4.9,\H)+(2.6*\dx,2.6*\dy)$) -- ++(0.35,0.18);
+  % button
+  \fill[black!45,draw=black] ($(4.9,\H)+(0.9*\dx,0.9*\dy)$) ellipse (0.3 and 0.17);
+  % terminals on the front
+  \fill[red!75!black] (3.0,\H/2) circle (0.2);
+  \fill[black] (4.0,\H/2) circle (0.2);
+  \node[below=1pt] at (3.0,\H/2-0.2) {V};
+  \node[below=1pt] at (4.0,\H/2-0.2) {COM};
+  % clamp jack on the right side
+  \fill[black!70] ($(\W,\H/2)+(1.8*\dx,1.8*\dy)$) circle (0.12);
+\end{tikzpicture}}
+
+% Data shared by the three documents
+\newcommand{\titulomanual}{Single-phase power meter with galvanic isolation}
+\newcommand{\fechamanual}{December 2026}
+
+% Shared cover: #1 document type, #2 subtitle, #3 version, #4 extra line
+\newcommand{\caratula}[4]{%
+\begin{titlepage}
+  \centering
+  \IfFileExists{img/logo_utnba.png}%
+    {\includegraphics[width=0.62\linewidth]{img/logo_utnba.png}}%
+    {{\Huge\bfseries UTN.BA}}
+
+  \vspace{0.6cm}
+  {\large Department of Electronic Engineering\par}
+  {\large Electronic Measurements I (R4053)\par}
+
+  \vspace{1.0cm}
+  \rule{\linewidth}{1.2pt}\par\vspace{0.5cm}
+  {\Huge\bfseries #1\par}
+  \vspace{0.5cm}
+  {\LARGE\bfseries \titulomanual\par}
+  \vspace{0.3cm}
+  {\large #2\par}
+  \vspace{0.5cm}\rule{\linewidth}{1.2pt}\par
+  #4
+
+  \vspace{0.6cm}
+  \dibujoequipo{0.85}
+
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Group:}       & 5 \\
+    \textbf{Members:}     & Enzo Nicolás Belmonte \\
+                          & Facundo Lautaro Costarelli \\
+                          & Francisco Javier Germaniez \\
+                          & Diego Nicolás González \\
+    \textbf{Professor:}   & Federico Javier Pérez Gunella \\
+    \textbf{Head of practical work:} & Miguel Rodolfo Hammer \\
+    \textbf{Class:}       & R4053 -- Monday, evening \\
+    \textbf{Version:}     & #3 \\
+    \textbf{Date:}        & \fechamanual \\
+  \end{tabular}
+\end{titlepage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small User manual -- Single-phase power meter}
+\rhead{\small ME1 (R4053) -- Group 5 -- UTN.BA}
+\cfoot{\thepage}
+
+\begin{document}
+
+\caratula{User manual}{For measuring the voltage, current and power of a wave-energy generator}{1.0}{}
+
+% ============================================================================
+
+
+\begin{nota}
+The equipment is an \textbf{academic prototype}, calibrated in the Electronic Measurements laboratory of UTN.BA on 30 November 2026 against a Fluke 435-II and a UNI-T UT-61E multimeter. It is a laboratory instrument for isolated low-voltage circuits: it is not certified for connection to the mains.
+\end{nota}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+\section{Safety precautions}\label{sec:reglas}
+
+\begin{peligro}
+\textbf{This equipment has NO input protection.} A voltage higher than that of the chosen range, or changing the range with the signal connected, can \textbf{destroy the board}. Follow these rules always, in every measurement.
+\end{peligro}
+
+\begin{center}
+\begin{tikzpicture}[
+  regla/.style={draw=#1,line width=1pt,rounded corners=3pt,fill=#1!6,
+    text width=0.80\linewidth,inner sep=5pt,font=\sffamily\small},
+  num/.style={circle,fill=#1,text=white,font=\sffamily\bfseries\large,minimum size=9mm}]
+\node[regla=red!70!black] (r1) {\textbf{Never more than 80~V RMS} (113~V peak) between the
+  V and COM terminals, and only on the \textbf{100~V} range. On the 0.1, 1 and 10~V ranges,
+  \textbf{never more than 10~V}.};
+\node[num=red!70!black,left=2mm of r1] {1};
+\node[regla=red!70!black,below=2.5mm of r1] (r2) {\textbf{Always start on the 100~V range}
+  and go down one range at a time, only if the reading is small (section~\ref{sec:escala}).};
+\node[num=red!70!black,left=2mm of r2] {2};
+\node[regla=red!70!black,below=2.5mm of r2] (r3) {\textbf{Turn the selector only with the signal
+  disconnected} (generator stopped or V lead removed). Never leave it between two positions.};
+\node[num=red!70!black,left=2mm of r3] {3};
+\node[regla=red!70!black,below=2.5mm of r3] (r4) {\textbf{Always measure on the AC side},
+  before the rectifier of the generator. On the DC side the clamp does not measure.};
+\node[num=red!70!black,left=2mm of r4] {4};
+\node[regla=orange!80!black,below=2.5mm of r4] (r5) {\textbf{Power it with the 12~V plug-in supply that comes with the equipment}
+  (or with another 9 to 36~V DC supply) through the rear jack. Never directly with 220~V or with AC.};
+\node[num=orange!80!black,left=2mm of r5] {5};
+\node[regla=orange!80!black,below=2.5mm of r5] (r6) {\textbf{The clamp goes around a single wire} and the
+  current reading must not exceed \textbf{8~A}. If it is small, make several turns and divide (section~\ref{sec:espiras}).};
+\node[num=orange!80!black,left=2mm of r6] {6};
+\node[regla=orange!80!black,below=2.5mm of r6] (r7) {\textbf{Do not move the JP5 jumper of the NUCLEO}
+  or open the lid. If it must be reprogrammed, the group does it (section~\ref{sec:jumper}).};
+\node[num=orange!80!black,left=2mm of r7] {7};
+\node[regla=blue!55!black,below=2.5mm of r7] (r8) {\textbf{If the range turns red or CLP
+  appears}, disconnect the signal and go up one range.};
+\node[num=blue!55!black,left=2mm of r8] {8};
+\end{tikzpicture}
+\end{center}
+
+% ============================================================================
+\section{Parts of the equipment}
+
+The power meter measures the \textbf{voltage} (through the V and COM terminals) and the \textbf{current} (with a clamp around the wire) at the same time, and calculates the \textbf{powers}. The voltage input is \textbf{galvanically isolated}: the ground of the generator is not joined to the ground of the power supply or of the PC.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize,scale=0.95,every node/.style={transform shape}]
+  \draw[line width=1.2pt,fill=black!4] (0,0) rectangle (10.6,6.35);
+  \node[anchor=north west,font=\sffamily\scriptsize,text=black!60] at (0.15,6.25) {LID (top view)};
+  \draw[fill=blue!20,draw=black,line width=0.8pt] (0.8,1.0) rectangle (4.6,5.4);
+  \node[align=center] at (2.7,3.2) {\textbf{SCREEN}\\2.4 inches\\(3 pages)};
+  \draw[fill=black!70] (7.4,3.9) circle (0.75);
+  \draw[white,line width=1.5pt] (7.4,3.9) -- ++(45:0.65);
+  \foreach \a/\t in {180/{0.1\,V},135/{1\,V},90/{10\,V},45/{100\,V},0/{---}}
+     \node at ($(7.4,3.9)+(\a:1.35)$) {\textbf{\t}};
+  \node at (7.4,2.6) {\textbf{RANGE SELECTOR}};
+  \draw[fill=black!35,line width=0.8pt] (7.4,1.45) circle (0.38);
+  \node at (7.4,0.65) {\textbf{BUTTON} (changes the page)};
+  \draw[line width=1pt,fill=red!5] (0,-1.3) rectangle (10.6,0);
+  \node[anchor=west,font=\sffamily\scriptsize,text=black!60] at (0.1,-0.25) {FRONT};
+  \draw[fill=red!75!black] (4.2,-0.55) circle (0.25); \node at (4.2,-1.05) {\textbf{V} (red)};
+  \draw[fill=black] (6.4,-0.55) circle (0.25); \node at (6.4,-1.05) {\textbf{COM} (black)};
+  \draw[line width=1pt,fill=black!8] (0,6.35) rectangle (10.6,7.4);
+  \node[anchor=west,font=\sffamily\scriptsize,text=black!60] at (0.1,7.15) {REAR};
+  \draw[fill=black!60] (3.3,6.85) circle (0.22); \draw[fill=white] (3.3,6.85) circle (0.07);
+  \node[anchor=west] at (3.65,6.85) {\textbf{POWER} 9--36\,V DC};
+  \draw[line width=1pt,fill=black!8] (10.6,0) rectangle (11.7,6.35);
+  \node[rotate=-90,font=\sffamily\scriptsize,text=black!60] at (11.45,5.0) {RIGHT};
+  \draw[fill=black!60] (11.0,3.2) circle (0.2);
+  \node[rotate=-90] at (11.45,3.2) {\textbf{CLAMP}};
+  \draw[line width=1pt,fill=black!8] (-1.1,0) rectangle (0,6.35);
+  \node[rotate=90,font=\sffamily\scriptsize,text=black!60] at (-0.85,5.0) {LEFT};
+  \draw[fill=black!60] (-0.45,3.0) rectangle (-0.2,3.5);
+  \node[rotate=90] at (-0.85,3.25) {\textbf{USB}};
+\end{tikzpicture}
+\caption{The enclosure ``unfolded'' (sketch): the lid in the center and the four sides around it. Approximate outer size: 212$\times$127$\times$61~mm. The exact position of each element may vary in the finished enclosure.}\label{fig:gabinete}
+\end{figure}
+
+\noindent\begin{tabularx}{\linewidth}{L{3.7cm}L{2.2cm}Y}
+\toprule
+\textbf{Element} & \textbf{Where} & \textbf{What for} \\
+\midrule
+V (red) and COM (black) terminals & Front & Voltage input, up to 80~V RMS \\
+CLAMP jack (3.5~mm) & Right & SCT-013-100 current clamp \\
+USB jack (mini-B) & Left & PC: data logging (optional) \\
+Power jack & Rear & 9 to 36~V DC \\
+Screen & Lid & Shows the measurements on 3 pages \\
+Range selector & Lid & Chooses the range: 0.1 / 1 / 10 / 100~V \\
+Button & Lid & Goes to the next page of the screen \\
+\bottomrule
+\end{tabularx}
+
+\subsection{What comes with the equipment?}
+\noindent\begin{tabularx}{\linewidth}{YY}
+\toprule
+\textbf{Included} & \textbf{Not included} \\
+\midrule
+Power meter in its enclosure & Two leads with banana plugs (red and black) \\
+SCT-013-100 current clamp & PC with the viewer and mini-B USB cable (only for logging) \\
+Plug-in power supply: 220~V to 12~V DC adapter, with a
+  5.5$\times$2.1~mm plug & \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Connection}\label{sec:conectar}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize,
+  caja/.style={draw,line width=1pt,rounded corners=3pt,align=center,minimum height=1.3cm}]
+  \node[caja,fill=green!8,minimum width=2.6cm] (gen) at (0,0) {\textbf{GENERATOR}\\(AC side)};
+  \node[caja,fill=black!4,minimum width=2.4cm] (carga) at (9.6,0) {\textbf{LOAD}\\or rectifier};
+  \draw[line width=1.2pt,red!75!black] (1.3,0.4) -- (8.4,0.4);
+  \draw[line width=1.2pt] (1.3,-0.4) -- (8.4,-0.4);
+  \draw[line width=2pt,orange!85!black] (5.6,0.4) ellipse (0.22 and 0.45);
+  \node[orange!85!black,align=center] at (5.6,1.45) {\textbf{CLAMP}\\(a single wire)};
+  \draw[-{Latex[length=2mm]},line width=1pt,orange!85!black] (6.1,0.75) -- (7.2,0.75);
+  \node[orange!85!black,font=\sffamily\scriptsize,align=left,anchor=west] at (7.25,1.1) {arrow toward\\the load};
+  \node[caja,fill=blue!6,minimum width=4.4cm,minimum height=1.6cm] (vat) at (4.6,-3.2) {\\[4mm]\textbf{POWER METER}};
+  \fill[red!75!black] (3.6,-2.65) circle (0.12); \fill[black] (4.6,-2.65) circle (0.12);
+  \node[font=\sffamily\scriptsize] at (3.6,-2.95) {V}; \node[font=\sffamily\scriptsize] at (4.6,-2.95) {COM};
+  \draw[red!75!black,line width=1pt] (3.6,-2.65) -- (3.6,0.4);
+  \fill[red!75!black] (3.6,0.4) circle (0.07);
+  \draw[black,line width=1pt] (4.6,-2.65) -- (4.6,-0.4);
+  \fill (4.6,-0.4) circle (0.07);
+  \draw[orange!85!black,line width=1pt,dashed] (5.6,-0.05) .. controls (6.1,-1.4) .. (6.5,-2.6);
+  \node[orange!85!black,font=\sffamily\scriptsize,anchor=west] at (6.3,-1.6) {to the CLAMP jack};
+  \node[caja,fill=yellow!12,minimum width=2.4cm] (bat) at (-0.2,-3.2) {\textbf{SUPPLY}\\9--36\,V DC};
+  \draw[-{Latex[length=2mm]},line width=1pt] (bat) -- node[above,font=\sffamily\scriptsize]{rear jack} (vat);
+  \node[caja,fill=black!3,minimum width=2.0cm,dashed] (pc) at (9.6,-3.2) {PC\\(optional)};
+  \draw[-{Latex[length=2mm]},line width=1pt,dashed] (vat) -- node[above,font=\sffamily\scriptsize]{USB} (pc);
+  \node[font=\sffamily\scriptsize,red!70!black] at (2.2,0.65) {phase 1};
+  \node[font=\sffamily\scriptsize] at (2.2,-0.65) {phase 2};
+\end{tikzpicture}
+\caption{Complete connection. The voltage is taken in parallel (V and COM) and the current with the clamp around \textbf{a single} conductor, always on the AC side.}\label{fig:conexion}
+\end{figure}
+
+Follow this order, without skipping steps:
+
+\begin{enumerate}[label=\protect\paso{\arabic*},leftmargin=1cm,itemsep=5pt]
+  \item \textbf{Everything off.} Generator stopped. Power supply off.
+  \item \textbf{Selector at 100~V} (rule 2).
+  \item \textbf{Clamp:} plug it into the CLAMP jack on the right side. Open it, pass \textbf{a single wire} through it and close it until it clicks. The arrow or the ``K$\to$L'' mark of the clamp must point toward the load. If the current is small, make several turns with the wire (section~\ref{sec:espiras}).
+  \item \textbf{Voltage:} red lead from V and black lead from COM to the two points to be measured, \textbf{with the generator stopped}.
+  \item \textbf{Power:} plug the supply into the rear jack and switch it on. The screen turns on by itself (section~\ref{sec:encender}).
+  \item \textbf{PC (optional):} to log data, connect the USB cable \textbf{after} switching on the supply.
+  \item \textbf{Start the generator} and read the screen. Check that it shows \cod{ADQ: RUN}, \cod{CAL: OK} and the range in white.
+\end{enumerate}
+
+\begin{advertencia}
+\textbf{The clamp does not measure direct current.} That is why the measurement must be made on the AC side, \textbf{before} the rectifier. The screen always shows the RMS values of the \textbf{alternating} part of the voltage and the current.
+\end{advertencia}
+
+\subsection{Small currents}\label{sec:espiras}
+
+If the current is below 1~A, pass the wire $N$ times through the window of the clamp (with all the turns in the same direction). The equipment reads $N$ times the real current, so:
+\[
+I_\text{real} = \frac{I_\text{read}}{N}, \qquad P_\text{real} = \frac{P_\text{read}}{N}
+\qquad \text{(the same for Q, S and D).}
+\]
+Example: with 4 turns the screen shows 1.48~A and 12.75~W; the load takes 0.37~A and 3.19~W.
+\textbf{The reading must not exceed 8~A}: $N \cdot I_\text{real} \le 8$~A.
+
+\subsection{Three-phase generator without neutral: two readings}\label{sec:trifasico}
+
+The wave-energy generator of the laboratory is \textbf{three-phase, delta-connected, without neutral} (wires R, S and T). The total power is obtained with the Aron theorem (two-wattmeter method). Two consecutive readings are taken in steady state, and added.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  \foreach \y/\f in {1.2/R,0/S,-1.2/T} {\draw[line width=1.2pt] (0,\y) node[left]{\textbf{\f}} -- (7,\y);}
+  \node[draw,rounded corners=3pt,fill=green!8,minimum height=3cm,minimum width=1.4cm,align=center] at (-1.3,0) {GEN.};
+  \node[draw,rounded corners=3pt,fill=black!4,minimum height=3cm,minimum width=1.6cm,align=center] at (8.0,0) {Rectif.\\and load};
+  % reading 1
+  \draw[line width=2pt,orange!85!black] (2.4,1.2) ellipse (0.18 and 0.35);
+  \fill[red!75!black] (1.6,1.2) circle (0.08); \fill (1.6,-1.2) circle (0.08);
+  \draw[red!75!black,dashed] (1.6,1.2) -- (1.6,2.2) node[above]{V};
+  \draw[dashed] (1.6,-1.2) -- (1.6,-2.2) node[below]{COM};
+  \node[orange!85!black,align=left,anchor=west] at (2.8,2.0) {\textbf{Reading 1}: V on R, COM on T,\\clamp on R $\to$ $P_1$};
+  % reading 2
+  \draw[line width=2pt,blue!70!black] (5.0,0) ellipse (0.18 and 0.35);
+  \fill[blue!70!black] (4.4,0) circle (0.08); \fill (4.4,-1.2) circle (0.08);
+  \node[blue!70!black,align=center] at (5.4,-2.15) {\textbf{Reading 2}: V on S, COM on T,\\clamp on S $\to$ $P_2$};
+\end{tikzpicture}
+\caption{Two-power meter method on the three-phase generator: $P_{3\phi} = P_1 + P_2$.}
+\label{fig:dosvatimetros}
+\end{figure}
+
+\begin{itemize}
+  \item All the voltages are \textbf{line-to-line}: do not multiply a reading by 3.
+  \item One of the two readings may give a low or negative power when the power factor is low: this is normal; the sum is the total power.
+  \item Change from one reading to the other with the generator stopped (rule 3).
+\end{itemize}
+
+% ============================================================================
+\section{Choosing the range}\label{sec:escala}
+
+The range is chosen \textbf{by hand} with the selector on the lid. Each range is named after its nominal peak voltage; the table gives what the calibrated unit really accepts.
+
+\begin{table}[H]
+\centering
+\caption{Voltage ranges of the calibrated unit (30 November 2026).}\label{tab:escalas}
+\small
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+\textbf{Position} & \textbf{Max. peak} & \textbf{Max. RMS} & \textbf{Warning (red)} & \textbf{Resolution} & \textbf{Typical use} \\
+\midrule
+100~V & 119.5~V & 84.5~V & 80.3~V & 64~mV & Wave energy \\
+10~V  & 11.8~V  & 8.37~V & 7.95~V & 6.3~mV & Function gen. \\
+1~V   & 1.21~V  & 0.85~V & 0.81~V & 0.65~mV & Small signals \\
+0.1~V & 0.108~V & 76~mV  & 73~mV  & 59~$\mu$V & Very small signals \\
+---   & \multicolumn{5}{l}{Unused position (220~V range not installed): do not choose it.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize,node distance=5mm,
+  acc/.style={draw,rounded corners=3pt,fill=blue!6,align=center,text width=4.4cm,minimum height=8mm},
+  dec/.style={draw,diamond,aspect=2.6,fill=yellow!12,align=center,inner sep=0pt,text width=2.9cm},
+  fin/.style={draw,rounded corners=8pt,fill=green!10,align=center,text width=3.0cm,minimum height=8mm}]
+  \node[acc] (s0) {Signal disconnected.\\Selector at \textbf{100~V}};
+  \node[acc,below=of s0] (s1) {Connect and read the voltage\\(page 1)};
+  \node[dec,below=of s1] (d1) {Does it read\\below 7~V?};
+  \node[fin,right=1.2cm of d1] (f100) {Stay on \textbf{100~V}};
+  \node[acc,below=of d1] (s2) {Disconnect the signal\\and change to \textbf{10~V}};
+  \node[dec,below=of s2] (d2) {Does it read\\below 0.7~V?};
+  \node[fin,right=1.2cm of d2] (f10) {Stay on \textbf{10~V}};
+  \node[acc,below=of d2] (s3) {Disconnect and change to \textbf{1~V}\\(to 0.1~V only if it reads\\below 60~mV)};
+  \draw[-{Latex[length=2mm]}] (s0) -- (s1);
+  \draw[-{Latex[length=2mm]}] (s1) -- (d1);
+  \draw[-{Latex[length=2mm]}] (d1) -- node[above]{NO} (f100);
+  \draw[-{Latex[length=2mm]}] (d1) -- node[right]{YES} (s2);
+  \draw[-{Latex[length=2mm]}] (s2) -- (d2);
+  \draw[-{Latex[length=2mm]}] (d2) -- node[above]{NO} (f10);
+  \draw[-{Latex[length=2mm]}] (d2) -- node[right]{YES} (s3);
+\end{tikzpicture}
+\caption{How to choose the range: always from the largest to the smallest.}\label{fig:flujo-escala}
+\end{figure}
+
+\begin{nota}
+\textbf{Waves that are not sinusoidal} (for example, with the rectifier connected): look at the crest factor FC on page 3. If it is above 1.5, the peak decides: stay on the largest range that does not light \cod{CLP}. The smaller the range (without clipping), the better the accuracy.
+\end{nota}
+
+% ============================================================================
+\section{Screen}\label{sec:encender}
+
+The texts of the screen are in Spanish; this section translates them. When switched on, the screen shows \cod{ADQ: INIT} and then \cod{ADQ: RUN}: the equipment is already measuring. The values are updated five times per second. Each time the \textbf{button} is pressed, the screen goes to the next page (1$\to$2$\to$3$\to$1).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+  \foreach \x/\tit/\cont in {
+     0/{Page 1: main}/{Voltage [V]\\Current [A]\\Active power [W]\\FP (ind/cap)\\f [Hz]},
+     4.6/{Page 2: powers}/{P active [W]\\Q reactive [var]\\S apparent [VA]\\D distortion [var]\\FP (ind/cap)},
+     9.2/{Page 3: quality}/{THDu (voltage) [\%]\\THDi (current) [\%]\\FP1 displacement\\FC crest factor\\Harmonic bars\\H2 to H15 of the current}} {
+    \draw[line width=1pt,fill=blue!4] (\x,0) rectangle ++(4,-4.6);
+    \fill[black!12] (\x,0) rectangle ++(4,-0.45);
+    \node[font=\sffamily\tiny] at (\x+2,-0.22) {ADQ:RUN CAL:OK SAT CLP PM};
+    \node[font=\sffamily\scriptsize\bfseries,text=blue!50!black] at (\x+2,-0.75) {\tit};
+    \node[align=left,anchor=north west] at (\x+0.2,-1.05) {\cont};
+    \fill[black!12] (\x,-4.6) rectangle ++(4,0.45);
+    \node[font=\sffamily\tiny] at (\x+2,-4.38) {Pag n/3 \ Rango: 100V \ Boton: pagina};
+  }
+  \draw[-{Latex[length=2mm]},line width=1pt] (4.05,-2.3) -- (4.55,-2.3);
+  \draw[-{Latex[length=2mm]},line width=1pt] (8.65,-2.3) -- (9.15,-2.3);
+\end{tikzpicture}
+\caption{The three pages of the screen (sketch). The status bars are at the top and bottom of each page.}\label{fig:paginas}
+\end{figure}
+
+\paragraph{What does each value mean?}
+\begin{itemize}
+  \item \textbf{Voltage and current:} RMS value of the alternating part.
+  \item \textbf{P} is the power that becomes work or heat; \textbf{S} is the apparent power ($V\cdot I$); \textbf{Q} is the reactive power of the fundamental; \textbf{D} is the power due to distortion.
+  \item \textbf{FP} $= P/S$ is the total power factor, and \textbf{FP1} that of the fundamental (the ``cosine of phi''). \cod{ind} or \cod{cap} tells whether the load is inductive or capacitive.
+  \item \textbf{THD} is the total harmonic distortion; \textbf{FC} is the crest factor (peak divided by RMS; 1.41 in a sine wave).
+\end{itemize}
+
+\paragraph{Dashes instead of numbers.} This is normal in these cases:
+\begin{itemize}
+  \item the frequency of the generator is below \textbf{30~Hz} (slow waves): there are not enough cycles, and f, Q, D, FP1 and THD are shown as dashes;
+  \item the signal is very small for the range: below 2\,\% of full scale for f, FC, FP1, Q and D, and below 10\,\% for THD and the bars (on 100~V: 1.9~V and 9.3~V);
+  \item there is clipping (\cod{CLP}) on that channel.
+\end{itemize}
+
+\subsection{The status bars}
+\noindent\begin{tabularx}{\linewidth}{L{2.7cm}L{3.6cm}Y}
+\toprule
+\textbf{Indicator} & \textbf{Meaning} & \textbf{What to do} \\
+\midrule
+\cod{ADQ: RUN} & Measuring & Nothing \\
+\cod{ADQ: INIT} & Starting up & Wait a moment \\
+\cod{ADQ: ----} (red) & No measurements arrive & Switch off and on again \\
+\cod{CAL: OK} & Uses the calibration of that range & Nothing \\
+\cod{CAL: PEND} & Range without calibration & Do not use that position \\
+\cod{SAT} & Saturation (no detector) & Shown as dashes; ignore it \\
+\cod{CLP} in red & The signal is clipped: it is \textbf{too large} & Disconnect and
+  go \textbf{up} one range, or use fewer turns in the clamp \\
+\cod{Rango: 100V} (range) in red & The voltage exceeded 95\,\% of the range & Disconnect and
+  go \textbf{up} one range \\
+\cod{Rango: ----} & The selector is between two positions & Turn the knob until it clicks \\
+\cod{PM} & Samples were lost for a moment & If it appears often, switch off and on \\
+\cod{Pag 2/3} & Page being shown & Press the button to change it \\
+\cod{BOTON: CABLE} or \cod{BOTON: CORTO} & Fault in the wiring of the button (open wire or short circuit) & Tell the group;
+  the equipment keeps measuring \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Disconnection}
+\begin{enumerate}[label=\protect\paso{\arabic*},leftmargin=1cm]
+  \item Stop the generator.
+  \item Remove the V and COM leads.
+  \item Disconnect the USB cable (if used) and then switch off the supply.
+  \item Open the clamp and remove it from the wire. Leave the selector at \textbf{100~V} for the next time.
+\end{enumerate}
+
+% ============================================================================
+\section{Logging with the PC (optional)}
+
+The equipment sends the measurements and the waveforms through USB. The viewer of the group (\cod{uart\_adc\_viewer}) plots and saves them.
+\begin{enumerate}[label=\protect\paso{\arabic*},leftmargin=1cm]
+  \item Switch on the supply of the power meter and \textbf{then} connect the USB cable.
+  \item Open the viewer and choose the COM port that appears (for example \cod{COM10}). The speed (921\,600~baud) is set by the viewer.
+  \item If the voltage exceeds 30~V RMS, the viewer shows a warning: it is a safety reminder, not a protection.
+  \item To finish, close the viewer before disconnecting the cable.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+  \draw[line width=1pt,fill=white] (0,0) rectangle (13,6.4);
+  \fill[blue!55!black] (0,6.0) rectangle (13,6.4);
+  \node[white,anchor=west,font=\sffamily\scriptsize\bfseries] at (0.15,6.2) {Power meter viewer};
+  \fill[black!6] (0,5.4) rectangle (13,6.0);
+  \draw[fill=white] (0.3,5.5) rectangle (2.6,5.9); \node[anchor=west] at (0.35,5.7) {Port: COM10 $\blacktriangledown$};
+  \draw[fill=green!15] (2.9,5.5) rectangle (4.5,5.9); \node at (3.7,5.7) {\textbf{Connect}};
+  \draw[black!40] (0.4,0.4) rectangle (8.6,5.1);
+  \draw[black!25] (0.4,2.75) -- (8.6,2.75);
+  \draw[red!70!black,line width=1pt,domain=0:8.2,samples=120] plot (0.4+\x,{2.75+1.8*sin(\x*157)});
+  \draw[blue!70!black,line width=1pt,domain=0:8.2,samples=120] plot (0.4+\x,{2.75+1.1*sin(\x*157-25)});
+  \node[anchor=north west,red!70!black] at (0.5,5.05) {voltage};
+  \node[anchor=north west,blue!70!black] at (1.75,5.05) {current};
+  \node[anchor=south] at (4.5,0.0) {time};
+  \draw[black!40,fill=black!3] (8.9,0.4) rectangle (12.7,5.1);
+  \node[anchor=north west,align=left,text width=3.3cm] at (9.0,5.0) {\textbf{Measurements}\\[3pt]
+     V\textsubscript{rms} \hfill 8.646 V\\ I\textsubscript{rms} \hfill 1.478 A\\ f \hfill 50.02 Hz\\[3pt]
+     P \hfill 12.75 W\\ PF \hfill 0.998\\[3pt] P, S, Q1, N, D\\ and harmonic spectrum};
+\end{tikzpicture}
+\caption{Sketch of the PC viewer, with the values of the test of 1 December 2026 (9~V transformer and two lamps, 4 turns in the clamp).}\label{fig:visor}
+\end{figure}
+
+% ============================================================================
+\section{The JP5 jumper of the NUCLEO (group staff only)}\label{sec:jumper}
+
+Inside the enclosure, the NUCLEO board has a jumper (\textbf{JP5}) that chooses where its 5~V come from. In normal use it is at \textbf{E5V}: the NUCLEO is powered from the power meter board. \textbf{The user does not have to touch it.}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  \foreach \x/\tit/\a/\b/\col in {0/{NORMAL USE}/1/2/green!50!black, 6.5/{PROGRAM WITHOUT THE SUPPLY}/0/1/orange!80!black} {
+    \node[font=\sffamily\bfseries\small,text=\col] at (\x+1.4,1.0) {\tit};
+    \draw[line width=3pt,\col,rounded corners=2pt] (\x+\a*1.4-0.3,-0.3) rectangle (\x+\b*1.4+0.3,0.3);
+    \foreach \i/\l in {0/{1: U5V},1/{2},2/{3: E5V}} {
+      \draw[fill=black!70] (\x+\i*1.4,0) circle (0.15);
+      \node at (\x+\i*1.4,-0.6) {\l};}
+  }
+  \node[align=center] at (1.4,-1.4) {JP5 at \textbf{E5V} (pins 2--3):\\the NUCLEO takes 5~V from the power meter};
+  \node[align=center] at (7.9,-1.4) {JP5 at \textbf{U5V} (pins 1--2):\\the NUCLEO takes 5~V from USB};
+\end{tikzpicture}
+\caption{Positions of the JP5 jumper of the NUCLEO-F446RE (MB1136 board).}\label{fig:jp5}
+\end{figure}
+
+\begin{advertencia}
+To reprogram, the simplest way is to leave JP5 at E5V, \textbf{switch on the supply of the power meter first and only then connect the USB cable}: this is the sequence given in the NUCLEO manual (UM1724). To program without the supply, move JP5 to U5V \textbf{with everything disconnected}, program, disconnect the USB cable and return JP5 to E5V \textbf{before} switching on the supply. In this way the supply of the board and that of the PC USB port are never joined.
+\end{advertencia}
+
+% ============================================================================
+\section{Troubleshooting}\label{sec:problemas}
+
+\noindent\begin{tabularx}{\linewidth}{L{4.2cm}Y}
+\toprule
+\textbf{What you see} & \textbf{What to do} \\
+\midrule
+The screen does not turn on & Is the supply on and giving 9 to 36~V? Is the plug well
+  inserted at the rear? Positive at the center? If it stays off, tell the group. \\
+Blank screen or screen with lines & Switch off, wait 5~s and switch on again. \\
+\cod{Rango} (range) does not match the knob & Turn the knob until it clicks into position. Do not use
+  the ``---'' position. \\
+\cod{CLP} or the range in red & Signal too large: disconnect and go up one range. \\
+The voltage reads almost zero & Are the V and COM leads tight? Is the range too large? Go down
+  one range following figure~\ref{fig:flujo-escala}. \\
+The current reads about 0.07~A with no load & It is the noise of the channel itself: with small currents
+  use turns in the clamp. \\
+The current reads zero & Is the clamp plugged in? Around a single wire? Well closed? On the
+  AC side? \\
+The power is negative & The clamp is reversed (arrow toward the load), or it is the reading with low power factor
+  of the two-wattmeter method. \\
+f, THD and FP1 show dashes & Generator below 30~Hz, or very small signal: this is normal. \\
+The PC does not see the equipment & Switch on the supply before the USB cable. Try another USB cable (it must
+  carry data). \\
+\cod{ADQ: ----} or \cod{PM} often & Switch off and on again. If it repeats, tell the group. \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Precautions}
+
+\noindent\begin{tabularx}{\linewidth}{cY}
+\nomarca & Connect more than 80~V RMS, or plug the terminals into the 220~V mains. \\
+\nomarca & Apply more than 10~V on the 0.1, 1 and 10~V ranges. \\
+\nomarca & Turn the selector with the signal connected. \\
+\nomarca & Measure on the DC side (after the rectifier). \\
+\nomarca & Power it with AC, with more than 36~V or with reversed polarity. \\
+\nomarca & Open the enclosure with the equipment powered or with signal at the terminals. \\
+\nomarca & Wet the equipment or leave it in the sun. \\
+\simarca & Store it with the selector at 100~V, the clamp closed and the leads apart. \\
+\end{tabularx}
+
+% ============================================================================
+\section{Summary of technical data}\label{sec:datos}
+
+\noindent\begin{tabularx}{\linewidth}{L{4.6cm}Y}
+\toprule
+Quantities & AC RMS voltage and current, frequency, P, Q$_1$, S, N, D, FP (power factor),
+  FP1 (ind/cap), THD of V and I, crest factor, harmonics 2 to 15 of I \\
+Voltage ranges & 0.1 -- 1 -- 10 -- 100~V (manual selection); maximum in use 80~V RMS \\
+Input impedance & 10~k$\Omega$ (0.1~V), 110~k$\Omega$ (1~V), 1.01~M$\Omega$ (10~V),
+  10.0~M$\Omega$ (100~V) \\
+Current & SCT-013-100 clamp, AC only; readings up to 8~A RMS (12.2~A peak),
+  resolution 6.3~mA, no-load noise 0.07~A \\
+Frequency & Complete measurements from 30 to 100~Hz; calibrated at 50~Hz \\
+Isolation & IL300 linear optocouplers and two isolated converters \\
+Sampling & 10\,000 samples per second and per channel, simultaneous \\
+Accuracy (expanded uncertainty, $k=2$) & Voltage: $\pm$1.1\,\% at the full scale of 100~V and
+  $\pm$1.7 to 2.0\,\% on the other ranges; current and power: limited by the calibration
+  reference (details in the internal technical manual) \\
+Power supply & Plug-in supply included, 220~V to 12~V DC; accepts 9 to 36~V
+  DC, at least 1~A; 5.5$\times$2.1~mm plug, positive at the center \\
+Interface & 2.4-inch screen (3 pages), button, USB to the PC (921\,600~baud) \\
+Enclosure & 3D-printed PETG, approx. 212$\times$127$\times$61~mm \\
+Use & Indoors, dry, 10 to 35~$^\circ$C; isolated low-voltage circuits (without a certified
+  measurement category) \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.4cm}
+\noindent\textbf{Contact:} Group 5, Electronic Measurements I course (R4053), UTN.BA.\\
+\textbf{Repository:} \url{https://github.com/ebelmonteutn/power-meter}
+
+\end{document}

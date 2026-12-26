@@ -1,43 +1,53 @@
 /*! @file medidas_adaptador.c
- *  @brief Conversión de los resultados de la medición al modelo de pantalla.
+ *  @brief ESP: Conversión de los resultados de la medición al modelo de pantalla.
+ * ENG: Conversion of the measurement results to the display model.
  */
 #include "medidas_adaptador.h"
 
 #include <math.h>
 #include <string.h>
 
-/*! @brief Escala de volts, amperes y watts a mili-unidades. */
+/*! @brief ESP: Escala de volts, amperes y watts a mili-unidades.
+ * ENG: Scale from volts, amperes and watts to milli-units. */
 #define ESCALA_MILI        1000.0f
 
-/*! @brief Escala del factor de potencia: x1000. */
+/*! @brief ESP: Escala del factor de potencia: x1000. | ENG: Power factor scale: x1000. */
 #define ESCALA_FP          1000.0f
 
-/*! @brief Escala de la frecuencia: x100. */
+/*! @brief ESP: Escala de la frecuencia: x100. | ENG: Frequency scale: x100. */
 #define ESCALA_FRECUENCIA   100.0f
 
-/*! @brief Escala del THD: de fracción a porcentaje por diez. */
+/*! @brief ESP: Escala del THD: de fracción a porcentaje por diez.
+ * ENG: THD scale: from fraction to percentage times ten. */
 #define ESCALA_THD         1000.0f
 
-/*! @brief Escala de los armónicos: de fracción de I1 a porcentaje por diez,
- *         como el THD. */
+/*! @brief ESP: Escala de los armónicos: de fracción de I1 a porcentaje por diez,
+ *         como el THD.
+ * ENG: Harmonic scale: from fraction of I1 to percentage times ten, like the THD. */
 #define ESCALA_ARMONICO    1000.0f
 
-/*! @brief Escala del factor de cresta: x100. */
+/*! @brief ESP: Escala del factor de cresta: x100. | ENG: Crest factor scale: x100. */
 #define ESCALA_CRESTA       100.0f
 
-/*! @brief Tope para no desbordar un int32_t al convertir.
+/*! @brief ESP: Tope para no desbordar un int32_t al convertir.
  *
  *  Un valor por encima de este tope se recorta y el formateador lo muestra
  *  con '#': el campo no puede representarlo, y eso hay que verlo.
+ * ENG: Limit that avoids overflowing an int32_t. A larger value is limited and the formatter shows
+ * it as '#'.
  */
 #define TOPE_FIJO    2147483000.0f
 
-/*! @brief Retención de una alarma: cuándo se activó por última vez.
+/*! @brief ESP: Retención de una alarma: cuándo se activó por última vez.
  *
  *  `ultima_ms` es el instante de la última ventana que la activó y `activa`
  *  dice si hay algo que retener. No alcanza con guardar sólo el instante:
  *  con `ultima_ms` en cero, la ventana de retención quedaría abierta durante
  *  los dos primeros segundos de funcionamiento.
+ * ENG: Retention of an alarm: when it was last activated.
+ * `ultima_ms` is the time of the last window that activated it and `activa` tells whether there is
+ * something to retain. With only the time, set to zero, the retention would look active during the
+ * first two seconds.
  */
 typedef struct
 {
@@ -52,19 +62,25 @@ static retencion_t clip_retenido;
 static retencion_t perdida_retenida;
 static retencion_t sobre_rango_retenido;
 
-/*! @brief Rango con el que se midió el sobre-rango que se está reteniendo.
+/*! @brief ESP: Rango con el que se midió el sobre-rango que se está reteniendo.
  *
  *  La retención del sobre-rango no es como las otras: `CLP` y `PM` hablan de
  *  la cadena de medición, pero el sobre-rango habla de un rango en
  *  particular, y deja de ser cierto en cuanto la llave pasa a otro.
+ * ENG: Range in which the retained over-range was measured. `CLP` and `PM` refer to the measurement
+ * chain, but the over-range refers to one range and stops being true when the switch moves to
+ * another.
  */
 static med_rango_t sobre_rango_rango;
 
-/*! @brief Convierte un flotante a punto fijo redondeando al más cercano.
+/*! @brief ESP: Convierte un flotante a punto fijo redondeando al más cercano.
  *  @param valor Magnitud en unidades SI.
  *  @param escala Factor de escala del campo de destino.
  *  @param destino Salida en punto fijo, recortada si no entra en int32_t.
  *  @return true si el valor era finito y se pudo convertir.
+ * ENG: Converts a float to fixed point, rounding to the nearest.
+ * destino: fixed-point output, limited if it does not fit in int32_t. Returns true if the value was
+ * finite.
  */
 static bool a_punto_fijo(float valor, float escala, int32_t *destino)
 {
@@ -89,7 +105,8 @@ static bool a_punto_fijo(float valor, float escala, int32_t *destino)
     return true;
   }
 
-  /* Redondeo al más cercano, con el empate alejándose de cero. */
+  /* ESP: Redondeo al más cercano, con el empate alejándose de cero.
+   * ENG: Rounding to the nearest, ties away from zero. */
   if (escalado < 0.0f)
   {
     *destino = (int32_t)(escalado - 0.5f);
@@ -102,7 +119,7 @@ static bool a_punto_fijo(float valor, float escala, int32_t *destino)
   return true;
 }
 
-/*! @brief Decide si `flags` trae una invalidez que no se puede atribuir.
+/*! @brief ESP: Decide si `flags` trae una invalidez que no se puede atribuir.
  *  @param flags Banderas del resultado de la medición.
  *  @return true si hay que invalidar TODAS las magnitudes.
  *
@@ -126,6 +143,13 @@ static bool a_punto_fijo(float valor, float escala, int32_t *destino)
  *  `MEDIDAS_FLAGS_REGISTRADAS`. Olvidarse de registrarlo ya no deja la
  *  pantalla en guiones en el banco: no compila. Ver
  *  docs/status/2026-10-20-banderas-sobre-rango-y-reloj.md.
+ * ENG: Decides whether `flags` carries an invalidity that cannot be assigned. Returns true if ALL
+ * quantities must be invalidated.
+ * 1. A bit unknown to this module, even without `MEDIDAS_FLAG_INVALID`.
+ * 2. `MEDIDAS_FLAG_INVALID` without any assignable cause.
+ * Rule 2 alone is not enough: while there is no calibration, `MEDIDAS_FLAG_CALIBRATION_IDENTITY` is
+ * always set. A new cause must bring its own bit and enter `MEDIDAS_FLAGS_CAUSAS`; a bit with data
+ * or warnings enters only `MEDIDAS_FLAGS_REGISTRADAS`.
  */
 static bool invalidez_no_atribuible(uint32_t flags)
 {
@@ -139,7 +163,7 @@ static bool invalidez_no_atribuible(uint32_t flags)
   return bit_desconocido || invalid_sin_causa;
 }
 
-/*! @brief Deriva el carácter de la carga del signo de Q1.
+/*! @brief ESP: Deriva el carácter de la carga del signo de Q1.
  *  @param q_mvar Potencia reactiva fundamental en mvar.
  *  @param signo_confiable true si la fase está calibrada.
  *  @param q_valida true si Q1 es utilizable.
@@ -149,6 +173,10 @@ static bool invalidez_no_atribuible(uint32_t flags)
  *  telemetry.h), y no hay otra magnitud de la que deducir el carácter de la
  *  carga: en ese caso no se afirma ni inductivo ni capacitivo. Un Q1
  *  exactamente nulo tampoco permite afirmar ninguno de los dos.
+ * ENG: Derives the type of load from the sign of Q1. Returns MED_FP_DESCONOCIDO if it cannot be
+ * stated.
+ * Without phase calibration the sign of Q1 is provisional, so neither inductive nor capacitive is
+ * stated; the same for a Q1 of exactly zero.
  */
 static med_fp_tipo_t tipo_de_carga(int32_t q_mvar, bool signo_confiable,
                                    bool q_valida)
@@ -170,11 +198,14 @@ static med_fp_tipo_t tipo_de_carga(int32_t q_mvar, bool signo_confiable,
   return tipo;
 }
 
-/*! @brief Carga las magnitudes de la página 3 (issue #31).
+/*! @brief ESP: Carga las magnitudes de la página 3 (issue #31).
  *  @param view Resultado de la medición en unidades SI.
  *  @param destino Estructura de salida.
  *  @param finito Recibe la validez de estos campos según su conversión. Los
  *         armónicos se leen juntos, así que uno no finito invalida la fila.
+ * ENG: Loads the quantities of page 3.
+ * finito: validity of these fields after the conversion. The harmonics are read together, so one
+ * that is not finite invalidates the row.
  */
 static void convertir_calidad(const MeasurementView *view, medidas_t *destino,
                               medidas_validez_t *finito)
@@ -198,10 +229,12 @@ static void convertir_calidad(const MeasurementView *view, medidas_t *destino,
   }
 }
 
-/*! @brief Carga las magnitudes de la vista en la estructura de pantalla.
+/*! @brief ESP: Carga las magnitudes de la vista en la estructura de pantalla.
  *  @param view Resultado de la medición en unidades SI.
  *  @param destino Estructura de salida.
  *  @return Validez por campo según los valores convertidos.
+ * ENG: Loads the quantities of the view in the display structure. Returns the validity of each
+ * field according to the converted values.
  */
 static medidas_validez_t convertir_magnitudes(const MeasurementView *view,
                                               medidas_t *destino)
@@ -232,10 +265,11 @@ static medidas_validez_t convertir_magnitudes(const MeasurementView *view,
   return finito;
 }
 
-/*! @brief Deriva la validez de cada magnitud de las banderas y los valores.
+/*! @brief ESP: Deriva la validez de cada magnitud de las banderas y los valores.
  *  @param view Resultado de la medición, por sus banderas.
  *  @param destino Estructura con las magnitudes ya convertidas.
  *  @param finito Validez parcial surgida de la conversión.
+ * ENG: Derives the validity of each quantity from the flags and the values.
  */
 static void derivar_validez(const MeasurementView *view, medidas_t *destino,
                             const medidas_validez_t *finito)
@@ -257,13 +291,17 @@ static void derivar_validez(const MeasurementView *view, medidas_t *destino,
   range_unstable = ((flags & MEDIDAS_FLAG_RANGE_UNSTABLE) != 0UL);
   reloj_de_respaldo = ((flags & MEDIDAS_FLAG_CLOCK_HSI_FALLBACK) != 0UL);
 
-  /* La falta de calibración no invalida ningún número: se informa con
+  /* ESP: La falta de calibración no invalida ningún número: se informa con
      CAL:PEND. Lo que sí invalida todo es una invalidez que no se puede
-     atribuir a ninguna magnitud concreta o un rango inestable. */
+     atribuir a ninguna magnitud concreta o un rango inestable.
+     ENG: Missing calibration does not invalidate any number: it is shown with CAL:PEND. An
+     invalidity that cannot be assigned, or an unstable range, invalidates everything. */
   causa_desconocida = invalidez_no_atribuible(flags);
 
-  /* Las potencias y el factor de potencia salen de los dos canales, así que
-     el recorte de cualquiera de ellos las invalida. */
+  /* ESP: Las potencias y el factor de potencia salen de los dos canales, así que
+     el recorte de cualquiera de ellos las invalida.
+     ENG: The powers and the power factor come from both channels, so clipping in either of them
+     invalidates them. */
   canales_sanos = !clip_v && !clip_i && !perdida && !causa_desconocida &&
                   !range_unstable;
 
@@ -284,28 +322,35 @@ static void derivar_validez(const MeasurementView *view, medidas_t *destino,
   destino->validez.d = finito->d && canales_sanos &&
                        ((flags & MEDIDAS_FLAG_FUNDAMENTAL_INVALID) == 0UL);
 
-  /* cos phi1 sale de los fasores de la fundamental de los dos canales, como
+  /* ESP: cos phi1 sale de los fasores de la fundamental de los dos canales, como
      Q1, y vale lo mismo que ella (issue #31). Su rótulo ind/cap es fp_tipo,
-     que sí depende de la calibración de fase. */
+     que sí depende de la calibración de fase.
+     ENG: cos phi1 comes from the fundamental phasors of both channels, like Q1, and shares its
+     validity. Its ind/cap label is fp_tipo, which does depend on the phase calibration. */
   destino->validez.fp1 = finito->fp1 && canales_sanos &&
                          ((flags & MEDIDAS_FLAG_FUNDAMENTAL_INVALID) == 0UL);
 
-  /* Sin potencia aparente el factor de potencia no está definido. Tampoco
+  /* ESP: Sin potencia aparente el factor de potencia no está definido. Tampoco
      lo está sin fundamental: FP = P/S sale de las magnitudes totales, así
      que con la entrada abierta el cociente de dos ruidos da un número
      plausible y distinto en cada ventana (se midieron 0.874 y 0.851 en la
      placa contra 0.52 a 0.78 en el visor, en la misma corrida). Con
      MEDIDAS_FLAG_FUNDAMENTAL_INVALID no hay fundamental detectable, y sin
-     fundamental "factor de potencia" no se refiere a nada. */
+     fundamental "factor de potencia" no se refiere a nada.
+     ENG: Without apparent power the power factor is not defined, nor without a fundamental: with
+     the input open, the ratio of two noises gives a plausible number that changes in each window. */
   destino->validez.fp = finito->fp && canales_sanos &&
                         (destino->s_mva > 0) &&
                         ((flags & MEDIDAS_FLAG_FUNDAMENTAL_INVALID) == 0UL);
 
-  /* Con el HSI de respaldo la frecuencia de muestreo, y con ella la de
+  /* ESP: Con el HSI de respaldo la frecuencia de muestreo, y con ella la de
      línea, hereda el error del oscilador, ±1 % a 25 °C y hasta ±4 % en
      temperatura: a 50 Hz son de 0,5 a 2 Hz, cincuenta veces o más la última
      cifra que se muestra. El resto de las magnitudes no
-     depende de la escala de tiempo y sigue valiendo. */
+     depende de la escala de tiempo y sigue valiendo.
+     ENG: With the backup HSI the line frequency takes the oscillator error, ±1 % at 25 °C and up to
+     ±4 % with temperature: from 0.5 to 2 Hz at 50 Hz. The other quantities do not depend on the
+     time scale and are still valid. */
   destino->validez.f =
       finito->f && !perdida && !causa_desconocida && !range_unstable &&
       !reloj_de_respaldo && frecuencia_en_rango;
@@ -317,14 +362,17 @@ static void derivar_validez(const MeasurementView *view, medidas_t *destino,
                            !causa_desconocida && !range_unstable &&
                            ((flags & MEDIDAS_FLAG_CURRENT_THD_INVALID) == 0UL);
 
-  /* Los armónicos de la corriente salen de la misma FFT que su THD y valen
-     lo mismo que él (issue #31). */
+  /* ESP: Los armónicos de la corriente salen de la misma FFT que su THD y valen
+     lo mismo que él (issue #31).
+     ENG: The current harmonics come from the same FFT as its THD and share its validity. */
   destino->validez.armonicos_i = finito->armonicos_i &&
                                  destino->validez.thd_i;
 
-  /* El factor de cresta es de un solo canal: lo invalida, como al RMS de ese
+  /* ESP: El factor de cresta es de un solo canal: lo invalida, como al RMS de ese
      canal, el recorte, que además achata el pico. Un valor nulo es como el
-     procesador avisa que el canal no tiene señal (issue #31). */
+     procesador avisa que el canal no tiene señal (issue #31).
+     ENG: The crest factor belongs to a single channel: clipping of that channel invalidates it. A
+     zero value means that the channel has no signal. */
   destino->validez.fc_u = finito->fc_u && (destino->fc_u_x100 > 0) &&
                           !clip_v && !perdida && !causa_desconocida &&
                           !range_unstable;
@@ -336,7 +384,7 @@ static void derivar_validez(const MeasurementView *view, medidas_t *destino,
       ((flags & MEDIDAS_FLAG_PHASE_UNCALIBRATED) == 0UL);
 }
 
-/*! @brief Traduce el identificador de rango de la telemetría al del modelo.
+/*! @brief ESP: Traduce el identificador de rango de la telemetría al del modelo.
  *  @param range_id Campo `voltage_range_id` de `flags`, 0..7.
  *  @param posicion_valida true si la llave está en una posición estable.
  *  @return El rango a mostrar, o MED_RANGO_INVALIDO si no se puede afirmar.
@@ -347,6 +395,10 @@ static void derivar_validez(const MeasurementView *view, medidas_t *destino,
  *  transportando el último aplicado: el pie muestra guiones, igual que
  *  cualquier otro valor que no se pueda sostener. El identificador 0, el modo
  *  ADC directo, no es una posición de la llave y también va a guiones.
+ * ENG: Translates the range identifier of the telemetry to that of the model.
+ * range_id: `voltage_range_id` field of `flags`, 0..7. posicion_valida: true if the switch is in a
+ * stable position. Without a valid position, or with identifier 0 (direct ADC mode), it returns
+ * MED_RANGO_INVALIDO and the footer shows dashes.
  */
 static med_rango_t rango_de(uint8_t range_id, bool posicion_valida)
 {
@@ -360,7 +412,7 @@ static med_rango_t rango_de(uint8_t range_id, bool posicion_valida)
   return rango;
 }
 
-/*! @brief Traduce la bandera de sobre-rango al estado de la alarma.
+/*! @brief ESP: Traduce la bandera de sobre-rango al estado de la alarma.
  *  @param rango Rango de tensión activo, ya validado.
  *  @param flags Banderas del resultado de la medición.
  *  @return ACTIVA o INACTIVA según la bandera, o SIN_DETECTOR si no hay un
@@ -369,6 +421,9 @@ static med_rango_t rango_de(uint8_t range_id, bool posicion_valida)
  *  El umbral lo evalúa el firmware (`range_selector_is_over_range()`), y lo
  *  hace sólo con posición válida. Sin un rango que mostrar, la ausencia de la
  *  bandera no afirma que la tensión esté en rango: no se evaluó.
+ * ENG: Translates the over-range flag to the alarm state.
+ * Returns ACTIVA or INACTIVA according to the flag, or SIN_DETECTOR if there is no range to state,
+ * because in that case the firmware did not evaluate it.
  */
 static med_alarma_t sobre_rango_de(med_rango_t rango, uint32_t flags)
 {
@@ -382,9 +437,10 @@ static med_alarma_t sobre_rango_de(med_rango_t rango, uint32_t flags)
              : MED_ALARMA_INACTIVA;
 }
 
-/*! @brief Deriva el carácter de la carga, el estado y las alarmas.
+/*! @brief ESP: Deriva el carácter de la carga, el estado y las alarmas.
  *  @param view Resultado completo de la medición.
  *  @param destino Estructura con las magnitudes y la validez ya resueltas.
+ * ENG: Derives the type of load, the state and the alarms.
  */
 static void derivar_estado(const MeasurementView *view, medidas_t *destino)
 {
@@ -395,9 +451,11 @@ static void derivar_estado(const MeasurementView *view, medidas_t *destino)
   bool clip_i = ((flags & MEDIDAS_FLAG_CURRENT_CLIPPED) != 0UL);
   bool perdida = ((flags & MEDIDAS_FLAG_ADC_DISCONTINUITY) != 0UL);
 
-  /* Si el signo de Q1 no es confiable se muestra su valor absoluto: con el
+  /* ESP: Si el signo de Q1 no es confiable se muestra su valor absoluto: con el
      indicador ind/cap en guiones, el signo no puede afirmar por otra vía lo
-     que el indicador no afirma. */
+     que el indicador no afirma.
+     ENG: If the sign of Q1 is not reliable its absolute value is shown: with the ind/cap indicator
+     in dashes, the sign must not state it another way. */
   if (!destino->validez.q_con_signo && (destino->q_mvar < 0))
   {
     destino->q_mvar = -destino->q_mvar;
@@ -415,8 +473,9 @@ static void derivar_estado(const MeasurementView *view, medidas_t *destino)
       (clip_v || clip_i) ? MED_ALARMA_ACTIVA : MED_ALARMA_INACTIVA;
   destino->alarma_perdida = perdida ? MED_ALARMA_ACTIVA : MED_ALARMA_INACTIVA;
 
-  /* `SAT` se refiere al front-end analógico y no hay detector: guiones. Ver
-     el encabezado del módulo y el punto 4 de pendientes-enzo. */
+  /* ESP: `SAT` se refiere al front-end analógico y no hay detector: guiones. Ver
+     el encabezado del módulo y el punto 4 de pendientes-enzo.
+     ENG: `SAT` refers to the analog front end and there is no detector: dashes. */
   destino->alarma_sat = MED_ALARMA_SIN_DETECTOR;
 
   range_id = (uint8_t)((flags & MEDIDAS_FLAG_VOLTAGE_RANGE_MASK) >>
@@ -426,13 +485,15 @@ static void derivar_estado(const MeasurementView *view, medidas_t *destino)
   destino->alarma_sobre_rango = sobre_rango_de(destino->rango, flags);
 }
 
-/*! @brief Anota que una alarma se activó en la ventana que se publica.
+/*! @brief ESP: Anota que una alarma se activó en la ventana que se publica.
  *  @param retencion Estado de retención de esa alarma.
  *  @param activa true si la ventana recién publicada la activó.
  *  @param now_ms Instante de la publicación.
  *
  *  Cada ventana que la activa reinicia la cuenta, así que varias ventanas
  *  entre dos refrescos de la pantalla se acumulan en vez de perderse.
+ * ENG: Records that an alarm was active in the published window. Each window that activates it
+ * restarts the count, so several windows between two refreshes add up.
  */
 static void anotar_alarma(retencion_t *retencion, bool activa, uint32_t now_ms)
 {
@@ -443,7 +504,7 @@ static void anotar_alarma(retencion_t *retencion, bool activa, uint32_t now_ms)
   }
 }
 
-/*! @brief Anota el sobre-rango atándolo al rango en que se midió.
+/*! @brief ESP: Anota el sobre-rango atándolo al rango en que se midió.
  *  @param rango Rango de la ventana que se publica.
  *  @param activa true si esa ventana superó el umbral de su rango.
  *  @param now_ms Instante de la publicación.
@@ -458,6 +519,10 @@ static void anotar_alarma(retencion_t *retencion, bool activa, uint32_t now_ms)
  *  ahí cada vez que se mueve —sin ningún cable a masa, o con dos a la vez— y
  *  mientras no se apoye en un rango distinto no hay nada nuevo contra lo
  *  cual el aviso sea falso.
+ * ENG: Records the over-range together with the range in which it was measured.
+ * A range change discards the pending retention: showing "100V" in red because of an over-range on
+ * "10V" would push the operator to go up without need. An invalid position does not count as a
+ * change: the switch goes through it every time it moves.
  */
 static void anotar_sobre_rango(med_rango_t rango, bool activa,
                                uint32_t now_ms)
@@ -476,7 +541,7 @@ static void anotar_sobre_rango(med_rango_t rango, bool activa,
   }
 }
 
-/*! @brief Aplica la retención mínima al estado de una alarma.
+/*! @brief ESP: Aplica la retención mínima al estado de una alarma.
  *  @param retencion Estado de retención de esa alarma.
  *  @param instantanea Estado que corresponde a la última ventana recibida.
  *  @param now_ms Instante actual.
@@ -484,6 +549,9 @@ static void anotar_sobre_rango(med_rango_t rango, bool activa,
  *
  *  La retención se apaga al vencer, para que la resta sin signo no la
  *  reviva cuando `HAL_GetTick()` dé la vuelta.
+ * ENG: Applies the minimum retention to the state of an alarm.
+ * instantanea: state of the last window received. Returns MED_ALARMA_ACTIVA while the retention
+ * lasts. It is cleared when it expires, so that the wrap of `HAL_GetTick()` does not bring it back.
  */
 static med_alarma_t alarma_retenida(retencion_t *retencion,
                                     med_alarma_t instantanea, uint32_t now_ms)
@@ -501,20 +569,24 @@ static med_alarma_t alarma_retenida(retencion_t *retencion,
   return instantanea;
 }
 
-/*! @brief Invalida todas las magnitudes conservando el estado de la barra.
+/*! @brief ESP: Invalida todas las magnitudes conservando el estado de la barra.
  *  @param destino Estructura a invalidar.
+ * ENG: Invalidates all quantities and keeps the state of the bar.
  */
 static void invalidar_todo(medidas_t *destino)
 {
   memset(&destino->validez, 0, sizeof(destino->validez));
   destino->fp_tipo = MED_FP_DESCONOCIDO;
 
-  /* El rango llega en las banderas de la medición, así que un resultado
+  /* ESP: El rango llega en las banderas de la medición, así que un resultado
      viejo trae un rango igual de viejo: la llave pudo haberse movido desde
      entonces y no hay forma de saberlo. Se muestra con guiones, como el
      resto. La alarma de sobre-rango no se toca acá: su retención la
      resuelve `medidas_adaptador_state()`, y lo que afirma es que hubo
-     sobre-rango en los últimos dos segundos, no cómo está la ventana. */
+     sobre-rango en los últimos dos segundos, no cómo está la ventana.
+     ENG: The range arrives in the measurement flags, so an old result brings an old range: it is
+     shown as dashes. The over-range alarm is not touched here; medidas_adaptador_state() handles
+     its retention. */
   destino->rango = MED_RANGO_INVALIDO;
 }
 
@@ -570,21 +642,26 @@ void medidas_adaptador_state(uint32_t now_ms, medidas_t *measurements)
 
   *measurements = estado_actual;
 
-  /* Las alarmas se retienen un tiempo mínimo, incluso sin datos nuevos: lo
-     que afirman es que algo ocurrió, no cómo está la ventana actual. */
+  /* ESP: Las alarmas se retienen un tiempo mínimo, incluso sin datos nuevos: lo
+     que afirman es que algo ocurrió, no cómo está la ventana actual.
+     ENG: Alarms are kept for a minimum time, even without new data: they state that something
+     happened, not how the current window is. */
   measurements->alarma_clip = alarma_retenida(
       &clip_retenido, estado_actual.alarma_clip, now_ms);
   measurements->alarma_perdida = alarma_retenida(
       &perdida_retenida, estado_actual.alarma_perdida, now_ms);
 
-  /* El sobre-rango se retiene como `CLP` y `PM`: con el rango al límite, la
+  /* ESP: El sobre-rango se retiene como `CLP` y `PM`: con el rango al límite, la
      ventana que lo supera puede caer entre dos refrescos, y lo que hay que
      poder ver es que el rango elegido se quedó chico, no si lo está en este
      instante. Mientras la retención dure, el indicador queda en rojo aunque
      la posición haya dejado de ser válida: afirma que hubo sobre-rango en
      los últimos dos segundos, y eso sigue siendo cierto. Lo que sí la
      descarta es apoyarse en otro rango, porque el aviso se refiere al rango
-     con el que se midió: ver `anotar_sobre_rango()`. */
+     con el que se midió: ver `anotar_sobre_rango()`.
+     ENG: The over-range is kept like `CLP` and `PM`: the window that exceeds it can fall between
+     two refreshes. The indicator stays red even if the position is no longer valid; only moving to
+     another range discards it (see `anotar_sobre_rango()`). */
   measurements->alarma_sobre_rango = alarma_retenida(
       &sobre_rango_retenido, estado_actual.alarma_sobre_rango, now_ms);
 

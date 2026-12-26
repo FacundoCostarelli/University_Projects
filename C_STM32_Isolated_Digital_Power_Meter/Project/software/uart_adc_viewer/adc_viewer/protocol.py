@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Codec del protocolo binario para muestras ADC y mediciones RMS."""
+"""ESP: Codec del protocolo binario para muestras ADC y mediciones RMS.
+ENG: Codec of the binary protocol for ADC samples and RMS measurements.
+"""
 
 from dataclasses import dataclass
 import math
@@ -36,20 +38,25 @@ HEADER_FORMAT = "<BBHIIHBB"
 HEADER_SIZE = struct.calcsize(HEADER_FORMAT)
 MEASUREMENTS_FORMAT = "<BBHIffff"
 MEASUREMENTS_DATA_SIZE = struct.calcsize(MEASUREMENTS_FORMAT)
-# MSG_POWER_MEASUREMENTS versión 2 (F06): agrega Q1, N y D después de flags.
+# ESP: MSG_POWER_MEASUREMENTS versión 2 (F06): agrega Q1, N y D después de flags.
 # La versión 1 (60 bytes, sin Q1/N/D) queda supersedida pero se sigue aceptando.
+# ENG: MSG_POWER_MEASUREMENTS version 2: adds Q1, N and D after flags. Version 1 (60 bytes) is still
+# accepted.
 POWER_MEASUREMENTS_VERSION = 2
 POWER_MEASUREMENTS_V1_VERSION = 1
 POWER_MEASUREMENTS_FORMAT = "<BBHI12fI3f"
 POWER_MEASUREMENTS_DATA_SIZE = struct.calcsize(POWER_MEASUREMENTS_FORMAT)
 POWER_MEASUREMENTS_V1_FORMAT = "<BBHI12fI"
 POWER_MEASUREMENTS_V1_DATA_SIZE = struct.calcsize(POWER_MEASUREMENTS_V1_FORMAT)
-# MSG_STATUS (0x03), versión 1, desde el issue #12: contadores de huecos y
+# ESP: MSG_STATUS (0x03), versión 1, desde el issue #12: contadores de huecos y
 # descartes del firmware y tiempo de process_adc_block en ciclos de CPU.
+# ENG: MSG_STATUS (0x03), version 1: gap and drop counters of the firmware and time of
+# process_adc_block in CPU cycles.
 STATUS_VERSION = 1
 STATUS_FORMAT = "<BBHI13I"
 STATUS_DATA_SIZE = struct.calcsize(STATUS_FORMAT)
-# Mínimo de una clase de bloques que todavía no se midió.
+# ESP: Mínimo de una clase de bloques que todavía no se midió.
+# ENG: Minimum of a class of blocks not measured yet.
 STATUS_NO_SAMPLE = 0xFFFFFFFF
 CRC_SIZE = 2
 MAX_PACKET_SIZE = HEADER_SIZE + MAX_SAMPLES * MAX_CHANNELS * 2 + CRC_SIZE
@@ -63,31 +70,41 @@ POWER_FLAG_CALIBRATION_IDENTITY = 1 << 3
 POWER_FLAG_PHASE_UNCALIBRATED = 1 << 4
 POWER_FLAG_VOLTAGE_THD_INVALID = 1 << 5
 POWER_FLAG_CURRENT_THD_INVALID = 1 << 6
-# Q1 y D no determinables (fundamental fuera de 30-100 Hz, V1 < 1 mV o
+# ESP: Q1 y D no determinables (fundamental fuera de 30-100 Hz, V1 < 1 mV o
 # I1 < 1 mA); se transmiten como 0.0. Q_sign_valid equivale a no tener
 # POWER_FLAG_PHASE_UNCALIBRATED.
+# ENG: Q1 and D not determinable (fundamental outside 30-100 Hz, V1 < 1 mV or I1 < 1 mA); they are
+# sent as 0.0. Q_sign_valid means not having POWER_FLAG_PHASE_UNCALIBRATED.
 POWER_FLAG_FUNDAMENTAL_INVALID = 1 << 7
 POWER_FLAG_VOLTAGE_RANGE_SHIFT = 8
 POWER_FLAG_VOLTAGE_RANGE_MASK = 0x7 << POWER_FLAG_VOLTAGE_RANGE_SHIFT
 POWER_FLAG_RANGE_UNSTABLE = 1 << 11
-# RMS de alterna de la tensión >= 0,95 · V_FS/√2 del rango activo, evaluado
+# ESP: RMS de alterna de la tensión >= 0,95 · V_FS/√2 del rango activo, evaluado
 # por el firmware sólo con posición válida. Es un aviso sobre el rango
 # elegido: no acompaña a POWER_FLAG_INVALID ni invalida magnitudes.
+# ENG: AC RMS of the voltage >= 0.95 · V_FS/√2 of the active range, evaluated by the firmware only
+# with a valid position. It is a warning about the chosen range: it does not invalidate quantities.
 POWER_FLAG_VOLTAGE_OVER_RANGE = 1 << 12
-# El firmware cayó al HSI de respaldo: la frecuencia de muestreo, y con ella
+# ESP: El firmware cayó al HSI de respaldo: la frecuencia de muestreo, y con ella
 # la de línea, hereda el error del HSI (±1 % a 25 °C, hasta ±4 % en
 # temperatura, según la hoja de datos). Viene con POWER_FLAG_INVALID.
+# ENG: The firmware fell back to the HSI: the sampling frequency, and with it the line one, has the
+# HSI error (±1 % at 25 °C, up to ±4 % over temperature). It comes with POWER_FLAG_INVALID.
 POWER_FLAG_CLOCK_HSI_FALLBACK = 1 << 13
 POWER_FLAG_INVALID = 1 << 31
 
 
 class ProtocolError(ValueError):
-    """Indica que una trama no cumple el protocolo."""
+    """ESP: Indica que una trama no cumple el protocolo.
+    ENG: A frame does not meet the protocol.
+    """
 
 
 @dataclass(frozen=True)
 class SampleFrame:
-    """Representa una ventana multicanal de muestras ADC."""
+    """ESP: Representa una ventana multicanal de muestras ADC.
+    ENG: A multichannel window of ADC samples.
+    """
 
     sequence: int
     timestamp_us: int
@@ -100,7 +117,9 @@ class SampleFrame:
 
 @dataclass(frozen=True)
 class MeasurementFrame:
-    """Representa las mediciones calculadas para un bloque ADC."""
+    """ESP: Representa las mediciones calculadas para un bloque ADC.
+    ENG: The measurements calculated for an ADC block.
+    """
 
     sequence: int
     timestamp_us: int
@@ -112,7 +131,9 @@ class MeasurementFrame:
 
 @dataclass(frozen=True)
 class PowerMeasurementFrame:
-    """Representa magnitudes eléctricas y sus indicadores de validez."""
+    """ESP: Representa magnitudes eléctricas y sus indicadores de validez.
+    ENG: Electrical quantities and their validity flags.
+    """
 
     sequence: int
     timestamp_us: int
@@ -135,17 +156,23 @@ class PowerMeasurementFrame:
 
     @property
     def has_nonactive_powers(self) -> bool:
-        """Indica si la trama transporta Q1, N y D (versión 2)."""
+        """ESP: Indica si la trama transporta Q1, N y D (versión 2).
+        ENG: Tells whether the frame carries Q1, N and D (version 2).
+        """
         return self.nonactive_power_var is not None
 
     @property
     def voltage_range_id(self) -> int:
-        """Identificador de rango de tensión (0..5) codificado en flags."""
+        """ESP: Identificador de rango de tensión (0..5) codificado en flags.
+        ENG: Voltage range identifier (0..5) coded in flags.
+        """
         return (self.flags & POWER_FLAG_VOLTAGE_RANGE_MASK) >> POWER_FLAG_VOLTAGE_RANGE_SHIFT
 
 
 def crc16_ccitt(data: bytes) -> int:
-    """Calcula CRC-16/CCITT-FALSE."""
+    """ESP: Calcula CRC-16/CCITT-FALSE.
+    ENG: Calculates CRC-16/CCITT-FALSE.
+    """
     crc = 0xFFFF
     for value in data:
         crc ^= value << 8
@@ -155,7 +182,9 @@ def crc16_ccitt(data: bytes) -> int:
 
 
 def cobs_encode(data: bytes) -> bytes:
-    """Codifica bytes mediante COBS, sin agregar el delimitador final."""
+    """ESP: Codifica bytes mediante COBS, sin agregar el delimitador final.
+    ENG: Encodes bytes with COBS, without the final delimiter.
+    """
     output = bytearray([0])
     code_index = 0
     code = 1
@@ -178,7 +207,9 @@ def cobs_encode(data: bytes) -> bytes:
 
 
 def cobs_decode(data: bytes) -> bytes:
-    """Decodifica una trama COBS sin delimitador final."""
+    """ESP: Decodifica una trama COBS sin delimitador final.
+    ENG: Decodes a COBS frame without the final delimiter.
+    """
     if not data:
         raise ProtocolError("trama COBS vacía")
     output = bytearray()
@@ -199,7 +230,9 @@ def cobs_decode(data: bytes) -> bytes:
 
 
 def encode_frame(frame: SampleFrame) -> bytes:
-    """Serializa una ventana, aplica CRC y devuelve COBS más delimitador."""
+    """ESP: Serializa una ventana, aplica CRC y devuelve COBS más delimitador.
+    ENG: Serializes a window, adds the CRC and returns COBS plus the delimiter.
+    """
     if not 1 <= frame.samples_per_channel <= MAX_SAMPLES:
         raise ProtocolError("cantidad de muestras fuera de rango")
     if not 1 <= frame.channel_count <= MAX_CHANNELS:
@@ -226,9 +259,11 @@ def encode_frame(frame: SampleFrame) -> bytes:
 
 
 def encode_power_measurement(frame: PowerMeasurementFrame) -> bytes:
-    """Serializa una medición de potencia para simulación y validación.
+    """ESP: Serializa una medición de potencia para simulación y validación.
 
     Genera la versión 2 si la trama tiene Q1, N y D; si no, la versión 1.
+    ENG: Serializes a power measurement for simulation and validation: version 2 if the frame has
+    Q1, N and D; otherwise version 1.
     """
     measurements = (frame.voltage_rms_v, frame.current_rms_a,
                     frame.voltage_ac_rms_v, frame.current_ac_rms_a,
@@ -258,7 +293,9 @@ def encode_power_measurement(frame: PowerMeasurementFrame) -> bytes:
 
 
 def _decode_sample_data(data: bytes) -> SampleFrame:
-    """Valida y decodifica el contenido de un mensaje de muestras."""
+    """ESP: Valida y decodifica el contenido de un mensaje de muestras.
+    ENG: Validates and decodes the content of a samples message.
+    """
     if len(data) < HEADER_SIZE:
         raise ProtocolError("paquete de muestras demasiado corto")
     version, kind, sequence, timestamp, rate, count, channels, bits = struct.unpack(
@@ -283,7 +320,9 @@ def _decode_sample_data(data: bytes) -> SampleFrame:
 
 
 def _decode_measurement_data(data: bytes) -> MeasurementFrame:
-    """Valida y decodifica el contenido de un mensaje de mediciones."""
+    """ESP: Valida y decodifica el contenido de un mensaje de mediciones.
+    ENG: Validates and decodes the content of a measurements message.
+    """
     if len(data) != MEASUREMENTS_DATA_SIZE:
         packet_size = len(data) + CRC_SIZE
         expected_size = MEASUREMENTS_DATA_SIZE + CRC_SIZE
@@ -303,7 +342,9 @@ def _decode_measurement_data(data: bytes) -> MeasurementFrame:
 
 
 def _decode_power_measurement_data(data: bytes) -> PowerMeasurementFrame:
-    """Valida y decodifica una medición de tensión, corriente y potencia (v1 o v2)."""
+    """ESP: Valida y decodifica una medición de tensión, corriente y potencia (v1 o v2).
+    ENG: Validates and decodes a voltage, current and power measurement (v1 or v2).
+    """
     layouts = {
         POWER_MEASUREMENTS_VERSION: (POWER_MEASUREMENTS_FORMAT, POWER_MEASUREMENTS_DATA_SIZE),
         POWER_MEASUREMENTS_V1_VERSION: (POWER_MEASUREMENTS_V1_FORMAT, POWER_MEASUREMENTS_V1_DATA_SIZE),
@@ -324,7 +365,8 @@ def _decode_power_measurement_data(data: bytes) -> PowerMeasurementFrame:
     extra = values[17:]
     if not all(math.isfinite(value) for value in (*measurements, *extra)):
         raise ProtocolError("medición de potencia no finita")
-    # Q1 (extra[0]) tiene signo; N y D no pueden ser negativas.
+    # ESP: Q1 (extra[0]) tiene signo; N y D no pueden ser negativas.
+    # ENG: Q1 (extra[0]) has a sign; N and D cannot be negative.
     nonnegative = (*measurements[:4], measurements[6], measurements[8],
                    *measurements[10:12], *extra[1:])
     if any(value < 0.0 for value in nonnegative):
@@ -334,13 +376,17 @@ def _decode_power_measurement_data(data: bytes) -> PowerMeasurementFrame:
 
 @dataclass(frozen=True)
 class StatusFrame:
-    """Estado del firmware (MSG_STATUS), una vez por segundo.
+    """ESP: Estado del firmware (MSG_STATUS), una vez por segundo.
 
     Los contadores son desde el arranque. `timestamp_us` es el del último
     bloque procesado, en la misma base que MSG_SAMPLES. Los tiempos de
     process_adc_block van en ciclos de CPU, separados entre bloques
     intermedios y bloques que cierran ventana; `core_clock_hz` los pasa a
     microsegundos.
+    ENG: Firmware status (MSG_STATUS), once per second.
+    The counters start at power-up. `timestamp_us` is that of the last processed block. The
+    process_adc_block times are in CPU cycles, separated into intermediate blocks and window-closing
+    blocks; `core_clock_hz` converts them to microseconds.
     """
 
     sequence: int
@@ -360,14 +406,18 @@ class StatusFrame:
     window_cycles_max: int
 
     def cycles_to_us(self, cycles: int) -> float | None:
-        """Pasa ciclos a microsegundos; None si no hay medición."""
+        """ESP: Pasa ciclos a microsegundos; None si no hay medición.
+        ENG: Converts cycles to microseconds; None if there is no measurement.
+        """
         if cycles == STATUS_NO_SAMPLE or self.core_clock_hz <= 0:
             return None
         return cycles * 1_000_000 / self.core_clock_hz
 
 
 def encode_status(frame: StatusFrame) -> bytes:
-    """Serializa un MSG_STATUS para simulación y validación."""
+    """ESP: Serializa un MSG_STATUS para simulación y validación.
+    ENG: Serializes a MSG_STATUS for simulation and validation.
+    """
     data = struct.pack(
         STATUS_FORMAT, STATUS_VERSION, MSG_STATUS, frame.sequence,
         frame.timestamp_us, frame.uptime_ms, frame.core_clock_hz,
@@ -381,7 +431,9 @@ def encode_status(frame: StatusFrame) -> bytes:
 
 
 def _decode_status_data(data: bytes) -> StatusFrame:
-    """Valida y decodifica el contenido de un MSG_STATUS."""
+    """ESP: Valida y decodifica el contenido de un MSG_STATUS.
+    ENG: Validates and decodes the content of a MSG_STATUS.
+    """
     if data[0] != STATUS_VERSION:
         raise ProtocolError("versión de MSG_STATUS no soportada")
     if len(data) != STATUS_DATA_SIZE:
@@ -391,7 +443,9 @@ def _decode_status_data(data: bytes) -> StatusFrame:
 
 
 def decode_frame(frame: bytes) -> SampleFrame | MeasurementFrame | PowerMeasurementFrame | StatusFrame:
-    """Decodifica y valida una trama COBS sin el delimitador 0x00."""
+    """ESP: Decodifica y valida una trama COBS sin el delimitador 0x00.
+    ENG: Decodes and validates a COBS frame without the 0x00 delimiter.
+    """
     packet = cobs_decode(frame)
     if len(packet) < HEADER_SIZE + CRC_SIZE:
         raise ProtocolError("paquete demasiado corto")
@@ -401,10 +455,12 @@ def decode_frame(frame: bytes) -> SampleFrame | MeasurementFrame | PowerMeasurem
     if len(data) < 2:
         raise ProtocolError("cabecera de mensaje incompleta")
     if data[1] == MSG_POWER_MEASUREMENTS:
-        # Versión propia del mensaje: acepta v1 (supersedida) y v2.
+        # ESP: Versión propia del mensaje: acepta v1 (supersedida) y v2.
+        # ENG: Version of the message itself: accepts v1 (superseded) and v2.
         return _decode_power_measurement_data(data)
     if data[1] == MSG_STATUS:
-        # Versión propia del mensaje, como MSG_POWER_MEASUREMENTS.
+        # ESP: Versión propia del mensaje, como MSG_POWER_MEASUREMENTS.
+        # ENG: Version of the message itself, like MSG_POWER_MEASUREMENTS.
         return _decode_status_data(data)
     if data[0] != PROTOCOL_VERSION:
         raise ProtocolError("versión de protocolo no soportada")
@@ -416,11 +472,14 @@ def decode_frame(frame: bytes) -> SampleFrame | MeasurementFrame | PowerMeasurem
 
 
 class StreamDecoder:
-    """Separa un flujo UART en tramas y contabiliza errores.
+    """ESP: Separa un flujo UART en tramas y contabiliza errores.
 
     El buffer interno nunca retiene más de `MAX_ENCODED_FRAME_SIZE` bytes sin
     delimitador: al superarlo se descarta la trama en curso hasta el próximo
     `0x00`, se contabiliza un único error y luego se aceptan tramas válidas.
+    ENG: Splits a UART stream into frames and counts errors.
+    The internal buffer never holds more than `MAX_ENCODED_FRAME_SIZE` bytes without a delimiter:
+    beyond that the frame is discarded until the next `0x00` and a single error is counted.
     """
 
     def __init__(self) -> None:
@@ -430,7 +489,9 @@ class StreamDecoder:
         self.discarding = False
 
     def feed(self, data: bytes) -> list[SampleFrame | MeasurementFrame | PowerMeasurementFrame]:
-        """Agrega bytes y devuelve todos los bloques completos válidos."""
+        """ESP: Agrega bytes y devuelve todos los bloques completos válidos.
+        ENG: Adds bytes and returns all the complete valid blocks.
+        """
         blocks = []
         self.buffer.extend(data)
         while True:
@@ -455,13 +516,17 @@ class StreamDecoder:
                 self._record_error(str(error))
 
     def _discard_oversized(self) -> None:
-        """Descarta bytes sin delimitador hasta resincronizar en el próximo 0x00."""
+        """ESP: Descarta bytes sin delimitador hasta resincronizar en el próximo 0x00.
+        ENG: Discards bytes without a delimiter until it synchronizes at the next 0x00.
+        """
         if not self.discarding:
             self._record_error("trama COBS excede el máximo del protocolo")
         self.discarding = True
         self.buffer.clear()
 
     def _record_error(self, message: str) -> None:
-        """Contabiliza una trama descartada y conserva su causa."""
+        """ESP: Contabiliza una trama descartada y conserva su causa.
+        ENG: Counts a discarded frame and keeps its cause.
+        """
         self.errors += 1
         self.last_error = message

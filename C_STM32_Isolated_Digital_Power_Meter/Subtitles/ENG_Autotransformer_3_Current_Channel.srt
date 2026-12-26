@@ -1,0 +1,42 @@
+1
+00:00:00,200 --> 00:00:05,000
+Well, now we are testing
+the current channel.
+
+2
+00:00:05,100 --> 00:00:11,500
+We see the output voltage
+and the current that is flowing.
+
+3
+00:00:11,600 --> 00:00:18,800
+There is a lot of noise.
+
+4
+00:00:18,900 --> 00:00:21,500
+[Autotransformer: 49 V, 0.32 A]
+
+5
+00:00:21,600 --> 00:00:26,500
+Here is the waveform. It is clipping
+because I am applying too much voltage.
+
+6
+00:00:26,600 --> 00:00:34,500
+The blue one is the waveform
+of the current.
+
+7
+00:00:34,600 --> 00:00:45,000
+The red one is the output voltage,
+after the isolated channel,
+
+8
+00:00:45,100 --> 00:00:48,200
+that is, on this side,
+where these wires are,
+
+9
+00:00:48,300 --> 00:00:52,400
+and the blue one is the output current,
+where these wires also are.

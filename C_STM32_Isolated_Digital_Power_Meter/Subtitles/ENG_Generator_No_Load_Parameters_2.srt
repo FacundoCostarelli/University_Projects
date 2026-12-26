@@ -1,0 +1,21 @@
+1
+00:00:00,000 --> 00:00:03,000
+[Generator with no load: both meters]
+
+2
+00:00:03,200 --> 00:00:05,500
+It goes up. It is at 180.
+
+3
+00:00:05,600 --> 00:00:08,800
+[The arm falls from the top]
+
+4
+00:00:08,900 --> 00:00:14,300
+It reached 89 on the multimeter, and the
+screen showed an over-range warning.
+
+5
+00:00:14,400 --> 00:00:16,900
+Yes, but that is also
+a matter of measurement.

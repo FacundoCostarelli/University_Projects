@@ -1,5 +1,5 @@
 /*! @file page_button.h
- *  @brief Pulsador externo de cambio de página con contacto conmutado
+ *  @brief ESP: Pulsador externo de cambio de página con contacto conmutado
  *         (issue #33).
  *
  *  El pulsador tiene común, NA (normal abierto) y NC (normal cerrado). El
@@ -39,6 +39,20 @@
  *  ser del mismo instante (en la placa, un solo acceso a GPIOB->IDR).
  *
  *  No depende del HAL: se prueba en el host (tests/test_page_button.c).
+ * ENG: External page button with a changeover contact.
+ * The common goes to GND and each contact (NA = normally open, NC = normally closed) to a GPIO with
+ * pull-up: rest = NA high, NC low; pressed = NA low, NC high; transition = both high.
+ * - Press: counts when NA goes low with NC high while armed. It is re-armed only at rest, so
+ * bounces do not cause two presses. Two accepted presses are at least PAGE_BUTTON_MIN_INTERVAL_MS
+ * apart.
+ * - Open fault: both high for more than PAGE_BUTTON_FAULT_MS (cut or disconnected wire).
+ * - Short fault: both low for more than PAGE_BUTTON_FAULT_MS (short to GND).
+ * - During a fault the page does not change. It ends after PAGE_BUTTON_RECOVERY_MS of continuous
+ * rest, which leaves the button armed.
+ * - There is no degraded mode with a single contact.
+ * A cut NA is seen only when the button is held longer than PAGE_BUTTON_FAULT_MS. It is polled once
+ * per main loop iteration, without interrupts; both readings must be from the same instant (a
+ * single access to GPIOB->IDR). It does not depend on the HAL (tests/test_page_button.c).
  */
 #ifndef POWERMETER_CORE_INC_PAGE_BUTTON_H_
 #define POWERMETER_CORE_INC_PAGE_BUTTON_H_
@@ -46,46 +60,54 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/*! Tiempo con una combinación imposible antes de declarar la falla, en ms.
+/*! ESP: Tiempo con una combinación imposible antes de declarar la falla, en ms.
  *  Un tránsito normal dura milisegundos; 250 ms es además el período de
- *  refresco de la pantalla. */
+ *  refresco de la pantalla.
+ * ENG: Time with an impossible combination before declaring the fault, in ms. A normal transition
+ * lasts milliseconds. */
 #define PAGE_BUTTON_FAULT_MS          250U
-/*! Reposo continuo que hace falta para salir de una falla, en ms. */
+/*! ESP: Reposo continuo que hace falta para salir de una falla, en ms.
+ * ENG: Continuous rest needed to leave a fault, in ms. */
 #define PAGE_BUTTON_RECOVERY_MS       250U
-/*! Separación mínima entre dos pulsaciones aceptadas, en ms. Es el
- *  antirrebote que tenía B1 (DISPLAY_TFT_DEBOUNCE_MS). */
+/*! ESP: Separación mínima entre dos pulsaciones aceptadas, en ms. Es el
+ *  antirrebote que tenía B1 (DISPLAY_TFT_DEBOUNCE_MS).
+ * ENG: Minimum time between two accepted presses, in ms (the debounce that B1 had). */
 #define PAGE_BUTTON_MIN_INTERVAL_MS   200U
 
-/*! @brief Estado del pulsador: en servicio o en falla. */
+/*! @brief ESP: Estado del pulsador: en servicio o en falla.
+ * ENG: Button state: in service or in fault. */
 typedef enum
 {
-  PAGE_BUTTON_OK = 0,        /*!< sin falla */
-  PAGE_BUTTON_FAULT_OPEN,    /*!< los dos contactos en alto: cable cortado */
-  PAGE_BUTTON_FAULT_SHORT    /*!< los dos contactos en bajo: corto a GND */
+  PAGE_BUTTON_OK = 0,        /*!< ESP: sin falla | ENG: no fault */
+  PAGE_BUTTON_FAULT_OPEN,    /*!< ESP: los dos contactos en alto: cable cortado | ENG: both contacts high: cut wire */
+  PAGE_BUTTON_FAULT_SHORT    /*!< ESP: los dos contactos en bajo: corto a GND | ENG: both contacts low: short to GND */
 } PageButtonStatus;
 
-/*! @brief Estado interno del pulsador. */
+/*! @brief ESP: Estado interno del pulsador. | ENG: Internal state of the button. */
 typedef struct
 {
-  PageButtonStatus status;     /*!< falla vigente */
-  PageButtonStatus anomaly;    /*!< combinación imposible en curso, sin
-                                    confirmar todavía */
-  uint32_t anomaly_since_ms;   /*!< desde cuándo dura esa combinación */
-  bool resting;                /*!< en falla: ya se vio reposo */
-  uint32_t rest_since_ms;      /*!< en falla: desde cuándo dura el reposo */
-  bool armed;                  /*!< la próxima pulsación cuenta */
-  bool has_pressed;            /*!< ya hubo una pulsación aceptada */
-  uint32_t last_press_ms;      /*!< instante de la última aceptada */
-  uint32_t fault_count;        /*!< fallas declaradas desde el arranque */
+  PageButtonStatus status;     /*!< ESP: falla vigente | ENG: current fault */
+  PageButtonStatus anomaly;    /*!< ESP: combinación imposible en curso, sin
+                                    confirmar todavía
+                                    ENG: impossible combination in progress, not confirmed yet */
+  uint32_t anomaly_since_ms;   /*!< ESP: desde cuándo dura esa combinación | ENG: since when that combination lasts */
+  bool resting;                /*!< ESP: en falla: ya se vio reposo | ENG: in fault: rest already seen */
+  uint32_t rest_since_ms;      /*!< ESP: en falla: desde cuándo dura el reposo | ENG: in fault: since when the rest lasts */
+  bool armed;                  /*!< ESP: la próxima pulsación cuenta | ENG: the next press counts */
+  bool has_pressed;            /*!< ESP: ya hubo una pulsación aceptada | ENG: a press has already been accepted */
+  uint32_t last_press_ms;      /*!< ESP: instante de la última aceptada | ENG: time of the last accepted press */
+  uint32_t fault_count;        /*!< ESP: fallas declaradas desde el arranque | ENG: faults declared since start-up */
 } PageButton;
 
-/*! @brief Deja el pulsador desarmado y sin falla. Se arma con el primer
+/*! @brief ESP: Deja el pulsador desarmado y sin falla. Se arma con el primer
  *         reposo: un botón apretado durante el arranque no cuenta.
  *  @param button Estado a inicializar.
+ * ENG: Leaves the button disarmed and without fault. It is armed by the first rest: a button
+ * pressed during start-up does not count.
  */
 void page_button_init(PageButton *button);
 
-/*! @brief Registra una lectura de los dos contactos.
+/*! @brief ESP: Registra una lectura de los dos contactos.
  *  @param button Estado del pulsador.
  *  @param na_high true si el contacto NA lee alto.
  *  @param nc_high true si el contacto NC lee alto.
@@ -93,13 +115,17 @@ void page_button_init(PageButton *button);
  *         módulo 2^32.
  *  @return true si con esta lectura se completó una pulsación que avanza
  *          la página.
+ * ENG: Registers a reading of both contacts.
+ * na_high, nc_high: true if the contact reads high. now_ms: time of the reading, in ms, modulo
+ * 2^32. Returns true if this reading completed a press that advances the page.
  */
 bool page_button_update(PageButton *button, bool na_high, bool nc_high,
                         uint32_t now_ms);
 
-/*! @brief Devuelve el estado del pulsador.
+/*! @brief ESP: Devuelve el estado del pulsador.
  *  @param button Estado del pulsador.
  *  @return PAGE_BUTTON_OK, o la falla vigente.
+ * ENG: Returns PAGE_BUTTON_OK or the current fault.
  */
 PageButtonStatus page_button_status(const PageButton *button);
 

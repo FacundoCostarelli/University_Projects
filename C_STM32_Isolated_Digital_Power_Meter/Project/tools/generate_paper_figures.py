@@ -13,15 +13,23 @@ Produce:
 Uso:
   python tools/generate_paper_figures.py
   python tools/generate_paper_figures.py --preview-dir <carpeta_png>
+  python tools/generate_paper_figures.py --lang en   # rótulos en inglés -> figures/en/
+
+--- English ---
+Generates the IEEE vector figures of the paper. Use --lang en for English labels
+(output in docs/paper/figures/en/) and --preview-dir for 300 dpi PNG previews.
+Figure 5 needs the raw capture in software/captures/ and is skipped without it.
 """
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.text as mtext
 import matplotlib.ticker as mticker
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch
 import numpy as np
@@ -51,18 +59,119 @@ CAPTURE_SUMMARY = (
 )
 
 
+# Idioma de los rótulos: "es" o "en". // Label language: "es" or "en".
+LANG = "es"
+
+# Traducción de los rótulos de las figuras. // Translation of the figure labels.
+LABELS_EN = {
+    "Frente Analógico Aislado (AFE R01)": "Isolated Analog Front End (AFE R01)",
+    "Dominio HOT (GND1)": "HOT domain (GND1)",
+    "Dominio COLD (GND2)": "COLD domain (GND2)",
+    "Barrera galvánica": "Galvanic barrier",
+    "Red / generador\n4 esc. act. (≤100 V)\n(30–100 Hz)": "Mains / generator\n4 ranges (≤100 V)\n(30–100 Hz)",
+    "Pinza corriente\nYHDC SCT013-100\n(100 A / 1 V)": "Current clamp\nYHDC SCT013-100\n(100 A / 1 V)",
+    "Divisor V (J18)\n(4 act., R15 DNP)\n+ OP77": "V divider (J18)\n(4 act., R15 DNP)\n+ OP77",
+    "Doble IL300\n(óptico +\nOP77)": "Double IL300\n(optical +\nOP77)",
+    "Offset +1,65 V\ny LPF 4,95 kHz\n(etapa U7)": "Offset +1.65 V\nLPF 4.95 kHz\n(stage U7)",
+    "Acondic. I (etapa U11)\nOffset +1,65 V + LPF\n(fc ≈ 4,95 kHz)": "I condit. (stage U11)\nOffset +1.65 V + LPF\n(fc ≈ 4.95 kHz)",
+    "2× URA2415YMD (±15 V aisl.)\n+ LM7805 / AMS1117-3.3": "2× URA2415YMD (isol. ±15 V)\n+ LM7805 / AMS1117-3.3",
+    "DMA2_S0 32 bits\nCola 3 bloques\n+ TIM5 (1 MHz)": "DMA2_S0 32 bits\n3-block queue\n+ TIM5 (1 MHz)",
+    "Motor DSP (CMSIS-DSP, ventana coherente)\nRMS, f, IEEE 1459 (P, S, Q1, N, FP1), FP, D\nTHD V/I y armónicos h2–h15 (RFFT 2048)": "DSP engine (CMSIS-DSP, coherent window)\nRMS, f, IEEE 1459 (P, S, Q1, N, PF1), PF, D\nV/I THD and harmonics h2–h15 (RFFT 2048)",
+    "Selector 5 rangos\nGPIO pull-up\n(D2, D4–D7)": "5-range selector\nGPIO pull-up\n(D2, D4–D7)",
+    "Registro Cal. v2\n+ FIR 63 taps\n(100 V / 220 V)": "Cal. record v2\n+ 63-tap FIR\n(100 V / 220 V)",
+    "Display TFT ILI9341\n240×320, 3 páginas\n(≤ 3000 px / etapa)": "ILI9341 TFT display\n240×320, 3 pages\n(≤ 3000 px / stage)",
+    "Pulsador externo\nNA/NC (PB8/PB9)\nDetección de fallas": "External button\nNO/NC (PB8/PB9)\nFault detection",
+    "Visor PC (PyQt6)\nuart_adc_viewer\nOsciloscopio + IEEE 1459": "PC viewer (PyQt6)\nuart_adc_viewer\nOscilloscope + IEEE 1459",
+    "Señal aislada → J19": "Isolated signal → J19",
+    "Sondeo": "Polling",
+    "CONTEXTO HARDWARE / ISR (Prioridad máxima)": "HARDWARE / ISR CONTEXT (Highest priority)",
+    "TIM2_TRGO (10 kHz exactos, Ts = 100 µs)": "TIM2_TRGO (exactly 10 kHz, Ts = 100 µs)",
+    "DMA2_Stream0 circular (pri. MUY ALTA, 128 pares / 12,8 ms)": "Circular DMA2_Stream0 (VERY HIGH pri., 128 pairs / 12.8 ms)",
+    "ISR Half/Full: captura TIM5 (1 MHz) y marca hueco (>100 µs)": "Half/Full ISR: captures TIM5 (1 MHz), marks gaps (>100 µs)",
+    "Cola fija de 3 bloques estables\n(128 pares V/I + timestamp TIM5 + bandera gap_before)": "Fixed queue of 3 stable blocks\n(128 V/I pairs + TIM5 timestamp + gap_before flag)",
+    "BUCLE PRINCIPAL": "MAIN LOOP",
+    "No bloqueante (DWT->CYCCNT)": "Non-blocking (DWT->CYCCNT)",
+    "measurement_window\n(reinicio exacto en gap_before + clipping muestra a muestra)": "measurement_window\n(exact restart at gap_before + sample-by-sample clipping)",
+    "signal_processor (CMSIS-DSP)\nCal. v2 + FIR 63 taps + ventana coherente + RFFT 2048\nRMS, f, IEEE 1459 (P, S, Q1, N, FP1), FP, D, THD, h2–h15": "signal_processor (CMSIS-DSP)\nCal. v2 + 63-tap FIR + coherent window + RFFT 2048\nRMS, f, IEEE 1459 (P, S, Q1, N, PF1), PF, D, THD, h2–h15",
+    "Telemetría USART2\nDMA1_Stream6 (doble búfer)\nCOBS + CRC-16, 921,6 kbaud\nSAMPLES / POWER v2 / STATUS": "USART2 telemetry\nDMA1_Stream6 (double buffer)\nCOBS + CRC-16, 921.6 kbaud\nSAMPLES / POWER v2 / STATUS",
+    "TFT ILI9341 + Botón\nSPI1 DMA2_S3 (pri. BAJA)\n≤ 3000 px/etapa, 1 barra/ciclo\nSondeo NA/NC (PB8/PB9)": "ILI9341 TFT + button\nSPI1 DMA2_S3 (LOW pri.)\n≤ 3000 px/stage, 1 bar/cycle\nNO/NC polling (PB8/PB9)",
+    "Tensión ADC [V]": "ADC voltage [V]",
+    "Tiempo [ms]": "Time [ms]",
+    "Período de bloque\n(12,80 ms)": "Block period\n(12.80 ms)",
+    "Margen sin FIR:\n0,93 ms": "Margin, no FIR:\n0.93 ms",
+    "Tiempo de ejecución por bloque [ms]": "Execution time per block [ms]",
+    "Bloque intermedio\n(sin FIR)": "Intermediate block\n(without FIR)",
+    "Bloque intermedio\n(con FIR activo)": "Intermediate block\n(with FIR active)",
+    "Cierre de ventana\n(50 Hz, sin FIR)": "End of window\n(50 Hz, without FIR)",
+    "Cierre 50 Hz + FIR\n63 taps (medido, 30 min)": "End 50 Hz + 63-tap\nFIR (measured, 30 min)",
+    "Medido sin FIR (19/11)": "Measured, no FIR (Nov. 19)",
+    "Medido c/FIR activo (0 overruns)": "Measured, FIR active (0 overruns)",
+    "Release (-Os), 84 MHz. Cola de 3 bloques (≤38,4 ms): 0 overruns en 144 121 bloques.": "Release (-Os), 84 MHz. 3-block queue (≤38.4 ms): 0 overruns in 144 121 blocks.",
+    "$V_{\\mathrm{captura}}$ nominal [$\\mathrm{V}_{\\mathrm{rms}}$]": "Nominal $V_{\\mathrm{capture}}$ [$\\mathrm{V}_{\\mathrm{rms}}$]",
+    "$V_{\\mathrm{ref}}$ patrón [$\\mathrm{V}_{\\mathrm{rms}}$]": "Reference $V_{\\mathrm{ref}}$ [$\\mathrm{V}_{\\mathrm{rms}}$]",
+    "Punto de calibración por escala": "Calibration point per range",
+    "Tope lineal ADC ≈ 8,6 A": "ADC linear limit ≈ 8.6 A",
+    "$V_{\\mathrm{pin,ac}}$ en PA1 [$\\mathrm{V}_{\\mathrm{rms}}$]": "$V_{\\mathrm{pin,ac}}$ at PA1 [$\\mathrm{V}_{\\mathrm{rms}}$]",
+    "Ajuste OLS": "OLS fit",
+    "Mediciones P1–P6 (n = 18)": "Measurements P1–P6 (n = 18)",
+    "Corriente patrón $I_{\\mathrm{ref}}$ [$\\mathrm{A}_{\\mathrm{rms}}$]": "Reference current $I_{\\mathrm{ref}}$ [$\\mathrm{A}_{\\mathrm{rms}}$]",
+    "Banda ±1,0 %": "±1.0 % band",
+    "Límite |En| = 1": "Limit |En| = 1",
+    "(a) Error normalizado $|E_n|$ (criterio $\\leq 1{,}0$)": "(a) Normalized error $|E_n|$ (criterion $\\leq 1.0$)",
+    "Amoladora R1 (100 V)": "Grinder R1 (100 V)",
+    "Amoladora R2 (100 V)": "Grinder R2 (100 V)",
+    "Bomba vacío (100 V)": "Vacuum pump (100 V)",
+    "Cap. 10 V R1 (sin comp.)": "Cap. 10 V R1 (no comp.)",
+    "Cap. 10 V R2 (sin comp.)": "Cap. 10 V R2 (no comp.)",
+    "Cap. 10 V R3 (sin comp.)": "Cap. 10 V R3 (no comp.)",
+    "$|E_n(\\mathrm{FP})|$ 100 V comp.": "$|E_n(\\mathrm{PF})|$ 100 V comp.",
+    "$|E_n(\\mathrm{FP})|$ 10 V sin comp.": "$|E_n(\\mathrm{PF})|$ 10 V no comp.",
+    "(b) Desvío $e_{\\mathrm{FP}} = \\mathrm{FP}_{\\mathrm{vat}} - \\mathrm{FP}_{\\mathrm{ref}}$ ($\\pm U_{\\mathrm{comb}}$)": "(b) Deviation $e_{\\mathrm{PF}} = \\mathrm{PF}_{\\mathrm{meter}} - \\mathrm{PF}_{\\mathrm{ref}}$ ($\\pm U_{\\mathrm{comb}}$)",
+    "Amol.\nR1": "Grinder\nR1",
+    "Amol.\nR2": "Grinder\nR2",
+    "Bomba\nvacío": "Vac.\npump",
+    "$e_{\\mathrm{FP}}$ [adim.]": "$e_{\\mathrm{PF}}$ [–]",
+    "Meta ±0,010": "Goal ±0.010",
+    "10 V sin comp.": "10 V no comp.",
+}
+
+
+def translate_label(text):
+    """Traduce un rótulo y usa punto decimal. // Translates a label, with decimal points."""
+    text = LABELS_EN.get(text, text)
+    text = re.sub(r"(?<=\d)(?:\{,\}|,)(?=\d)", ".", text)
+    return text.replace("máx |", "max |")
+
+
+def localize(fig):
+    """Pasa la figura al inglés si LANG es "en". // Switches the figure to English if LANG is "en"."""
+    if LANG != "en":
+        return
+    for ax in fig.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            names = [tick.get_text() for tick in axis.get_ticklabels()]
+            if any(name in LABELS_EN for name in names):
+                axis.set_ticklabels([translate_label(name) for name in names])
+    for item in fig.findobj(mtext.Text):
+        item.set_text(translate_label(item.get_text()))
+
+
 def comma_formatter(decimals=1):
-    """Formatea etiquetas numéricas de ejes usando coma decimal."""
+    """ESP: Formatea etiquetas numéricas de ejes usando coma decimal.
+    ENG: Formats the numeric axis labels with a decimal comma.
+    """
     fmt = f"{{:.{decimals}f}}"
     return mticker.FuncFormatter(
         lambda val, _pos: ("0" if abs(val) < 1e-12 else fmt.format(val)).replace(
-            ".", ","
+            ".", "." if LANG == "en" else ","
         )
     )
 
 
 def configure_ieee_style():
-    """Configura tipografía y trazos vectoriales compatibles con IEEEtran."""
+    """ESP: Configura tipografía y trazos vectoriales compatibles con IEEEtran.
+    ENG: Sets fonts and vector lines compatible with IEEEtran.
+    """
     plt.rcParams.update(
         {
             "pdf.fonttype": 42,
@@ -85,7 +194,9 @@ def configure_ieee_style():
 
 
 def find_clean_sine_window(ch0_raw, window_samples=400):
-    """Ubica una ventana continua de 40 ms sin saltos de secuencia UART."""
+    """ESP: Ubica una ventana continua de 40 ms sin saltos de secuencia UART.
+    ENG: Finds a continuous 40 ms window without UART sequence jumps.
+    """
     diffs = np.abs(np.diff(ch0_raw))
     breaks = np.where(diffs > 90)[0]
     starts = np.concatenate(([0], breaks + 1))
@@ -107,7 +218,9 @@ def find_clean_sine_window(ch0_raw, window_samples=400):
 
 
 def generate_fig05(out_pdf, preview_png=None):
-    """Genera fig05_simultaneidad_dual_adc a partir de la captura Etapa 1."""
+    """ESP: Genera fig05_simultaneidad_dual_adc a partir de la captura Etapa 1.
+    ENG: Generates fig05_simultaneidad_dual_adc from the Stage 1 capture.
+    """
     data = np.genfromtxt(CAPTURE_CSV, delimiter=",", names=True)
     with CAPTURE_SUMMARY.open("r", encoding="utf-8") as fh:
         summary = json.load(fh)
@@ -203,6 +316,7 @@ def generate_fig05(out_pdf, preview_png=None):
     )
 
     fig.subplots_adjust(left=0.17, right=0.97, top=0.90, bottom=0.14)
+    localize(fig)
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
     if preview_png is not None:
         fig.savefig(preview_png, dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -210,7 +324,9 @@ def generate_fig05(out_pdf, preview_png=None):
 
 
 def generate_fig06(out_pdf, preview_png=None):
-    """Genera fig06_tiempos_ejecucion_cpu desde mediciones DWT->CYCCNT (Release)."""
+    """ESP: Genera fig06_tiempos_ejecucion_cpu desde mediciones DWT->CYCCNT (Release).
+    ENG: Generates fig06_tiempos_ejecucion_cpu from DWT->CYCCNT measurements (Release).
+    """
     labels = [
         "Bloque intermedio\n(sin FIR)",
         "Bloque intermedio\n(con FIR activo)",
@@ -227,7 +343,8 @@ def generate_fig06(out_pdf, preview_png=None):
     y_pos = np.arange(len(labels))
     bar_h = 0.54
 
-    # Barras medidas por DWT->CYCCNT
+    # ESP: Barras medidas por DWT->CYCCNT
+    # ENG: Bars measured by DWT->CYCCNT
     ax.barh(
         y_pos,
         measured_ms,
@@ -238,7 +355,8 @@ def generate_fig06(out_pdf, preview_png=None):
         zorder=3,
     )
 
-    # Línea de presupuesto del período de bloque
+    # ESP: Línea de presupuesto del período de bloque
+    # ENG: Budget line of the block period
     ax.axvline(
         period_ms,
         color="#C44E52",
@@ -258,7 +376,8 @@ def generate_fig06(out_pdf, preview_png=None):
         zorder=6,
     )
 
-    # Valores numéricos claros
+    # ESP: Valores numéricos claros
+    # ENG: Clear numeric values
     ax.text(
         measured_ms[0] + 0.25,
         y_pos[0],
@@ -299,7 +418,8 @@ def generate_fig06(out_pdf, preview_png=None):
         color="#8C2D04",
     )
 
-    # Anotación del margen medido sin FIR (0,93 ms) entre barra 3 y 12,80 ms
+    # ESP: Anotación del margen medido sin FIR (0,93 ms) entre barra 3 y 12,80 ms
+    # ENG: Note of the margin measured without FIR (0.93 ms) between bar 3 and 12.80 ms
     ax.annotate(
         "Margen sin FIR:\n0,93 ms",
         xy=(12.34, y_pos[2] - 0.16),
@@ -363,6 +483,7 @@ def generate_fig06(out_pdf, preview_png=None):
     )
 
     fig.subplots_adjust(left=0.35, right=0.98, top=0.86, bottom=0.22)
+    localize(fig)
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
     if preview_png is not None:
         fig.savefig(preview_png, dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -386,7 +507,9 @@ def draw_box(
     pad=0.3,
     zorder=3,
 ):
-    """Dibuja un bloque rectangular redondeado con texto centrado."""
+    """ESP: Dibuja un bloque rectangular redondeado con texto centrado.
+    ENG: Draws a rounded block with centred text.
+    """
     box = FancyBboxPatch(
         (x, y),
         w,
@@ -423,7 +546,9 @@ def draw_arrow(
     connectionstyle="arc3,rad=0.0",
     zorder=4,
 ):
-    """Dibuja una flecha direccional limpia entre dos coordenadas."""
+    """ESP: Dibuja una flecha direccional limpia entre dos coordenadas.
+    ENG: Draws a clean arrow between two coordinates.
+    """
     arr = FancyArrowPatch(
         start,
         end,
@@ -438,14 +563,17 @@ def draw_arrow(
 
 
 def generate_fig01(out_pdf, preview_png=None):
-    """Genera fig01_arquitectura_general (2 columnas IEEE: 7,16 in)."""
+    """ESP: Genera fig01_arquitectura_general (2 columnas IEEE: 7,16 in).
+    ENG: Generates fig01_arquitectura_general (2 IEEE columns: 7.16 in).
+    """
     fig = plt.figure(figsize=(7.16, 3.45))
     ax = fig.add_axes([0.005, 0.01, 0.99, 0.98])
     ax.set_xlim(0.0, 100.0)
     ax.set_ylim(0.0, 52.0)
     ax.axis("off")
 
-    # Contenedores de subsistemas principales
+    # ESP: Contenedores de subsistemas principales
+    # ENG: Containers of the main subsystems
     afe_zone = FancyBboxPatch(
         (16.2, 1.8),
         32.2,
@@ -492,7 +620,8 @@ def generate_fig01(out_pdf, preview_png=None):
         zorder=2,
     )
 
-    # Barrera galvánica dentro de AFE R01
+    # ESP: Barrera galvánica dentro de AFE R01
+    # ENG: Galvanic barrier inside AFE R01
     ax.plot(
         [32.1, 32.1],
         [2.6, 46.2],
@@ -539,7 +668,8 @@ def generate_fig01(out_pdf, preview_png=None):
         zorder=5,
     )
 
-    # Zona 1: Entradas / Sensores
+    # ESP: Zona 1: Entradas / Sensores
+    # ENG: Zone 1: Inputs / Sensors
     draw_box(
         ax,
         0.8,
@@ -565,7 +695,8 @@ def generate_fig01(out_pdf, preview_png=None):
         fontweight="bold",
     )
 
-    # Zona 2: Cadena V, Cadena I y Fuentes aisladas en AFE R01
+    # ESP: Zona 2: Cadena V, Cadena I y Fuentes aisladas en AFE R01
+    # ENG: Zone 2: V chain, I chain and isolated supplies in AFE R01
     draw_box(
         ax,
         17.1,
@@ -626,7 +757,8 @@ def generate_fig01(out_pdf, preview_png=None):
         zorder=4,
     )
 
-    # Zona 3: NUCLEO-F446RE
+    # ESP: Zona 3: NUCLEO-F446RE
+    # ENG: Zone 3: NUCLEO-F446RE
     draw_box(
         ax,
         53.5,
@@ -688,7 +820,8 @@ def generate_fig01(out_pdf, preview_png=None):
         fontsize=5.6,
     )
 
-    # Zona 4: Interfaz local y PC
+    # ESP: Zona 4: Interfaz local y PC
+    # ENG: Zone 4: Local interface and PC
     draw_box(
         ax,
         85.2,
@@ -725,12 +858,14 @@ def generate_fig01(out_pdf, preview_png=None):
         fontweight="bold",
     )
 
-    # Flechas de flujo de señal y control
+    # ESP: Flechas de flujo de señal y control
+    # ENG: Signal and control flow arrows
     draw_arrow(ax, (13.2, 38.3), (17.1, 38.3), color="#9E2A2B")
     draw_arrow(ax, (25.7, 38.3), (27.5, 38.3), color="#9E2A2B")
     draw_arrow(ax, (36.7, 38.3), (38.5, 38.3), color="#1F4E79")
 
-    # Corriente: pinza aislada directo a J19 en COLD
+    # ESP: Corriente: pinza aislada directo a J19 en COLD
+    # ENG: Current: isolated clamp straight to J19 on the COLD side
     draw_arrow(ax, (13.2, 22.7), (34.6, 22.7), color="#1F4E79")
     ax.text(
         22.5,
@@ -744,7 +879,8 @@ def generate_fig01(out_pdf, preview_png=None):
         zorder=5,
     )
 
-    # Salidas analógicas PA0 y PA1 hacia Dual ADC
+    # ESP: Salidas analógicas PA0 y PA1 hacia Dual ADC
+    # ENG: PA0 and PA1 analog outputs to the dual ADC
     draw_arrow(ax, (47.4, 38.3), (53.5, 38.3), color="#1F4E79")
     ax.text(50.4, 39.4, "PA0", ha="center", va="bottom", fontsize=5.6, fontweight="bold", color="#1F4E79")
 
@@ -752,13 +888,16 @@ def generate_fig01(out_pdf, preview_png=None):
     draw_arrow(ax, (50.2, 35.8), (53.5, 35.8), color="#1F4E79")
     ax.text(50.4, 21.0, "PA1", ha="center", va="top", fontsize=5.6, fontweight="bold", color="#1F4E79")
 
-    # Flujo interno en MCU
+    # ESP: Flujo interno en MCU
+    # ENG: Internal flow in the MCU
     draw_arrow(ax, (65.3, 38.3), (67.1, 38.3), color="#0072B2")
     draw_arrow(ax, (72.9, 33.8), (72.9, 27.8), color="#0072B2")
     draw_arrow(ax, (64.7, 7.9), (66.5, 7.9), color="#4C72B0")
     draw_arrow(ax, (72.6, 12.0), (72.6, 17.6), color="#4C72B0")
 
-    # Salidas hacia TFT, entrada desde pulsador y salida UART a PC (pasillo x=79.8..85.2)
+    # ESP: Salidas hacia TFT, entrada desde pulsador y salida UART a PC (pasillo x=79.8..85.2)
+    # ENG: Outputs to the TFT, input from the button and UART output to the PC (corridor
+    # x=79.8..85.2)
     ax.plot([78.7, 81.2, 81.2], [25.6, 25.6, 38.3], color="#009E73", lw=0.85, zorder=4)
     draw_arrow(ax, (81.2, 38.3), (85.2, 38.3), color="#009E73")
     ax.text(
@@ -802,6 +941,7 @@ def generate_fig01(out_pdf, preview_png=None):
         zorder=5,
     )
 
+    localize(fig)
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
     if preview_png is not None:
         fig.savefig(preview_png, dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -809,14 +949,17 @@ def generate_fig01(out_pdf, preview_png=None):
 
 
 def generate_fig03(out_pdf, preview_png=None):
-    """Genera fig03_pipeline_firmware (1 columna IEEE: 3,5 in)."""
+    """ESP: Genera fig03_pipeline_firmware (1 columna IEEE: 3,5 in).
+    ENG: Generates fig03_pipeline_firmware (1 IEEE column: 3.5 in).
+    """
     fig = plt.figure(figsize=(3.5, 4.35))
     ax = fig.add_axes([0.01, 0.01, 0.98, 0.98])
     ax.set_xlim(0.0, 100.0)
     ax.set_ylim(0.0, 124.0)
     ax.axis("off")
 
-    # 1. Contenedor Contexto Hardware / ISR
+    # ESP: 1. Contenedor Contexto Hardware / ISR
+    # ENG: 1. Hardware / ISR context container
     isr_zone = FancyBboxPatch(
         (3.0, 69.5),
         94.0,
@@ -892,7 +1035,8 @@ def generate_fig03(out_pdf, preview_png=None):
     draw_arrow(ax, (50.0, 94.8), (50.0, 91.2), color="#9E2A2B")
     draw_arrow(ax, (50.0, 82.8), (50.0, 79.3), color="#9E2A2B")
 
-    # 2. Frontera desacoplada: Cola de 3 bloques
+    # ESP: 2. Frontera desacoplada: Cola de 3 bloques
+    # ENG: 2. Decoupled boundary: queue of 3 blocks
     draw_arrow(ax, (50.0, 71.3), (50.0, 64.2), color="#333333", linewidth=1.0)
     draw_box(
         ax,
@@ -911,7 +1055,8 @@ def generate_fig03(out_pdf, preview_png=None):
         zorder=4,
     )
 
-    # 3. Contenedor Bucle Principal
+    # ESP: 3. Contenedor Bucle Principal
+    # ENG: 3. Main loop container
     main_zone = FancyBboxPatch(
         (3.0, 2.0),
         94.0,
@@ -976,7 +1121,8 @@ def generate_fig03(out_pdf, preview_png=None):
         fontweight="bold",
     )
 
-    # Bifurcación inferior: Telemetría y Display + Botón
+    # ESP: Bifurcación inferior: Telemetría y Display + Botón
+    # ENG: Lower branch: telemetry and display + button
     draw_arrow(ax, (31.0, 20.6), (27.0, 16.2), color="#0072B2")
     draw_arrow(ax, (69.0, 20.6), (73.0, 16.2), color="#009E73")
 
@@ -1009,6 +1155,7 @@ def generate_fig03(out_pdf, preview_png=None):
         fontsize=5.7,
     )
 
+    localize(fig)
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
     if preview_png is not None:
         fig.savefig(preview_png, dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -1016,7 +1163,9 @@ def generate_fig03(out_pdf, preview_png=None):
 
 
 def _load_voltage_calibration_rows():
-    """Lee la hoja 'Tensión' de la planilla consolidada (filas P1..P4)."""
+    """ESP: Lee la hoja 'Tensión' de la planilla consolidada (filas P1..P4).
+    ENG: Reads the 'Tensión' (voltage) sheet of the consolidated spreadsheet (rows P1..P4).
+    """
     wb = openpyxl.load_workbook(CALIBRATION_XLSX, data_only=True)
     ws = wb["Tensión"]
     rows = []
@@ -1034,7 +1183,9 @@ def _load_voltage_calibration_rows():
 
 
 def generate_fig07(out_pdf, preview_png=None):
-    """Genera fig07_calibracion_tension_residuales desde la planilla 30/11/2026."""
+    """ESP: Genera fig07_calibracion_tension_residuales desde la planilla 30/11/2026.
+    ENG: Generates fig07_calibracion_tension_residuales from the 30/11/2026 spreadsheet.
+    """
     rows = _load_voltage_calibration_rows()
     scale_specs = [
         ("0,1 V", "0,1 V (UT-61E)", "#0072B2", "o", -0.15),
@@ -1051,7 +1202,8 @@ def generate_fig07(out_pdf, preview_png=None):
         gridspec_kw={"height_ratios": [1.35, 1.0], "hspace": 0.34},
     )
 
-    # Línea de identidad y = x (ganancia nominal 1,00 sin desvío as-built)
+    # ESP: Línea de identidad y = x (ganancia nominal 1,00 sin desvío as-built)
+    # ENG: Identity line y = x (nominal gain 1.00 without as-built deviation)
     x_id = np.logspace(-2.35, 1.9, 100)
     ax_t.plot(
         x_id,
@@ -1101,7 +1253,8 @@ def generate_fig07(out_pdf, preview_png=None):
             zorder=4,
         )
 
-        # Residuales agrupados por punto P1..P4 con leve desplazamiento horizontal
+        # ESP: Residuales agrupados por punto P1..P4 con leve desplazamiento horizontal
+        # ENG: Residuals grouped by point P1..P4 with a small horizontal shift
         x_pts = np.array([point_x[r[2]] + dx for r in clean], dtype=float)
         ax_r.scatter(
             x_pts,
@@ -1154,7 +1307,8 @@ def generate_fig07(out_pdf, preview_png=None):
         labelspacing=0.22,
     )
 
-    # Panel inferior: residuales relativos [%]
+    # ESP: Panel inferior: residuales relativos [%]
+    # ENG: Lower panel: relative residuals [%]
     ax_r.axhspan(-0.5, 0.5, color="#009E73", alpha=0.14, zorder=1)
     ax_r.axhline(0.0, color="#666666", linestyle="-", linewidth=0.65, zorder=2)
     ax_r.axhline(0.5, color="#009E73", linestyle="--", linewidth=0.75, zorder=2)
@@ -1196,6 +1350,7 @@ def generate_fig07(out_pdf, preview_png=None):
         )
 
     fig.subplots_adjust(left=0.18, right=0.97, top=0.97, bottom=0.12)
+    localize(fig)
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
     if preview_png is not None:
         fig.savefig(preview_png, dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -1203,7 +1358,9 @@ def generate_fig07(out_pdf, preview_png=None):
 
 
 def _load_current_calibration_rows():
-    """Lee la hoja 'Corriente' (bloque ×13,5) de la planilla consolidada."""
+    """ESP: Lee la hoja 'Corriente' (bloque ×13,5) de la planilla consolidada.
+    ENG: Reads the 'Corriente' (current) sheet, ×13.5 block, of the consolidated spreadsheet.
+    """
     wb = openpyxl.load_workbook(CALIBRATION_XLSX, data_only=True)
     ws = wb["Corriente"]
     rows = []
@@ -1221,7 +1378,9 @@ def _load_current_calibration_rows():
 
 
 def generate_fig08(out_pdf, preview_png=None):
-    """Genera fig08_calibracion_corriente_residuales desde la planilla 30/11/2026."""
+    """ESP: Genera fig08_calibracion_corriente_residuales desde la planilla 30/11/2026.
+    ENG: Generates fig08_calibracion_corriente_residuales from the 30/11/2026 spreadsheet.
+    """
     rows = _load_current_calibration_rows()
     i_ref = np.array([r[1] for r in rows], dtype=float)
     v_pin = np.array([r[2] for r in rows], dtype=float)
@@ -1307,7 +1466,8 @@ def generate_fig08(out_pdf, preview_png=None):
     ax_t.grid(True, linestyle=":", linewidth=0.5, alpha=0.45)
     ax_t.legend(loc="upper left", frameon=False, fontsize=6.3)
 
-    # Panel inferior: residual relativo vs. I_ref con envolvente de cuantización Fluke (0,1 A)
+    # ESP: Panel inferior: residual relativo vs. I_ref con envolvente de cuantización Fluke (0,1 A)
+    # ENG: Lower panel: relative residual vs. I_ref with the Fluke quantization envelope (0.1 A)
     i_grid = np.linspace(0.45, 8.3, 200)
     q_env = (0.05 / i_grid) * 100.0
     ax_r.axhspan(-1.0, 1.0, color="#009E73", alpha=0.14, zorder=1, label="Banda ±1,0 %")
@@ -1347,7 +1507,7 @@ def generate_fig08(out_pdf, preview_png=None):
     ax_r.set_xticks([0.5, 1.0, 2.0, 4.0, 6.0, 8.0])
     ax_r.xaxis.set_major_formatter(
         mticker.FuncFormatter(
-            lambda val, _pos: ("0,5" if abs(val - 0.5) < 1e-6 else f"{int(round(val))}")
+            lambda val, _pos: (("0.5" if LANG == "en" else "0,5") if abs(val - 0.5) < 1e-6 else f"{int(round(val))}")
         )
     )
     ax_r.set_yticks([-10, -5, 0, 5, 10])
@@ -1358,6 +1518,7 @@ def generate_fig08(out_pdf, preview_png=None):
     ax_r.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#DDDDDD", fontsize=6.0)
 
     fig.subplots_adjust(left=0.18, right=0.97, top=0.97, bottom=0.12)
+    localize(fig)
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
     if preview_png is not None:
         fig.savefig(preview_png, dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -1365,7 +1526,9 @@ def generate_fig08(out_pdf, preview_png=None):
 
 
 def _load_power_stage_b_rows():
-    """Lee la hoja 'Potencia' (Etapa B) de la planilla consolidada."""
+    """ESP: Lee la hoja 'Potencia' (Etapa B) de la planilla consolidada.
+    ENG: Reads the 'Potencia' (power) sheet, Stage B, of the consolidated spreadsheet.
+    """
     wb = openpyxl.load_workbook(CALIBRATION_XLSX, data_only=True)
     ws = wb["Potencia"]
     rows = []
@@ -1393,11 +1556,14 @@ def _load_power_stage_b_rows():
 
 
 def generate_fig09(out_pdf, preview_png=None):
-    """Genera fig09_compensacion_fase_fluke desde la hoja 'Potencia' (03/12/2026)."""
+    """ESP: Genera fig09_compensacion_fase_fluke desde la hoja 'Potencia' (03/12/2026).
+    ENG: Generates fig09_compensacion_fase_fluke from the 'Potencia' sheet (03/12/2026).
+    """
     rows = _load_power_stage_b_rows()
     by_row = {r["row"]: r for r in rows}
 
-    # Etiquetas cortas para tomas con métricas comparables frente al Fluke 435-II
+    # ESP: Etiquetas cortas para tomas con métricas comparables frente al Fluke 435-II
+    # ENG: Short labels for readings with metrics comparable to the Fluke 435-II
     case_specs = [
         (14, "Amoladora R1 (100 V)"),
         (15, "Amoladora R2 (100 V)"),
@@ -1428,7 +1594,8 @@ def generate_fig09(out_pdf, preview_png=None):
         gridspec_kw={"height_ratios": [1.22, 1.0], "hspace": 0.42},
     )
 
-    # Panel (a): Error normalizado |E_n(P)| y |E_n(FP)| frente a criterio |E_n| <= 1
+    # ESP: Panel (a): Error normalizado |E_n(P)| y |E_n(FP)| frente a criterio |E_n| <= 1
+    # ENG: Panel (a): normalized error |E_n(P)| and |E_n(PF)| against |E_n| <= 1
     y = np.arange(len(labels))
     h = 0.34
     ax_en.axvspan(0.0, 1.0, color="#009E73", alpha=0.12, zorder=1)
@@ -1512,7 +1679,8 @@ def generate_fig09(out_pdf, preview_png=None):
         columnspacing=0.8,
     )
 
-    # Panel (b): Desvío e_FP = FP_vat - FP_ref con barras de incertidumbre combinada
+    # ESP: Panel (b): Desvío e_FP = FP_vat - FP_ref con barras de incertidumbre combinada
+    # ENG: Panel (b): deviation e_PF = PF_meter - PF_ref with combined uncertainty bars
     efp_cases = [
         (14, "Amol.\nR1"),
         (15, "Amol.\nR2"),
@@ -1590,6 +1758,7 @@ def generate_fig09(out_pdf, preview_png=None):
     )
 
     fig.subplots_adjust(left=0.31, right=0.97, top=0.92, bottom=0.11)
+    localize(fig)
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
     if preview_png is not None:
         fig.savefig(preview_png, dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -1606,10 +1775,20 @@ def main():
         default=None,
         help="Carpeta opcional para exportar vistas previas PNG a 300 dpi.",
     )
+    parser.add_argument(
+        "--lang",
+        choices=("es", "en"),
+        default="es",
+        help="Idioma de los rótulos (label language): es o en.",
+    )
     args = parser.parse_args()
 
+    global LANG
+    LANG = args.lang
+    figures_dir = FIGURES_DIR / "en" if LANG == "en" else FIGURES_DIR
+
     configure_ieee_style()
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    figures_dir.mkdir(parents=True, exist_ok=True)
     if args.preview_dir is not None:
         args.preview_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1623,7 +1802,11 @@ def main():
         ("fig09_compensacion_fase_fluke", generate_fig09),
     ]
     for base, fn in jobs:
-        out_pdf = FIGURES_DIR / f"{base}.pdf"
+        # La figura 5 necesita la captura cruda. // Figure 5 needs the raw capture.
+        if fn is generate_fig05 and not CAPTURE_CSV.is_file():
+            print(f"Omitida (falta la captura / capture not found): {CAPTURE_CSV.name}")
+            continue
+        out_pdf = figures_dir / f"{base}.pdf"
         out_png = (
             args.preview_dir / f"{base}.png"
             if args.preview_dir is not None

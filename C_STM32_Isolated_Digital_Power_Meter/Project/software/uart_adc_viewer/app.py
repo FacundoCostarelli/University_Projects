@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Punto de entrada del visor ADC por UART."""
+"""ESP: Punto de entrada del visor ADC por UART.
+ENG: Entry point of the UART ADC viewer.
+"""
 
 import sys
 
@@ -27,7 +29,9 @@ from adc_viewer.main_window import MainWindow
 
 
 def run_self_test() -> int:
-    """Verifica arranque GUI y carga real de licencia y avisos embebidos."""
+    """ESP: Verifica arranque GUI y carga real de licencia y avisos embebidos.
+    ENG: Checks the GUI start and the loading of the embedded license and notices.
+    """
     _ = QApplication.instance() or QApplication(sys.argv[:1])
     window = MainWindow()
     dialog = LicenseDialog(window)
@@ -56,7 +60,9 @@ def run_self_test() -> int:
 
 
 def main(argv=None) -> int:
-    """Inicia la aplicación gráfica o ejecuta el autochequeo de empaquetado."""
+    """ESP: Inicia la aplicación gráfica o ejecuta el autochequeo de empaquetado.
+    ENG: Starts the graphical application or runs the packaging self-check.
+    """
     args = sys.argv[1:] if argv is None else list(argv)
     if "--self-test" in args:
         return run_self_test()

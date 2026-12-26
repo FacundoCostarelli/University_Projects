@@ -1,5 +1,5 @@
 /*! @file medidas_adaptador.h
- *  @brief Conversión de los resultados de la medición al modelo de pantalla.
+ *  @brief ESP: Conversión de los resultados de la medición al modelo de pantalla.
  *
  *  Traduce las magnitudes en punto flotante y unidades SI que publica
  *  `display_adapter_publish()` a la estructura `medidas_t` en punto fijo que
@@ -99,6 +99,32 @@
  *  - El factor de cresta de cada canal va a guiones con el recorte de ese
  *    canal, que achata el pico, y cuando el procesador lo deja en 0 porque
  *    el canal no tiene señal.
+ * ENG: Conversion of the measurement results to the display model.
+ * It translates the floating-point SI values published by `display_adapter_publish()` to the
+ * fixed-point `medidas_t` structure used by the screens, and derives the validity of each field
+ * from the telemetry flags. It includes neither the HAL nor `telemetry.h`: it receives a flat view
+ * (`MeasurementView`), so all the logic can be tested on the host. Only `display_tft.c` knows
+ * `TelemetryPowerMeasurement` and fills that view.
+ * Validity rules, in order:
+ * 1. An invalidity that cannot be assigned to a specific quantity (unknown bit, or
+ * `MEAS_FLAG_INVALID` without a known cause) invalidates ALL values. Every new cause must bring its
+ * own bit; a bit defined in `telemetry.h` and not registered here does not compile.
+ * 2. Missing calibration does NOT invalidate the numbers: the status bar shows `CAL:PEND`.
+ * 3. The other flags invalidate only the quantities they affect. `MEDIDAS_FLAG_CLOCK_HSI_FALLBACK`
+ * invalidates only the frequency, because the HSI error (±1 to ±4 %) is larger than the hundredths
+ * shown.
+ * 4. A non-finite value invalidates its field.
+ * 5. If results stop arriving, all fields become dashes and the bar shows `ADQ:----`.
+ * Alarms: each one stays on for `MEDIDAS_ADAPTADOR_ALARMA_RETENCION_MS` since the last window that
+ * activated it, so that the operator can see an event of a single window. The affected quantity is
+ * shown again as soon as the next window is healthy.
+ * `SAT` and over-range are different things. `SAT` is the saturation of the analog front end before
+ * the ADC; there is no detector for it, so `alarma_sat` is always `MED_ALARMA_SIN_DETECTOR`
+ * (dashes). Over-range means "the chosen range is too small": it is read from
+ * `MEDIDAS_FLAG_VOLTAGE_OVER_RANGE` (AC RMS against 0.95 · V_FS/sqrt(2)), drawn on the range
+ * indicator, and discarded when the range changes.
+ * Page 3: harmonics 2 to 15 share the validity of the current THD; cos phi1 shares that of Q1; the
+ * crest factor becomes dashes with clipping or without signal.
  */
 #ifndef POWERMETER_CORE_INC_MEDIDAS_ADAPTADOR_H_
 #define POWERMETER_CORE_INC_MEDIDAS_ADAPTADOR_H_
@@ -108,12 +134,14 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/*! @brief Copia local de las banderas de `telemetry.h`.
+/*! @brief ESP: Copia local de las banderas de `telemetry.h`.
  *
  *  Se duplican para que este módulo no tenga que incluir `telemetry.h`, que
  *  arrastra el HAL y haría imposible la prueba en host. `display_tft.c`
  *  incluye los dos encabezados y verifica con `_Static_assert` que cada valor
  *  coincida, de modo que la duplicación no pueda desincronizarse en silencio.
+ * ENG: Local copy of the flags of `telemetry.h`, so that this module does not include the HAL and
+ * can be tested on the host. `display_tft.c` checks with `_Static_assert` that each value matches.
  */
 #define MEDIDAS_FLAG_VOLTAGE_CLIPPED      (1UL << 0)
 #define MEDIDAS_FLAG_CURRENT_CLIPPED      (1UL << 1)
@@ -130,9 +158,11 @@
 #define MEDIDAS_FLAG_CLOCK_HSI_FALLBACK   (1UL << 13)
 #define MEDIDAS_FLAG_INVALID              (1UL << 31)
 
-/*! @brief Causas de invalidez que este módulo sabe atribuir a una magnitud.
+/*! @brief ESP: Causas de invalidez que este módulo sabe atribuir a una magnitud.
  *
- *  Una causa nueva entra acá además de en MEDIDAS_FLAGS_REGISTRADAS. */
+ *  Una causa nueva entra acá además de en MEDIDAS_FLAGS_REGISTRADAS.
+ * ENG: Causes of invalidity that this module can assign to a quantity. A new cause goes here and in
+ * MEDIDAS_FLAGS_REGISTRADAS. */
 #define MEDIDAS_FLAGS_CAUSAS                                              \
   (MEDIDAS_FLAG_VOLTAGE_CLIPPED | MEDIDAS_FLAG_CURRENT_CLIPPED |          \
    MEDIDAS_FLAG_ADC_DISCONTINUITY | MEDIDAS_FLAG_CALIBRATION_IDENTITY |   \
@@ -140,24 +170,29 @@
    MEDIDAS_FLAG_CURRENT_THD_INVALID | MEDIDAS_FLAG_FUNDAMENTAL_INVALID |  \
    MEDIDAS_FLAG_RANGE_UNSTABLE | MEDIDAS_FLAG_CLOCK_HSI_FALLBACK)
 
-/*! @brief Registro de bits: todos los de `flags` que este módulo interpreta.
+/*! @brief ESP: Registro de bits: todos los de `flags` que este módulo interpreta.
  *
  *  El rango y el sobre-rango no son causas de invalidez: el primero es un
  *  dato y el segundo un aviso sobre el rango elegido. Un bit fuera de esta
  *  lista invalida TODAS las magnitudes (regla 1 de arriba), y
  *  `display_tft.c` exige con _Static_assert que la lista sea igual a
  *  MEAS_FLAG_DEFINED_MASK de `telemetry.h`: un bit definido allá y no
- *  registrado acá no compila. */
+ *  registrado acá no compila.
+ * ENG: Register of all the bits of `flags` that this module interprets. The range and the
+ * over-range are not causes of invalidity. A bit outside this list invalidates ALL quantities (rule
+ * 1), and `display_tft.c` requires with _Static_assert that the list equals MEAS_FLAG_DEFINED_MASK. */
 #define MEDIDAS_FLAGS_REGISTRADAS                                         \
   (MEDIDAS_FLAGS_CAUSAS | MEDIDAS_FLAG_INVALID |                          \
    MEDIDAS_FLAG_VOLTAGE_RANGE_MASK | MEDIDAS_FLAG_VOLTAGE_OVER_RANGE)
 
-/*! @brief Umbral de antigüedad, en milisegundos, para declarar que no llegan
+/*! @brief ESP: Umbral de antigüedad, en milisegundos, para declarar que no llegan
  *         resultados. La medición cierra una ventana cada 200 ms, de modo que
- *         este umbral tolera cinco ventanas perdidas antes de avisar. */
+ *         este umbral tolera cinco ventanas perdidas antes de avisar.
+ * ENG: Age, in milliseconds, after which results are considered missing. A window closes every 200
+ * ms, so it tolerates five lost windows. */
 #define MEDIDAS_ADAPTADOR_TIMEOUT_MS   1000U
 
-/*! @brief Tiempo mínimo, en milisegundos, que una alarma permanece encendida
+/*! @brief ESP: Tiempo mínimo, en milisegundos, que una alarma permanece encendida
  *         desde la última ventana en que se activó.
  *
  *  La medición cierra una ventana cada 200 ms y la pantalla se refresca cada
@@ -165,16 +200,21 @@
  *  dos refrescos y no verse nunca. Dos segundos son diez ventanas y ocho
  *  refrescos: alcanza para que el operador la vea incluso si se activa
  *  durante un cambio de página, y es lo bastante corto para que el indicador
- *  siga describiendo el presente y no una anomalía vieja. */
+ *  siga describiendo el presente y no una anomalía vieja.
+ * ENG: Minimum time, in milliseconds, that an alarm stays on since the last window that activated
+ * it. Two seconds are ten windows and eight refreshes: enough to be seen, and short enough to
+ * describe the present. */
 #define MEDIDAS_ADAPTADOR_ALARMA_RETENCION_MS   2000U
 
-/*! @brief Límites en los que la estimación de frecuencia es confiable, en
+/*! @brief ESP: Límites en los que la estimación de frecuencia es confiable, en
  *         centésimas de hertz. Coinciden con SIGNAL_FUNDAMENTAL_MIN_HZ y
- *         SIGNAL_FUNDAMENTAL_MAX_HZ del procesador de señal. */
+ *         SIGNAL_FUNDAMENTAL_MAX_HZ del procesador de señal.
+ * ENG: Limits within which the frequency estimate is reliable, in hundredths of hertz. They match
+ * SIGNAL_FUNDAMENTAL_MIN_HZ and SIGNAL_FUNDAMENTAL_MAX_HZ of the signal processor. */
 #define MEDIDAS_ADAPTADOR_FREQ_MIN_X100   3000L
 #define MEDIDAS_ADAPTADOR_FREQ_MAX_X100  10000L
 
-/*! @brief Vista plana de un resultado de medición, en unidades SI.
+/*! @brief ESP: Vista plana de un resultado de medición, en unidades SI.
  *
  *  Réplica de los campos de `TelemetryPowerMeasurement` que necesita la
  *  pantalla. Existe para que este módulo no dependa del HAL.
@@ -185,40 +225,51 @@
  *  entre sí. Con el total no cerrarían: la continua del acondicionamiento
  *  entraría en V e I pero no en las potencias. Por eso la vista ni siquiera
  *  transporta los RMS totales.
+ * ENG: Flat view of a measurement result, in SI units: the fields of `TelemetryPowerMeasurement`
+ * that the display needs, without the HAL.
+ * The display shows V and I with the AC RMS, not the total one. It is the same RMS used for P, S
+ * and PF, so on the screen V · I = S and P / S = PF agree.
  */
 typedef struct
 {
-  float voltage_ac_rms_v;               /*!< RMS de alterna, sin la continua. */
-  float current_ac_rms_a;               /*!< RMS de alterna, sin la continua. */
+  float voltage_ac_rms_v;               /*!< ESP: RMS de alterna, sin la continua. | ENG: AC RMS, without DC. */
+  float current_ac_rms_a;               /*!< ESP: RMS de alterna, sin la continua. | ENG: AC RMS, without DC. */
   float frequency_hz;
   float active_power_w;
   float apparent_power_va;
   float power_factor;
-  float voltage_thd;                    /*!< Fracción, no porcentaje. */
-  float current_thd;                    /*!< Fracción, no porcentaje. */
-  float fundamental_reactive_power_var; /*!< Q1, positiva si es inductiva. */
-  float distortion_power_var;           /*!< D. */
-  uint32_t flags;                       /*!< Banderas MEAS_FLAG_* . */
-  /* Página 3 (issue #31). No viajan en la telemetría: display_tft.c los
-   * toma de la calidad de la ventana que publica main.c. */
-  float fundamental_power_factor;       /*!< cos phi1, de desplazamiento. */
-  float voltage_crest_factor;           /*!< Pico sobre RMS; 0 sin señal. */
-  float current_crest_factor;           /*!< Pico sobre RMS; 0 sin señal. */
-  float current_harmonic_ratio[MEDIDAS_ARMONICOS]; /*!< Fracción de I1. */
+  float voltage_thd;                    /*!< ESP: Fracción, no porcentaje. | ENG: Fraction, not percentage. */
+  float current_thd;                    /*!< ESP: Fracción, no porcentaje. | ENG: Fraction, not percentage. */
+  float fundamental_reactive_power_var; /*!< ESP: Q1, positiva si es inductiva. | ENG: Q1, positive if inductive. */
+  float distortion_power_var;           /*!< ESP: D. | ENG: D. */
+  uint32_t flags;                       /*!< ESP: Banderas MEAS_FLAG_* . | ENG: MEAS_FLAG_* flags. */
+  /* ESP: Página 3 (issue #31). No viajan en la telemetría: display_tft.c los
+   * toma de la calidad de la ventana que publica main.c.
+   * ENG: Page 3. They do not travel in the telemetry: display_tft.c takes them from the quality of
+   * the window published by main.c. */
+  float fundamental_power_factor;       /*!< ESP: cos phi1, de desplazamiento. | ENG: cos phi1, displacement. */
+  float voltage_crest_factor;           /*!< ESP: Pico sobre RMS; 0 sin señal. | ENG: Peak over RMS; 0 without signal. */
+  float current_crest_factor;           /*!< ESP: Pico sobre RMS; 0 sin señal. | ENG: Peak over RMS; 0 without signal. */
+  float current_harmonic_ratio[MEDIDAS_ARMONICOS]; /*!< ESP: Fracción de I1. | ENG: Fraction of I1. */
 } MeasurementView;
 
-/*! @brief Reinicia el estado interno: sin datos recibidos todavía. */
+/*! @brief ESP: Reinicia el estado interno: sin datos recibidos todavía.
+ * ENG: Resets the internal state: no data received yet. */
 void medidas_adaptador_reset(void);
 
-/*! @brief Registra un resultado nuevo y lo convierte a punto fijo.
+/*! @brief ESP: Registra un resultado nuevo y lo convierte a punto fijo.
  *  @param view Resultado de la medición en unidades SI.
  *  @param now_ms Marca de tiempo del momento de la publicación.
+ * ENG: Registers a new result and converts it to fixed point.
+ * view: result in SI units. now_ms: time of the publication.
  */
 void medidas_adaptador_publish(const MeasurementView *view, uint32_t now_ms);
 
-/*! @brief Entrega el estado a mostrar, evaluando la antigüedad del dato.
+/*! @brief ESP: Entrega el estado a mostrar, evaluando la antigüedad del dato.
  *  @param now_ms Instante actual, para medir la antigüedad.
  *  @param measurements Estructura de salida que consume la capa de pantallas.
+ * ENG: Returns the state to show, evaluating the age of the data.
+ * now_ms: current time. measurements: output structure used by the screens.
  */
 void medidas_adaptador_state(uint32_t now_ms, medidas_t *measurements);
 

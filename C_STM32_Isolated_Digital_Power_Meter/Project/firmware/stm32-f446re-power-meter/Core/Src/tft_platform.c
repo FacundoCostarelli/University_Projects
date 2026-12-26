@@ -1,24 +1,30 @@
 /*! @file tft_platform.c
- *  @brief Inicializacion del SPI1, GPIO y DMA del display ILI9341.
+ *  @brief ESP: Inicializacion del SPI1, GPIO y DMA del display ILI9341.
+ * ENG: Initialization of the SPI1, GPIO and DMA of the ILI9341 display.
  */
 #include "tft_platform.h"
 
 #include "main.h"
 
-/* PB8 y PB9 son del pulsador de cambio de pagina (issue #33). Son tambien
+/* ESP: PB8 y PB9 son del pulsador de cambio de pagina (issue #33). Son tambien
  * los pines I2C1 del conector Arduino (D15 y D14): CubeMX define
  * HAL_I2C_MODULE_ENABLED en cuanto el .ioc habilita un I2C. Si eso pasa,
  * hay que revisar que no use PB8 ni PB9 y recien entonces ajustar esta
- * guarda, como la de TIM2 y TIM5 en adc_acquisition.c. */
+ * guarda, como la de TIM2 y TIM5 en adc_acquisition.c.
+ * ENG: PB8 and PB9 belong to the page button. They are also the I2C1 pins of the Arduino connector
+ * (D15 and D14): CubeMX defines HAL_I2C_MODULE_ENABLED when the .ioc enables an I2C. If so, check
+ * that it does not use PB8 or PB9 before changing this guard. */
 #ifdef HAL_I2C_MODULE_ENABLED
 #error "El .ioc habilito un I2C: PB8 y PB9 (D15 y D14) son del pulsador de cambio de pagina"
 #endif
 
-/*! @brief Canal de DMA2_Stream3 asociado a SPI1_TX en el STM32F446RE. */
+/*! @brief ESP: Canal de DMA2_Stream3 asociado a SPI1_TX en el STM32F446RE.
+ * ENG: DMA2_Stream3 channel associated with SPI1_TX on the STM32F446RE. */
 #define TFT_PLATFORM_DMA_CHANNEL   DMA_CHANNEL_3
 
-/*! @brief Polinomio de CRC exigido por la API del HAL aunque el CRC este
- *         deshabilitado. Se conserva el valor del proyecto validado. */
+/*! @brief ESP: Polinomio de CRC exigido por la API del HAL aunque el CRC este
+ *         deshabilitado. Se conserva el valor del proyecto validado.
+ * ENG: CRC polynomial required by the HAL API even with the CRC disabled. */
 #define TFT_PLATFORM_CRC_POLYNOMIAL  10U
 
 static SPI_HandleTypeDef tft_spi;
@@ -26,13 +32,17 @@ static DMA_HandleTypeDef tft_spi_dma_tx;
 
 static void tft_platform_gpio_init(void);
 
-/*! @brief Configura las salidas de control del panel: CS, DC y RESET.
+/*! @brief ESP: Configura las salidas de control del panel: CS, DC y RESET.
  *
  *  Las lineas SPI1 (PA5, PA6 y PA7) las configura HAL_SPI_MspInit() al
  *  inicializar el periferico, lo que sobrescribe la asignacion de PA5 a LD2
  *  que hizo MX_GPIO_Init(). Los relojes de los puertos A, B y C ya quedaron
  *  habilitados por MX_GPIO_Init(); se repiten aqui porque la macro es
  *  idempotente y el modulo debe poder inicializarse por si solo.
+ * ENG: Configures the control outputs of the panel: CS, DC and RESET.
+ * HAL_SPI_MspInit() configures the SPI1 lines (PA5, PA6 and PA7), which overrides the assignment of
+ * PA5 to LD2. The port clocks are enabled again because the macro is idempotent and the module must
+ * be able to start on its own.
  */
 static void tft_platform_gpio_init(void)
 {
@@ -42,8 +52,10 @@ static void tft_platform_gpio_init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOC_CLK_ENABLE();
 
-  /* Estado inactivo antes de configurar los pines como salida: CS y DC en
-     alto dejan el panel deseleccionado y el RESET liberado. */
+  /* ESP: Estado inactivo antes de configurar los pines como salida: CS y DC en
+     alto dejan el panel deseleccionado y el RESET liberado.
+     ENG: Inactive state before configuring the pins as outputs: CS and DC high leave the panel
+     deselected and RESET released. */
   HAL_GPIO_WritePin(TFT_PLATFORM_CS_PORT, TFT_PLATFORM_CS_PIN, GPIO_PIN_SET);
   HAL_GPIO_WritePin(TFT_PLATFORM_DC_PORT, TFT_PLATFORM_DC_PIN, GPIO_PIN_SET);
   HAL_GPIO_WritePin(TFT_PLATFORM_RST_PORT, TFT_PLATFORM_RST_PIN, GPIO_PIN_SET);
@@ -63,8 +75,10 @@ static void tft_platform_gpio_init(void)
   gpio_init_struct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(TFT_PLATFORM_RST_PORT, &gpio_init_struct);
 
-  /* Pulsador de cambio de pagina: los dos contactos con pull-up interno,
-     el comun a GND. Entradas sin interrupcion: se leen por sondeo. */
+  /* ESP: Pulsador de cambio de pagina: los dos contactos con pull-up interno,
+     el comun a GND. Entradas sin interrupcion: se leen por sondeo.
+     ENG: Page button: both contacts with internal pull-up, common to GND. Inputs without interrupt:
+     they are polled. */
   gpio_init_struct.Pin = TFT_PLATFORM_BUTTON_NA_PIN |
                          TFT_PLATFORM_BUTTON_NC_PIN;
   gpio_init_struct.Mode = GPIO_MODE_INPUT;
@@ -73,12 +87,15 @@ static void tft_platform_gpio_init(void)
   HAL_GPIO_Init(TFT_PLATFORM_BUTTON_PORT, &gpio_init_struct);
 }
 
-/*! @brief Configura GPIO, reloj y DMA del SPI1 al inicializar el periferico.
+/*! @brief ESP: Configura GPIO, reloj y DMA del SPI1 al inicializar el periferico.
  *  @param hspi Manejador del SPI que el HAL esta inicializando.
  *
  *  El HAL declara esta funcion como __weak y el archivo generado
  *  stm32f4xx_hal_msp.c no la implementa, por lo que definirla aqui no
  *  interfiere con el codigo que regenera CubeMX.
+ * ENG: Configures GPIO, clock and DMA of SPI1 when the peripheral is initialized.
+ * The HAL declares this function as __weak and stm32f4xx_hal_msp.c does not implement it, so
+ * defining it here does not interfere with the code regenerated by CubeMX.
  */
 void HAL_SPI_MspInit(SPI_HandleTypeDef *hspi)
 {
@@ -90,7 +107,8 @@ void HAL_SPI_MspInit(SPI_HandleTypeDef *hspi)
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_DMA2_CLK_ENABLE();
 
-    /* PA5 deja de ser LD2 y pasa a SPI1_SCK; PA6 y PA7 son MISO y MOSI. */
+    /* ESP: PA5 deja de ser LD2 y pasa a SPI1_SCK; PA6 y PA7 son MISO y MOSI.
+     * ENG: PA5 stops being LD2 and becomes SPI1_SCK; PA6 and PA7 are MISO and MOSI. */
     gpio_init_struct.Pin = TFT_PLATFORM_SCK_PIN | TFT_PLATFORM_MISO_PIN |
                            TFT_PLATFORM_MOSI_PIN;
     gpio_init_struct.Mode = GPIO_MODE_AF_PP;
@@ -115,8 +133,10 @@ void HAL_SPI_MspInit(SPI_HandleTypeDef *hspi)
     }
     __HAL_LINKDMA(hspi, hdmatx, tft_spi_dma_tx);
 
-    /* ili9341_transmit_wait() espera sobre el estado del DMA, por lo que esta
-       interrupcion es imprescindible: sin ella el estado nunca sale de BUSY. */
+    /* ESP: ili9341_transmit_wait() espera sobre el estado del DMA, por lo que esta
+       interrupcion es imprescindible: sin ella el estado nunca sale de BUSY.
+       ENG: ili9341_transmit_wait() waits on the DMA state, so this interrupt is essential: without
+       it the state never leaves BUSY. */
     HAL_NVIC_SetPriority(DMA2_Stream3_IRQn, TFT_PLATFORM_DMA_IRQ_PRIORITY, 0U);
     HAL_NVIC_EnableIRQ(DMA2_Stream3_IRQn);
 
@@ -163,9 +183,11 @@ void tft_platform_read_button(bool *na_high, bool *nc_high)
 {
   uint32_t input;
 
-  /* Un solo acceso al registro: las dos lecturas son del mismo instante, y
+  /* ESP: Un solo acceso al registro: las dos lecturas son del mismo instante, y
      un cambio de contacto entre una y otra no puede aparecer como los dos
-     en bajo, que es la combinacion del corto. */
+     en bajo, que es la combinacion del corto.
+     ENG: A single access to the register: both readings are from the same instant, and a contact
+     change in between cannot look like both low, the short-circuit combination. */
   input = TFT_PLATFORM_BUTTON_PORT->IDR;
   *na_high = (input & TFT_PLATFORM_BUTTON_NA_PIN) != 0U;
   *nc_high = (input & TFT_PLATFORM_BUTTON_NC_PIN) != 0U;

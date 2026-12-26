@@ -60,7 +60,8 @@ extern DMA_HandleTypeDef hdma_usart2_tx;
 
 /* USER CODE END 0 */
 /**
-  * Initializes the Global MSP.
+  * ENG: Initializes the Global MSP.
+  * ESP: Inicializa el MSP global.
   */
 void HAL_MspInit(void)
 {
@@ -95,10 +96,11 @@ void HAL_MspInit(void)
 
 
 /**
-  * @brief UART MSP Initialization
+  * @brief ENG: UART MSP Initialization
   * This function configures the hardware resources used in this example
   * @param huart: UART handle pointer
   * @retval None
+  * ESP: Inicialización MSP de la UART: relojes, pines y DMA.
   */
 void HAL_UART_MspInit(UART_HandleTypeDef* huart)
 {
@@ -150,10 +152,11 @@ void HAL_UART_MspInit(UART_HandleTypeDef* huart)
 }
 
 /**
-  * @brief UART MSP De-Initialization
+  * @brief ENG: UART MSP De-Initialization
   * This function freeze the hardware resources used in this example
   * @param huart: UART handle pointer
   * @retval None
+  * ESP: Desinicialización MSP de la UART: libera los recursos.
   */
 void HAL_UART_MspDeInit(UART_HandleTypeDef* huart)
 {
@@ -182,8 +185,9 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* huart)
 
 /* USER CODE BEGIN 1 */
 
-/*! @brief Inicializa los recursos MSP de ADC1 (maestro), ADC2 (esclavo) y DMA.
+/*! @brief ESP: Inicializa los recursos MSP de ADC1 (maestro), ADC2 (esclavo) y DMA.
  *  @param hadc Puntero al manejador ADC.
+ * ENG: Initializes the MSP resources of ADC1 (master), ADC2 (slave) and DMA.
  */
 void HAL_ADC_MspInit(ADC_HandleTypeDef *hadc)
 {
@@ -191,7 +195,8 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef *hadc)
 
   if (hadc->Instance == ADC1)
   {
-    /* Habilitación de relojes de ADC1, ADC2 y GPIOA (PA0: ADC1_IN0, PA1: ADC2_IN1) */
+    /* ESP: Habilitación de relojes de ADC1, ADC2 y GPIOA (PA0: ADC1_IN0, PA1: ADC2_IN1)
+     * ENG: Clock enable of ADC1, ADC2 and GPIOA (PA0: ADC1_IN0, PA1: ADC2_IN1) */
     __HAL_RCC_ADC1_CLK_ENABLE();
     __HAL_RCC_ADC2_CLK_ENABLE();
     __HAL_RCC_GPIOA_CLK_ENABLE();
@@ -210,11 +215,14 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef *hadc)
     hdma_adc1.Init.PeriphDataAlignment = DMA_PDATAALIGN_WORD;
     hdma_adc1.Init.MemDataAlignment = DMA_MDATAALIGN_WORD;
     hdma_adc1.Init.Mode = DMA_CIRCULAR;
-    /* Muy alta: entre los streams de DMA2 gana siempre el del ADC, aunque
+    /* ESP: Muy alta: entre los streams de DMA2 gana siempre el del ADC, aunque
        la pantalla (DMA2_Stream3, baja) tenga una transferencia pendiente.
        La prioridad PL arbitra solo dentro de un mismo controlador; la
        telemetria (DMA1_Stream6) compite con DMA2 en la matriz de buses,
-       que reparte por turnos. */
+       que reparte por turnos.
+       ENG: Very high: among the DMA2 streams the ADC always wins, even if the display
+       (DMA2_Stream3, low) has a pending transfer. The PL priority only arbitrates inside one
+       controller; the telemetry (DMA1_Stream6) shares the bus matrix with DMA2 in turns. */
     hdma_adc1.Init.Priority = DMA_PRIORITY_VERY_HIGH;
     hdma_adc1.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
     if (HAL_DMA_Init(&hdma_adc1) != HAL_OK)
@@ -229,8 +237,9 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef *hadc)
   }
 }
 
-/*! @brief Desinicializa los recursos MSP de ADC1 y ADC2.
+/*! @brief ESP: Desinicializa los recursos MSP de ADC1 y ADC2.
  *  @param hadc Puntero al manejador ADC.
+ * ENG: Releases the MSP resources of ADC1 and ADC2.
  */
 void HAL_ADC_MspDeInit(ADC_HandleTypeDef *hadc)
 {

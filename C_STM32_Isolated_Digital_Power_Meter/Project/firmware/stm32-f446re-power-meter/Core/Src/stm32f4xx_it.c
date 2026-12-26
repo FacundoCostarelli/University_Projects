@@ -68,7 +68,8 @@ extern UART_HandleTypeDef huart2;
 /*           Cortex-M4 Processor Interruption and Exception Handlers          */
 /******************************************************************************/
 /**
-  * @brief This function handles Non maskable interrupt.
+  * @brief ENG: This function handles Non maskable interrupt.
+  * ESP: Interrupción no enmascarable (NMI).
   */
 void NMI_Handler(void)
 {
@@ -83,7 +84,8 @@ void NMI_Handler(void)
 }
 
 /**
-  * @brief This function handles Hard fault interrupt.
+  * @brief ENG: This function handles Hard fault interrupt.
+  * ESP: Falla grave (Hard fault).
   */
 void HardFault_Handler(void)
 {
@@ -98,7 +100,8 @@ void HardFault_Handler(void)
 }
 
 /**
-  * @brief This function handles Memory management fault.
+  * @brief ENG: This function handles Memory management fault.
+  * ESP: Falla de gestión de memoria.
   */
 void MemManage_Handler(void)
 {
@@ -113,7 +116,8 @@ void MemManage_Handler(void)
 }
 
 /**
-  * @brief This function handles Pre-fetch fault, memory access fault.
+  * @brief ENG: This function handles Pre-fetch fault, memory access fault.
+  * ESP: Falla de prebúsqueda o de acceso a memoria.
   */
 void BusFault_Handler(void)
 {
@@ -128,7 +132,8 @@ void BusFault_Handler(void)
 }
 
 /**
-  * @brief This function handles Undefined instruction or illegal state.
+  * @brief ENG: This function handles Undefined instruction or illegal state.
+  * ESP: Instrucción indefinida o estado ilegal.
   */
 void UsageFault_Handler(void)
 {
@@ -143,7 +148,8 @@ void UsageFault_Handler(void)
 }
 
 /**
-  * @brief This function handles System service call via SWI instruction.
+  * @brief ENG: This function handles System service call via SWI instruction.
+  * ESP: Llamada a servicio del sistema (SWI).
   */
 void SVC_Handler(void)
 {
@@ -156,7 +162,8 @@ void SVC_Handler(void)
 }
 
 /**
-  * @brief This function handles Debug monitor.
+  * @brief ENG: This function handles Debug monitor.
+  * ESP: Monitor de depuración.
   */
 void DebugMon_Handler(void)
 {
@@ -169,7 +176,8 @@ void DebugMon_Handler(void)
 }
 
 /**
-  * @brief This function handles Pendable request for system service.
+  * @brief ENG: This function handles Pendable request for system service.
+  * ESP: Pedido pendiente de servicio del sistema.
   */
 void PendSV_Handler(void)
 {
@@ -182,7 +190,8 @@ void PendSV_Handler(void)
 }
 
 /**
-  * @brief This function handles System tick timer.
+  * @brief ENG: This function handles System tick timer.
+  * ESP: Temporizador del sistema (SysTick).
   */
 void SysTick_Handler(void)
 {
@@ -219,17 +228,21 @@ void USART2_IRQHandler(void)
   HAL_UART_IRQHandler(&huart2);
 }
 
-/*! @brief Atiende el DMA de transmision del SPI1 hacia el display.
+/*! @brief ESP: Atiende el DMA de transmision del SPI1 hacia el display.
  *
  *  Imprescindible: ili9341_transmit_wait() gira sobre HAL_DMA_GetState() y
  *  sin esta interrupcion el estado nunca abandona HAL_DMA_STATE_BUSY.
+ * ENG: Serves the SPI1 transmission DMA of the display.
+ * Essential: ili9341_transmit_wait() spins on HAL_DMA_GetState() and without this interrupt the
+ * state never leaves HAL_DMA_STATE_BUSY.
  */
 void DMA2_Stream3_IRQHandler(void)
 {
   HAL_DMA_IRQHandler(tft_platform_spi_dma_tx());
 }
 
-/*! @brief Atiende los errores del SPI1 del display. */
+/*! @brief ESP: Atiende los errores del SPI1 del display.
+ * ENG: Serves the SPI1 errors of the display. */
 void SPI1_IRQHandler(void)
 {
   HAL_SPI_IRQHandler(tft_platform_spi());

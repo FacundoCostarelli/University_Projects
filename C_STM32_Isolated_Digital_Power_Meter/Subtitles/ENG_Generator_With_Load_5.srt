@@ -1,0 +1,7 @@
+1
+00:00:00,000 --> 00:00:02,000
+[The lamps light up as the arm falls]
+
+2
+00:00:02,100 --> 00:00:04,700
+[The arm stops and they go out]

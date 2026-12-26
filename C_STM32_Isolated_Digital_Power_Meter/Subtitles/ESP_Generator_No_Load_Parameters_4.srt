@@ -1,0 +1,12 @@
+1
+00:00:00,000 --> 00:00:02,900
+[Página 3: distorsión y factor de cresta]
+
+2
+00:00:03,000 --> 00:00:06,300
+Bien, ahí llega a 180 y lo suelto.
+
+3
+00:00:06,400 --> 00:00:11,200
+[El brazo cae. El factor de cresta
+de la tensión cambia con cada lectura]

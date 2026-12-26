@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:02,800
+[Generator with load: multimeter 24.64 V]
+
+2
+00:00:02,900 --> 00:00:05,600
+It starts at 180.
+
+3
+00:00:05,700 --> 00:00:09,600
+40 V... 50 V.
+
+4
+00:00:09,700 --> 00:00:15,500
+[The power is shown with a negative sign]
+
+5
+00:00:15,600 --> 00:00:18,600
+[Multimeter: 52.27 V. Power meter:
+51.764 V; 0.172 A; -8.269 W]
+
+6
+00:00:18,700 --> 00:00:21,600
+[The arm stops: almost zero]

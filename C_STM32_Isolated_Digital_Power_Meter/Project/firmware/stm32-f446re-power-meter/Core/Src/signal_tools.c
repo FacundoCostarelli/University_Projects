@@ -8,19 +8,26 @@
 #define SIGNAL_TOOLS_EPSILON 1.0e-6f
 #define SIGNAL_TOOLS_PI 3.14159265358979323846
 #define SIGNAL_TOOLS_SQRT2 1.41421356237309504880f
-/* Piso de RMS (V) para estimar frecuencia, histéresis y regularidad. */
+/* ESP: Piso de RMS (V) para estimar frecuencia, histéresis y regularidad.
+ * ENG: RMS floor (V) to estimate frequency, hysteresis and regularity. */
 #define FREQUENCY_MIN_RMS 1.0e-3f
 #define FREQUENCY_HYSTERESIS_RATIO 0.15f
-/* Cruces ascendentes mínimos y dispersión máxima entre intervalos
- * consecutivos respecto del intervalo medio (issue #41). */
+/* ESP: Cruces ascendentes mínimos y dispersión máxima entre intervalos
+ * consecutivos respecto del intervalo medio (issue #41).
+ * ENG: Minimum rising crossings and maximum spread between consecutive intervals with respect to
+ * the mean interval. */
 #define FREQUENCY_MIN_CROSSINGS 3U
 #define FREQUENCY_MAX_INTERVAL_SPREAD_RATIO 0.05f
-/* Piso de RMS por canal (unidades de entrada) para calcular P, S, FP y N. */
+/* ESP: Piso de RMS por canal (unidades de entrada) para calcular P, S, FP y N.
+ * ENG: RMS floor per channel (input units) to calculate P, S, PF and N. */
 #define POWER_MIN_CHANNEL_RMS 1.0e-3f
-/* El mismo piso para el factor de cresta (issue #31): por debajo, lo que
- * queda al restar la continua es redondeo, y un canal plano daría 1,00. */
+/* ESP: El mismo piso para el factor de cresta (issue #31): por debajo, lo que
+ * queda al restar la continua es redondeo, y un canal plano daría 1,00.
+ * ENG: The same floor for the crest factor: below it, what remains after subtracting the DC is
+ * rounding, and a flat channel would give 1.00. */
 #define CREST_FACTOR_MIN_RMS POWER_MIN_CHANNEL_RMS
-/* Ciclos enteros mínimos para truncar la ventana a períodos completos. */
+/* ESP: Ciclos enteros mínimos para truncar la ventana a períodos completos.
+ * ENG: Minimum number of whole cycles to trim the window to complete periods. */
 #define COHERENT_MIN_CYCLES 2.0f
 
 static float projection_energy(const float *signal, uint32_t sample_count,
@@ -187,9 +194,11 @@ void adc_rms_accumulator_init(AdcRmsAccumulator *accumulator,
   }
 }
 
-/*! @brief Cierra una ventana completa: RMS total sobre toda la ventana y
+/*! @brief ESP: Cierra una ventana completa: RMS total sobre toda la ventana y
  *  DC, RMS AC y frecuencia sobre el prefijo de períodos enteros. Si no hay
- *  frecuencia válida se conserva el cálculo histórico sobre la ventana. */
+ *  frecuencia válida se conserva el cálculo histórico sobre la ventana.
+ * ENG: Closes a complete window: total RMS over the whole window, and DC, AC RMS and frequency over
+ * the prefix of whole periods. Without a valid frequency, everything is calculated over the window. */
 static void adc_rms_finalize_window(AdcRmsAccumulator *accumulator,
                                     float sample_rate_hz,
                                     AdcRmsResult *result)
@@ -282,7 +291,8 @@ void signal_remove_dc_offset(float *signal, uint32_t sample_count, float offset)
   }
 }
 
-/*! @brief Posición fraccionaria del cruce ascendente entre dos muestras. */
+/*! @brief ESP: Posición fraccionaria del cruce ascendente entre dos muestras.
+ * ENG: Fractional position of the rising crossing between two samples. */
 static float frequency_crossing_position(float previous, float current,
                                          uint32_t index)
 {
@@ -291,7 +301,8 @@ static float frequency_crossing_position(float previous, float current,
   return (float)(index - 1U) + fraction;
 }
 
-/*! @brief Resumen de los cruces ascendentes por cero de una ventana. */
+/*! @brief ESP: Resumen de los cruces ascendentes por cero de una ventana.
+ * ENG: Summary of the rising zero crossings of a window. */
 typedef struct
 {
   uint32_t count;
@@ -301,8 +312,10 @@ typedef struct
   float max_interval;
 } FrequencyCrossings;
 
-/*! @brief Registra la posición de un cruce ascendente y actualiza los
- *  extremos de los intervalos consecutivos. */
+/*! @brief ESP: Registra la posición de un cruce ascendente y actualiza los
+ *  extremos de los intervalos consecutivos.
+ * ENG: Registers the position of a rising crossing and updates the extremes of the consecutive
+ * intervals. */
 static void frequency_record_crossing(FrequencyCrossings *crossings,
                                       float position)
 {
@@ -333,10 +346,13 @@ static void frequency_record_crossing(FrequencyCrossings *crossings,
   crossings->count++;
 }
 
-/*! @brief Recorre la señal con detector armado por histéresis y registra los
+/*! @brief ESP: Recorre la señal con detector armado por histéresis y registra los
  *  cruces ascendentes y los intervalos entre consecutivos.
  *  Arranca armado si la primera muestra no es positiva; tras cada cruce se
- *  rearma solo al alcanzar -hysteresis. */
+ *  rearma solo al alcanzar -hysteresis.
+ * ENG: Goes through the signal with a detector armed by hysteresis and registers the rising
+ * crossings and their intervals. It starts armed if the first sample is not positive; after each
+ * crossing it is re-armed only on reaching -hysteresis. */
 static void frequency_scan_crossings(const float *signal,
                                      uint32_t sample_count,
                                      float hysteresis,
@@ -368,9 +384,12 @@ static void frequency_scan_crossings(const float *signal,
   }
 }
 
-/*! @brief Convierte los cruces ascendentes en frecuencia si hay al menos tres
+/*! @brief ESP: Convierte los cruces ascendentes en frecuencia si hay al menos tres
  *  cruces, los intervalos son regulares dentro del 5 % del medio y el
- *  resultado es finito, positivo y no supera Nyquist; si no, devuelve 0 Hz. */
+ *  resultado es finito, positivo y no supera Nyquist; si no, devuelve 0 Hz.
+ * ENG: Converts the rising crossings into frequency if there are at least three, the intervals are
+ * regular within 5 % of the mean and the result is finite, positive and not above Nyquist;
+ * otherwise it returns 0 Hz. */
 static float frequency_from_crossings(const FrequencyCrossings *crossings,
                                       float sample_rate_hz)
 {
@@ -665,8 +684,10 @@ float power_calculate_nonactive(float active_power, float apparent_power)
   return (squared > 0.0f) ? sqrtf(squared) : 0.0f;
 }
 
-/*! @brief Avanza un oscilador en cuadratura y corrige su módulo a 1 para
- *  que el error de redondeo float32 no se acumule en la ventana. */
+/*! @brief ESP: Avanza un oscilador en cuadratura y corrige su módulo a 1 para
+ *  que el error de redondeo float32 no se acumule en la ventana.
+ * ENG: Advances a quadrature oscillator and corrects its magnitude to 1, so that the float32
+ * rounding error does not accumulate. */
 static void oscillator_advance(float *cosine, float *sine, float step_cosine,
                                float step_sine)
 {
@@ -682,9 +703,12 @@ static void oscillator_advance(float *cosine, float *sine, float step_cosine,
   *sine = next_sine * correction;
 }
 
-/*! @brief Convierte las sumas de proyección con Hann en un fasor RMS.
+/*! @brief ESP: Convierte las sumas de proyección con Hann en un fasor RMS.
  *  Para x[n] = sqrt(2)*X*cos(w*n + theta): sum(w*x*cos) = X*cos(theta)*sw/sqrt(2)
- *  y sum(w*x*sin) = -X*sin(theta)*sw/sqrt(2), con sw = suma de la ventana. */
+ *  y sum(w*x*sin) = -X*sin(theta)*sw/sqrt(2), con sw = suma de la ventana.
+ * ENG: Converts the Hann projection sums into an RMS phasor. For x[n] = sqrt(2)*X*cos(w*n + theta):
+ * sum(w*x*cos) = X*cos(theta)*sw/sqrt(2) and sum(w*x*sin) = -X*sin(theta)*sw/sqrt(2), with sw = sum
+ * of the window. */
 static void projection_to_phasor(float cosine_sum, float sine_sum,
                                  float window_sum, Phasor *phasor)
 {
@@ -694,8 +718,10 @@ static void projection_to_phasor(float cosine_sum, float sine_sum,
   phasor->imaginary = -sine_sum * scale;
 }
 
-/*! @brief Acumula sum(w*v*cos), sum(w*v*sin), sum(w*i*cos) y sum(w*i*sin)
- *  con ventana de Hann simétrica y un único oscilador para ambos canales. */
+/*! @brief ESP: Acumula sum(w*v*cos), sum(w*v*sin), sum(w*i*cos) y sum(w*i*sin)
+ *  con ventana de Hann simétrica y un único oscilador para ambos canales.
+ * ENG: Accumulates sum(w*v*cos), sum(w*v*sin), sum(w*i*cos) and sum(w*i*sin) with a symmetric Hann
+ * window and a single oscillator for both channels. */
 static void hann_projection_sums(const float *voltage, const float *current,
                                  uint32_t sample_count, float step_radians,
                                  float *sums)
@@ -747,7 +773,8 @@ bool fundamental_phasors_estimate(const float *voltage, const float *current,
                        (float)(2.0 * SIGNAL_TOOLS_PI) * fundamental_hz /
                            sample_rate_hz,
                        sums);
-  /* Suma exacta de la Hann simétrica de sample_count puntos. */
+  /* ESP: Suma exacta de la Hann simétrica de sample_count puntos.
+   * ENG: Exact sum of the symmetric Hann window of sample_count points. */
   window_sum = 0.5f * (float)(sample_count - 1U);
   projection_to_phasor(sums[0], sums[1], window_sum, voltage_phasor);
   projection_to_phasor(sums[2], sums[3], window_sum, current_phasor);
@@ -793,17 +820,20 @@ float power_calculate_fundamental_factor(const Phasor *voltage,
   {
     return 0.0f;
   }
-  /* Sin SIGNAL_TOOLS_EPSILON: el procesador llega acá con V1 e I1 por
+  /* ESP: Sin SIGNAL_TOOLS_EPSILON: el procesador llega acá con V1 e I1 por
      encima de sus mínimos de 1 mV y 1 mA, y el producto de esos dos RMS
-     (5e-7) ya queda por debajo del épsilon. */
+     (5e-7) ya queda por debajo del épsilon.
+     ENG: Without SIGNAL_TOOLS_EPSILON: V1 and I1 arrive above their minimums of 1 mV and 1 mA, and
+     the product of those RMS values (5e-7) is already below the epsilon. */
   magnitudes = phasor_rms(voltage) * phasor_rms(current);
   if (magnitudes <= 0.0f)
   {
     return 0.0f;
   }
 
-  /* Cauchy-Schwarz lo acota a [-1, 1]: el recorte sólo absorbe el
-     redondeo. */
+  /* ESP: Cauchy-Schwarz lo acota a [-1, 1]: el recorte sólo absorbe el
+     redondeo.
+     ENG: Cauchy-Schwarz limits it to [-1, 1]: the clamp only absorbs the rounding. */
   factor = ((voltage->real * current->real) +
             (voltage->imaginary * current->imaginary)) /
            magnitudes;

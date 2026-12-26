@@ -1,0 +1,36 @@
+1
+00:00:00,000 --> 00:00:05,000
+Vamos a un segundo video. Acá ya estamos
+modificando el autotrafo,
+
+2
+00:00:05,100 --> 00:00:14,200
+y se ve cómo la azul, que es la salida,
+ya empieza a recortar, ¿no?
+
+3
+00:00:14,900 --> 00:00:16,400
+Estamos ya en más de 100 V.
+
+4
+00:00:16,500 --> 00:00:21,500
+Claro, ya nos pasamos
+de los 100 V pico a pico.
+
+5
+00:00:21,600 --> 00:00:29,300
+Nosotros teníamos acá esta entrada, el
+marrón y el azul, de 100 V pico a pico.
+
+6
+00:00:29,400 --> 00:00:35,000
+Ya nos estamos pasando un poco;
+ahí están las resistencias, y por eso recorta,
+
+7
+00:00:35,100 --> 00:00:38,100
+porque ahí ya no da más.
+
+8
+00:00:38,200 --> 00:00:41,600
+[Autotransformador: 56 V, 0,16 A]

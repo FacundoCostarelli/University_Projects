@@ -1,0 +1,84 @@
+1
+00:00:00,000 --> 00:00:05,300
+Bueno, acá estamos haciendo el ensayo
+con el canal de tensión y un autotrafo.
+
+2
+00:00:05,400 --> 00:00:12,800
+Le estamos poniendo 35 V eficaces,
+que son un poco menos
+
+3
+00:00:12,900 --> 00:00:15,800
+de 100 V pico a pico.
+
+4
+00:00:15,900 --> 00:00:20,300
+Acá está la resistencia variable
+que estamos usando, la entrada.
+
+5
+00:00:20,400 --> 00:00:24,200
+Están circulando 100 mA.
+
+6
+00:00:25,900 --> 00:00:31,500
+Acá está la salida, el circuito alimentado
+con la fuente continua,
+
+7
+00:00:31,600 --> 00:00:35,000
+el osciloscopio OWON de canales aislados.
+
+8
+00:00:35,100 --> 00:00:42,300
+De los dos canales, la roja es la entrada
+y la azul es la salida.
+
+9
+00:00:42,400 --> 00:00:46,200
+Como se ve, hay apenas
+un poquito de desfase.
+
+10
+00:00:46,300 --> 00:00:51,000
+Eso se ajusta corrigiendo acá
+los potes, los trimmers.
+
+11
+00:00:51,100 --> 00:00:55,400
+Y ahí estamos midiendo
+cuánto hay a la salida.
+
+12
+00:01:01,200 --> 00:01:07,000
+No marca nada, pico.
+Bueno, después lo vemos.
+
+13
+00:01:07,100 --> 00:01:14,000
+Después hay una foto de la cámara térmica
+que indica que no hay calentamiento acá.
+
+14
+00:01:14,400 --> 00:01:20,700
+Acá se ve la frecuencia de 50 Hz
+en ambos canales.
+
+15
+00:01:20,800 --> 00:01:26,800
+La tensión de entrada,
+medida con el tester.  [33,9 V]
+
+16
+00:01:27,000 --> 00:01:30,800
+Está en RMS, ¿no?  - Sí, sí.
+
+17
+00:01:30,900 --> 00:01:37,200
+Bien, y nada más. Está el medidor
+de corriente,
+
+18
+00:01:37,300 --> 00:01:42,200
+pero no lo estamos usando en este momento.

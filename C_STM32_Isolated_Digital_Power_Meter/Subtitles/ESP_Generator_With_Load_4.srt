@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:05,000
+[Generador con carga, página 2: potencias]
+
+2
+00:00:05,100 --> 00:00:09,000
+[P -3,943 W; S 4,548 VA]
+
+3
+00:00:09,100 --> 00:00:14,500
+[P -4,856 W; S 5,412 VA.  Multímetro 42,36 V]
+
+4
+00:00:15,200 --> 00:00:18,800
+Bien, bien.  [Página 3: distorsión]
+
+5
+00:00:18,900 --> 00:00:28,000
+[Página 3, con el brazo en movimiento]
+
+6
+00:00:28,100 --> 00:00:33,000
+[Página 1: tensión, corriente y potencia]
+
+7
+00:00:33,100 --> 00:00:37,700
+[El brazo se detiene y las lecturas bajan]

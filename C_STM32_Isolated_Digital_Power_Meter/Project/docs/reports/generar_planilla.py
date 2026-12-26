@@ -72,7 +72,9 @@ def section(ws, r, text, ncols):
 
 
 def steps(ws, r, items, ncols):
-    """items: ('#', texto) para subtítulos, (n, texto) para pasos, ('!', texto) para advertencias."""
+    """ESP: items: ('#', texto) para subtítulos, (n, texto) para pasos, ('!', texto) para advertencias.
+    ENG: items: ('#', text) for subtitles, (n, text) for steps, ('!', text) for warnings.
+    """
     end = 2
     while end < ncols and span_width(ws, 2, end + 1) <= 150:
         end += 1
@@ -104,7 +106,9 @@ def steps(ws, r, items, ncols):
 
 
 def table(ws, r, header, rows, spans):
-    """Tabla de texto con columnas fusionadas según spans [(c1,c2),...]."""
+    """ESP: Tabla de texto con columnas fusionadas según spans [(c1,c2),...].
+    ENG: Text table with columns merged according to spans [(c1,c2),...].
+    """
     def put(rr, vals, hdr=False):
         h = 15
         for (c1, c2), v in zip(spans, vals):
@@ -158,14 +162,15 @@ def okfmt(ws, rng):
     ws.conditional_formatting.add(rng, CellIsRule(operator="equal", formula=['"Sí"'], fill=green_fill))
 
 
-def nf(f):  # fórmula como texto para el anexo
+def nf(f):  # ESP: fórmula como texto para el anexo # ENG: formula as text for the appendix
     return f[1:] if f.startswith("=") else f
 
 
 NORM_HDR = ["Dato o criterio", "Valor usado", "De dónde sale", "Tipo de fuente"]
 ANX_HDR = ["Columna", "Magnitud", "Expresión", "Fórmula en Excel (primera fila de datos)"]
 
-# ================================================================ Instrucciones
+# ESP: ================================================================ Instrucciones
+# ENG: Instructions
 ws = wb.active; ws.title = "Instrucciones"
 title(ws, "Planilla de calibración: vatímetro STM32 contra Fluke 435-II",
       "Versión 3, 29/11/2026. Todos los criterios de aceptación salen de normas (ver CRITERIOS DE ACEPTACIÓN).")
@@ -227,7 +232,8 @@ r = steps(ws, r, [
     (1, "El Fluke y el multímetro de banco tienen que tener certificado de calibración vigente (INTI o laboratorio acreditado por el OAA). Anotar número de serie y fecha del certificado en la hoja Equipos. Sin certificado, los resultados se informan como «comparación», no como calibración."),
 ], 4)
 
-# ================================================================ Equipos
+# ESP: ================================================================ Equipos
+# ENG: Equipment
 we = wb.create_sheet("Equipos")
 title(we, "Equipos, configuración y condiciones", "Una columna por visita. Completar antes de empezar a medir.")
 set_widths(we, [46, 30, 30])
@@ -259,7 +265,8 @@ eq = ["Fecha", "Lugar", "Operadores", "Temperatura ambiente (°C)",
 for d in eq:
     cell(we, r, 1, d, "bold"); cell(we, r, 2, None, "in"); cell(we, r, 3, None, "in"); r += 1
 
-# ================================================================ Tensión
+# ESP: ================================================================ Tensión
+# ENG: Voltage
 wt = wb.create_sheet("Tensión")
 NT = 15
 set_widths(wt, [13, 8, 8, 12, 10, 18, 13, 13, 13, 22, 12, 11, 11, 9, 28])
@@ -378,7 +385,8 @@ r = table(wt, r, ANX_HDR, [
     ["Resumen", "Error máximo", "máx |e_U| de la escala", f"MAX('Tensión'!M{a}:M{b})"],
 ], [(1, 1), (2, 3), (4, 8), (9, 13)])
 
-# ================================================================ Corriente
+# ESP: ================================================================ Corriente
+# ENG: Current
 wc = wb.create_sheet("Corriente")
 NC = 18
 set_widths(wc, [13, 7, 11, 10, 11, 11, 12, 12, 11, 12, 11, 11, 20, 11, 10, 10, 8, 26])
@@ -482,7 +490,8 @@ r = table(wc, r, ANX_HDR, [
     ["Resumen", "Linealidad R² (informativo)", "R² de I_vat contra I_ref en el bloque", f"RSQ(Corriente!L{a}:L{b},Corriente!J{a}:J{b})  (bloque ×13,5)"],
 ], [(1, 1), (2, 3), (4, 8), (9, 14)])
 
-# ================================================================ Fase A
+# ESP: ================================================================ Fase A
+# ENG: Phase A
 wf = wb.create_sheet("Fase A")
 NF = 9
 set_widths(wf, [20, 9, 20, 16, 12, 12, 12, 10, 30])
@@ -571,7 +580,8 @@ r = table(wf, r, ANX_HDR, [
     ["—", "Equivalencia en grados", "φ = 360° × f × Δt  (a 50 Hz, 1 µs ≈ 0,018°)", "No se calcula en la planilla"],
 ], [(1, 1), (2, 3), (4, 6), (7, 9)])
 
-# ================================================================ Potencia
+# ESP: ================================================================ Potencia
+# ENG: Power
 wp = wb.create_sheet("Potencia")
 NP = 35
 set_widths(wp, [18, 9, 16] + [10] * 10 + [10] * 9 + [9] * 7 + [9, 10, 9, 9, 9, 26])
@@ -701,7 +711,8 @@ r = table(wp, r, ANX_HDR, [
     ["AH", "Cumple eFP", "Sí si |e_FP| ≤ |eFP| máx. de la carga (IEC 61557-12 clase 1).", nf(fP[34](s))],
 ], [(1, 1), (2, 3), (4, 8), (9, 15)])
 
-# ================================================================ Resumen
+# ESP: ================================================================ Resumen
+# ENG: Summary
 wr = wb.create_sheet("Resumen")
 NR = 7
 set_widths(wr, [14, 22, 12, 13, 12, 14, 14])

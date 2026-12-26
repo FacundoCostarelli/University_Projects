@@ -1,4 +1,4 @@
-"""Genera la planilla imprimible de mediciones de campo para el generador undimotriz a escala.
+"""ESP: Genera la planilla imprimible de mediciones de campo para el generador undimotriz a escala.
 
 Uso, desde la raíz del repositorio:
 
@@ -10,6 +10,13 @@ Por defecto escribe:
 Requiere openpyxl. Optimizada para impresión en papel A4 y escritura a mano en
 laboratorio (UTN FRBA Sede Campus — Laboratorio de Ingeniería Civil), con hoja de
 post-proceso automático usando exclusivamente fórmulas clásicas de Excel 2007+.
+ENG: Generates the printable spreadsheet of field measurements for the scale wave energy generator.
+Run it from the repository root: python -X utf8 scripts/calibracion/generar_planilla_undimotriz.py
+[--salida PATH] [--verificar]
+The default output is docs/testing/planillas/planilla-mediciones-generador-undimotriz-campus.xlsx.
+It needs openpyxl.
+It is made for A4 paper and handwriting in the laboratory, with an automatic post-processing sheet
+that uses only classic Excel 2007+ formulas.
 """
 import argparse
 import os
@@ -67,7 +74,8 @@ ESCALAS_R01 = [
     ("100A_1V (×13,5)", "J19 / SCT-013-100", "±12,20 Ap", "8,63 Arms (tope 8 A)", "CLP ≥4091 LSB", "0,183 A", "0,913 A"),
 ]
 
-# Definición centralizada de columnas de toma manual (permite referenciarlas sin magia)
+# ESP: Definición centralizada de columnas de toma manual (permite referenciarlas sin magia)
+# ENG: Central definition of the columns filled in by hand, so that they can be referenced by name
 COLS_VACIO = [
     ("A", "Punto", 7),
     ("B", "Hora / Foto", 11),
@@ -131,7 +139,9 @@ def fuente(negrita=False, cursiva=False, azul=False, tam=10, color=None):
 
 def celda(ws, ref, valor=None, tipo="texto", negrita=False, formato=None,
           tam=10, alineacion="left", wrap=False):
-    """Escribe una celda aplicando el estilo homogéneo de papel/análisis."""
+    """ESP: Escribe una celda aplicando el estilo homogéneo de papel/análisis.
+    ENG: Writes a cell with the common paper/analysis style.
+    """
     c = ws[ref]
     if valor is not None:
         c.value = valor
@@ -219,7 +229,8 @@ def pintar_banda_grupo(ws, fila, c0, c1, texto):
     if c0 != c1:
         ws.merge_cells(f"{c0}{fila}:{c1}{fila}")
     celda(ws, f"{c0}{fila}", texto, "grupo")
-    # Asegurar borde en todas las celdas combinadas
+    # ESP: Asegurar borde en todas las celdas combinadas
+    # ENG: Keep the border in all merged cells
     idx0 = _col_idx(c0)
     idx1 = _col_idx(c1)
     for idx in range(idx0, idx1 + 1):
@@ -233,7 +244,8 @@ def _col_idx(letra):
     return val
 
 
-# --------------------------------------------------- Hoja 1: Carátula
+# ESP: --------------------------------------------------- Hoja 1: Carátula
+# ENG: Sheet 1: Cover
 
 def hoja_caratula(wb):
     ws = wb.active
@@ -350,7 +362,8 @@ def hoja_caratula(wb):
     configurar_impresion(ws, landscape=False, fit_height=1)
 
 
-# ----------------------------------------- Hoja 2: 1 - Vacío y Barrido f
+# ESP: ----------------------------------------- Hoja 2: 1 - Vacío y Barrido f
+# ENG: Sheet 2: 1 - No load and f sweep
 
 def hoja_vacio(wb):
     ws = wb.create_sheet(HOJA_VACIO)
@@ -397,7 +410,8 @@ def hoja_vacio(wb):
     configurar_impresion(ws, landscape=True, fit_height=1, print_titles="1:5")
 
 
-# ------------------------------------ Hoja 3: 2 - Carga (TFT Pág 1-2)
+# ESP: ------------------------------------ Hoja 3: 2 - Carga (TFT Pág 1-2)
+# ENG: Sheet 3: 2 - Load (TFT pages 1-2)
 
 def hoja_carga(wb):
     ws = wb.create_sheet(HOJA_CARGA)
@@ -446,7 +460,8 @@ def hoja_carga(wb):
     configurar_impresion(ws, landscape=True, fit_height=1, print_titles="1:5")
 
 
-# ------------------------------------ Hoja 4: 3 - Calidad (TFT Pág 3)
+# ESP: ------------------------------------ Hoja 4: 3 - Calidad (TFT Pág 3)
+# ENG: Sheet 4: 3 - Quality (TFT page 3)
 
 def hoja_calidad(wb):
     ws = wb.create_sheet(HOJA_CALIDAD)
@@ -493,7 +508,8 @@ def hoja_calidad(wb):
     configurar_impresion(ws, landscape=True, fit_height=1, print_titles="1:5")
 
 
-# ------------------------------------ Hoja 5: 4 - Análisis y Contraste
+# ESP: ------------------------------------ Hoja 5: 4 - Análisis y Contraste
+# ENG: Sheet 5: 4 - Analysis and comparison
 
 def hoja_analisis(wb):
     ws = wb.create_sheet(HOJA_ANALISIS)
@@ -509,7 +525,8 @@ def hoja_analisis(wb):
     c_sh = f"'{HOJA_CARGA}'!"
     q_sh = f"'{HOJA_CALIDAD}'!"
 
-    # Coordenadas del Bloque B (Vacío procesado) y Bloque C (Carga procesada)
+    # ESP: Coordenadas del Bloque B (Vacío procesado) y Bloque C (Carga procesada)
+    # ENG: Coordinates of Block B (processed no load) and Block C (processed load)
     b_hdr_row = 19
     b_ini = 21
     b_fin = b_ini + FILAS_TOMA - 1  # 35
@@ -518,7 +535,8 @@ def hoja_analisis(wb):
     c_ini = 40
     c_fin = c_ini + FILAS_TOMA - 1  # 54
 
-    # ---------------- Bloque A: Resumen ejecutivo ----------------
+    # ESP: ---------------- Bloque A: Resumen ejecutivo ----------------
+    # ENG: Block A: Executive summary
     celda(ws, "A4", "A. Resumen ejecutivo de campaña", negrita=True, tam=11)
     ws.row_dimensions[4].height = 20
     enc_res = ["Magnitud / Indicador", "Valor / Mínimo", "Máximo", "Criterio / Alcance"]
@@ -637,7 +655,8 @@ def hoja_analisis(wb):
         ws[f"D{r}"].border = BORDE_SUAVE
         ws.row_dimensions[r].height = 19
 
-    # ---------------- Bloque B: Vacío procesado ----------------
+    # ESP: ---------------- Bloque B: Vacío procesado ----------------
+    # ENG: Block B: Processed no load
     celda(ws, f"A{b_hdr_row}", "B. Procesamiento — Vacío y Barrido en frecuencia (V1..V15)", negrita=True, tam=11)
     ws.row_dimensions[b_hdr_row].height = 20
     enc_b = [
@@ -682,7 +701,8 @@ def hoja_analisis(wb):
         ws.row_dimensions[rb].height = 19
     regla_ok_revisar(ws, f"M{b_ini}:M{b_fin}")
 
-    # ---------------- Bloque C: Carga + Calidad procesada ----------------
+    # ESP: ---------------- Bloque C: Carga + Calidad procesada ----------------
+    # ENG: Block C: Processed load + quality
     celda(ws, f"A{c_hdr_row}", "C. Procesamiento — Ensayos con Carga y Calidad (C1..C15)", negrita=True, tam=11)
     ws.row_dimensions[c_hdr_row].height = 20
     enc_c = [
@@ -739,7 +759,8 @@ def hoja_analisis(wb):
         ws.row_dimensions[rc].height = 19
     regla_ok_revisar(ws, f"Q{c_ini}:Q{c_fin}")
 
-    # Bloque D: Método de los dos vatímetros (Blondel) para 3φ-Δ sin neutro
+    # ESP: Bloque D: Método de los dos vatímetros (Blondel) para 3φ-Δ sin neutro
+    # ENG: Block D: Two-wattmeter method (Blondel) for 3φ-Δ without neutral
     d_hdr_row = c_fin + 2
     d_ini = d_hdr_row + 2
     d_fin = d_ini + 6
@@ -805,7 +826,8 @@ def construir():
     return wb
 
 
-# ----------------------------------------------------------- Verificación
+# ESP: ----------------------------------------------------------- Verificación
+# ENG: Verification
 
 FUNCIONES_PROHIBIDAS = (
     "XLOOKUP", "LET", "FILTER", "MAXIFS", "MINIFS", "AVERAGEIFS", "IFERROR",
@@ -835,7 +857,8 @@ def verificar_planilla(ruta):
     if wb.sheetnames != HOJAS_ESPERADAS:
         errores.append(f"Hojas esperadas {HOJAS_ESPERADAS}, obtenidas {wb.sheetnames}")
 
-    # 1. Impresión y alturas en filas de toma manual
+    # ESP: 1. Impresión y alturas en filas de toma manual
+    # ENG: 1. Printing and heights of the rows filled in by hand
     for nombre in HOJAS_ESPERADAS:
         if nombre not in wb.sheetnames:
             continue
@@ -857,12 +880,14 @@ def verificar_planilla(ruta):
             if h is None or h < 25:
                 errores.append(f"[{nombre}] fila {r} altura={h} < 25 pt")
 
-    # 2. Verificar ancho razonable de Hoja Carga (<= 165 chars)
+    # ESP: 2. Verificar ancho razonable de Hoja Carga (<= 165 chars)
+    # ENG: 2. Check a reasonable width of the Load sheet (<= 165 chars)
     ancho_carga = sum(w for _, _, w in COLS_CARGA)
     if ancho_carga > 165:
         errores.append(f"[{HOJA_CARGA}] suma de anchos={ancho_carga} > 165")
 
-    # 3. Revisar todas las fórmulas de Hoja 5 (4 - Análisis y Contraste)
+    # ESP: 3. Revisar todas las fórmulas de Hoja 5 (4 - Análisis y Contraste)
+    # ENG: 3. Review all the formulas of Sheet 5
     ws_an = wb[HOJA_ANALISIS]
     formulas_vistas = 0
     patron_ref_hoja = re.compile(r"'([^']+)'!([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?")
@@ -886,27 +911,29 @@ def verificar_planilla(ruta):
                         if rs is not None and int(rs) == FILA_EJEMPLO:
                             errores.append(f"[{HOJA_ANALISIS}!{coord}] referencia la fila de ejemplo {FILA_EJEMPLO}: {val}")
 
-    # 4. Chequeo cruzado de columnas clave en fórmulas de Bloque C (fila 40 -> fila 7 de origen)
+    # ESP: 4. Chequeo cruzado de columnas clave en fórmulas de Bloque C (fila 40 -> fila 7 de origen)
+    # ENG: 4. Cross check of the key columns in the Block C formulas (row 40 -> source row 7)
     r_src = FILA_DATOS_INICIO
     r_dst = 40
     checks_cruzados = {
-        f"D{r_dst}": f"'{HOJA_CARGA}'!F{r_src}",   # Espiras N
-        f"E{r_dst}": f"'{HOJA_CARGA}'!I{r_src}",   # V_tft
-        f"F{r_dst}": f"'{HOJA_CARGA}'!J{r_src}",   # I_real <- I_leída
-        f"G{r_dst}": f"'{HOJA_CARGA}'!K{r_src}",   # P_real <- P_leída
-        f"H{r_dst}": f"'{HOJA_CARGA}'!O{r_src}",   # Q_real <- Q_leída
-        f"I{r_dst}": f"'{HOJA_CARGA}'!P{r_src}",   # S_real <- S_leída
-        f"J{r_dst}": f"'{HOJA_CARGA}'!Q{r_src}",   # D_real <- D_leída
-        f"L{r_dst}": f"'{HOJA_CARGA}'!G{r_src}",   # Error V <- V_mult
-        f"M{r_dst}": f"'{HOJA_CARGA}'!H{r_src}",   # Error I <- I_mult
-        f"P{r_dst}": f"'{HOJA_CALIDAD}'!E{r_src}", # FP / FP1 <- FP1
+        f"D{r_dst}": f"'{HOJA_CARGA}'!F{r_src}",   # ESP: Espiras N # ENG: Turns N
+        f"E{r_dst}": f"'{HOJA_CARGA}'!I{r_src}",   # ESP: V_tft # ENG: V_tft
+        f"F{r_dst}": f"'{HOJA_CARGA}'!J{r_src}",   # ESP: I_real <- I_leída # ENG: I_real <- I_read
+        f"G{r_dst}": f"'{HOJA_CARGA}'!K{r_src}",   # ESP: P_real <- P_leída # ENG: P_real <- P_read
+        f"H{r_dst}": f"'{HOJA_CARGA}'!O{r_src}",   # ESP: Q_real <- Q_leída # ENG: Q_real <- Q_read
+        f"I{r_dst}": f"'{HOJA_CARGA}'!P{r_src}",   # ESP: S_real <- S_leída # ENG: S_real <- S_read
+        f"J{r_dst}": f"'{HOJA_CARGA}'!Q{r_src}",   # ESP: D_real <- D_leída # ENG: D_real <- D_read
+        f"L{r_dst}": f"'{HOJA_CARGA}'!G{r_src}",   # ESP: Error V <- V_mult # ENG: V error <- V_mult
+        f"M{r_dst}": f"'{HOJA_CARGA}'!H{r_src}",   # ESP: Error I <- I_mult # ENG: I error <- I_mult
+        f"P{r_dst}": f"'{HOJA_CALIDAD}'!E{r_src}", # ESP: FP / FP1 <- FP1 # ENG: PF / PF1 <- PF1
     }
     for coord, substr in checks_cruzados.items():
         val = ws_an[coord].value or ""
         if substr not in val:
             errores.append(f"[{HOJA_ANALISIS}!{coord}] falta referencia esperada {substr} en {val}")
 
-    # Chequeo de tolerancia a '---' y vacíos: las operaciones aritméticas deben usar ISNUMBER(...)
+    # ESP: Chequeo de tolerancia a '---' y vacíos: las operaciones aritméticas deben usar ISNUMBER(...)
+    # ENG: Tolerance to '---' and empty cells: the arithmetic operations must use ISNUMBER(...)
     for coord in (f"F{r_dst}", f"G{r_dst}", f"L{r_dst}", f"M{r_dst}", f"N{r_dst}", f"O{r_dst}", f"P{r_dst}"):
         val = ws_an[coord].value or ""
         if "ISNUMBER(" not in val:

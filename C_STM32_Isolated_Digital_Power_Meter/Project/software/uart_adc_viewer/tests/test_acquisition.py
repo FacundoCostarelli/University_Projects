@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Pruebas de estados, secuencias y alertas independientes del hardware."""
+"""ESP: Pruebas de estados, secuencias y alertas independientes del hardware.
+ENG: Tests of states, sequences and alerts, independent of the hardware.
+"""
 
 import unittest
 
@@ -22,7 +24,9 @@ from adc_viewer.acquisition import AcquisitionStats
 
 
 class AcquisitionStatsTests(unittest.TestCase):
-    """Valida pérdidas, rollover y reinicio del emisor."""
+    """ESP: Valida pérdidas, rollover y reinicio del emisor.
+    ENG: Checks losses, rollover and sender restart.
+    """
 
     def test_valid_sequence(self):
         stats = AcquisitionStats()

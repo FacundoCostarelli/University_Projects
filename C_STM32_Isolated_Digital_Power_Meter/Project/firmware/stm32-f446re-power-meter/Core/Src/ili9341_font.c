@@ -11,8 +11,8 @@
 
 // ---------------------------------------------------------- private defines --
 
-#define __ILI9341_FONT_FIRST_GLYPH__ ' ' // ASCII 0x20 space
-#define __ILI9341_FONT_LAST_GLYPH__  '~' // ASCII 0x7E tilde
+#define __ILI9341_FONT_FIRST_GLYPH__ ' ' //ESP: espacio //ENG: ASCII 0x20 space
+#define __ILI9341_FONT_LAST_GLYPH__  '~' //ESP: tilde //ENG: ASCII 0x7E tilde
 
 // ----------------------------------------------------------- private macros --
 

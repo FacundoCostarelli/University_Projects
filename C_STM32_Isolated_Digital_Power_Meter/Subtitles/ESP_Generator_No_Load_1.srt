@@ -1,0 +1,49 @@
+1
+00:00:00,000 --> 00:00:05,000
+[Generador undimotriz en vacío,
+conectado al vatímetro]
+
+2
+00:00:05,100 --> 00:00:11,100
+[La tensión sigue el movimiento del brazo]
+
+3
+00:00:11,300 --> 00:00:14,200
+Ahí, cuarenta... veintisiete.
+
+4
+00:00:14,600 --> 00:00:17,100
+No quiere que se pase
+de la tensión máxima.
+
+5
+00:00:17,200 --> 00:00:20,100
+El corte está deshabilitado ahora,
+¿entendés?  - Claro.
+
+6
+00:00:20,200 --> 00:00:22,900
+La electrónica lo protege,
+pero la sacamos.
+
+7
+00:00:25,100 --> 00:00:27,800
+Sí, hasta 40 o 50,
+más o menos, llega.
+
+8
+00:00:27,900 --> 00:00:30,000
+Ahí, como pico. Vamos a hacerlo así:
+
+9
+00:00:30,100 --> 00:00:35,800
+para que tengas una referencia, lo llevo
+a una posición fija, más o menos,
+
+10
+00:00:36,000 --> 00:00:38,800
+y ahí vemos hasta dónde llega.
+
+11
+00:00:40,000 --> 00:00:41,900
+Setenta. Setenta. Listo.

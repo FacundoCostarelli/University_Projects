@@ -51,12 +51,15 @@
 #define ADC_SAMPLES_PER_BLOCK      ADC_ACQUISITION_SAMPLES_PER_CHANNEL
 #define VOLTAGE_CAL_GAIN           1.0f
 #define VOLTAGE_CAL_OFFSET         (-(ADC_REFERENCE_VOLTAGE / 2.0f))
-/* Período del MSG_STATUS (issue #12). */
+/* ESP: Período del MSG_STATUS (issue #12). | ENG: Period of MSG_STATUS. */
 #define STATUS_PERIOD_MS           1000U
-/* La calibración de tensión y corriente, el retardo entre canales y las
+/* ESP: La calibración de tensión y corriente, el retardo entre canales y las
  * banderas CALIBRATION_IDENTITY y PHASE_UNCALIBRATED salen del registro
  * compilado (calibration_data.c) a través de calibration_table, rango por
- * rango; con el registro vacío, la nominal y las dos banderas encendidas. */
+ * rango; con el registro vacío, la nominal y las dos banderas encendidas.
+ * ENG: The voltage and current calibration, the inter-channel delay and the CALIBRATION_IDENTITY
+ * and PHASE_UNCALIBRATED flags come from the compiled record (calibration_data.c) through
+ * calibration_table, range by range; with an empty record, the nominal values and both flags set. */
 
 /* USER CODE END PD */
 
@@ -89,28 +92,40 @@ volatile float nonactive_power_var;
 volatile float distortion_power_var;
 static SignalProcessor signal_processor;
 static CalibrationTable calibration_table;
-/* Calibración de tensión aplicada en la ventana en curso: la usa el umbral
- * de sobre-rango (range_selector_is_over_range_calibrated). */
+/* ESP: Calibración de tensión aplicada en la ventana en curso: la usa el umbral
+ * de sobre-rango (range_selector_is_over_range_calibrated).
+ * ENG: Voltage calibration applied in the current window: used by the over-range threshold
+ * (range_selector_is_over_range_calibrated). */
 static Calibration applied_voltage_calibration;
-/* true si el registro valida la fase del rango aplicado pero el procesador
- * rechazó el retardo: el bit 4 queda encendido aunque la tabla lo apague. */
+/* ESP: true si el registro valida la fase del rango aplicado pero el procesador
+ * rechazó el retardo: el bit 4 queda encendido aunque la tabla lo apague.
+ * ENG: true if the record validates the phase of the applied range but the processor rejected the
+ * delay: bit 4 stays set even if the table clears it. */
 static bool phase_delay_rejected;
 static RangeSelector voltage_range_selector;
-/* Rango cuya calibración está cargada en el canal de tensión. Es lo que
+/* ESP: Rango cuya calibración está cargada en el canal de tensión. Es lo que
  * transmiten los bits 8..10 de flags: con la llave abierta el selector cae a
  * su respaldo de 10 V, pero la calibración no cambia hasta que se acepta una
  * posición nueva, así que el rango del selector y el de los números pueden
- * diferir mientras la posición sea inválida. */
+ * diferir mientras la posición sea inválida.
+ * ENG: Range whose calibration is loaded in the voltage channel, sent in bits 8..10 of flags. With
+ * the switch open the selector falls back to 10 V, but the calibration does not change until a new
+ * position is accepted, so both ranges can differ meanwhile. */
 static VoltageRangeId applied_voltage_range = VOLTAGE_RANGE_10V;
-/* Ventana de medición en curso: huecos, timestamp y recortes (issue #12). */
+/* ESP: Ventana de medición en curso: huecos, timestamp y recortes (issue #12).
+ * ENG: Current measurement window: gaps, timestamp and clipping. */
 static MeasurementWindow measurement_window;
-/* Tiempo de process_adc_block en ciclos, con los bloques que cierran
- * ventana aparte. Se transmite en el MSG_STATUS. */
+/* ESP: Tiempo de process_adc_block en ciclos, con los bloques que cierran
+ * ventana aparte. Se transmite en el MSG_STATUS.
+ * ENG: Time of process_adc_block in cycles, with the window-closing blocks apart. Sent in
+ * MSG_STATUS. */
 static ProcessTiming process_timing;
-/* Timestamp del último bloque procesado: fecha el MSG_STATUS en la misma
- * base que MSG_SAMPLES. */
+/* ESP: Timestamp del último bloque procesado: fecha el MSG_STATUS en la misma
+ * base que MSG_SAMPLES.
+ * ENG: Timestamp of the last processed block: it dates MSG_STATUS on the same base as MSG_SAMPLES. */
 static uint32_t last_block_timestamp_us;
-/* HAL_GetTick() del último MSG_STATUS emitido. */
+/* ESP: HAL_GetTick() del último MSG_STATUS emitido.
+ * ENG: HAL_GetTick() of the last MSG_STATUS sent. */
 static uint32_t last_status_ms;
 static uint32_t measurement_flags;
 static bool clock_hsi_fallback;
@@ -170,13 +185,16 @@ static bool system_clock_runs_on_hse(void)
          (__HAL_RCC_GET_PLL_OSCSOURCE() == RCC_PLLSOURCE_HSE);
 }
 
-/*! @brief Habilita el contador de ciclos DWT->CYCCNT, con el que se mide
+/*! @brief ESP: Habilita el contador de ciclos DWT->CYCCNT, con el que se mide
  *         process_adc_block.
  *
  *  Leerlo son dos accesos a un registro por bloque: el costo es
  *  despreciable frente a los milisegundos que se miden. Desborda cada
  *  2^32 ciclos (51 s a 84 MHz), y la resta módulo 2^32 vale mientras un
- *  bloque dure menos que eso. */
+ *  bloque dure menos que eso.
+ * ENG: Enables the cycle counter DWT->CYCCNT, used to time process_adc_block.
+ * Its cost is negligible. It overflows every 2^32 cycles (51 s at 84 MHz), and the subtraction
+ * modulo 2^32 is valid while a block lasts less than that. */
 static void enable_cycle_counter(void)
 {
   CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
@@ -184,11 +202,15 @@ static void enable_cycle_counter(void)
   DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 }
 
-/*! @brief Emite el MSG_STATUS una vez por segundo.
+/*! @brief ESP: Emite el MSG_STATUS una vez por segundo.
  *
  *  Lleva los contadores de pérdidas de la adquisición y de la telemetría y
  *  el tiempo de process_adc_block. telemetry_queue_status() sólo emite con
  *  la UART libre; si no pudo, se reintenta en la vuelta siguiente del lazo.
+ * ENG: Sends MSG_STATUS once per second.
+ * It carries the loss counters of the acquisition and the telemetry and the time of
+ * process_adc_block. It is sent only with the UART free; otherwise it is retried in the next
+ * iteration.
  */
 static void poll_status(void)
 {
@@ -220,7 +242,8 @@ static void poll_status(void)
   }
 }
 
-/*! @brief Lee los pines del selector de rango y genera la máscara activa en bajo. */
+/*! @brief ESP: Lee los pines del selector de rango y genera la máscara activa en bajo.
+ * ENG: Reads the pins of the range selector and builds the active-low mask. */
 static uint8_t read_range_selector_mask(void)
 {
   uint8_t mask = 0U;
@@ -249,12 +272,16 @@ static uint8_t read_range_selector_mask(void)
   return mask;
 }
 
-/*! @brief Carga, para un rango, la calibración de los dos canales y el
+/*! @brief ESP: Carga, para un rango, la calibración de los dos canales y el
  *         retardo entre canales del registro, y reinicia el procesador.
  *
  *  Coeficientes, retardo y banderas cambian juntos: la ventana en curso se
  *  descarta y ninguna mezcla la ganancia de un rango con las banderas de
- *  otro. Un slot sin validar da la nominal y el retardo queda en bypass. */
+ *  otro. Un slot sin validar da la nominal y el retardo queda en bypass.
+ * ENG: Loads, for a range, the calibration of both channels and the inter-channel delay of the
+ * record, and resets the processor.
+ * Coefficients, delay and flags change together: the current window is discarded. A slot that is
+ * not validated gives the nominal values and the delay stays in bypass. */
 static void apply_range_calibration(VoltageRangeId range)
 {
   Calibration voltage;
@@ -278,7 +305,8 @@ static void apply_range_calibration(VoltageRangeId range)
   applied_voltage_range = range;
 }
 
-/*! @brief Sondea el selector de rango y aplica nueva calibración o invalidación. */
+/*! @brief ESP: Sondea el selector de rango y aplica nueva calibración o invalidación.
+ * ENG: Polls the range selector and applies the new calibration or the invalid state. */
 static void poll_range_selector(void)
 {
   uint8_t mask = read_range_selector_mask();
@@ -304,7 +332,8 @@ static void poll_range_selector(void)
   }
 }
 
-/*! @brief Copia a las variables de depuración los resultados de una ventana. */
+/*! @brief ESP: Copia a las variables de depuración los resultados de una ventana.
+ * ENG: Copies the results of a window to the debug variables. */
 static void store_window_results(const MeasurementWindowResult *window)
 {
   adc_rms_volts = window->rms[ADC_CHANNEL_VOLTAGE].rms_volts;
@@ -328,8 +357,10 @@ static void store_window_results(const MeasurementWindowResult *window)
   distortion_power_var = window->power_quality.power.distortion_power;
 }
 
-/*! @brief Banderas de una ventana: las del equipo (rango, calibración,
- *         reloj) más las que dependen de sus muestras. */
+/*! @brief ESP: Banderas de una ventana: las del equipo (rango, calibración,
+ *         reloj) más las que dependen de sus muestras.
+ * ENG: Flags of a window: those of the instrument (range, calibration, clock) plus those that
+ * depend on its samples. */
 static uint32_t window_flags(const MeasurementWindowResult *window)
 {
   uint32_t flags = measurement_flags;
@@ -358,11 +389,14 @@ static uint32_t window_flags(const MeasurementWindowResult *window)
   {
     flags |= MEAS_FLAG_CURRENT_THD_INVALID | MEAS_FLAG_INVALID;
   }
-  /* El umbral de sobre-rango vive en range_selector: la pantalla y el visor
+  /* ESP: El umbral de sobre-rango vive en range_selector: la pantalla y el visor
      sólo leen la bandera, así que nunca pueden discrepar sobre él. Se
      calcula con la calibración aplicada, para que llegue antes del recorte
      aunque el reposo esté descentrado o la ganancia medida sea menor que la
-     nominal (D8 del plan de calibración por rango). */
+     nominal (D8 del plan de calibración por rango).
+     ENG: The over-range threshold is in range_selector: the display and the viewer only read the
+     flag. It uses the applied calibration, so that it arrives before clipping even if the rest
+     level is off-centre or the measured gain is below the nominal one. */
   if (range_selector_is_over_range_calibrated(&voltage_range_selector,
                                               adc_ac_rms_volts,
                                               &applied_voltage_calibration,
@@ -373,18 +407,22 @@ static uint32_t window_flags(const MeasurementWindowResult *window)
   return flags;
 }
 
-/* La pantalla y el procesador hablan de los mismos armónicos (issue #31). */
+/* ESP: La pantalla y el procesador hablan de los mismos armónicos (issue #31).
+ * ENG: The display and the processor refer to the same harmonics. */
 _Static_assert(DISPLAY_HARMONIC_FIRST == SIGNAL_HARMONIC_RATIO_FIRST,
                "primer armonico distinto en el procesador y la pantalla");
 _Static_assert(DISPLAY_HARMONIC_COUNT == SIGNAL_HARMONIC_RATIO_COUNT,
                "cantidad de armonicos distinta en el procesador y la pantalla");
 
-/*! @brief Copia la calidad de una ventana que sólo muestra la pantalla:
+/*! @brief ESP: Copia la calidad de una ventana que sólo muestra la pantalla:
  *         armónicos de la corriente, cos phi1 y factores de cresta (issue
  *         #31). No viaja en la telemetría.
  *  @param window Ventana cerrada.
  *  @param quality Recibe los valores o, si la ventana no trae calidad, la
  *         calidad no disponible, que la pantalla muestra con guiones.
+ * ENG: Copies the quality data that only the display shows: current harmonics, cos phi1 and crest
+ * factors. They do not travel in the telemetry.
+ * quality: the values or, if the window has none, the not-available quality, shown as dashes.
  */
 static void load_display_quality(const MeasurementWindowResult *window,
                                  DisplayPowerQuality *quality)
@@ -403,8 +441,9 @@ static void load_display_quality(const MeasurementWindowResult *window,
   quality->current_crest_factor = window->power_quality.current_crest_factor;
 }
 
-/*! @brief Publica una ventana cerrada en la pantalla y en la telemetría,
- *         fechada con su primera muestra. */
+/*! @brief ESP: Publica una ventana cerrada en la pantalla y en la telemetría,
+ *         fechada con su primera muestra.
+ * ENG: Publishes a closed window on the display and in the telemetry, dated with its first sample. */
 static void publish_window(const MeasurementWindowResult *window)
 {
   TelemetryPowerMeasurement measurement;
@@ -433,12 +472,16 @@ static void publish_window(const MeasurementWindowResult *window)
   measurement_flags = base_measurement_flags();
 }
 
-/*! @brief Procesa un bloque del ADC: lo pasa por la ventana de medición,
+/*! @brief ESP: Procesa un bloque del ADC: lo pasa por la ventana de medición,
  *         publica la ventana que cierre y encola el MSG_SAMPLES.
  *
  *  Los huecos de la adquisición, el timestamp de cada ventana y los
  *  recortes los resuelve measurement_window (issue #12).
  *  @return true si en este bloque cerró una ventana.
+ * ENG: Processes an ADC block: passes it through the measurement window, publishes the window that
+ * closes and queues MSG_SAMPLES.
+ * measurement_window handles the gaps, the timestamp and the clipping. Returns true if a window
+ * closed in this block.
  */
 static bool process_adc_block(const AdcAcquisitionBlock *block)
 {
@@ -469,8 +512,9 @@ static bool process_adc_block(const AdcAcquisitionBlock *block)
 /* USER CODE END 0 */
 
 /**
-  * @brief  The application entry point.
+  * @brief  ENG: The application entry point.
   * @retval int
+  * ESP: Punto de entrada de la aplicación.
   */
 int main(void)
 {
@@ -583,24 +627,29 @@ int main(void)
 }
 
 /**
-  * @brief System Clock Configuration
+  * @brief ENG: System Clock Configuration
   * @retval None
+  * ESP: Configuración del reloj del sistema.
   */
 void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
 
-  /** Configure the main internal regulator output voltage
+  /** ENG: Configure the main internal regulator output voltage
+  * ESP: Configura la tensión de salida del regulador interno principal.
   */
   __HAL_RCC_PWR_CLK_ENABLE();
   __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE3);
 
-  /** Initializes the RCC Oscillators:
+  /** ESP: Initializes the RCC Oscillators:
    *  Se selecciona HSE Bypass (8 MHz provisto por ST-LINK MCO en Nucleo-64)
    *  con PLLM=8, PLLN=336, PLLP=4 para generar SYSCLK=84 MHz con base
    *  de tiempo de alta precisión. Si HSE no responde, se prueba con cristal
    *  directo (RCC_HSE_ON); si ambos fallan, se recurre a HSI interno con PLLM=16.
+   * ENG: HSE Bypass is selected (8 MHz from the ST-LINK MCO on the Nucleo-64) with PLLM=8,
+   * PLLN=336, PLLP=4 for SYSCLK=84 MHz. If the HSE does not answer, a crystal is tried
+   * (RCC_HSE_ON); if both fail, the internal HSI is used with PLLM=16.
    */
   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
   RCC_OscInitStruct.HSEState = RCC_HSE_BYPASS;
@@ -614,7 +663,8 @@ void SystemClock_Config(void)
 
   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
   {
-    /* Apagar PLL antes de reintentar con otra fuente */
+    /* ESP: Apagar PLL antes de reintentar con otra fuente
+     * ENG: Turn off the PLL before trying another source */
     __HAL_RCC_PLL_DISABLE();
 
     RCC_OscInitStruct.HSEState = RCC_HSE_ON;
@@ -622,7 +672,8 @@ void SystemClock_Config(void)
     {
       __HAL_RCC_PLL_DISABLE();
 
-      /* Respaldo seguro en HSI interno si HSE no responde */
+      /* ESP: Respaldo seguro en HSI interno si HSE no responde
+       * ENG: Safe backup on the internal HSI if the HSE does not answer */
       memset(&RCC_OscInitStruct, 0, sizeof(RCC_OscInitStruct));
       RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI;
       RCC_OscInitStruct.HSIState = RCC_HSI_ON;
@@ -641,7 +692,8 @@ void SystemClock_Config(void)
     }
   }
 
-  /** Initializes the CPU, AHB and APB buses clocks
+  /** ENG: Initializes the CPU, AHB and APB buses clocks
+  * ESP: Inicializa los relojes de la CPU y de los buses AHB y APB.
   */
   RCC_ClkInitStruct.ClockType =
       RCC_CLOCKTYPE_HCLK |
@@ -669,14 +721,16 @@ void SystemClock_Config(void)
 }
 
 /**
-  * @brief ADC1 Initialization Function
+  * @brief ENG: ADC1 Initialization Function
   * @param None
   * @retval None
+  * ESP: Inicialización del ADC1.
   */
 /**
-  * @brief USART2 Initialization Function
+  * @brief ENG: USART2 Initialization Function
   * @param None
   * @retval None
+  * ESP: Inicialización del USART2.
   */
 static void MX_USART2_UART_Init(void)
 {
@@ -722,9 +776,10 @@ static void MX_USART2_UART_Init(void)
 }
 
 /**
-  * @brief GPIO Initialization Function
+  * @brief ENG: GPIO Initialization Function
   * @param None
   * @retval None
+  * ESP: Inicialización de los GPIO.
   */
 static void MX_GPIO_Init(void)
 {
@@ -770,7 +825,8 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 
 /**
-  * @brief Enable DMA controller clocks and interrupts for telemetry.
+  * @brief ENG: Enable DMA controller clocks and interrupts for telemetry.
+  * ESP: Habilita el reloj del DMA y las interrupciones de la telemetría.
   */
 static void MX_DMA_Init(void)
 {
@@ -790,8 +846,9 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 /* USER CODE END 4 */
 
 /**
-  * @brief  This function is executed in case of error occurrence.
+  * @brief  ENG: This function is executed in case of error occurrence.
   * @retval None
+  * ESP: Se ejecuta si ocurre un error.
   */
 void Error_Handler(void)
 {
@@ -809,10 +866,11 @@ void Error_Handler(void)
 #ifdef USE_FULL_ASSERT
 
 /**
-  * @brief  Reports the name of the source file and the source line number
+  * @brief  ENG: Reports the name of the source file and the source line number
   * @param  file: pointer to the source file name
   * @param  line: assert_param error line source number
   * @retval None
+  * ESP: Informa el archivo y la línea donde falló assert_param.
   */
 void assert_failed(uint8_t *file,
                    uint32_t line)

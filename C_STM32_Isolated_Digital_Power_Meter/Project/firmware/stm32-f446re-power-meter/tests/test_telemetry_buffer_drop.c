@@ -1,5 +1,5 @@
 /*! @file test_telemetry_buffer_drop.c
- *  @brief Prueba el consumo de secuencia cuando la cola UART está llena.
+ *  @brief ESP: Prueba el consumo de secuencia cuando la cola UART está llena.
  *
  *  Es el mecanismo que explica los saltos de secuencia del ensayo B2 del
  *  18/10/2026: `telemetry.c` tiene dos buffers de transmisión, y cuando los
@@ -13,6 +13,10 @@
  *  bloquee el lazo principal, porque `telemetry_poll()` es lo único que
  *  arranca la transmisión siguiente. Ver el presupuesto de etapas en
  *  `tft_pantallas.h`.
+ * ENG: Tests that a sequence number is used when the UART queue is full.
+ * `telemetry.c` has two transmission buffers; when both are busy the frame is dropped but still
+ * uses a sequence number, so the receiver sees a gap. How often it happens depends on how long the
+ * main loop is blocked, because only `telemetry_poll()` starts the next transmission.
  */
 
 #include "telemetry.h"
@@ -83,11 +87,14 @@ int main(void)
   assert(frame_sequence(captured_frames[0], captured_lengths[0]) == 0U);
   assert(frame_sequence(captured_frames[1], captured_lengths[1]) == 1U);
 
-  /* Con un buffer libre otra vez, la trama siguiente sale con la secuencia
+  /* ESP: Con un buffer libre otra vez, la trama siguiente sale con la secuencia
      3: la 2 se la llevó el descarte. Eso es exactamente lo que el receptor
      cuenta como un salto de secuencia, y es la razón por la que un salto no
      distingue por sí solo una trama descartada por el firmware de unos
-     bytes perdidos en la PC. */
+     bytes perdidos en la PC.
+     ENG: With a free buffer again, the next frame has sequence 3: the drop used 2. That is what the
+     receiver counts as a sequence jump, and why a jump alone does not tell a dropped frame from
+     bytes lost on the PC. */
   telemetry_uart_tx_complete(&uart);
   assert(telemetry_queue_samples(samples, 2U, 1U, 10000U, 12U, 4U));
   assert(captured_count == 3U);

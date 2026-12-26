@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:05,000
+[Generator with load, page 2: powers]
+
+2
+00:00:05,100 --> 00:00:09,000
+[P -3.943 W; S 4.548 VA]
+
+3
+00:00:09,100 --> 00:00:14,500
+[P -4.856 W; S 5.412 VA.  Multimeter 42.36 V]
+
+4
+00:00:15,200 --> 00:00:18,800
+Good, good.  [Page 3: distortion]
+
+5
+00:00:18,900 --> 00:00:28,000
+[Page 3, with the arm moving]
+
+6
+00:00:28,100 --> 00:00:33,000
+[Page 1: voltage, current and power]
+
+7
+00:00:33,100 --> 00:00:37,700
+[The arm stops and the readings drop]

@@ -8,8 +8,9 @@
 #include <stdint.h>
 
 #define SIGNAL_PROCESSOR_MAX_CHANNELS 2U
-/* Armónicos de la corriente que se publican para la página 3 de la
- * pantalla, del 2 al 15 (issue #31). */
+/* ESP: Armónicos de la corriente que se publican para la página 3 de la
+ * pantalla, del 2 al 15 (issue #31).
+ * ENG: Current harmonics published for page 3 of the display, from 2 to 15. */
 #define SIGNAL_HARMONIC_RATIO_FIRST 2U
 #define SIGNAL_HARMONIC_RATIO_COUNT 14U
 
@@ -30,15 +31,20 @@ typedef struct
   AdcRmsAccumulator accumulator;
   AdcRmsResult result;
   bool result_ready;
-  /* Estado de histéresis del RMS de alterna frente al umbral relativo del
-   * fondo de escala del canal (issue #41, 2 % / 2,5 %). */
+  /* ESP: Estado de histéresis del RMS de alterna frente al umbral relativo del
+   * fondo de escala del canal (issue #41, 2 % / 2,5 %).
+   * ENG: Hysteresis state of the AC RMS against the threshold relative to the channel full scale (2
+   * % / 2.5 %). */
   bool ac_active;
 } SignalChannel;
 
-/*! @brief Filtro pasabajos Butterworth de 2.º orden (150 Hz) para el
+/*! @brief ESP: Filtro pasabajos Butterworth de 2.º orden (150 Hz) para el
  *  detector de cruces por cero de la frecuencia de tensión (issue #41).
  *  Corre continuo entre ventanas y se reinicia ante discontinuidades o
- *  cambios de calibración. */
+ *  cambios de calibración.
+ * ENG: 2nd order Butterworth low-pass filter (150 Hz) for the zero-crossing detector of the voltage
+ * frequency. It runs continuously between windows and is reset by discontinuities or calibration
+ * changes. */
 typedef struct
 {
   float b0;
@@ -67,39 +73,52 @@ typedef struct
   PowerMeasurement power;
   float voltage_thd;
   float current_thd;
-  /* Armónicos de la corriente del 2 al 15, en fracción de la fundamental:
-   * los mismos con que se calcula current_thd, y 0 si no es válido. */
+  /* ESP: Armónicos de la corriente del 2 al 15, en fracción de la fundamental:
+   * los mismos con que se calcula current_thd, y 0 si no es válido.
+   * ENG: Current harmonics from 2 to 15, as a fraction of the fundamental: the same ones used for
+   * current_thd, or 0 if not valid. */
   float current_harmonic_ratio[SIGNAL_HARMONIC_RATIO_COUNT];
-  /* Pico sobre RMS de alterna de cada canal; 0 si el canal no tiene señal
-   * (ver signal_crest_factor()). */
+  /* ESP: Pico sobre RMS de alterna de cada canal; 0 si el canal no tiene señal
+   * (ver signal_crest_factor()).
+   * ENG: Peak over AC RMS of each channel; 0 if the channel has no signal (see
+   * signal_crest_factor()). */
   float voltage_crest_factor;
   float current_crest_factor;
-  /* Extremos de los códigos crudos de cada canal en la ventana en curso,
+  /* ESP: Extremos de los códigos crudos de cada canal en la ventana en curso,
    * para el factor de cresta. Son de antes del retardo fraccionario, cuya
-   * interpolación agrega rizado en los flancos. */
+   * interpolación agrega rizado en los flancos.
+   * ENG: Extremes of the raw codes of each channel in the current window, for the crest factor.
+   * They are taken before the fractional delay, whose interpolation adds ripple at the edges. */
   uint16_t window_code_min[SIGNAL_PROCESSOR_MAX_CHANNELS];
   uint16_t window_code_max[SIGNAL_PROCESSOR_MAX_CHANNELS];
   bool voltage_thd_valid;
   bool current_thd_valid;
-  /* Estados de histéresis de los umbrales relativos al fondo de escala
+  /* ESP: Estados de histéresis de los umbrales relativos al fondo de escala
    * (issue #41): se activan en 1,25 · T, caen debajo de T y se reinician
-   * con la calibración o al descartar la ventana. */
+   * con la calibración o al descartar la ventana.
+   * ENG: Hysteresis states of the thresholds relative to full scale: they activate at 1.25 · T,
+   * drop below T and are reset with the calibration or when the window is discarded. */
   bool voltage_fundamental_active;
   bool current_fundamental_active;
   bool voltage_thd_active;
   bool current_thd_active;
   bool power_quality_ready;
-  /* Compensación del retardo de la corriente respecto de la tensión (D4 del
+  /* ESP: Compensación del retardo de la corriente respecto de la tensión (D4 del
    * plan de calibración por rango). Sólo afecta a physical_windows; con
-   * delay_enabled = false el procesador es bit a bit el de antes. */
+   * delay_enabled = false el procesador es bit a bit el de antes.
+   * ENG: Compensation of the delay of the current with respect to the voltage. It only affects
+   * physical_windows; with delay_enabled = false the processor is bit by bit the previous one. */
   FractionalDelay voltage_delay;
   FractionalDelay current_delay;
   bool delay_enabled;
-  /* Cantidad de reinicios desde signal_processor_init(), sea por una
+  /* ESP: Cantidad de reinicios desde signal_processor_init(), sea por una
    * discontinuidad, por una calibración o por un retardo nuevos. Con ella
    * measurement_window sabe que la ventana en curso se descartó y que la
    * próxima arranca en el bloque siguiente, sin que main.c tenga que
-   * avisarle cada vez (issue #12). */
+   * avisarle cada vez (issue #12).
+   * ENG: Number of resets since signal_processor_init() (discontinuity, new calibration or new
+   * delay). With it measurement_window knows that the current window was discarded and the next one
+   * starts at the following block. */
   uint32_t reset_count;
 } SignalProcessor;
 
@@ -134,7 +153,7 @@ bool signal_processor_set_channel_calibration(
     uint8_t channel,
     const Calibration *calibration);
 
-/*! @brief Carga la compensación del retardo entre canales.
+/*! @brief ESP: Carga la compensación del retardo entre canales.
  *
  *  delay_us > 0 significa que la corriente llega delay_us tarde respecto de
  *  la tensión (es −temporal_skew_us de acquire_signals.py). La tensión pasa
@@ -159,6 +178,17 @@ bool signal_processor_set_channel_calibration(
  *          cargado. false si se pidió el retardo y no es finito, supera
  *          FRACTIONAL_DELAY_MAX_US o el procesador no tiene dos canales; en
  *          ese caso queda en bypass.
+ * ENG: Loads the compensation of the delay between channels.
+ * delay_us > 0 means that the current arrives delay_us later than the voltage. The voltage goes
+ * through an integer delay of FRACTIONAL_DELAY_CENTER samples and the current through
+ * FRACTIONAL_DELAY_CENTER − delay_us · fs, only in physical_windows (P, S, PF, Q1, N, D, THD). The
+ * first FRACTIONAL_DELAY_PRIMING_SAMPLES samples enter neither window, so both end at the same
+ * sample. It always resets the processor.
+ * The power window covers raw samples FRACTIONAL_DELAY_CENTER earlier (3.1 ms at 10 kS/s): clipping
+ * in the last 31 samples of a window enters the power of the next one.
+ * enabled: false leaves the processor in bypass. Returns true if the bypass was requested or the
+ * delay was loaded; false if the delay is not finite, exceeds FRACTIONAL_DELAY_MAX_US or there are
+ * not two channels (it stays in bypass).
  */
 bool signal_processor_set_current_delay_us(SignalProcessor *processor,
                                            float delay_us, bool enabled);

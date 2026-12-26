@@ -1,10 +1,14 @@
-"""Pruebas del generador del registro de calibración compilado.
+"""ESP: Pruebas del generador del registro de calibración compilado.
 
 El formato binario es el de `calibration_record.c` (v2, 144 bytes) y los
 límites son los de `calibration_table.c` (D2 del plan de calibración por
 rango). La prueba cruzada en C, en `test_calibration_table.c`, carga el
 fixture generado y comprueba que el firmware lo acepta con los mismos
 valores.
+ENG: Tests of the generator of the compiled calibration record.
+The binary format is that of `calibration_record.c` (v2, 144 bytes) and the limits are those of
+`calibration_table.c`. The cross test in C, in `test_calibration_table.c`, loads the generated
+fixture and checks that the firmware accepts it with the same values.
 """
 
 import copy
@@ -28,17 +32,23 @@ EXAMPLE_REPORT = "firmware/stm32-f446re-power-meter/tests/fixtures/calibracion_e
 
 
 def example() -> dict:
-    """Devuelve una copia del JSON de ejemplo."""
+    """ESP: Devuelve una copia del JSON de ejemplo.
+    ENG: Returns a copy of the example JSON.
+    """
     return json.loads(FIXTURE_JSON.read_text(encoding="utf-8"))
 
 
 def build(data: dict) -> bytes:
-    """Valida y serializa un JSON de coeficientes."""
+    """ESP: Valida y serializa un JSON de coeficientes.
+    ENG: Validates and serializes a coefficients JSON.
+    """
     return gen.build_record(data, REPO_ROOT)
 
 
 class RecordFormatTests(unittest.TestCase):
-    """Formato binario: CRC, largo y offsets de D1."""
+    """ESP: Formato binario: CRC, largo y offsets de D1.
+    ENG: Binary format: CRC, length and offsets.
+    """
 
     def test_crc_check_value(self) -> None:
         self.assertEqual(gen.crc32(b"123456789"), 0xCBF43926)
@@ -86,7 +96,9 @@ class RecordFormatTests(unittest.TestCase):
 
 
 class ValidationTests(unittest.TestCase):
-    """Rechazos antes de compilar, con el criterio de D1, D2 y D7."""
+    """ESP: Rechazos antes de compilar, con el criterio de D1, D2 y D7.
+    ENG: Rejections before compiling.
+    """
 
     def assert_rejected(self, data: dict, fragment: str) -> None:
         with self.assertRaises(gen.CalibrationDataError) as raised:
@@ -243,7 +255,9 @@ class ValidationTests(unittest.TestCase):
 
 
 class OutputTests(unittest.TestCase):
-    """Archivos generados y su vínculo con el firmware."""
+    """ESP: Archivos generados y su vínculo con el firmware.
+    ENG: Generated files and their link with the firmware.
+    """
 
     def test_c_output_defines_calibration_data_get(self) -> None:
         text = gen.render_c(build(example()), "datos.json", example())
@@ -293,7 +307,9 @@ class OutputTests(unittest.TestCase):
 
 
 class FirmwareConstantsTests(unittest.TestCase):
-    """Los límites del generador son los del firmware."""
+    """ESP: Los límites del generador son los del firmware.
+    ENG: The limits of the generator are those of the firmware.
+    """
 
     def test_limits_match_calibration_table(self) -> None:
         table = (FIRMWARE_DIR / "Core" / "Src" / "calibration_table.c").read_text(encoding="utf-8")

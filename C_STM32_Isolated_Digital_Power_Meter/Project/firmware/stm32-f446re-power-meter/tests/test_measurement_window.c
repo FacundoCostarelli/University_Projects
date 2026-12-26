@@ -1,5 +1,5 @@
 /*! @file test_measurement_window.c
- *  @brief Pruebas de host de la continuidad de las ventanas de medición
+ *  @brief ESP: Pruebas de host de la continuidad de las ventanas de medición
  *         (issue #12), contra el procesador de señal real.
  *
  *  Criterio: ninguna ventana tiene muestras de los dos lados de un hueco, el
@@ -7,6 +7,10 @@
  *  le asigna a la ventana que lo contiene. Con adquisición continua, sin
  *  huecos, las ventanas son bit a bit las del procesador usado directamente,
  *  como lo hacía main.c antes.
+ * ENG: Host tests of the continuity of the measurement windows, against the real signal processor.
+ * Criterion: no window has samples from both sides of a gap, the timestamp of each window is that
+ * of its first sample, and each clipping is assigned to the window that contains it. With
+ * continuous acquisition the windows are, bit by bit, those of the processor used directly.
  */
 #include "measurement_window.h"
 
@@ -37,7 +41,7 @@ enum
 #define CLIP_CODE        4095U
 #define NO_CLIP          0xFFFFFFFFU
 
-/*! @brief Ventanas que salieron de una corrida. */
+/*! @brief ESP: Ventanas que salieron de una corrida. | ENG: Windows obtained in a run. */
 typedef struct
 {
   MeasurementWindowResult results[MAX_WINDOWS];
@@ -49,8 +53,10 @@ static SignalProcessor reference;
 static MeasurementWindow window;
 static uint16_t block_samples[BLOCK * 2U];
 
-/*! @brief Inicializa un procesador de dos canales como el de main.c, con el
- *         retardo activo (cero microsegundos, con su cebado) o en bypass. */
+/*! @brief ESP: Inicializa un procesador de dos canales como el de main.c, con el
+ *         retardo activo (cero microsegundos, con su cebado) o en bypass.
+ * ENG: Initializes a two-channel processor like that of main.c, with the delay active (zero
+ * microseconds, with its priming) or in bypass. */
 static void init_processor(SignalProcessor *target, bool delay)
 {
   SignalChannelConfig configs[2];
@@ -66,8 +72,10 @@ static void init_processor(SignalProcessor *target, bool delay)
   assert(signal_processor_set_current_delay_us(target, 0.0f, delay));
 }
 
-/*! @brief Llena un bloque con una senoidal de 50 Hz desde la muestra first,
- *         y un recorte en la muestra absoluta clip_at del canal pedido. */
+/*! @brief ESP: Llena un bloque con una senoidal de 50 Hz desde la muestra first,
+ *         y un recorte en la muestra absoluta clip_at del canal pedido.
+ * ENG: Fills a block with a 50 Hz sine from sample first, and a clipping at absolute sample clip_at
+ * of the requested channel. */
 static void fill_block(uint32_t first, double amplitude, uint32_t clip_at,
                        uint32_t clip_channel)
 {
@@ -87,7 +95,8 @@ static void fill_block(uint32_t first, double amplitude, uint32_t clip_at,
   }
 }
 
-/*! @brief Pasa un bloque por la ventana de medición y anota lo que cierre. */
+/*! @brief ESP: Pasa un bloque por la ventana de medición y anota lo que cierre.
+ * ENG: Passes a block through the measurement window and records what closes. */
 static void feed(WindowLog *log, uint32_t timestamp_us, bool gap_before)
 {
   MeasurementBlock block;
@@ -104,7 +113,8 @@ static void feed(WindowLog *log, uint32_t timestamp_us, bool gap_before)
   }
 }
 
-/*! @brief Corre bloques continuos con un recorte, con o sin retardo. */
+/*! @brief ESP: Corre bloques continuos con un recorte, con o sin retardo.
+ * ENG: Runs continuous blocks with one clipping, with or without delay. */
 static void run_continuous(WindowLog *log, bool delay, uint32_t blocks,
                            uint32_t clip_at, uint32_t clip_channel)
 {
@@ -120,13 +130,15 @@ static void run_continuous(WindowLog *log, bool delay, uint32_t blocks,
   }
 }
 
-/*! @brief RMS de alterna de la tensión que da una amplitud, en volts. */
+/*! @brief ESP: RMS de alterna de la tensión que da una amplitud, en volts.
+ * ENG: AC RMS of the voltage given by an amplitude, in volts. */
 static double expected_ac_rms(double amplitude)
 {
   return amplitude * VOLTS_PER_CODE / sqrt(2.0);
 }
 
-/*! @brief Indica si una ventana es entera de una amplitud. */
+/*! @brief ESP: Indica si una ventana es entera de una amplitud.
+ * ENG: Tells whether a whole window has a single amplitude. */
 static bool window_is_pure(const MeasurementWindowResult *result,
                            double amplitude)
 {
@@ -136,10 +148,12 @@ static bool window_is_pure(const MeasurementWindowResult *result,
          (0.002 * expected);
 }
 
-/*! @brief Sin huecos, las ventanas son bit a bit las del procesador usado
+/*! @brief ESP: Sin huecos, las ventanas son bit a bit las del procesador usado
  *         directamente, y cada una lleva el timestamp de su primera muestra:
  *         la que sigue a la última de la anterior, o la primera después del
- *         cebado del retardo. */
+ *         cebado del retardo.
+ * ENG: Without gaps the windows are bit by bit those of the processor used directly, and each one
+ * has the timestamp of its first sample. */
 static void check_continuous_matches_direct_processing(void)
 {
   static WindowLog log;
@@ -189,8 +203,9 @@ static void check_continuous_matches_direct_processing(void)
   }
 }
 
-/*! @brief Ventanas con el recorte del canal pedido, como máscara de bits
- *         (bit k = ventana k). */
+/*! @brief ESP: Ventanas con el recorte del canal pedido, como máscara de bits
+ *         (bit k = ventana k).
+ * ENG: Windows with clipping of the requested channel, as a bit mask (bit k = window k). */
 static uint32_t clipped_windows(const WindowLog *log, uint32_t channel)
 {
   uint32_t mask = 0U;
@@ -206,11 +221,13 @@ static uint32_t clipped_windows(const WindowLog *log, uint32_t channel)
   return mask;
 }
 
-/*! @brief Recortes en la última muestra de una ventana, en la primera de la
+/*! @brief ESP: Recortes en la última muestra de una ventana, en la primera de la
  *         siguiente y en la segunda (H03). Sin retardo la frontera está en
  *         la muestra 2000, que cae a mitad del bloque 15 (en su muestra 80):
  *         antes, el recorte de la muestra 2001 se le asignaba a la ventana
- *         que cerraba en ese bloque y la siguiente lo perdía. */
+ *         que cerraba en ese bloque y la siguiente lo perdía.
+ * ENG: Clipping at the last sample of a window, and at the first and second of the next one.
+ * Without delay the limit is at sample 2000, in the middle of block 15. */
 static void check_clip_boundaries_without_delay(void)
 {
   static WindowLog log;
@@ -230,12 +247,15 @@ static void check_clip_boundaries_without_delay(void)
   }
 }
 
-/*! @brief Con el retardo activo la primera ventana arranca después del
+/*! @brief ESP: Con el retardo activo la primera ventana arranca después del
  *         cebado, en la muestra 62, y la frontera queda en la 2062. La
  *         ventana de potencia usa las 62 muestras crudas anteriores a su
  *         comienzo: un recorte en las últimas 62 muestras de una ventana
  *         entra también en la siguiente, y uno en el cebado, en la
- *         primera. */
+ *         primera.
+ * ENG: With the delay active the first window starts after the priming, at sample 62, and the limit
+ * is at 2062. Clipping in the last 62 samples of a window also enters the next one, and clipping in
+ * the priming enters the first one. */
 static void check_clip_boundaries_with_delay(void)
 {
   static WindowLog log;
@@ -255,13 +275,17 @@ static void check_clip_boundaries_with_delay(void)
   assert(clipped_windows(&log, 0U) == 0x2U);
 }
 
-/*! @brief Un hueco con bloques en cola: los bloques encolados antes del
+/*! @brief ESP: Un hueco con bloques en cola: los bloques encolados antes del
  *         descarte son de antes del hueco y se procesan con la ventana en
  *         curso; el bloque marcado no entra en ninguna; la ventana en curso
  *         se descarta y la siguiente arranca en el bloque que sigue al
  *         marcado, con ADC_DISCONTINUITY y el timestamp de su primera
  *         muestra. Antes la amplitud cambia, así que una ventana mezclada
- *         no daría ninguna de las dos. */
+ *         no daría ninguna de las dos.
+ * ENG: A gap with queued blocks: the blocks queued before the discard are processed with the
+ * current window; the marked block enters none; the current window is discarded and the next one
+ * starts at the following block, with ADC_DISCONTINUITY and the timestamp of its first sample. The
+ * amplitude changes, so a mixed window would give neither value. */
 static void run_gap(WindowLog *log, bool delay, uint32_t gap_block,
                     uint32_t gap_blocks, uint32_t timestamp_base)
 {
@@ -278,7 +302,8 @@ static void run_gap(WindowLog *log, bool delay, uint32_t gap_block,
     fill_block(index * BLOCK, amplitude, NO_CLIP, 0U);
     if ((index >= gap_block) && (index < (gap_block + gap_blocks)))
     {
-      /* Un bloque descartado: el marcado llega un período más tarde. */
+      /* ESP: Un bloque descartado: el marcado llega un período más tarde.
+       * ENG: One discarded block: the marked one arrives one period later. */
       timestamp += BLOCK_PERIOD_US;
       feed(log, timestamp, true);
     }
@@ -290,8 +315,9 @@ static void run_gap(WindowLog *log, bool delay, uint32_t gap_block,
   }
 }
 
-/*! @brief Revisa una corrida con hueco: ventanas puras, una sola con
- *         ADC_DISCONTINUITY y su timestamp. */
+/*! @brief ESP: Revisa una corrida con hueco: ventanas puras, una sola con
+ *         ADC_DISCONTINUITY y su timestamp.
+ * ENG: Checks a run with a gap: pure windows, only one with ADC_DISCONTINUITY, and its timestamp. */
 static void check_gap_run(const WindowLog *log, bool delay,
                           uint32_t gap_block, uint32_t gap_blocks,
                           uint32_t timestamp_base)
@@ -317,9 +343,11 @@ static void check_gap_run(const WindowLog *log, bool delay,
   assert(log->count ==
          before + ((((200U - first_after_block) * BLOCK) - priming) /
                    WINDOW));
-  /* Primera muestra de la primera ventana después del hueco: el bloque
+  /* ESP: Primera muestra de la primera ventana después del hueco: el bloque
      que sigue a los marcados, cada uno un período más tarde por el
-     descartado, más el cebado. */
+     descartado, más el cebado.
+     ENG: First sample of the first window after the gap: the block after the marked ones, each one
+     period later because of the discarded one, plus the priming. */
   assert(log->results[before].timestamp_us ==
          timestamp_base + ((first_after_block + gap_blocks) *
                            BLOCK_PERIOD_US) +
@@ -333,13 +361,15 @@ static void check_gap_with_queued_blocks(void)
 
   for (mode = 0; mode < 2; mode++)
   {
-    /* El hueco cae a mitad de la tercera ventana (bloque 40). */
+    /* ESP: El hueco cae a mitad de la tercera ventana (bloque 40).
+     * ENG: The gap falls in the middle of the third window (block 40). */
     run_gap(&log, mode == 1, 40U, 1U, 0U);
     check_gap_run(&log, mode == 1, 40U, 1U, 0U);
   }
 }
 
-/*! @brief Varios descartes seguidos: una sola ventana con la bandera. */
+/*! @brief ESP: Varios descartes seguidos: una sola ventana con la bandera.
+ * ENG: Several discards in a row: only one window with the flag. */
 static void check_consecutive_gaps(void)
 {
   static WindowLog log;
@@ -352,8 +382,10 @@ static void check_consecutive_gaps(void)
   }
 }
 
-/*! @brief El timestamp desborda a mitad de la corrida, con un hueco
- *         después: las ventanas siguen fechadas módulo 2^32. */
+/*! @brief ESP: El timestamp desborda a mitad de la corrida, con un hueco
+ *         después: las ventanas siguen fechadas módulo 2^32.
+ * ENG: The timestamp overflows in the middle of the run, with a gap later: the windows are still
+ * dated modulo 2^32. */
 static void check_timestamp_wraparound(void)
 {
   static WindowLog log;
@@ -370,10 +402,13 @@ static void check_timestamp_wraparound(void)
   }
 }
 
-/*! @brief Cambio de rango a mitad de ventana: main.c recarga la calibración
+/*! @brief ESP: Cambio de rango a mitad de ventana: main.c recarga la calibración
  *         entre dos bloques, lo que reinicia el procesador. La ventana nueva
  *         arranca en el bloque siguiente, sin ADC_DISCONTINUITY y sin el
- *         recorte de la ventana abortada. */
+ *         recorte de la ventana abortada.
+ * ENG: Range change in the middle of a window: main.c reloads the calibration between two blocks,
+ * which resets the processor. The new window starts at the next block, without ADC_DISCONTINUITY
+ * and without the clipping of the aborted one. */
 static void check_range_change(void)
 {
   static WindowLog log;
@@ -396,8 +431,10 @@ static void check_range_change(void)
       fill_block(index * BLOCK, LOW_AMPLITUDE, 38U * BLOCK, 0U);
       feed(&log, index * BLOCK_PERIOD_US, false);
     }
-    /* Dos ventanas antes (hasta la muestra 4000 o 4062); la del recorte,
-       en la muestra 4864, se aborta. */
+    /* ESP: Dos ventanas antes (hasta la muestra 4000 o 4062); la del recorte,
+       en la muestra 4864, se aborta.
+       ENG: Two windows before (up to sample 4000 or 4062); the one with the clipping, at sample
+       4864, is aborted. */
     assert(log.count == 2U + ((60U * BLOCK) - (mode == 1 ? PRIMING : 0U)) /
                                  WINDOW);
     assert(log.results[2].timestamp_us ==

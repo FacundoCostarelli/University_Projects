@@ -1,13 +1,15 @@
 /*! @file test_process_timing.c
- *  @brief Pruebas de host de la estadística del tiempo de process_adc_block
+ *  @brief ESP: Pruebas de host de la estadística del tiempo de process_adc_block
  *         (issue #12, tiempo de la P3).
+ * ENG: Host tests of the statistics of the process_adc_block time.
  */
 #include "process_timing.h"
 
 #include <assert.h>
 #include <stdio.h>
 
-/*! @brief Sin bloques no hay mínimo: queda en PROCESS_TIMING_NO_SAMPLE. */
+/*! @brief ESP: Sin bloques no hay mínimo: queda en PROCESS_TIMING_NO_SAMPLE.
+ * ENG: Without blocks there is no minimum: it stays at PROCESS_TIMING_NO_SAMPLE. */
 static void check_empty(void)
 {
   ProcessTiming timing;
@@ -21,8 +23,9 @@ static void check_empty(void)
   assert(timing.window.min == PROCESS_TIMING_NO_SAMPLE);
 }
 
-/*! @brief Los bloques que cierran ventana van aparte de los demás: son los
- *         que hacen las dos RFFT y publican la medición. */
+/*! @brief ESP: Los bloques que cierran ventana van aparte de los demás: son los
+ *         que hacen las dos RFFT y publican la medición.
+ * ENG: The window-closing blocks are kept apart: they do both RFFTs and publish the measurement. */
 static void check_window_blocks_apart(void)
 {
   ProcessTiming timing;
@@ -44,7 +47,8 @@ static void check_window_blocks_apart(void)
   assert(timing.window.last == 250000U);
 }
 
-/*! @brief La cuenta satura en lugar de dar la vuelta. */
+/*! @brief ESP: La cuenta satura en lugar de dar la vuelta.
+ * ENG: The count saturates instead of wrapping. */
 static void check_count_saturates(void)
 {
   ProcessTiming timing;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Herramienta local para auditar y compilar documentos LaTeX del proyecto.
+"""ESP: Herramienta local para auditar y compilar documentos LaTeX del proyecto.
 
 Permite verificar el manuscrito IEEE del paper (`docs/paper/power_meter_paper.tex`)
 sin requerir LaTeX instalado (`--check`) y compilar a PDF el paper y/o los
@@ -10,6 +10,12 @@ Uso habitual desde la raíz del repositorio:
     python tools/build_paper.py --check
     python tools/build_paper.py
     python tools/build_paper.py --figures --target all
+ENG: Local tool to check and compile the LaTeX documents of the project.
+It checks the IEEE manuscript (`docs/paper/power_meter_paper.tex`) without LaTeX installed
+(`--check`) and compiles the paper and/or the manuals (`docs/manuals/`), keeping the auxiliary files
+out of `docs/`.
+Usage from the repository root: python tools/build_paper.py [--info | --check | --figures --target
+all]
 """
 
 import argparse
@@ -30,7 +36,9 @@ ABSTRACT_MAX_WORDS = 250
 
 
 def _windows_candidate_paths():
-    """Devuelve posibles rutas de `pdflatex.exe` en instalaciones Windows."""
+    """ESP: Devuelve posibles rutas de `pdflatex.exe` en instalaciones Windows.
+    ENG: Returns possible paths of `pdflatex.exe` in Windows installations.
+    """
     local_app = os.environ.get("LOCALAPPDATA", "")
     app_data = os.environ.get("APPDATA", "")
     candidates = [
@@ -52,7 +60,9 @@ def _windows_candidate_paths():
 
 
 def find_pdflatex(explicit_path=None):
-    """Localiza el ejecutable `pdflatex` en el sistema o en la ruta indicada."""
+    """ESP: Localiza el ejecutable `pdflatex` en el sistema o en la ruta indicada.
+    ENG: Finds the `pdflatex` executable in the system or in the given path.
+    """
     if explicit_path:
         candidate = Path(explicit_path)
         return candidate if candidate.is_file() else None
@@ -69,7 +79,9 @@ def find_pdflatex(explicit_path=None):
 
 
 def _strip_comments_and_escapes(tex_text):
-    """Elimina comentarios LaTeX, `\\\\` literales y llaves escapadas."""
+    """ESP: Elimina comentarios LaTeX, `\\\\` literales y llaves escapadas.
+    ENG: Removes LaTeX comments, literal `\\\\` and escaped braces.
+    """
     cleaned = tex_text.replace("\\\\", " ")
     cleaned = re.sub(r"(?m)(?<!\\)%.*$", "", cleaned)
     cleaned = re.sub(r"\\[{}]", " ", cleaned)
@@ -77,7 +89,9 @@ def _strip_comments_and_escapes(tex_text):
 
 
 def _count_abstract_words(tex_text):
-    """Extrae y cuenta palabras del entorno `abstract`."""
+    """ESP: Extrae y cuenta palabras del entorno `abstract`.
+    ENG: Extracts and counts the words of the `abstract` environment.
+    """
     match = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex_text, re.S)
     if not match:
         return None
@@ -88,7 +102,9 @@ def _count_abstract_words(tex_text):
 
 
 def audit_latex_source(tex_path, check_ieee_paper=True):
-    """Audita sintaxis básica, referencias y reglas editoriales IEEE del `.tex`."""
+    """ESP: Audita sintaxis básica, referencias y reglas editoriales IEEE del `.tex`.
+    ENG: Checks basic syntax, references and IEEE editorial rules of the `.tex`.
+    """
     errors = []
     notes = []
     path = Path(tex_path)
@@ -186,7 +202,9 @@ def audit_latex_source(tex_path, check_ieee_paper=True):
 
 
 def analyze_pdflatex_log(log_text):
-    """Resume advertencias de referencias y necesidad de reejecución en un log."""
+    """ESP: Resume advertencias de referencias y necesidad de reejecución en un log.
+    ENG: Summarizes the reference warnings and the need to run again from a log.
+    """
     needs_rerun = bool(
         re.search(
             r"Rerun to get cross-references right|Label\(s\) may have changed",
@@ -212,7 +230,9 @@ def compile_tex(
     max_passes=3,
     keep_build=False,
 ):
-    """Compila un `.tex` con `pdflatex` en un directorio auxiliar y copia el PDF."""
+    """ESP: Compila un `.tex` con `pdflatex` en un directorio auxiliar y copia el PDF.
+    ENG: Compiles a `.tex` with `pdflatex` in an auxiliary folder and copies the PDF.
+    """
     tex_path = Path(tex_path).resolve()
     build_dir = Path(build_dir).resolve()
     target_pdf = Path(output_pdf).resolve() if output_pdf else tex_path.with_suffix(".pdf")
@@ -276,7 +296,9 @@ def compile_tex(
 
 
 def target_files(target):
-    """Devuelve lista de tuplas `(Path, check_ieee_paper)` según `--target`."""
+    """ESP: Devuelve lista de tuplas `(Path, check_ieee_paper)` según `--target`.
+    ENG: Returns a list of `(Path, check_ieee_paper)` tuples according to `--target`.
+    """
     targets = []
     if target in ("paper", "all"):
         targets.append((PAPER_TEX, True))
@@ -287,7 +309,9 @@ def target_files(target):
 
 
 def _print_missing_pdflatex_help():
-    """Imprime guía clara para instalar LaTeX opcionalmente o usar Overleaf."""
+    """ESP: Imprime guía clara para instalar LaTeX opcionalmente o usar Overleaf.
+    ENG: Prints a guide to install LaTeX or use Overleaf.
+    """
     print(
         "ERROR: No se encontró `pdflatex` en PATH ni en rutas habituales.\n"
         "Opciones para compilar el PDF:\n"
@@ -302,7 +326,9 @@ def _print_missing_pdflatex_help():
 
 
 def main(argv=None):
-    """Punto de entrada CLI para auditar y compilar el paper y manuales."""
+    """ESP: Punto de entrada CLI para auditar y compilar el paper y manuales.
+    ENG: Command line entry point to check and compile the paper and manuals.
+    """
     parser = argparse.ArgumentParser(
         description="Audita y compila localmente el paper IEEE y los manuales LaTeX."
     )

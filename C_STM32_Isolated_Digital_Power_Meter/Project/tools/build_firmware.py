@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build_firmware.py — Herramienta multiplataforma de compilación y verificación de firmware.
+"""ESP: build_firmware.py — Herramienta multiplataforma de compilación y verificación de firmware.
 
 Diseñado para funcionar en múltiples PCs (Windows nativo y Linux / WSL).
 Detecta automáticamente las instalaciones de STM32CubeIDE, CubeProgrammer,
@@ -11,6 +11,11 @@ Uso:
     python tools/build_firmware.py --test          # Ejecuta pruebas C en el host
     python tools/build_firmware.py --all           # Build + pruebas de host y PC
     python tools/build_firmware.py --flash         # Flashea la placa explícitamente
+ENG: build_firmware.py — Multiplatform tool to build and check the firmware (native Windows and
+Linux / WSL).
+It finds STM32CubeIDE, CubeProgrammer, CubeMX and the GCC / ARM-GCC compilers.
+Usage: --info shows the tools found; --build builds the official firmware; --test runs the C tests
+on the host; --all does build + host and PC tests; --flash programs the board.
 """
 
 import argparse
@@ -29,12 +34,16 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIRMWARE_DIR = REPO_ROOT / "firmware" / "stm32-f446re-power-meter"
 
-# Configuraciones que el build oficial compila; cada una tiene que cerrar en
+# ESP: Configuraciones que el build oficial compila; cada una tiene que cerrar en
 # 0 errores y 0 warnings por su cuenta.
+# ENG: Configurations built by the official build; each one must finish with 0 errors and 0
+# warnings.
 REQUIRED_CONFIGURATIONS = ("Debug", "Release")
 
-# Encabezado de cada compilación de la CLI de STM32CubeIDE, su línea de
+# ESP: Encabezado de cada compilación de la CLI de STM32CubeIDE, su línea de
 # resumen y los diagnósticos de gcc y ld que conviene mostrar si algo falla.
+# ENG: Header of each build of the STM32CubeIDE CLI, its summary line and the gcc and ld messages
+# worth showing if something fails.
 CUBEIDE_SECTION_RE = re.compile(
     r"\*\*\*\* (Clean-only build|Build) of configuration (\S+) for project")
 CUBEIDE_SUMMARY_RE = re.compile(
@@ -43,13 +52,16 @@ CUBEIDE_DIAGNOSTIC_RE = re.compile(r":\s*(?:fatal )?(?:warning|error):")
 
 
 def checkout_temp_dir(name):
-    """Devuelve una carpeta temporal propia de esta copia del repositorio.
+    """ESP: Devuelve una carpeta temporal propia de esta copia del repositorio.
 
     Con `git worktree` hay dos copias del mismo proyecto CubeIDE, y las dos se
     llaman `stm32-f446re-power-meter`. Un workspace compartido sólo admite una: la
     segunda importación falla con «already exists in the workspace» y el
     build no compila la copia pedida. Lo mismo vale para los binarios de las
     pruebas de host. El sufijo sale de la ruta del firmware.
+    ENG: Returns a temporary folder for this copy of the repository.
+    With `git worktree` there are two copies of the CubeIDE project with the same name, and a shared
+    workspace only admits one. The suffix comes from the firmware path.
     """
     key = str(FIRMWARE_DIR.resolve()).lower().encode("utf-8")
     suffix = hashlib.sha1(key).hexdigest()[:8]
@@ -57,7 +69,9 @@ def checkout_temp_dir(name):
 
 
 def find_windows_cubeide_cli():
-    """Busca stm32cubeidec.exe en rutas comunes o variables de entorno."""
+    """ESP: Busca stm32cubeidec.exe en rutas comunes o variables de entorno.
+    ENG: Looks for stm32cubeidec.exe in common paths or environment variables.
+    """
     if os.environ.get("STM32CUBEIDE_PATH"):
         p = Path(os.environ["STM32CUBEIDE_PATH"])
         if p.is_file():
@@ -85,7 +99,9 @@ def find_windows_cubeide_cli():
 
 
 def find_windows_programmer_cli():
-    """Busca STM32_Programmer_CLI.exe."""
+    """ESP: Busca STM32_Programmer_CLI.exe.
+    ENG: Looks for STM32_Programmer_CLI.exe.
+    """
     if os.environ.get("STM32CUBEPROG_PATH"):
         p = Path(os.environ["STM32CUBEPROG_PATH"])
         if p.is_file():
@@ -109,7 +125,9 @@ def find_windows_programmer_cli():
 
 
 def find_windows_cubemx():
-    """Busca STM32CubeMX.exe."""
+    """ESP: Busca STM32CubeMX.exe.
+    ENG: Looks for STM32CubeMX.exe.
+    """
     patterns = [
         r"C:\Program Files\STMicroelectronics\STM32Cube\STM32CubeMX\STM32CubeMX.exe",
         r"D:\Program Files\STMicroelectronics\STM32Cube\STM32CubeMX\STM32CubeMX.exe",
@@ -122,7 +140,9 @@ def find_windows_cubemx():
 
 
 def print_info():
-    """Reporta el estado de herramientas en la máquina actual."""
+    """ESP: Reporta el estado de herramientas en la máquina actual.
+    ENG: Reports the state of the tools on this machine.
+    """
     is_win = platform.system() == "Windows"
     print("=" * 60)
     print(f"Sistema Operativo: {platform.system()} ({platform.release()})")
@@ -147,7 +167,9 @@ def print_info():
 
 @dataclass
 class ConfigurationBuild:
-    """Lo que la salida de la CLI dice de una configuración."""
+    """ESP: Lo que la salida de la CLI dice de una configuración.
+    ENG: What the CLI output says about a configuration.
+    """
 
     builds: int = 0
     unsummarized: int = 0
@@ -157,11 +179,15 @@ class ConfigurationBuild:
 
 
 def parse_cubeide_build(output):
-    """Agrupa por configuración las secciones de la salida de la CLI.
+    """ESP: Agrupa por configuración las secciones de la salida de la CLI.
 
     Cada sección empieza en «**** Build of configuration X» (o «Clean-only
     build») y tiene que cerrar con su línea «Build Finished/Failed». Las de
     limpieza suman errores y warnings pero no cuentan como compilación.
+    ENG: Groups the sections of the CLI output by configuration.
+    Each section starts with «**** Build of configuration X» (or «Clean-only build») and must end
+    with its «Build Finished/Failed» line. The cleaning ones add errors and warnings but do not
+    count as a build.
     """
     configurations = {}
     current = None
@@ -192,17 +218,22 @@ def parse_cubeide_build(output):
 
 
 def count_text(count, singular, plural):
-    """Escribe una cantidad con el sustantivo en singular o en plural."""
+    """ESP: Escribe una cantidad con el sustantivo en singular o en plural.
+    ENG: Writes a quantity with its noun in singular or plural.
+    """
     return f"{count} {singular if count == 1 else plural}"
 
 
 def check_cubeide_build(output, configurations=REQUIRED_CONFIGURATIONS):
-    """Verifica cada configuración por separado en la salida de la CLI.
+    """ESP: Verifica cada configuración por separado en la salida de la CLI.
 
     Una configuración pasa si se compiló al menos una vez y todas sus
     secciones cerraron con resumen, sin errores ni warnings. No alcanza con
     que la última línea de resumen esté limpia: cada configuración se mira
     por su cuenta. Devuelve (ok, líneas del resumen por configuración).
+    ENG: Checks each configuration separately in the CLI output.
+    It passes if it was built at least once and all its sections ended with a summary, without
+    errors or warnings. Returns (ok, summary lines per configuration).
     """
     parsed = parse_cubeide_build(output)
     ok = True
@@ -229,11 +260,14 @@ def check_cubeide_build(output, configurations=REQUIRED_CONFIGURATIONS):
 
 
 def build_firmware_windows(cubeide_cli, config="all"):
-    """Compila el firmware usando STM32CubeIDE en modo headless.
+    """ESP: Compila el firmware usando STM32CubeIDE en modo headless.
 
     Siempre limpia antes de compilar (`-cleanBuild`): un build incremental
     no recompila los .c sin cambios y no vuelve a mostrar sus warnings, así
     que el resumen podría dar 0/0 con un warning en el código.
+    ENG: Builds the firmware with STM32CubeIDE in headless mode.
+    It always cleans first (`-cleanBuild`): an incremental build does not show again the warnings of
+    the unchanged .c files.
     """
     workspace = checkout_temp_dir("cube_headless_ws")
     workspace.mkdir(parents=True, exist_ok=True)
@@ -263,7 +297,9 @@ def build_firmware_windows(cubeide_cli, config="all"):
 
 
 def build_firmware_linux():
-    """Compila el firmware en Linux/WSL usando la receta ARM independiente."""
+    """ESP: Compila el firmware en Linux/WSL usando la receta ARM independiente.
+    ENG: Builds the firmware on Linux/WSL with the independent ARM recipe.
+    """
     build_script = REPO_ROOT / "docs" / "audits" / "evidence" / "2026-09-05" / "build_arm.py"
     if not build_script.is_file():
         print(f"Error: no se encontró {build_script}")
@@ -276,7 +312,9 @@ def build_firmware_linux():
 
 
 def run_host_tests():
-    """Compila y ejecuta las pruebas de host en C."""
+    """ESP: Compila y ejecuta las pruebas de host en C.
+    ENG: Builds and runs the C host tests.
+    """
     gcc = shutil.which("gcc")
     if not gcc:
         print("Aviso: 'gcc' no disponible en este entorno para pruebas de host C.")
@@ -356,8 +394,10 @@ def run_host_tests():
             print("test_signal_tools: FALLÓ", r_run_sig.stderr)
             success = False
 
-    # La continuidad de las ventanas se prueba contra el procesador real,
+    # ESP: La continuidad de las ventanas se prueba contra el procesador real,
     # con las mismas fuentes DSP que test_signal_tools.
+    # ENG: The continuity of the windows is tested against the real processor, with the same DSP
+    # sources as test_signal_tools.
     print("\n--- Ejecutando test_measurement_window ---")
     window_bin = out_dir / ("test_measurement_window" + (".exe" if platform.system() == "Windows" else ""))
     window_cmd = [
@@ -380,9 +420,11 @@ def run_host_tests():
             print("test_measurement_window: FALLÓ", r_run_window.stdout, r_run_window.stderr)
             success = False
 
-    # El error de cada armónico se mide con el código del firmware: la prueba
+    # ESP: El error de cada armónico se mide con el código del firmware: la prueba
     # incluye signal_processor.c para llamar a su función estática de
     # armónicos, así que se compila sin ese archivo (issue #31).
+    # ENG: The harmonic error is measured with the firmware code: the test includes
+    # signal_processor.c to call its static function, so it is built without that file.
     print("\n--- Ejecutando test_harmonic_accuracy ---")
     harmonic_bin = out_dir / ("test_harmonic_accuracy" + (".exe" if platform.system() == "Windows" else ""))
     harmonic_cmd = [
@@ -405,11 +447,14 @@ def run_host_tests():
             print("test_harmonic_accuracy: FALLÓ", r_run_harmonic.stdout, r_run_harmonic.stderr)
             success = False
 
-    # Suites que se compilan contra los sustitutos de tests/host_stubs. El
+    # ESP: Suites que se compilan contra los sustitutos de tests/host_stubs. El
     # adaptador de medidas y el formateador de punto fijo no dependen del HAL
     # y se compilan tal cual; la capa de paginas y la telemetria necesitan el
     # sustituto del HAL, que en el caso del display reemplaza tambien al
     # driver del panel para poder verificar la geometria.
+    # ENG: Suites built against the stubs of tests/host_stubs. The measurement adapter and the
+    # formatter do not depend on the HAL; the page layer and the telemetry need the HAL stub, which
+    # also replaces the panel driver.
     stubs_dir = FIRMWARE_DIR / "tests" / "host_stubs"
     display_suites = (
         ("test_medidas_fmt", ["medidas_fmt.c"], [], [],
@@ -482,7 +527,7 @@ def run_host_tests():
 
 
 def run_pc_tests():
-    """Ejecuta las suites pytest del lado de la PC.
+    """ESP: Ejecuta las suites pytest del lado de la PC.
 
     Son seis: la del visor UART; las dos del smoke test de placa, la del
     estimador de frecuencia de muestreo y la del transporte —clasificación
@@ -491,6 +536,8 @@ def run_pc_tests():
     `flags`, que lee `telemetry.h` y lo compara con el visor y el smoke
     test, y las de las herramientas: el generador del registro de
     calibración y este script, con el control del build por configuración.
+    ENG: Runs the pytest suites of the PC side: the UART viewer, the board smoke test, the register
+    of the `flags` bits and the tools.
     """
     viewer_dir = REPO_ROOT / "software" / "uart_adc_viewer"
     if not viewer_dir.is_dir():
@@ -535,7 +582,9 @@ def run_pc_tests():
 
 
 def firmware_elf_path(configuration="Debug"):
-    """Devuelve el ELF generado para una configuración de CubeIDE."""
+    """ESP: Devuelve el ELF generado para una configuración de CubeIDE.
+    ENG: Returns the ELF generated for a CubeIDE configuration.
+    """
     configurations = {"Debug", "Release"}
     if configuration not in configurations:
         raise ValueError(f"Configuración no soportada: {configuration}")
@@ -543,7 +592,9 @@ def firmware_elf_path(configuration="Debug"):
 
 
 def flash_firmware(elf_path=None, configuration="Debug"):
-    """Graba el firmware en la NUCLEO conectada vía STM32CubeProgrammer."""
+    """ESP: Graba el firmware en la NUCLEO conectada vía STM32CubeProgrammer.
+    ENG: Programs the firmware into the connected NUCLEO with STM32CubeProgrammer.
+    """
     if platform.system() != "Windows":
         print("Error: --flash requiere STM32CubeProgrammer CLI en Windows.")
         return False

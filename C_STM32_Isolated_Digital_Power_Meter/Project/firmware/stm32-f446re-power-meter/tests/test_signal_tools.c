@@ -17,8 +17,10 @@ enum
   POWER_TEST_COUNT = 2000
 };
 
-/*! @brief Genera v = sqrt(2)*V1*cos(wt) e
- *  i = sqrt(2)*(I1*cos(wt - phi1) + I3*cos(3wt) + I5*cos(5wt)). */
+/*! @brief ESP: Genera v = sqrt(2)*V1*cos(wt) e
+ *  i = sqrt(2)*(I1*cos(wt - phi1) + I3*cos(3wt) + I5*cos(5wt)).
+ * ENG: Generates v = sqrt(2)*V1*cos(wt) and i = sqrt(2)*(I1*cos(wt - phi1) + I3*cos(3wt) +
+ * I5*cos(5wt)). */
 static void fill_power_case(float *voltage, float *current, float frequency_hz,
                             float voltage_rms, float current_rms,
                             float phase_radians, float third_rms,
@@ -39,8 +41,10 @@ static void fill_power_case(float *voltage, float *current, float frequency_hz,
   }
 }
 
-/*! @brief Calcula P, S, N, Q1 y D de un caso sintético y verifica Q1 y D
- *  contra sus valores analíticos (IEEE 1459, definiciones del proyecto). */
+/*! @brief ESP: Calcula P, S, N, Q1 y D de un caso sintético y verifica Q1 y D
+ *  contra sus valores analíticos (IEEE 1459, definiciones del proyecto).
+ * ENG: Calculates P, S, N, Q1 and D of a synthetic case and checks Q1 and D against their
+ * analytical values (IEEE 1459). */
 static void check_power_case(float frequency_hz, float phase_radians,
                              float third_rms, float fifth_rms)
 {
@@ -73,26 +77,33 @@ static void check_power_case(float frequency_hz, float phase_radians,
   assert(power.fundamental_valid);
   assert(nearly_equal(power.fundamental_reactive_power, expected_q1,
                       2.0e-3f * voltage_rms * current_rms));
-  /* D hereda el error de P y S con ventana de ciclos no enteros y es mal
-   * condicionada cerca de 0 (ver docs/audits/evidence/2026-09-30). */
+  /* ESP: D hereda el error de P y S con ventana de ciclos no enteros y es mal
+   * condicionada cerca de 0 (ver docs/audits/evidence/2026-09-30).
+   * ENG: D takes the error of P and S with non-integer cycles and is ill-conditioned near 0. */
   assert(nearly_equal(power.distortion_power, expected_d,
                       1.0e-2f * voltage_rms * current_rms));
-  /* cos phi1 sale sólo de la fundamental: los armónicos de la corriente
-   * bajan el FP total, no el de desplazamiento (issue #31). */
+  /* ESP: cos phi1 sale sólo de la fundamental: los armónicos de la corriente
+   * bajan el FP total, no el de desplazamiento (issue #31).
+   * ENG: cos phi1 comes only from the fundamental: the current harmonics lower the total PF, not
+   * the displacement one. */
   assert(nearly_equal(power.fundamental_power_factor, cosf(phase_radians),
                       2.0e-3f));
 }
 
-/*! @brief cos phi1 = Re(V1·I1*) / (|V1|·|I1|) con fasores conocidos, y 0
- *  cuando no está definido (issue #31). */
+/*! @brief ESP: cos phi1 = Re(V1·I1*) / (|V1|·|I1|) con fasores conocidos, y 0
+ *  cuando no está definido (issue #31).
+ * ENG: cos phi1 = Re(V1·I1*) / (|V1|·|I1|) with known phasors, and 0 when it is not defined. */
 static void check_fundamental_power_factor(void)
 {
   const Phasor voltage = {230.0f, 0.0f};
-  /* 5 A atrasados 30°: carga inductiva, Q1 > 0. */
+  /* ESP: 5 A atrasados 30°: carga inductiva, Q1 > 0.
+   * ENG: 5 A lagging 30°: inductive load, Q1 > 0. */
   const Phasor lagging = {4.3301270f, -2.5f};
-  /* 5 A adelantados 30°: capacitiva. cos phi1 no tiene signo de carga. */
+  /* ESP: 5 A adelantados 30°: capacitiva. cos phi1 no tiene signo de carga.
+   * ENG: 5 A leading 30°: capacitive. cos phi1 has no load sign. */
   const Phasor leading = {4.3301270f, 2.5f};
-  /* Corriente en contrafase: el instrumento ve potencia entregada. */
+  /* ESP: Corriente en contrafase: el instrumento ve potencia entregada.
+   * ENG: Current in opposite phase: the instrument sees delivered power. */
   const Phasor reversed = {-5.0f, 0.0f};
   const Phasor zero = {0.0f, 0.0f};
 
@@ -108,16 +119,20 @@ static void check_fundamental_power_factor(void)
   assert(power_calculate_fundamental_factor(&voltage, NULL) == 0.0f);
 }
 
-/*! @brief Factor de cresta, pico sobre RMS de alterna, y 0 cuando no está
+/*! @brief ESP: Factor de cresta, pico sobre RMS de alterna, y 0 cuando no está
  *  definido (issue #31). Las formas de onda se prueban con el procesador,
- *  en check_processor_quality_fields() y check_crest_factor_before_delay(). */
+ *  en check_processor_quality_fields() y check_crest_factor_before_delay().
+ * ENG: Crest factor, peak over AC RMS, and 0 when it is not defined. The waveforms are tested with
+ * the processor. */
 static void check_crest_factor(void)
 {
   assert(nearly_equal(signal_crest_factor(1.4142136f, 1.0f), 1.4142136f,
                       1.0e-6f));
-  /* Por debajo del piso de RMS de P y S, 1 mV o 1 mA, lo que queda es el
+  /* ESP: Por debajo del piso de RMS de P y S, 1 mV o 1 mA, lo que queda es el
      residuo de restar la continua: un canal plano daría 1,00. La frontera
-     es la de power_calculate(): el piso mismo todavía vale. */
+     es la de power_calculate(): el piso mismo todavía vale.
+     ENG: Below the RMS floor of P and S, 1 mV or 1 mA, only the residue of subtracting the DC
+     remains: a flat channel would give 1.00. The floor itself is still valid. */
   assert(signal_crest_factor(2.0f, 0.999e-3f) == 0.0f);
   assert(nearly_equal(signal_crest_factor(2.0f, 1.0e-3f), 2000.0f, 1.0e-1f));
   assert(signal_crest_factor(1.0f, 0.0f) == 0.0f);
@@ -127,8 +142,10 @@ static void check_crest_factor(void)
   assert(signal_crest_factor(INFINITY, 1.0f) == 0.0f);
 }
 
-/*! @brief Dos canales a 10 kHz, ventana de 2000 muestras y calibración
- *         identidad: las magnitudes salen en volts en el pin. */
+/*! @brief ESP: Dos canales a 10 kHz, ventana de 2000 muestras y calibración
+ *         identidad: las magnitudes salen en volts en el pin.
+ * ENG: Two channels at 10 kHz, window of 2000 samples and identity calibration: the quantities are
+ * in volts at the pin. */
 static void quality_configs(SignalChannelConfig *configs)
 {
   configs[0].sample_rate_hz = 10000.0f;
@@ -140,9 +157,11 @@ static void quality_configs(SignalChannelConfig *configs)
   configs[1] = configs[0];
 }
 
-/*! @brief Llena una ventana del procesador: senoidal de 1 V de pico en la
+/*! @brief ESP: Llena una ventana del procesador: senoidal de 1 V de pico en la
  *         tensión y, en la corriente, cuadrada de 0,5 V en fase o, con
- *         `current_flat`, el reposo sin señal. */
+ *         `current_flat`, el reposo sin señal.
+ * ENG: Fills a window of the processor: 1 V peak sine in the voltage and, in the current, a 0.5 V
+ * square wave in phase or, with `current_flat`, the rest level without signal. */
 static void fill_quality_window(uint16_t *samples, bool current_flat)
 {
   const double pi = 3.14159265358979323846;
@@ -154,8 +173,10 @@ static void fill_quality_window(uint16_t *samples, bool current_flat)
   for (index = 0U; index < POWER_TEST_COUNT; index++)
   {
     angle = 2.0 * pi * 50.0 * (double)index / 10000.0;
-    /* Por índice y no por el signo del seno: sin(pi) no da 0 exacto, y la
-       mitad alta se quedaría con una muestra de más. */
+    /* ESP: Por índice y no por el signo del seno: sin(pi) no da 0 exacto, y la
+       mitad alta se quedaría con una muestra de más.
+       ENG: By index and not by the sign of the sine: sin(pi) is not exactly 0, and the high half
+       would get one extra sample. */
     current = ((index % 200U) < 100U) ? 0.5 : -0.5;
     if (current_flat)
     {
@@ -168,10 +189,12 @@ static void fill_quality_window(uint16_t *samples, bool current_flat)
   }
 }
 
-/*! @brief El procesador publica los armónicos de la corriente, del 2 al 15,
+/*! @brief ESP: El procesador publica los armónicos de la corriente, del 2 al 15,
  *         en fracción de la fundamental, y el factor de cresta de cada canal
  *         (issue #31). Sin corriente, los armónicos quedan en 0 y su THD
- *         inválido. */
+ *         inválido.
+ * ENG: The processor publishes current harmonics 2 to 15 as a fraction of the fundamental, and the
+ * crest factor of each channel. Without current the harmonics are 0 and their THD is not valid. */
 static void check_processor_quality_fields(void)
 {
   static uint16_t samples[POWER_TEST_COUNT * 2U];
@@ -196,11 +219,13 @@ static void check_processor_quality_fields(void)
     {
       assert(quality.current_thd_valid);
       assert(nearly_equal(quality.current_crest_factor, 1.0f, 1.0e-3f));
-      /* h3 de la cuadrada, y nada en los pares. */
+      /* ESP: h3 de la cuadrada, y nada en los pares.
+       * ENG: h3 of the square wave, and nothing in the even ones. */
       assert(nearly_equal(quality.current_harmonic_ratio[1], 1.0f / 3.0f,
                           1.0e-3f));
       assert(quality.current_harmonic_ratio[0] < 0.01f);
-      /* La cuadrada está en fase con la tensión. */
+      /* ESP: La cuadrada está en fase con la tensión.
+       * ENG: The square wave is in phase with the voltage. */
       assert(nearly_equal(quality.power.fundamental_power_factor, 1.0f,
                           2.0e-3f));
     }
@@ -216,12 +241,15 @@ static void check_processor_quality_fields(void)
   }
 }
 
-/*! @brief El factor de cresta se mide antes del retardo fraccionario.
+/*! @brief ESP: El factor de cresta se mide antes del retardo fraccionario.
  *
  *  La interpolación del retardo agrega rizado en los flancos: con la misma
  *  cuadrada en los dos canales y +50 µs en la corriente, el pico de la
  *  corriente salía un 27 % más alto que el de la tensión (revisión del
  *  PR #32). El retardo se activa en 100 V y 220 V con la fase validada.
+ * ENG: The crest factor is measured before the fractional delay.
+ * The interpolation adds ripple at the edges: with the same square wave on both channels and +50 µs
+ * in the current, its peak was 27 % higher than that of the voltage.
  */
 static void check_crest_factor_before_delay(void)
 {
@@ -246,7 +274,8 @@ static void check_crest_factor_before_delay(void)
 
   assert(signal_processor_init(&processor, configs, 2U));
   assert(signal_processor_set_current_delay_us(&processor, 50.0f, true));
-  /* Dos ventanas de entrada: la primera se lleva el cebado del retardo. */
+  /* ESP: Dos ventanas de entrada: la primera se lleva el cebado del retardo.
+   * ENG: Two input windows: the first one takes the priming of the delay. */
   for (window = 0; window < 2; window++)
   {
     (void)signal_processor_process_interleaved(&processor, samples,
@@ -258,9 +287,10 @@ static void check_crest_factor_before_delay(void)
   assert(nearly_equal(quality.current_crest_factor, 1.0f, 1.0e-2f));
 }
 
-/*! @brief La triangular da raíz de 3 en los dos canales: el pico de los
+/*! @brief ESP: La triangular da raíz de 3 en los dos canales: el pico de los
  *         códigos crudos y el RMS de alterna del acumulador salen de la misma
- *         ventana. Los picos caen en muestras. */
+ *         ventana. Los picos caen en muestras.
+ * ENG: The triangular wave gives the square root of 3 on both channels. The peaks fall on samples. */
 static void check_crest_factor_triangle(void)
 {
   static uint16_t samples[POWER_TEST_COUNT * 2U];
@@ -290,8 +320,10 @@ static void check_crest_factor_triangle(void)
   assert(nearly_equal(quality.current_crest_factor, 1.7320508f, 3.0e-3f));
 }
 
-/*! @brief Verifica la histéresis adaptativa: rebote cerca de cero, fases
- *  iniciales a ambos lados del cruce y vector de Nyquist sin hold-off. */
+/*! @brief ESP: Verifica la histéresis adaptativa: rebote cerca de cero, fases
+ *  iniciales a ambos lados del cruce y vector de Nyquist sin hold-off.
+ * ENG: Checks the adaptive hysteresis: bounce near zero, initial phases on both sides of the
+ * crossing and Nyquist vector without hold-off. */
 static void check_frequency_stability(void)
 {
   const double pi = 3.14159265358979323846;
@@ -336,9 +368,11 @@ static void check_frequency_stability(void)
                       500.0f, 1.0e-3f));
 }
 
-/*! @brief Genera ondas periódicas sintéticas (seno, cuadrada, triangular y con
+/*! @brief ESP: Genera ondas periódicas sintéticas (seno, cuadrada, triangular y con
  *  armónicos 5.º o 7.º) para verificar que la regularidad del 5 % no las
- *  rechace (issue #41). */
+ *  rechace (issue #41).
+ * ENG: Generates synthetic periodic waves (sine, square, triangular and with 5th or 7th harmonic)
+ * to check that the 5 % regularity does not reject them. */
 static void check_regular_waveforms_valid(void)
 {
   const double pi = 3.14159265358979323846;
@@ -365,7 +399,8 @@ static void check_regular_waveforms_valid(void)
     }
   }
 
-  /* Cuadrada 50 Hz, triangular 50 Hz, y 50 Hz con 5.º (15 %) y 7.º (14,3 %). */
+  /* ESP: Cuadrada 50 Hz, triangular 50 Hz, y 50 Hz con 5.º (15 %) y 7.º (14,3 %).
+   * ENG: 50 Hz square, 50 Hz triangular, and 50 Hz with 5th (15 %) and 7th (14.3 %). */
   for (i = 0U; i < POWER_TEST_COUNT; i++)
   {
     signal[i] = ((i % 200U) < 100U) ? 1.0f : -1.0f;
@@ -400,7 +435,8 @@ static void check_regular_waveforms_valid(void)
   }
 }
 
-/*! @brief Llena una señal cuadrada periódica con períodos alternos p1 y p2. */
+/*! @brief ESP: Llena una señal cuadrada periódica con períodos alternos p1 y p2.
+ * ENG: Fills a periodic square signal with alternating periods p1 and p2. */
 static void fill_alternating_square(float *signal, uint32_t count,
                                     uint32_t period_a, uint32_t period_b)
 {
@@ -422,8 +458,10 @@ static void fill_alternating_square(float *signal, uint32_t count,
   }
 }
 
-/*! @brief Verifica dispersión admitida (3 %), rechazada (6 %), menos de 3
- *  cruces, picos falsos y ruido solo en frequency_estimate() (issue #41). */
+/*! @brief ESP: Verifica dispersión admitida (3 %), rechazada (6 %), menos de 3
+ *  cruces, picos falsos y ruido solo en frequency_estimate() (issue #41).
+ * ENG: Checks accepted (3 %) and rejected (6 %) spread, fewer than 3 crossings, false peaks and
+ * noise alone in frequency_estimate(). */
 static void check_frequency_regularity(void)
 {
   const double pi = 3.14159265358979323846;
@@ -436,23 +474,27 @@ static void check_frequency_regularity(void)
 
   check_regular_waveforms_valid();
 
-  /* Solo 2 cruces ascendentes: debe devolver 0 Hz. */
+  /* ESP: Solo 2 cruces ascendentes: debe devolver 0 Hz.
+   * ENG: Only 2 rising crossings: it must return 0 Hz. */
   assert(frequency_estimate(two_crossings, 5U, 1000.0f) == 0.0f);
 
-  /* Períodos alternos 197 y 203 (dispersión 3,0 % <= 5 %): válida ~50 Hz. */
+  /* ESP: Períodos alternos 197 y 203 (dispersión 3,0 % <= 5 %): válida ~50 Hz.
+   * ENG: Alternating periods 197 and 203 (spread 3.0 % <= 5 %): valid, ~50 Hz. */
   fill_alternating_square(signal, POWER_TEST_COUNT, 197U, 203U);
   mean = signal_calculate_dc_offset(signal, POWER_TEST_COUNT);
   signal_remove_dc_offset(signal, POWER_TEST_COUNT, mean);
   assert(nearly_equal(frequency_estimate(signal, POWER_TEST_COUNT, 10000.0f),
                       50.0f, 0.25f));
 
-  /* Períodos alternos 194 y 206 (dispersión 6,0 % > 5 %): inválida -> 0 Hz. */
+  /* ESP: Períodos alternos 194 y 206 (dispersión 6,0 % > 5 %): inválida -> 0 Hz.
+   * ENG: Alternating periods 194 and 206 (spread 6.0 % > 5 %): not valid -> 0 Hz. */
   fill_alternating_square(signal, POWER_TEST_COUNT, 194U, 206U);
   mean = signal_calculate_dc_offset(signal, POWER_TEST_COUNT);
   signal_remove_dc_offset(signal, POWER_TEST_COUNT, mean);
   assert(frequency_estimate(signal, POWER_TEST_COUNT, 10000.0f) == 0.0f);
 
-  /* Senoidal de 50 Hz con pico falso que parte un período en dos -> 0 Hz. */
+  /* ESP: Senoidal de 50 Hz con pico falso que parte un período en dos -> 0 Hz.
+   * ENG: 50 Hz sine with a false peak that splits a period in two -> 0 Hz. */
   for (i = 0U; i < POWER_TEST_COUNT; i++)
   {
     signal[i] = (float)sin(2.0 * pi * 50.0 * (double)i / 10000.0);
@@ -462,7 +504,8 @@ static void check_frequency_regularity(void)
   signal[551] = -0.35f;
   assert(frequency_estimate(signal, POWER_TEST_COUNT, 10000.0f) == 0.0f);
 
-  /* Ruido pseudoaleatorio solo (varias ventanas): debe devolver 0 Hz. */
+  /* ESP: Ruido pseudoaleatorio solo (varias ventanas): debe devolver 0 Hz.
+   * ENG: Pseudorandom noise alone (several windows): it must return 0 Hz. */
   for (win = 0U; win < 5U; win++)
   {
     for (i = 0U; i < POWER_TEST_COUNT; i++)
@@ -476,9 +519,11 @@ static void check_frequency_regularity(void)
   }
 }
 
-/*! @brief Llena una ventana de 2 canales con senoidales de 50 Hz dadas como
+/*! @brief ESP: Llena una ventana de 2 canales con senoidales de 50 Hz dadas como
  *  fracción de pico respecto del fondo de escala, más 3.er armónico del 10 %
- *  en cada canal, y procesa la ventana. */
+ *  en cada canal, y procesa la ventana.
+ * ENG: Fills a 2-channel window with 50 Hz sines given as a peak fraction of full scale, plus a 10
+ * % 3rd harmonic on each channel, and processes it. */
 static void run_fs_window(SignalProcessor *processor, float v_fs_frac,
                           float i_fs_frac, AdcRmsResult results[2],
                           SignalPowerQualityResult *quality)
@@ -506,7 +551,8 @@ static void run_fs_window(SignalProcessor *processor, float v_fs_frac,
   assert(signal_processor_take_power_quality(processor, quality));
 }
 
-/*! @brief Comprueba que todas las barras de armónicos de I estén en cero. */
+/*! @brief ESP: Comprueba que todas las barras de armónicos de I estén en cero.
+ * ENG: Checks that all the harmonic bars of I are zero. */
 static void assert_bars_zero(const SignalPowerQualityResult *quality)
 {
   uint32_t i;
@@ -517,13 +563,15 @@ static void assert_bars_zero(const SignalPowerQualityResult *quality)
   }
 }
 
-/*! @brief Histéresis de corriente (2 %/2,5 % fundamental y FC; 20 %/25 % THD). */
+/*! @brief ESP: Histéresis de corriente (2 %/2,5 % fundamental y FC; 20 %/25 % THD).
+ * ENG: Current hysteresis (2 %/2.5 % fundamental and CF; 20 %/25 % THD). */
 static void check_current_threshold_hysteresis(SignalProcessor *processor)
 {
   AdcRmsResult res[2];
   SignalPowerQualityResult q;
 
-  /* Tensión en 60 % FS; corriente sube 1,5 % -> 2,2 % -> 2,8 % -> baja 2,2 % -> 1,8 % -> 2,2 %. */
+  /* ESP: Tensión en 60 % FS; corriente sube 1,5 % -> 2,2 % -> 2,8 % -> baja 2,2 % -> 1,8 % -> 2,2 %.
+   * ENG: Voltage at 60 % FS; current goes 1.5 % -> 2.2 % -> 2.8 % -> 2.2 % -> 1.8 % -> 2.2 %. */
   run_fs_window(processor, 0.60f, 0.015f, res, &q);
   assert(!q.power.fundamental_valid);
   assert(q.current_crest_factor == 0.0f);
@@ -551,8 +599,10 @@ static void check_current_threshold_hysteresis(SignalProcessor *processor)
   assert(!q.power.fundamental_valid);
   assert(q.current_crest_factor == 0.0f);
 
-  /* THDi y barras (harmonics[0] ≈ sqrt(1,5)*pico FS): 7 % (~8,6 %) ->
-   * 9 % (~11,0 %) -> 11 % (~13,5 %) -> 9 % (~11,0 %) -> 7 % (~8,6 %). */
+  /* ESP: THDi y barras (harmonics[0] ≈ sqrt(1,5)*pico FS): 7 % (~8,6 %) ->
+   * 9 % (~11,0 %) -> 11 % (~13,5 %) -> 9 % (~11,0 %) -> 7 % (~8,6 %).
+   * ENG: THDi and bars (harmonics[0] ≈ sqrt(1.5)*peak FS): 7 % (~8.6 %) -> 9 % (~11.0 %) -> 11 %
+   * (~13.5 %) -> 9 % (~11.0 %) -> 7 % (~8.6 %). */
   run_fs_window(processor, 0.60f, 0.07f, res, &q);
   assert(q.power.fundamental_valid);
   assert(!q.current_thd_valid);
@@ -575,7 +625,8 @@ static void check_current_threshold_hysteresis(SignalProcessor *processor)
   assert_bars_zero(&q);
 }
 
-/*! @brief Histéresis de tensión, reset y cambio de calibración (issue #41). */
+/*! @brief ESP: Histéresis de tensión, reset y cambio de calibración (issue #41).
+ * ENG: Voltage hysteresis, reset and calibration change. */
 static void check_relative_thresholds_hysteresis(void)
 {
   SignalProcessor processor;
@@ -597,7 +648,8 @@ static void check_relative_thresholds_hysteresis(void)
   assert(signal_processor_init(&processor, configs, 2U));
   check_current_threshold_hysteresis(&processor);
 
-  /* Tensión: 1,5 % -> 2,2 % -> 7 % -> 11 % -> 9 % -> 7 % -> 2,2 % -> 1,8 %. */
+  /* ESP: Tensión: 1,5 % -> 2,2 % -> 7 % -> 11 % -> 9 % -> 7 % -> 2,2 % -> 1,8 %.
+   * ENG: Voltage: 1.5 % -> 2.2 % -> 7 % -> 11 % -> 9 % -> 7 % -> 2.2 % -> 1.8 %. */
   assert(signal_processor_init(&processor, configs, 2U));
   run_fs_window(&processor, 0.015f, 0.50f, res, &q);
   assert(res[0].frequency_hz == 0.0f);
@@ -630,14 +682,16 @@ static void check_relative_thresholds_hysteresis(void)
   assert(res[0].frequency_hz == 0.0f);
   assert(q.voltage_crest_factor == 0.0f);
 
-  /* Reset reinicia la histéresis: activo en 11 % FS -> reset -> 9 % FS queda inactivo. */
+  /* ESP: Reset reinicia la histéresis: activo en 11 % FS -> reset -> 9 % FS queda inactivo.
+   * ENG: Reset clears the hysteresis: active at 11 % FS -> reset -> inactive at 9 % FS. */
   run_fs_window(&processor, 0.60f, 0.11f, res, &q);
   assert(q.current_thd_valid);
   signal_processor_reset(&processor);
   run_fs_window(&processor, 0.60f, 0.09f, res, &q);
   assert(!q.current_thd_valid);
 
-  /* Cambio de calibración reinicia histéresis y recalcula el umbral por el nuevo FS. */
+  /* ESP: Cambio de calibración reinicia histéresis y recalcula el umbral por el nuevo FS.
+   * ENG: A calibration change clears the hysteresis and recalculates the threshold with the new FS. */
   run_fs_window(&processor, 0.60f, 0.11f, res, &q);
   assert(q.current_thd_valid);
   assert(signal_processor_set_channel_calibration(&processor, 1U, &new_cal));
@@ -647,8 +701,10 @@ static void check_relative_thresholds_hysteresis(void)
   assert(q.current_thd_valid);
 }
 
-/*! @brief Llena una ventana con senoidal continua y picos aislados opcionales
- *  cerca de cruces por cero, como en la AFE sin filtro RC (issue #41). */
+/*! @brief ESP: Llena una ventana con senoidal continua y picos aislados opcionales
+ *  cerca de cruces por cero, como en la AFE sin filtro RC (issue #41).
+ * ENG: Fills a window with a continuous sine and optional isolated peaks near the zero crossings,
+ * as in the AFE without RC filter. */
 static void run_lpf_window(SignalProcessor *processor, uint32_t first_sample,
                            double freq_hz, double v_fs_frac, double i_fs_frac,
                            double spike_counts, AdcRmsResult results[2],
@@ -684,7 +740,8 @@ static void run_lpf_window(SignalProcessor *processor, uint32_t first_sample,
   assert(signal_processor_take_power_quality(processor, quality));
 }
 
-/*! @brief Pasabajos de 150 Hz continuo para cruces por cero de f (issue #41). */
+/*! @brief ESP: Pasabajos de 150 Hz continuo para cruces por cero de f (issue #41).
+ * ENG: Continuous 150 Hz low-pass filter for the zero crossings of f. */
 static void check_frequency_lpf_noisy_signal(void)
 {
   static uint16_t noise_samples[POWER_TEST_COUNT * 2U];
@@ -708,7 +765,8 @@ static void check_frequency_lpf_noisy_signal(void)
   configs[1].calibration.offset = -10.0f * 1.65f;
   assert(signal_processor_init(&processor, configs, 2U));
 
-  /* 9,5 % FS en tensión (194 cuentas pico) con picos de 80 cuentas: 3 ventanas. */
+  /* ESP: 9,5 % FS en tensión (194 cuentas pico) con picos de 80 cuentas: 3 ventanas.
+   * ENG: 9.5 % FS in voltage (194 counts peak) with peaks of 80 counts: 3 windows. */
   for (win = 0U; win < 3U; win++)
   {
     run_lpf_window(&processor, win * POWER_TEST_COUNT, 50.0, 0.095, 0.16,
@@ -717,7 +775,8 @@ static void check_frequency_lpf_noisy_signal(void)
     assert(q.power.fundamental_valid);
   }
 
-  /* Continuidad a 100 Hz (2 ventanas seguidas) sin arrastre de transitorio. */
+  /* ESP: Continuidad a 100 Hz (2 ventanas seguidas) sin arrastre de transitorio.
+   * ENG: Continuity at 100 Hz (2 windows in a row) without carrying a transient. */
   assert(signal_processor_init(&processor, configs, 2U));
   for (win = 0U; win < 2U; win++)
   {
@@ -726,7 +785,8 @@ static void check_frequency_lpf_noisy_signal(void)
     assert(nearly_equal(res[0].frequency_hz, 100.0f, 0.05f));
   }
 
-  /* Ruido solo (~0,8 % FS): debe seguir devolviendo 0 Hz e invalidar FP1. */
+  /* ESP: Ruido solo (~0,8 % FS): debe seguir devolviendo 0 Hz e invalidar FP1.
+   * ENG: Noise alone (~0.8 % FS): it must still return 0 Hz and invalidate PF1. */
   for (win = 0U; win < 2U; win++)
   {
     for (i = 0U; i < POWER_TEST_COUNT; i++)
@@ -746,13 +806,15 @@ static void check_frequency_lpf_noisy_signal(void)
     assert(!q.power.fundamental_valid);
   }
 
-  /* Reset reinicia el estado y omite el transitorio inicial en la 1.ª ventana. */
+  /* ESP: Reset reinicia el estado y omite el transitorio inicial en la 1.ª ventana.
+   * ENG: Reset clears the state and skips the initial transient in the 1st window. */
   signal_processor_reset(&processor);
   run_lpf_window(&processor, 0U, 50.0, 0.095, 0.16, 80.0, res, &q);
   assert(nearly_equal(res[0].frequency_hz, 50.0f, 0.15f));
 }
 
-/*! @brief Verifica el truncamiento a períodos enteros y sus casos límite. */
+/*! @brief ESP: Verifica el truncamiento a períodos enteros y sus casos límite.
+ * ENG: Checks the trimming to whole periods and its limit cases. */
 static void check_coherent_sample_count(void)
 {
   assert(signal_coherent_sample_count(2000U, 10000.0f, 50.25f) == 1990U);
@@ -762,12 +824,14 @@ static void check_coherent_sample_count(void)
   assert(signal_coherent_sample_count(2000U, 10000.0f, 5000.0f) == 2000U);
   assert(signal_coherent_sample_count(2000U, 0.0f, 50.0f) == 2000U);
   assert(signal_coherent_sample_count(1U, 10000.0f, 50.0f) == 1U);
-  /* Menos de 2 ciclos enteros (K < 2): se conserva la ventana completa. */
+  /* ESP: Menos de 2 ciclos enteros (K < 2): se conserva la ventana completa.
+   * ENG: Fewer than 2 whole cycles (K < 2): the whole window is kept. */
   assert(signal_coherent_sample_count(2000U, 10000.0f, 5.0f) == 2000U);
   assert(signal_coherent_sample_count(2000U, 10000.0f, 9.5f) == 2000U);
 }
 
-/*! @brief Verifica que un canal con RMS bajo el piso anula P, S, FP y N. */
+/*! @brief ESP: Verifica que un canal con RMS bajo el piso anula P, S, FP y N.
+ * ENG: Checks that a channel with RMS below the floor sets P, S, PF and N to zero. */
 static void check_power_rms_floor(void)
 {
   const float quiet_voltage[] = {0.5f, -0.5f, 0.5f, -0.5f};
@@ -803,16 +867,21 @@ enum
   PROCESSOR_CASE_PHASE_COUNT = 12
 };
 
-/* Tolerancia absoluta de THD con ventana completa y frecuencia no coherente
+/* ESP: Tolerancia absoluta de THD con ventana completa y frecuencia no coherente
  * (50,25 Hz). Distingue el radio 2 (error 3e-5 a 50,25 Hz en el barrido) del radio 1
- * (2,7e-4); ver informe de la tarea 2. La frontera H09 usa 0,005. */
+ * (2,7e-4); ver informe de la tarea 2. La frontera H09 usa 0,005.
+ * ENG: Absolute THD tolerance with the whole window and a non-coherent frequency (50.25 Hz). It
+ * tells radius 2 (error 3e-5) from radius 1 (2.7e-4). The frequency limits use 0.005. */
 #define HARMONIC_THD_TOLERANCE 1.5e-4f
 
-/*! @brief Cuantiza un caso sintético a códigos ADC, lo procesa con
+/*! @brief ESP: Cuantiza un caso sintético a códigos ADC, lo procesa con
  *  signal_processor (una ventana de 2000 pares) y devuelve calidad de
  *  potencia. v = V1*sin(wt+psi) + V3*sin(3(wt+psi)) e
  *  i = I1*sin(wt+psi-phi) + I3*sin(3(wt+psi)); amplitudes en fracción de
- *  PROCESSOR_CASE_*_CODES. */
+ *  PROCESSOR_CASE_*_CODES.
+ * ENG: Quantizes a synthetic case to ADC codes, processes it with signal_processor (a window of
+ * 2000 pairs) and returns the power quality. v = V1*sin(wt+psi) + V3*sin(3(wt+psi)) and i =
+ * I1*sin(wt+psi-phi) + I3*sin(3(wt+psi)); amplitudes as a fraction of PROCESSOR_CASE_*_CODES. */
 static void run_processor_case(float frequency_hz, float initial_phase,
                                float phi_radians, float voltage_third,
                                float current_third,
@@ -848,9 +917,11 @@ static void run_processor_case(float frequency_hz, float initial_phase,
   assert(signal_processor_take_power_quality(&processor, quality));
 }
 
-/*! @brief H09: 30,0 Hz y 100,0 Hz con 3.er armónico al 10 % deben dar THD
+/*! @brief ESP: H09: 30,0 Hz y 100,0 Hz con 3.er armónico al 10 % deben dar THD
  *  válida y 0,10 ± 0,005 aunque la estimación de frecuencia caiga bajo la
- *  frontera nominal. */
+ *  frontera nominal.
+ * ENG: 30.0 Hz and 100.0 Hz with 10 % 3rd harmonic must give a valid THD of 0.10 ± 0.005 even if
+ * the frequency estimate falls below the nominal limit. */
 static void check_fundamental_boundaries(void)
 {
   const float boundary_hz[] = {30.0f, 100.0f};
@@ -873,9 +944,12 @@ static void check_fundamental_boundaries(void)
   }
 }
 
-/*! @brief 50,25 Hz (10,05 ciclos en la ventana) en doce fases: P, S, FP, Q1 y
+/*! @brief ESP: 50,25 Hz (10,05 ciclos en la ventana) en doce fases: P, S, FP, Q1 y
  *  D comparten el prefijo coherente y coinciden con los valores analíticos;
- *  la THD usa la ventana completa y se verifica con su propia tolerancia. */
+ *  la THD usa la ventana completa y se verifica con su propia tolerancia.
+ * ENG: 50.25 Hz (10.05 cycles in the window) in twelve phases: P, S, PF, Q1 and D share the
+ * coherent prefix and match the analytical values; the THD uses the whole window and has its own
+ * tolerance. */
 static void check_noncoherent_window(void)
 {
   const float phi = 0.5f;
@@ -921,8 +995,10 @@ static void check_noncoherent_window(void)
   }
 }
 
-/*! @brief Verifica decodificación, antirrebote, respaldo lógico e invalidación
- *  del selector físico de rango y la actualización de calibración en SignalProcessor. */
+/*! @brief ESP: Verifica decodificación, antirrebote, respaldo lógico e invalidación
+ *  del selector físico de rango y la actualización de calibración en SignalProcessor.
+ * ENG: Checks decoding, debounce, logical backup and invalidation of the physical range selector,
+ * and the calibration update in SignalProcessor. */
 static void check_range_selector(void)
 {
   RangeSelector selector;
@@ -932,7 +1008,8 @@ static void check_range_selector(void)
   SignalProcessor processor;
   SignalChannelConfig configs[2];
 
-  /* 1. Init fija 10 V, gain = 10.0 / 1.65, offset = -10.0, pero posición inválida */
+  /* ESP: 1. Init fija 10 V, gain = 10.0 / 1.65, offset = -10.0, pero posición inválida
+   * ENG: 1. Init sets 10 V, gain = 10.0 / 1.65, offset = -10.0, but invalid position */
   range_selector_init(&selector);
   assert(range_selector_get_active(&selector) == VOLTAGE_RANGE_10V);
   assert(!range_selector_is_position_valid(&selector));
@@ -940,7 +1017,8 @@ static void check_range_selector(void)
   assert(nearly_equal(cal.gain, 10.0f / 1.65f, 1.0e-5f));
   assert(nearly_equal(cal.offset, -10.0f, 1.0e-5f));
 
-  /* 2. active_low_mask = 0x01 (D2 / 0,1 V): t=10 y t=29 -> false, t=40 -> true */
+  /* ESP: 2. active_low_mask = 0x01 (D2 / 0,1 V): t=10 y t=29 -> false, t=40 -> true
+   * ENG: 2. active_low_mask = 0x01 (D2 / 0.1 V): t=10 and t=29 -> false, t=40 -> true */
   updated = range_selector_update(&selector, 0x01U, 10U, &new_range);
   assert(!updated);
   assert(!range_selector_is_position_valid(&selector));
@@ -955,13 +1033,16 @@ static void check_range_selector(void)
   assert(range_selector_get_active(&selector) == VOLTAGE_RANGE_0V1);
   assert(range_selector_is_position_valid(&selector));
 
-  /* Subsecuente llamada en el mismo estado no vuelve a disparar true */
+  /* ESP: Subsecuente llamada en el mismo estado no vuelve a disparar true
+   * ENG: A later call in the same state does not return true again */
   updated = range_selector_update(&selector, 0x01U, 50U, &new_range);
   assert(!updated);
   assert(range_selector_is_position_valid(&selector));
 
-  /* 3. Al iniciar con active_low_mask = 0x00U, queda en 10 V pero inválido;
-   *    tras 100 ms + 30 ms se mantiene ese respaldo y sigue inválido. */
+  /* ESP: 3. Al iniciar con active_low_mask = 0x00U, queda en 10 V pero inválido;
+   *    tras 100 ms + 30 ms se mantiene ese respaldo y sigue inválido.
+   * ENG: 3. Starting with active_low_mask = 0x00U, it stays at 10 V but invalid; after 100 ms + 30
+   * ms it keeps that backup and is still invalid. */
   range_selector_init(&selector);
   assert(range_selector_get_active(&selector) == VOLTAGE_RANGE_10V);
   assert(!range_selector_is_position_valid(&selector));
@@ -973,9 +1054,12 @@ static void check_range_selector(void)
   assert(range_selector_get_active(&selector) == VOLTAGE_RANGE_10V);
   assert(!range_selector_is_position_valid(&selector));
 
-  /* 4. Desde rango activo (0,1 V), abrir todos los contactos invalida inmediatamente.
+  /* ESP: 4. Desde rango activo (0,1 V), abrir todos los contactos invalida inmediatamente.
    *    Si una posición única aparece antes de 100 ms, se acepta tras 30 ms estables;
-   *    si sigue abierto 100 ms, vuelve a 10 V y permanece inválido. */
+   *    si sigue abierto 100 ms, vuelve a 10 V y permanece inválido.
+   * ENG: 4. From an active range (0.1 V), opening all contacts invalidates at once. If a single
+   * position appears before 100 ms, it is accepted after 30 stable ms; if it stays open 100 ms, it
+   * returns to 10 V and remains invalid. */
   updated = range_selector_update(&selector, 0x01U, 200U, &new_range);
   assert(!updated);
   updated = range_selector_update(&selector, 0x01U, 235U, &new_range);
@@ -983,24 +1067,28 @@ static void check_range_selector(void)
   assert(range_selector_get_active(&selector) == VOLTAGE_RANGE_0V1);
   assert(range_selector_is_position_valid(&selector));
 
-  /* Abrimos contactos a t=240 ms: se invalida de inmediato */
+  /* ESP: Abrimos contactos a t=240 ms: se invalida de inmediato
+   * ENG: Contacts open at t=240 ms: invalid at once */
   updated = range_selector_update(&selector, 0x00U, 240U, &new_range);
   assert(!updated);
   assert(!range_selector_is_position_valid(&selector));
   assert(range_selector_get_active(&selector) == VOLTAGE_RANGE_0V1);
 
-  /* Aparece posición única 1 V (0x02U) a t=280 ms (40 ms tras abrirse, < 100 ms) */
+  /* ESP: Aparece posición única 1 V (0x02U) a t=280 ms (40 ms tras abrirse, < 100 ms)
+   * ENG: Single position 1 V (0x02U) at t=280 ms (40 ms after opening, < 100 ms) */
   updated = range_selector_update(&selector, 0x02U, 280U, &new_range);
   assert(!updated);
   assert(!range_selector_is_position_valid(&selector));
-  /* A los 30 ms estables (t=310 ms), se acepta 1 V */
+  /* ESP: A los 30 ms estables (t=310 ms), se acepta 1 V
+   * ENG: After 30 stable ms (t=310 ms), 1 V is accepted */
   updated = range_selector_update(&selector, 0x02U, 310U, &new_range);
   assert(updated);
   assert(new_range == VOLTAGE_RANGE_1V);
   assert(range_selector_get_active(&selector) == VOLTAGE_RANGE_1V);
   assert(range_selector_is_position_valid(&selector));
 
-  /* Ahora abrimos contactos y esperamos >= 100 ms */
+  /* ESP: Ahora abrimos contactos y esperamos >= 100 ms
+   * ENG: Now the contacts open for >= 100 ms */
   updated = range_selector_update(&selector, 0x00U, 320U, &new_range);
   assert(!updated);
   assert(!range_selector_is_position_valid(&selector));
@@ -1009,16 +1097,18 @@ static void check_range_selector(void)
   assert(!range_selector_is_position_valid(&selector));
   assert(range_selector_get_active(&selector) == VOLTAGE_RANGE_10V);
 
-  /* 5. Posición con rebote reinicia el antirrebote.
-   *    Al cerrar estable, pasa a válida y se informa una sola vez. */
+  /* ESP: 5. Posición con rebote reinicia el antirrebote.
+   *    Al cerrar estable, pasa a válida y se informa una sola vez.
+   * ENG: 5. A bouncing position restarts the debounce. Once stable it becomes valid and is reported
+   * only once. */
   updated = range_selector_update(&selector, 0x04U, 500U, &new_range);
   assert(!updated);
   updated = range_selector_update(&selector, 0x04U, 520U, &new_range);
   assert(!updated);
-  /* Rebote a abierto a t=522 ms */
+  /* ESP: Rebote a abierto a t=522 ms | ENG: Bounce to open at t=522 ms */
   updated = range_selector_update(&selector, 0x00U, 522U, &new_range);
   assert(!updated);
-  /* Vuelve 10 V a t=525 ms */
+  /* ESP: Vuelve 10 V a t=525 ms | ENG: 10 V returns at t=525 ms */
   updated = range_selector_update(&selector, 0x04U, 525U, &new_range);
   assert(!updated);
   updated = range_selector_update(&selector, 0x04U, 545U, &new_range);
@@ -1029,13 +1119,15 @@ static void check_range_selector(void)
   assert(new_range == VOLTAGE_RANGE_10V);
   assert(range_selector_is_position_valid(&selector));
 
-  /* 6. Con dos bits activos (0x03U), se invalida y conserva el rango lógico */
+  /* ESP: 6. Con dos bits activos (0x03U), se invalida y conserva el rango lógico
+   * ENG: 6. With two active bits (0x03U) it is invalidated and keeps the logical range */
   updated = range_selector_update(&selector, 0x03U, 600U, &new_range);
   assert(!updated);
   assert(!range_selector_is_position_valid(&selector));
   assert(range_selector_get_active(&selector) == VOLTAGE_RANGE_10V);
 
-  /* 7. signal_processor_set_channel_calibration() */
+  /* ESP: 7. signal_processor_set_channel_calibration()
+   * ENG: 7. signal_processor_set_channel_calibration() */
   configs[0].sample_rate_hz = 10000.0f;
   configs[0].reference_voltage = 3.3f;
   configs[0].maximum_code = 4095U;
@@ -1054,14 +1146,14 @@ static void check_range_selector(void)
   assert(nearly_equal(processor.channels[0].config.calibration.offset, -100.0f, 1.0e-5f));
   assert(nearly_equal(processor.channels[0].physical_offset, -100.0f, 1.0e-5f));
 
-  /* Validación de errores */
+  /* ESP: Validación de errores | ENG: Error checks */
   assert(!signal_processor_set_channel_calibration(NULL, 0U, &cal));
   assert(!signal_processor_set_channel_calibration(&processor, 2U, &cal));
   cal.gain = 0.0f;
   assert(!signal_processor_set_channel_calibration(&processor, 0U, &cal));
 }
 
-/*! @brief Fija la calibración nominal de cada rango contra valores escritos
+/*! @brief ESP: Fija la calibración nominal de cada rango contra valores escritos
  *         a mano.
  *
  *  Los valores salen del switch de range_selector_get_calibration() anterior
@@ -1069,17 +1161,21 @@ static void check_range_selector(void)
  *  −V_FS, con 1 y −1,65 para el ADC directo y el respaldo de 10 V para un
  *  identificador desconocido. Están en decimal y no calculados con
  *  range_selector_full_scale_volts(): si la tabla de fondos de escala
- *  cambiara, esta prueba tiene que fallar. */
+ *  cambiara, esta prueba tiene que fallar.
+ * ENG: Checks the nominal calibration of each range against values written by hand: gain = V_FS /
+ * 1.65 and offset = −V_FS, with 1 and −1.65 for the direct ADC and the 10 V backup for an unknown
+ * identifier. They are not calculated from range_selector_full_scale_volts(), so that this test
+ * fails if that table changes. */
 static void check_range_nominal_calibration(void)
 {
   static const float expected_gain[7] = {
-      1.0f,         /* ADC directo */
-      0.06060606f,  /* 0,1 V  = 0,1 / 1,65   */
-      0.6060606f,   /* 1 V    = 1 / 1,65     */
-      6.060606f,    /* 10 V   = 10 / 1,65    */
-      60.60606f,    /* 100 V  = 100 / 1,65   */
-      242.4242f,    /* 220 Vrms = 400 / 1,65 */
-      6.060606f};   /* desconocido: respaldo de 10 V */
+      1.0f,         /* ESP: ADC directo | ENG: Direct ADC */
+      0.06060606f,  /* ESP: 0,1 V  = 0,1 / 1,65 | ENG: 0.1 V  = 0.1 / 1.65 */
+      0.6060606f,   /* ESP: 1 V    = 1 / 1,65 | ENG: 1 V    = 1 / 1.65 */
+      6.060606f,    /* ESP: 10 V   = 10 / 1,65 | ENG: 10 V   = 10 / 1.65 */
+      60.60606f,    /* ESP: 100 V  = 100 / 1,65 | ENG: 100 V  = 100 / 1.65 */
+      242.4242f,    /* ESP: 220 Vrms = 400 / 1,65 | ENG: 220 Vrms = 400 / 1.65 */
+      6.060606f};   /* ESP: desconocido: respaldo de 10 V | ENG: unknown: 10 V backup */
   static const float expected_offset[7] = {-1.65f, -0.1f,   -1.0f, -10.0f,
                                            -100.0f, -400.0f, -10.0f};
   Calibration cal;
@@ -1096,11 +1192,13 @@ static void check_range_nominal_calibration(void)
                         1.0e-6f * fabsf(expected_offset[range_id])));
   }
 
-  /* Sin destino no hay nada que escribir. */
+  /* ESP: Sin destino no hay nada que escribir.
+   * ENG: Without a destination there is nothing to write. */
   range_selector_get_calibration(VOLTAGE_RANGE_10V, NULL);
 }
 
-/*! @brief Deja el selector con una posición válida en el rango pedido. */
+/*! @brief ESP: Deja el selector con una posición válida en el rango pedido.
+ * ENG: Leaves the selector with a valid position in the requested range. */
 static void select_valid_range(RangeSelector *selector, uint8_t mask)
 {
   VoltageRangeId new_range;
@@ -1112,8 +1210,10 @@ static void select_valid_range(RangeSelector *selector, uint8_t mask)
   assert(range_selector_is_position_valid(selector));
 }
 
-/*! @brief El sobre-rango cruza en 0,95 · V_FS/raíz(2), rango por rango, y
- *         sólo con posición válida. */
+/*! @brief ESP: El sobre-rango cruza en 0,95 · V_FS/raíz(2), rango por rango, y
+ *         sólo con posición válida.
+ * ENG: The over-range crosses at 0.95 · V_FS/sqrt(2), range by range, and only with a valid
+ * position. */
 static void check_range_over_range(void)
 {
   static const float full_scale[6] = {1.65f, 0.1f, 1.0f, 10.0f, 100.0f,
@@ -1141,19 +1241,23 @@ static void check_range_over_range(void)
     assert(range_selector_is_over_range(&selector, threshold * 1.01f));
   }
 
-  /* Rango de 10 V: el umbral son 6,718 Vrms de alterna, que es lo que da el
-     generador con 3,135 Vpp en el pin. Los 4,29 V de B3 quedan por debajo. */
+  /* ESP: Rango de 10 V: el umbral son 6,718 Vrms de alterna, que es lo que da el
+     generador con 3,135 Vpp en el pin. Los 4,29 V de B3 quedan por debajo.
+     ENG: 10 V range: the threshold is 6.718 Vrms AC, given by the generator with 3.135 Vpp at the
+     pin. */
   select_valid_range(&selector, 0x04U);
   assert(!range_selector_is_over_range(&selector, 4.2855f));
   assert(!range_selector_is_over_range(&selector, 6.70f));
   assert(range_selector_is_over_range(&selector, 6.72f));
 
-  /* Un RMS no finito no afirma nada. */
+  /* ESP: Un RMS no finito no afirma nada. | ENG: A non-finite RMS states nothing. */
   assert(!range_selector_is_over_range(&selector, NAN));
   assert(!range_selector_is_over_range(&selector, INFINITY));
 
-  /* Sin posición válida no hay rango contra el que comparar: ni con la
-     llave al aire, ni con dos contactos, ni en pleno antirrebote. */
+  /* ESP: Sin posición válida no hay rango contra el que comparar: ni con la
+     llave al aire, ni con dos contactos, ni en pleno antirrebote.
+     ENG: Without a valid position there is no range to compare with: switch open, two contacts or
+     during the debounce. */
   range_selector_init(&selector);
   assert(!range_selector_is_over_range(&selector, 1000.0f));
   select_valid_range(&selector, 0x04U);
@@ -1168,10 +1272,13 @@ static void check_range_over_range(void)
   assert(!range_selector_is_over_range(NULL, 1000.0f));
 }
 
-/*! @brief Umbral de sobre-rango con un reposo y una ganancia dados, en 10 V.
+/*! @brief ESP: Umbral de sobre-rango con un reposo y una ganancia dados, en 10 V.
  *
  *  0,95 · |ganancia| · min(V_rep, 3,3 − V_rep) / raíz(2), con
- *  V_rep = −offset/ganancia: lo que el ADC admite antes de recortar. */
+ *  V_rep = −offset/ganancia: lo que el ADC admite antes de recortar.
+ * ENG: Over-range threshold with a given rest level and gain, at 10 V: 0.95 · |gain| · min(V_rest,
+ * 3.3 − V_rest) / sqrt(2), with V_rest = −offset/gain, which is what the ADC admits before
+ * clipping. */
 static float calibrated_threshold(float gain, float rest_v)
 {
   float margin = fminf(rest_v, 3.3f - rest_v);
@@ -1179,12 +1286,15 @@ static float calibrated_threshold(float gain, float rest_v)
   return 0.95f * gain * margin / 1.41421356f;
 }
 
-/*! @brief El sobre-rango con la calibración aplicada (D8 del plan de
+/*! @brief ESP: El sobre-rango con la calibración aplicada (D8 del plan de
  *         calibración por rango).
  *
  *  Con la nominal coincide con el umbral de hoy. Con el reposo descentrado
  *  o con una ganancia menor que la nominal, el aviso se adelanta para llegar
- *  antes del recorte. Sin margen calculable, avisa. */
+ *  antes del recorte. Sin margen calculable, avisa.
+ * ENG: Over-range with the calibration applied.
+ * With the nominal values it matches the other threshold. With an off-centre rest level or a gain
+ * below the nominal one, the warning comes earlier. Without a margin it warns. */
 static void check_range_over_range_calibrated(void)
 {
   RangeSelector selector;
@@ -1206,7 +1316,8 @@ static void check_range_over_range_calibrated(void)
         &selector, threshold * (1.0f + 1.0e-5f), &cal, 3.3f));
   }
 
-  /* Reposo de 1,818 V (media de PA0 el 19/10): recorta arriba, al 89,8 %. */
+  /* ESP: Reposo de 1,818 V (media de PA0 el 19/10): recorta arriba, al 89,8 %.
+   * ENG: Rest level of 1.818 V: it clips at the top, at 89.8 %. */
   select_valid_range(&selector, 0x04U);
   cal.gain = gain_10v;
   cal.offset = -gain_10v * 1.818f;
@@ -1217,7 +1328,8 @@ static void check_range_over_range_calibrated(void)
   assert(range_selector_is_over_range_calibrated(&selector, threshold * 1.01f,
                                                  &cal, 3.3f));
 
-  /* Reposo de 1,5525 V (PA1 el 17/10): recorta abajo. */
+  /* ESP: Reposo de 1,5525 V (PA1 el 17/10): recorta abajo.
+   * ENG: Rest level of 1.5525 V: it clips at the bottom. */
   cal.offset = -gain_10v * 1.5525f;
   threshold = calibrated_threshold(gain_10v, 1.5525f);
   assert(!range_selector_is_over_range_calibrated(&selector, threshold * 0.99f,
@@ -1225,9 +1337,11 @@ static void check_range_over_range_calibrated(void)
   assert(range_selector_is_over_range_calibrated(&selector, threshold * 1.01f,
                                                  &cal, 3.3f));
 
-  /* Ganancia medida un 8 % menor que la nominal: el ADC recorta al 92 % del
+  /* ESP: Ganancia medida un 8 % menor que la nominal: el ADC recorta al 92 % del
      fondo de escala nominal, así que al 93 % ya tiene que avisar, aunque el
-     umbral nominal (95 %) todavía no lo haga. */
+     umbral nominal (95 %) todavía no lo haga.
+     ENG: Measured gain 8 % below the nominal one: the ADC clips at 92 % of the nominal full scale,
+     so it must already warn at 93 %. */
   cal.gain = gain_10v * 0.92f;
   cal.offset = -cal.gain * 1.65f;
   threshold = 0.93f * 10.0f / 1.41421356f;
@@ -1235,20 +1349,21 @@ static void check_range_over_range_calibrated(void)
   assert(range_selector_is_over_range_calibrated(&selector, threshold, &cal,
                                                  3.3f));
 
-  /* Sin margen calculable, se avisa. */
+  /* ESP: Sin margen calculable, se avisa. | ENG: Without a margin, it warns. */
   cal.gain = 0.0f;
   cal.offset = -1.65f;
   assert(range_selector_is_over_range_calibrated(&selector, 0.1f, &cal, 3.3f));
   cal.gain = NAN;
   assert(range_selector_is_over_range_calibrated(&selector, 0.1f, &cal, 3.3f));
   cal.gain = gain_10v;
-  cal.offset = gain_10v * 0.5f; /* reposo negativo, fuera del ADC */
+  cal.offset = gain_10v * 0.5f; /* ESP: reposo negativo, fuera del ADC | ENG: negative rest level, outside the ADC */
   assert(range_selector_is_over_range_calibrated(&selector, 0.1f, &cal, 3.3f));
-  cal.offset = -gain_10v * 3.4f; /* reposo por encima de la referencia */
+  cal.offset = -gain_10v * 3.4f; /* ESP: reposo por encima de la referencia | ENG: rest level above the reference */
   assert(range_selector_is_over_range_calibrated(&selector, 0.1f, &cal, 3.3f));
   assert(range_selector_is_over_range_calibrated(&selector, 0.1f, NULL, 3.3f));
 
-  /* Como la función de hoy: sin posición válida o sin RMS finito, nada. */
+  /* ESP: Como la función de hoy: sin posición válida o sin RMS finito, nada.
+   * ENG: Like the other function: without a valid position or finite RMS, nothing. */
   cal.offset = -gain_10v * 1.65f;
   assert(!range_selector_is_over_range_calibrated(&selector, NAN, &cal, 3.3f));
   range_selector_init(&selector);
@@ -1260,15 +1375,15 @@ static void check_range_over_range_calibrated(void)
 
 enum
 {
-  SQUARE_HALF_PERIOD = 100,     /* 50 Hz a 10 kS/s: 100 arriba y 100 abajo */
-  SQUARE_CLIP_LOW_CODE = 4,     /* umbrales de CLP de process_adc_block() */
+  SQUARE_HALF_PERIOD = 100,     /* ESP: 50 Hz a 10 kS/s: 100 arriba y 100 abajo | ENG: 50 Hz at 10 kS/s: 100 high and 100 low */
+  SQUARE_CLIP_LOW_CODE = 4,     /* ESP: umbrales de CLP de process_adc_block() | ENG: CLP thresholds of process_adc_block() */
   SQUARE_CLIP_HIGH_CODE = 4091
 };
 
 #define SQUARE_REST_V      1.65
 #define SQUARE_CODES_PER_V (4095.0 / 3.3)
 
-/*! @brief Procesa una ventana de cuadrada de 50 Hz y vpp volts pico a pico
+/*! @brief ESP: Procesa una ventana de cuadrada de 50 Hz y vpp volts pico a pico
  *         centrada en 1,65 V, la misma en los dos canales, con la
  *         calibración nominal del rango pedido, como en el banco del 26/10.
  *  @param range_id Rango cuya calibración nominal se aplica.
@@ -1277,7 +1392,11 @@ enum
  *  @param thd Recibe el THD de la tensión, en fracción.
  *
  *  Verifica además que ningún código llegue a los umbrales de CLP de
- *  process_adc_block(): el aviso que se prueba es el sobre-rango solo. */
+ *  process_adc_block(): el aviso que se prueba es el sobre-rango solo.
+ * ENG: Processes a window of a 50 Hz square wave of vpp volts peak to peak centred at 1.65 V, the
+ * same on both channels, with the nominal calibration of the range.
+ * ac_rms: calibrated AC RMS of the voltage. thd: voltage THD, as a fraction. It also checks that no
+ * code reaches the CLP thresholds. */
 static void square_run(VoltageRangeId range_id, double vpp, float *ac_rms,
                        float *thd)
 {
@@ -1318,7 +1437,7 @@ static void square_run(VoltageRangeId range_id, double vpp, float *ac_rms,
   *thd = quality.voltage_thd;
 }
 
-/*! @brief Una cuadrada de 2 Vpp no está en sobre-rango; una de 2,3 Vpp sí,
+/*! @brief ESP: Una cuadrada de 2 Vpp no está en sobre-rango; una de 2,3 Vpp sí,
  *         sin recortar, en el rango de 1 V y en el de 10 V.
  *
  *  El umbral, 0,95 · V_FS/raíz(2), supone una senoidal: en el pin son
@@ -1329,7 +1448,12 @@ static void square_run(VoltageRangeId range_id, double vpp, float *ac_rms,
  *  1 V: con la nominal, el rango cambia la escala del RMS y la del umbral
  *  por igual, así que el cruce sigue en 2,217 Vpp en el pin.
  *  El THD de una cuadrada muestreada a 200 muestras por período, con
- *  armónicas hasta la 40, es 47,2 %, el mismo de la pantalla. */
+ *  armónicas hasta la 40, es 47,2 %, el mismo de la pantalla.
+ * ENG: A 2 Vpp square wave is not over-range; a 2.3 Vpp one is, without clipping, in the 1 V and 10
+ * V ranges.
+ * The threshold assumes a sine wave: at the pin it is 1.108 Vrms, 3.135 Vpp of sine but 2.217 Vpp
+ * of square wave. The THD of a square wave with 200 samples per period and harmonics up to 40 is
+ * 47.2 %. */
 static void check_square_over_range(void)
 {
   static const VoltageRangeId ranges[2] = {VOLTAGE_RANGE_1V,
@@ -1359,7 +1483,7 @@ static void check_square_over_range(void)
                                                     3.3f));
     assert(nearly_equal(thd, 0.472f, 0.002f));
 
-    /* El umbral cae en 2,217 Vpp. */
+    /* ESP: El umbral cae en 2,217 Vpp. | ENG: The threshold is at 2.217 Vpp. */
     square_run(range_id, 2.20, &ac_rms, &thd);
     assert(!range_selector_is_over_range_calibrated(&selector, ac_rms, &cal,
                                                     3.3f));
@@ -1367,7 +1491,8 @@ static void check_square_over_range(void)
     assert(range_selector_is_over_range_calibrated(&selector, ac_rms, &cal,
                                                    3.3f));
 
-    /* 2,3 Vpp: pico de 1,15 V, lejos de los 1,65 V del recorte. */
+    /* ESP: 2,3 Vpp: pico de 1,15 V, lejos de los 1,65 V del recorte.
+     * ENG: 2.3 Vpp: peak of 1.15 V, far from the 1.65 V of clipping. */
     square_run(range_id, 2.3, &ac_rms, &thd);
     assert(nearly_equal(ac_rms, 1.15f * volts_per_pin_volt,
                         1.0e-3f * volts_per_pin_volt));
@@ -1386,8 +1511,10 @@ enum
   DELAY_MIN_WINDOWS = 16
 };
 
-/*! Escena de las pruebas: 220 V y 10 A a 50 Hz con FP 0,5 inductivo, en la
- *  escala de 220 V (242,42 V/V, reposo 1,65 V) y con 20 A/V en corriente. */
+/*! ESP: Escena de las pruebas: 220 V y 10 A a 50 Hz con FP 0,5 inductivo, en la
+ *  escala de 220 V (242,42 V/V, reposo 1,65 V) y con 20 A/V en corriente.
+ * ENG: Test scene: 220 V and 10 A at 50 Hz with inductive PF 0.5, in the 220 V range (242.42 V/V,
+ * rest level 1.65 V) and with 20 A/V in current. */
 #define DELAY_VOLTAGE_RMS   220.0
 #define DELAY_CURRENT_RMS   10.0
 #define DELAY_PHI_RAD       (3.14159265358979323846 / 3.0)
@@ -1398,7 +1525,8 @@ enum
 #define DELAY_REST_V        1.65f
 #define DELAY_CODES_PER_V   (4095.0 / 3.3)
 
-/*! @brief Configuración de los dos canales con la escena de las pruebas. */
+/*! @brief ESP: Configuración de los dos canales con la escena de las pruebas.
+ * ENG: Configuration of both channels with the test scene. */
 static void delay_configs(SignalChannelConfig configs[2])
 {
   configs[0].sample_rate_hz = (float)DELAY_SAMPLE_RATE;
@@ -1412,8 +1540,10 @@ static void delay_configs(SignalChannelConfig configs[2])
   configs[1].calibration.offset = -DELAY_CURRENT_GAIN * DELAY_REST_V;
 }
 
-/*! @brief Llena pares de códigos desde la muestra first. La corriente llega
- *         true_delay_us tarde (negativo: adelantada) y con fase extra. */
+/*! @brief ESP: Llena pares de códigos desde la muestra first. La corriente llega
+ *         true_delay_us tarde (negativo: adelantada) y con fase extra.
+ * ENG: Fills pairs of codes from sample first. The current arrives true_delay_us late (negative:
+ * early) and with extra phase. */
 static void delay_fill(uint16_t *samples, uint32_t first, uint32_t count,
                        double true_delay_us, double extra_phase)
 {
@@ -1438,8 +1568,10 @@ static void delay_fill(uint16_t *samples, uint32_t first, uint32_t count,
   }
 }
 
-/*! @brief Una ventana completa con la corriente retrasada true_delay_us y la
- *         compensación pedida. Devuelve P y Q1 relativos a los verdaderos. */
+/*! @brief ESP: Una ventana completa con la corriente retrasada true_delay_us y la
+ *         compensación pedida. Devuelve P y Q1 relativos a los verdaderos.
+ * ENG: A complete window with the current delayed true_delay_us and the requested compensation.
+ * Returns P and Q1 relative to the true ones. */
 static void delay_run(double true_delay_us, float compensation_us,
                       bool enabled, float *p_error, float *q_error)
 {
@@ -1465,10 +1597,13 @@ static void delay_run(double true_delay_us, float compensation_us,
                       q_true) - 1.0);
 }
 
-/*! @brief Con la corriente 150 µs tarde (2,7° a 50 Hz) P se equivoca un
+/*! @brief ESP: Con la corriente 150 µs tarde (2,7° a 50 Hz) P se equivoca un
  *         8,3 % a FP 0,5; compensado, menos de 0,05 %, con los dos signos.
  *         Con el signo invertido a propósito, el error se duplica: así nadie
- *         «arregla» la convención cambiando la prueba. */
+ *         «arregla» la convención cambiando la prueba.
+ * ENG: With the current 150 µs late (2.7° at 50 Hz) P has an error of 8.3 % at PF 0.5; compensated,
+ * less than 0.05 %, with both signs. With the sign inverted on purpose the error doubles, which
+ * protects the convention. */
 static void check_delay_compensated_power(void)
 {
   const double pi = 3.14159265358979323846;
@@ -1492,7 +1627,8 @@ static void check_delay_compensated_power(void)
                       (float)((cos(DELAY_PHI_RAD + (2.0 * shift_rad)) /
                                cos(DELAY_PHI_RAD)) - 1.0),
                       0.003f));
-  /* En el límite de FRACTIONAL_DELAY_MAX_US, con los dos signos. */
+  /* ESP: En el límite de FRACTIONAL_DELAY_MAX_US, con los dos signos.
+   * ENG: At the FRACTIONAL_DELAY_MAX_US limit, with both signs. */
   delay_run(500.0, 500.0f, true, &p_error, &q_error);
   assert(fabsf(p_error) <= 5.0e-4f);
   assert(fabsf(q_error) <= 1.0e-3f);
@@ -1501,9 +1637,11 @@ static void check_delay_compensated_power(void)
   assert(fabsf(q_error) <= 1.0e-3f);
 }
 
-/*! @brief Revisión de la tarea 4: init apaga el retardo, la THD de corriente
+/*! @brief ESP: Revisión de la tarea 4: init apaga el retardo, la THD de corriente
  *         no se degrada con el retardo activo y un cambio de rango con el
- *         retardo activo vuelve a cebar sin apagarlo. */
+ *         retardo activo vuelve a cebar sin apagarlo.
+ * ENG: init turns off the delay, the current THD does not get worse with the delay active, and a
+ * range change with the delay active primes again without turning it off. */
 static void check_delay_review_cases(void)
 {
   static uint16_t samples[(DELAY_WINDOW + DELAY_PRIMING) * 2U];
@@ -1517,7 +1655,8 @@ static void check_delay_review_cases(void)
   delay_configs(configs);
   delay_fill(samples, 0U, DELAY_WINDOW + DELAY_PRIMING, 150.0, 0.0);
 
-  /* init deja el bypass aunque antes hubiera un retardo cargado. */
+  /* ESP: init deja el bypass aunque antes hubiera un retardo cargado.
+   * ENG: init leaves the bypass even if a delay was loaded before. */
   assert(signal_processor_init(&processor, configs, 2U));
   assert(signal_processor_set_current_delay_us(&processor, 150.0f, true));
   assert(signal_processor_init(&processor, configs, 2U));
@@ -1525,8 +1664,10 @@ static void check_delay_review_cases(void)
                                               DELAY_WINDOW, &offset));
   assert(offset == DELAY_WINDOW);
 
-  /* Cambio de rango a mitad de ventana con el retardo activo: descarta la
-     ventana, vuelve a cebar y sigue compensando. */
+  /* ESP: Cambio de rango a mitad de ventana con el retardo activo: descarta la
+     ventana, vuelve a cebar y sigue compensando.
+     ENG: Range change in the middle of a window with the delay active: it discards the window,
+     primes again and keeps compensating. */
   assert(signal_processor_init(&processor, configs, 2U));
   assert(signal_processor_set_current_delay_us(&processor, 150.0f, true));
   (void)signal_processor_process_interleaved(&processor, samples, 700U,
@@ -1541,15 +1682,18 @@ static void check_delay_review_cases(void)
   assert(fabsf((float)(((double)quality.power.active_power / p_true) - 1.0)) <=
          5.0e-4f);
 
-  /* La THD de una corriente senoidal sigue en cero con el FIR en el medio. */
+  /* ESP: La THD de una corriente senoidal sigue en cero con el FIR en el medio.
+   * ENG: The THD of a sine current stays at zero with the FIR in between. */
   assert(quality.current_thd_valid);
   assert(quality.current_thd < 0.002f);
   assert(quality.voltage_thd_valid);
   assert(quality.voltage_thd < 0.002f);
 }
 
-/*! @brief Con enabled = false el procesador es bit a bit el de hoy, aunque
- *         antes se haya cargado un retardo. */
+/*! @brief ESP: Con enabled = false el procesador es bit a bit el de hoy, aunque
+ *         antes se haya cargado un retardo.
+ * ENG: With enabled = false the processor is bit by bit the original one, even if a delay was
+ * loaded before. */
 static void check_delay_bypass_is_identical(void)
 {
   static uint16_t samples[DELAY_WINDOW * 2U];
@@ -1583,9 +1727,11 @@ static void check_delay_bypass_is_identical(void)
   assert(plain_quality.current_thd == bypassed_quality.current_thd);
 }
 
-/*! @brief Con el retardo activo, la primera ventana RMS y la de potencia
+/*! @brief ESP: Con el retardo activo, la primera ventana RMS y la de potencia
  *         salen 62 muestras más tarde y en la misma muestra. Un retardo
- *         fuera de rango se rechaza y deja el bypass. */
+ *         fuera de rango se rechaza y deja el bypass.
+ * ENG: With the delay active, the first RMS and power windows come out 62 samples later and at the
+ * same sample. An out-of-range delay is rejected and leaves the bypass. */
 static void check_delay_priming_and_limits(void)
 {
   static uint16_t samples[(DELAY_WINDOW + DELAY_PRIMING) * 2U];
@@ -1614,10 +1760,13 @@ static void check_delay_priming_and_limits(void)
   assert(offset == DELAY_WINDOW);
 }
 
-/*! @brief Recorre bloques de 128 muestras como process_adc_block() y cuenta
+/*! @brief ESP: Recorre bloques de 128 muestras como process_adc_block() y cuenta
  *         ventanas. En cada bloque, la RMS y la de potencia llegan juntas o
  *         ninguna. Con reset_block > 0, reinicia el procesador antes de ese
- *         bloque, como ante una discontinuidad. */
+ *         bloque, como ante una discontinuidad.
+ * ENG: Goes through blocks of 128 samples like process_adc_block() and counts windows. In each
+ * block the RMS and the power windows arrive together or not at all. With reset_block > 0 it resets
+ * the processor before that block. */
 static uint32_t delay_count_aligned_windows(bool enabled, uint32_t blocks,
                                             uint32_t reset_block)
 {
@@ -1652,22 +1801,28 @@ static uint32_t delay_count_aligned_windows(bool enabled, uint32_t blocks,
   return windows;
 }
 
-/*! @brief Ventanas que caben en count muestras después del cebado. */
+/*! @brief ESP: Ventanas que caben en count muestras después del cebado.
+ * ENG: Windows that fit in count samples after the priming. */
 static uint32_t delay_expected_windows(uint32_t count, uint32_t priming)
 {
   return (count > priming) ? ((count - priming) / DELAY_WINDOW) : 0U;
 }
 
-/*! @brief Alineación por bloques (D4): 17 ventanas, dos vueltas del patrón
+/*! @brief ESP: Alineación por bloques (D4): 17 ventanas, dos vueltas del patrón
  *         de 8 (8 · 2000 = 125 · 128), con y sin retardo, sin perder
- *         ninguna, también después de un reset a mitad de ventana. */
+ *         ninguna, también después de un reset a mitad de ventana.
+ * ENG: Alignment by blocks: 17 windows, two rounds of the pattern of 8 (8 · 2000 = 125 · 128), with
+ * and without delay, losing none, also after a reset in the middle of a window. */
 static void check_delay_block_alignment(void)
 {
-  /* 267 bloques = 34 176 muestras: 17 ventanas con y sin cebado. */
+  /* ESP: 267 bloques = 34 176 muestras: 17 ventanas con y sin cebado.
+   * ENG: 267 blocks = 34,176 samples: 17 windows with and without priming. */
   uint32_t blocks = (((17U * DELAY_WINDOW) + DELAY_PRIMING) / DELAY_BLOCK) +
                     1U;
-  /* Reset antes del bloque 70 (muestra 8960, a mitad de la quinta ventana),
-     y después otros 267 bloques. */
+  /* ESP: Reset antes del bloque 70 (muestra 8960, a mitad de la quinta ventana),
+     y después otros 267 bloques.
+     ENG: Reset before block 70 (sample 8960, in the middle of the fifth window), and then another
+     267 blocks. */
   uint32_t reset_block = 70U;
   uint32_t samples_before = reset_block * DELAY_BLOCK;
   uint32_t samples_after = blocks * DELAY_BLOCK;
@@ -1688,8 +1843,9 @@ static void check_delay_block_alignment(void)
   }
 }
 
-/*! @brief Discontinuidad (#12): tras un reset, la primera ventana es la
- *         misma que la de un procesador nuevo; nada viene de antes. */
+/*! @brief ESP: Discontinuidad (#12): tras un reset, la primera ventana es la
+ *         misma que la de un procesador nuevo; nada viene de antes.
+ * ENG: Discontinuity: after a reset, the first window is the same as that of a new processor. */
 static void check_delay_discontinuity(void)
 {
   static uint16_t before[1000U * 2U];
@@ -1802,7 +1958,8 @@ int main(void)
     float phase = 2.0f * pi * 50.0f * (float)index / 10000.0f;
     power_samples[2U * index] =
         (uint16_t)lroundf(2048.0f + (1000.0f * sinf(phase)));
-    /* 600 cuentas (29,3 % FS) superan el umbral del 12,5 % de THDi sin RC. */
+    /* ESP: 600 cuentas (29,3 % FS) superan el umbral del 12,5 % de THDi sin RC.
+     * ENG: 600 counts (29.3 % FS) exceed the 12.5 % threshold of THDi without RC. */
     power_samples[(2U * index) + 1U] =
         (uint16_t)lroundf(2048.0f + (600.0f * sinf(phase)));
   }
@@ -1822,7 +1979,8 @@ int main(void)
   assert(power_quality.power.fundamental_valid);
   assert(nearly_equal(power_quality.power.fundamental_reactive_power, 0.0f,
                       1.0e-3f * power_quality.power.apparent_power));
-  /* Corriente nula: bajo el umbral relativo invalida Q1, D y THD. */
+  /* ESP: Corriente nula: bajo el umbral relativo invalida Q1, D y THD.
+   * ENG: Zero current: below the relative threshold it invalidates Q1, D and THD. */
   for (index = 0U; index < SYNTHETIC_COUNT; index++)
   {
     power_samples[(2U * index) + 1U] = 2048U;
@@ -1898,8 +2056,10 @@ int main(void)
   assert(nearly_equal(power_calculate_distortion(5.0f, 3.0f), 4.0f, 1.0e-6f));
   assert(nearly_equal(power_calculate_distortion(3.0f, -5.0f), 0.0f, 1.0e-6f));
 
-  /* Resistiva, inductiva (+30°), capacitiva (-30°), fuera de bin y con
-   * corriente distorsionada: D^2 = V1^2*(I3^2 + I5^2). */
+  /* ESP: Resistiva, inductiva (+30°), capacitiva (-30°), fuera de bin y con
+   * corriente distorsionada: D^2 = V1^2*(I3^2 + I5^2).
+   * ENG: Resistive, inductive (+30°), capacitive (-30°), off-bin and with distorted current: D^2 =
+   * V1^2*(I3^2 + I5^2). */
   check_power_case(50.0f, 0.0f, 0.0f, 0.0f);
   check_power_case(50.0f, 0.5235988f, 0.0f, 0.0f);
   check_power_case(50.0f, -0.5235988f, 0.0f, 0.0f);

@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Pruebas unitarias para las rutinas de análisis y adquisición de señales."""
+"""ESP: Pruebas unitarias para las rutinas de análisis y adquisición de señales.
+ENG: Unit tests of the signal analysis and acquisition routines.
+"""
 
 import math
 from pathlib import Path
@@ -49,9 +51,12 @@ def status(sequence):
 
 
 def test_tally_follows_sequence_across_all_frame_types():
-    """Las mediciones y el MSG_STATUS consumen secuencia: entre dos bloques
+    """ESP: Las mediciones y el MSG_STATUS consumen secuencia: entre dos bloques
     con una de ellas en el medio no hay salto. Antes, cada medición contaba
-    como un salto, porque sólo se miraban los bloques."""
+    como un salto, porque sólo se miraban los bloques.
+    ENG: Measurements and MSG_STATUS use sequence numbers: between two blocks with one of them in
+    the middle there is no jump.
+    """
     tally = FrameTally()
     for frame in (sample(1), power(2), sample(3), status(4), sample(5)):
         tally.add(frame)
@@ -63,8 +68,10 @@ def test_tally_follows_sequence_across_all_frame_types():
 
 
 def test_tally_counts_real_gaps_and_wraparound():
-    """Un salto real se cuenta con sus tramas faltantes, también al dar la
-    vuelta en 65 535."""
+    """ESP: Un salto real se cuenta con sus tramas faltantes, también al dar la
+    vuelta en 65 535.
+    ENG: A real jump is counted with its missing frames, also at the 65,535 wrap.
+    """
     tally = FrameTally()
     for frame in (sample(65_534), sample(65_535), sample(0), sample(3)):
         tally.add(frame)
@@ -74,10 +81,12 @@ def test_tally_counts_real_gaps_and_wraparound():
 
 
 def test_fit_sine_wave_synthetic():
-    """Verifica que el ajuste de 3 parámetros recupere amplitud, fase y offset."""
+    """ESP: Verifica que el ajuste de 3 parámetros recupere amplitud, fase y offset.
+    ENG: Checks that the 3-parameter fit recovers amplitude, phase and offset.
+    """
     f = 50.0
     a_in = 1.0
-    phi_in = math.radians(30.0)  # +30 grados
+    phi_in = math.radians(30.0)  # ESP: +30 grados # ENG: +30 degrees
     dc_in = 1.65
     rate = 10000.0
     t = [i / rate for i in range(2000)]
@@ -91,7 +100,9 @@ def test_fit_sine_wave_synthetic():
 
 
 def test_estimate_signal_frequency():
-    """Verifica la estimación de frecuencia con cruces por cero e histéresis."""
+    """ESP: Verifica la estimación de frecuencia con cruces por cero e histéresis.
+    ENG: Checks the frequency estimate with zero crossings and hysteresis.
+    """
     f_in = 50.0
     rate = 10000.0
     t = [i / rate for i in range(2000)]
@@ -102,10 +113,13 @@ def test_estimate_signal_frequency():
 
 
 def test_analyze_dataset_identical_channels():
-    """Verifica métricas de simultaneidad perfecta entre canales idénticos."""
+    """ESP: Verifica métricas de simultaneidad perfecta entre canales idénticos.
+    ENG: Checks perfect simultaneity between identical channels.
+    """
     f = 50.0
     rate = 10000.0
-    # Señal senoidal centrada en 2048 cuentas con amplitud de 1000 cuentas
+    # ESP: Señal senoidal centrada en 2048 cuentas con amplitud de 1000 cuentas
+    # ENG: Sine centred at 2048 counts with an amplitude of 1000 counts
     raw_ideal = [int(2048 + 1000 * math.sin(2.0 * math.pi * f * (i / rate))) for i in range(2000)]
 
     metrics = analyze_dataset(raw_ideal, raw_ideal, rate, "sine")
@@ -119,10 +133,13 @@ def test_analyze_dataset_identical_channels():
 
 
 def test_analyze_dataset_known_skew():
-    """Verifica detección de desfase temporal conocido entre canales."""
+    """ESP: Verifica detección de desfase temporal conocido entre canales.
+    ENG: Checks the detection of a known time shift between channels.
+    """
     f = 50.0
     rate = 10000.0
-    # Desfase de exactamente 1 muestra = 100 us = 1.8 grados a 50 Hz
+    # ESP: Desfase de exactamente 1 muestra = 100 us = 1.8 grados a 50 Hz
+    # ENG: Shift of exactly 1 sample = 100 us = 1.8 degrees at 50 Hz
     delay_samples = 1
     delay_us_expected = delay_samples * (1e6 / rate)  # 100 us
 
@@ -133,18 +150,23 @@ def test_analyze_dataset_known_skew():
     metrics = analyze_dataset(ch0, ch1, rate, "sine")
     skew_measured = metrics["comparison"]["temporal_skew_us"]
 
-    # CH1 está retrasada respecto a CH0 (ti - delay), por lo que skew_measured = -100 us
+    # ESP: CH1 está retrasada respecto a CH0 (ti - delay), por lo que skew_measured = -100 us
+    # ENG: CH1 lags CH0 (ti - delay), so skew_measured = -100 us
     assert abs(skew_measured - (-delay_us_expected)) < 1.0
     assert abs(abs(skew_measured) - delay_us_expected) < 1.0
-    # El valor a cargar en el JSON de calibración es el opuesto: con la
+    # ESP: El valor a cargar en el JSON de calibración es el opuesto: con la
     # corriente retrasada, current_channel_delay_us es positivo (D4).
+    # ENG: The value for the calibration JSON is the opposite: with late current,
+    # current_channel_delay_us is positive.
     delay_to_load = metrics["comparison"]["current_channel_delay_us"]
     assert abs(delay_to_load - delay_us_expected) < 1.0
     assert delay_to_load == -skew_measured
 
 
 def test_analyze_dataset_delay_to_load_with_current_ahead():
-    """Con la corriente adelantada, el retardo a cargar es negativo."""
+    """ESP: Con la corriente adelantada, el retardo a cargar es negativo.
+    ENG: With the current early, the delay to load is negative.
+    """
     f = 50.0
     rate = 10000.0
     t = [i / rate for i in range(3000)]
@@ -157,7 +179,9 @@ def test_analyze_dataset_delay_to_load_with_current_ahead():
 
 
 def test_report_prints_delay_to_load(capsys):
-    """La consola muestra el retardo a cargar, con su signo, junto al skew."""
+    """ESP: La consola muestra el retardo a cargar, con su signo, junto al skew.
+    ENG: The console shows the delay to load, with its sign, next to the skew.
+    """
     f = 50.0
     rate = 10000.0
     t = [i / rate for i in range(3000)]
@@ -172,7 +196,9 @@ def test_report_prints_delay_to_load(capsys):
 
 
 class FakeWindowsSerial:
-    """Puerto con la API de Windows de pyserial."""
+    """ESP: Puerto con la API de Windows de pyserial.
+    ENG: Port with the Windows API of pyserial.
+    """
 
     def __init__(self, *args, **kwargs):
         self.args = args
@@ -183,26 +209,33 @@ class FakeWindowsSerial:
 
 
 class FakePosixSerial:
-    """Puerto sin `set_buffer_size`, como en Linux."""
+    """ESP: Puerto sin `set_buffer_size`, como en Linux.
+    ENG: Port without `set_buffer_size`, as on Linux.
+    """
 
     def __init__(self, *args, **kwargs):
         self.args = args
 
 
 def test_open_port_agranda_el_buffer_en_windows(monkeypatch):
-    """Pide el mismo buffer de recepción que el smoke test y el visor."""
+    """ESP: Pide el mismo buffer de recepción que el smoke test y el visor.
+    ENG: Asks for the same reception buffer as the smoke test and the viewer.
+    """
     monkeypatch.setattr(acquire_signals.serial, "Serial", FakeWindowsSerial)
     uart = acquire_signals.open_port("COM6", 921_600)
 
     assert uart.args == ("COM6", 921_600)
     assert uart.buffer == (acquire_signals.RX_BUFFER_BYTES,
                            acquire_signals.READ_SIZE)
-    # Más de un segundo de caudal: 534 bytes cada 12,8 ms son 41,7 kB/s.
+    # ESP: Más de un segundo de caudal: 534 bytes cada 12,8 ms son 41,7 kB/s.
+    # ENG: More than one second of data: 534 bytes every 12.8 ms is 41.7 kB/s.
     assert acquire_signals.RX_BUFFER_BYTES > 534 / 0.0128
 
 
 def test_open_port_sin_set_buffer_size(monkeypatch):
-    """En Linux no hay buffer que pedir y el puerto se abre igual."""
+    """ESP: En Linux no hay buffer que pedir y el puerto se abre igual.
+    ENG: On Linux there is no buffer to ask for and the port opens anyway.
+    """
     monkeypatch.setattr(acquire_signals.serial, "Serial", FakePosixSerial)
     uart = acquire_signals.open_port("/dev/ttyACM0", 921_600)
 

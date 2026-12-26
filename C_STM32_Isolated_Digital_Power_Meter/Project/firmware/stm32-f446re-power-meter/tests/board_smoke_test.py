@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke test del streaming UART V/I de la NUCLEO-F446RE.
+"""ESP: Smoke test del streaming UART V/I de la NUCLEO-F446RE.
 
 Además de contar tramas válidas y saltos de secuencia, clasifica las
 pérdidas: cuenta las ventanas de medición que llegan con cada bandera de
@@ -35,6 +35,17 @@ timestamp se informa como demora del transporte y no hace fallar la corrida:
 el firmware siguió fechando los bloques de corrido. Del mínimo y del máximo
 de cada canal informa la trama que los trajo y, si caen junto a un hueco que
 midió el firmware, en qué bloque o ventana.
+ENG: Smoke test of the V/I UART streaming of the NUCLEO-F446RE.
+It counts valid frames and sequence jumps, and classifies the losses:
+- Samples lost in the acquisition: windows that arrive with ADC_DISCONTINUITY.
+- Bytes lost on the way to the PC: sequence jump next to an invalid frame.
+- Frames dropped by the firmware: clean jump between whole frames.
+- Acquisition stopped without a sequence jump: gap in the arrivals or jump of the MSG_SAMPLES
+timestamp. With a firmware that sends MSG_STATUS, a gap in the arrivals without a timestamp jump is
+a transport delay and does not make the run fail.
+It also reports the effective sampling frequency, measured against the PC clock with a line of
+arrival time against block index, with its uncertainty; the loss counters and process_adc_block
+times of MSG_STATUS; and the frame that brought the minimum and maximum of each channel.
 """
 
 import argparse
@@ -52,10 +63,12 @@ import serial
 MSG_SAMPLES = 0x01
 MSG_STATUS = 0x03
 MSG_POWER_MEASUREMENTS = 0x06
-# MSG_STATUS v1 (#12): cabecera de 8 bytes, 13 enteros de 32 bits y el CRC.
+# ESP: MSG_STATUS v1 (#12): cabecera de 8 bytes, 13 enteros de 32 bits y el CRC.
+# ENG: MSG_STATUS v1: 8-byte header, 13 32-bit integers and the CRC.
 STATUS_FORMAT = "<BBHI13I"
 STATUS_FRAME_BYTES = struct.calcsize(STATUS_FORMAT) + 2
-# Mínimo de una clase de bloques que todavía no se midió.
+# ESP: Mínimo de una clase de bloques que todavía no se midió.
+# ENG: Minimum of a class of blocks not measured yet.
 STATUS_NO_SAMPLE = 0xFFFFFFFF
 TIMESTAMP_MODULUS = 1 << 32
 EXPECTED_VERSION = 1
@@ -63,27 +76,35 @@ EXPECTED_CHANNELS = 2
 EXPECTED_SAMPLES_PER_CHANNEL = 128
 EXPECTED_SAMPLE_RATE = 10_000
 
-# Período de un bloque de muestras: 128 muestras por canal a 10 kHz.
+# ESP: Período de un bloque de muestras: 128 muestras por canal a 10 kHz.
+# ENG: Period of a sample block: 128 samples per channel at 10 kHz.
 BLOCK_PERIOD_S = EXPECTED_SAMPLES_PER_CHANNEL / EXPECTED_SAMPLE_RATE
 BLOCK_PERIOD_US = (EXPECTED_SAMPLES_PER_CHANNEL * 1_000_000
                    // EXPECTED_SAMPLE_RATE)
 
-# Hueco en las llegadas: entre dos lecturas consecutivas, el tiempo que
+# ESP: Hueco en las llegadas: entre dos lecturas consecutivas, el tiempo que
 # pasó supera en esto lo que predicen sus bloques. En la B8 del 04/11 las
 # lecturas se apartaron a lo sumo 20 ms de esa predicción (desvío típico de
 # 3 ms), y el corte con TIM2 detenido dio 5,22 s. 0,1 s, unos ocho bloques,
 # está cinco veces por encima de lo normal.
+# ENG: Gap in the arrivals: the time between two reads exceeds what their blocks predict by more
+# than this. In a normal run the reads deviated at most 20 ms, and the cut with TIM2 stopped gave
+# 5.22 s: 0.1 s is five times above normal.
 ARRIVAL_GAP_S = 0.1
 
-# Período de una ventana de medición: 2000 muestras a 10 kHz.
+# ESP: Período de una ventana de medición: 2000 muestras a 10 kHz.
+# ENG: Period of a measurement window: 2000 samples at 10 kHz.
 WINDOW_PERIOD_S = 2000 / EXPECTED_SAMPLE_RATE
 
-# Banderas de telemetry.h. Las dos primeras columnas de la tabla de abajo
+# ESP: Banderas de telemetry.h. Las dos primeras columnas de la tabla de abajo
 # son lo que distingue una pérdida en la adquisición de una pérdida en el
 # camino a la PC: ADC_DISCONTINUITY la pone el firmware cuando la cola de
 # bloques del ADC desborda, es decir cuando se perdieron MUESTRAS. Un salto
 # de secuencia sin ninguna ventana con esa bandera significa que las
 # muestras se adquirieron bien y lo que se perdió fue una TRAMA.
+# ENG: Flags of telemetry.h. ADC_DISCONTINUITY is set when the ADC block queue overflows, that is,
+# when SAMPLES were lost. A sequence jump without that flag means that a FRAME was lost on the way
+# to the PC.
 MEAS_FLAGS = (
     ("ADC_DISCONTINUITY", 1 << 2),
     ("VOLTAGE_CLIPPED", 1 << 0),
@@ -101,58 +122,77 @@ MEAS_FLAGS = (
 
 MEAS_FLAG_ADC_DISCONTINUITY = 1 << 2
 
-# Frecuencia de línea de referencia, sólo para expresar el error de escala de
+# ESP: Frecuencia de línea de referencia, sólo para expresar el error de escala de
 # la base de tiempo en Hz leídos.
+# ENG: Reference line frequency, only to express the scale error of the time base in Hz read.
 NOMINAL_LINE_FREQUENCY_HZ = 50.0
 
-# Factor de cobertura de la incertidumbre informada, k = 2: con una
+# ESP: Factor de cobertura de la incertidumbre informada, k = 2: con una
 # distribución normal cubre alrededor del 95 % de los casos. El desvío
 # respecto de los 10 kHz nominales se declara error de escala sólo cuando
 # supera esa incertidumbre expandida más la tolerancia de los relojes de
 # referencia, REFERENCE_CLOCK_TOLERANCE_PPM.
+# ENG: Coverage factor of the reported uncertainty, k = 2 (about 95 %). The deviation from the
+# nominal 10 kHz is a scale error only if it exceeds the expanded uncertainty plus
+# REFERENCE_CLOCK_TOLERANCE_PPM.
 K_EXPANSION = 2.0
 
-# Tolerancia de los relojes de referencia, en ppm. La frecuencia de muestreo
+# ESP: Tolerancia de los relojes de referencia, en ppm. La frecuencia de muestreo
 # se mide contra el reloj de la PC, y la de la placa sale del cristal del
 # ST-LINK por MCO: cada uno puede estar corrido unas decenas de ppm, y su
 # diferencia no es un error de la placa. 100 ppm de una línea de 50 Hz son
 # 0,005 Hz, la mitad del último dígito de la frecuencia en la pantalla: un
 # desvío dentro de esta tolerancia no se puede notar en lo que se muestra.
 # Es un margen de decisión, no una incertidumbre estimada de esos relojes.
+# ENG: Tolerance of the reference clocks, in ppm. The PC clock and the ST-LINK crystal can each be
+# off by tens of ppm, and their difference is not a board error. 100 ppm of a 50 Hz line is 0.005
+# Hz, half of the last digit shown. It is a decision margin, not an estimated uncertainty.
 REFERENCE_CLOCK_TOLERANCE_PPM = 100.0
 
-# Piso del desvío de los residuos, en segundos. Aun con llegadas
+# ESP: Piso del desvío de los residuos, en segundos. Aun con llegadas
 # perfectamente regulares la recta no se conoce exactamente: lo limita la
 # resolución del reloj con que se marcan las llegadas. `time.perf_counter()`
 # resuelve bastante mejor que un microsegundo en las plataformas de interés,
 # así que este piso es conservador y a la vez evita informar incertidumbre
 # nula, que sería una afirmación más fuerte que la medición.
+# ENG: Floor of the residual deviation, in seconds: it is limited by the resolution of the arrival
+# clock. It avoids reporting a zero uncertainty.
 ARRIVAL_CLOCK_RESOLUTION_S = 1e-6
 
-# Lecturas mínimas para estimar: dos fijan la recta y la tercera es el primer
+# ESP: Lecturas mínimas para estimar: dos fijan la recta y la tercera es el primer
 # grado de libertad de los residuos, de donde sale la incertidumbre.
+# ENG: Minimum reads for an estimate: two define the line and the third gives the first degree of
+# freedom of the residuals.
 MIN_FITTED_READS = 3
 
-# Buffer de recepción que se le pide al driver al abrir el puerto. pyserial
+# ESP: Buffer de recepción que se le pide al driver al abrir el puerto. pyserial
 # pide 4096 bytes en Windows (`SetupComm` en `serialwin32.py`), que a 921 600
 # baudios con el caudal del firmware —unos 41,7 kB/s— son menos de 100 ms:
 # una demora del script de ese orden alcanza para que el driver descarte
 # bytes. 256 KiB cubren unos seis segundos. Es una recomendación: la
 # documentación de pyserial avisa que el driver puede ignorarla.
+# ENG: Reception buffer requested from the driver when opening the port. pyserial asks for 4096
+# bytes on Windows, less than 100 ms at the firmware data rate (about 41.7 kB/s). 256 KiB cover
+# about six seconds. The driver may ignore it.
 RX_BUFFER_BYTES = 256 * 1024
 
-# Bytes que pide cada lectura como mínimo. Si hay más esperando en el buffer
+# ESP: Bytes que pide cada lectura como mínimo. Si hay más esperando en el buffer
 # se leen todos de una vez, para que la última trama de la lectura sea
 # siempre la más reciente y no una que quedó atrasada en el buffer.
+# ENG: Minimum bytes per read. If more are waiting they are all read at once, so that the last frame
+# of the read is always the newest.
 READ_SIZE = 4096
 
 
 class ArrivalGap(NamedTuple):
-    """Hueco en las llegadas sin salto de secuencia.
+    """ESP: Hueco en las llegadas sin salto de secuencia.
 
     `excess_s` es lo que tardó la lectura siguiente por encima de lo que
     predicen sus bloques; `at_s`, la llegada de la última lectura antes del
     hueco, y las secuencias, las de las tramas de muestras de los dos lados.
+    ENG: Gap in the arrivals without a sequence jump.
+    `excess_s`: how much later the next read arrived than its blocks predict. `at_s`: arrival of the
+    last read before the gap. The sequences are those of the sample frames on both sides.
     """
 
     before_sequence: int
@@ -162,7 +202,7 @@ class ArrivalGap(NamedTuple):
 
 
 class SampleRateEstimate(NamedTuple):
-    """Frecuencia de muestreo efectiva medida y su incertidumbre.
+    """ESP: Frecuencia de muestreo efectiva medida y su incertidumbre.
 
     `reads` son las lecturas del puerto que entran en el ajuste, una por
     lectura, y `segments` los tramos sin huecos en que se parte la captura,
@@ -172,6 +212,11 @@ class SampleRateEstimate(NamedTuple):
     ajustada; `lost_frames`, las tramas que faltan entre la primera y la
     última trama de muestras, y `arrival_gaps`, los huecos en las llegadas
     que no saltaron la secuencia, que quedan fuera del ajuste.
+    ENG: Measured effective sampling frequency and its uncertainty.
+    `reads`: port reads used in the fit. `segments`: stretches without gaps. `blocks`: sum of blocks
+    of the stretches, from the sequence numbers. `span_s`: time between the first and last read.
+    `lost_frames`: missing frames. `arrival_gaps`: gaps in the arrivals without a sequence jump,
+    left out of the fit.
     """
 
     rate_hz: float
@@ -187,7 +232,9 @@ class SampleRateEstimate(NamedTuple):
 
 
 class FittedLine(NamedTuple):
-    """Pendiente común de una recta ajustada por tramos y su desvío."""
+    """ESP: Pendiente común de una recta ajustada por tramos y su desvío.
+    ENG: Common slope of a line fitted by stretches, and its deviation.
+    """
 
     slope: float
     slope_uncertainty: float
@@ -199,7 +246,7 @@ def index_sample_blocks(
     sample_arrivals: Sequence[Tuple[int, float]],
     measurement_sequences: Sequence[int],
 ) -> Tuple[List[List[Tuple[float, float]]], int]:
-    """Numera los bloques de muestras y parte la captura en sus huecos.
+    """ESP: Numera los bloques de muestras y parte la captura en sus huecos.
 
     @param sample_arrivals Pares (secuencia desenvuelta, instante de llegada)
            de cada MSG_SAMPLES válida, en orden de llegada.
@@ -214,6 +261,12 @@ def index_sample_blocks(
     cruza: el tramo siguiente arranca con su propio origen y el ajuste le da
     una ordenada propia. Así la cuenta de bloques nunca depende de adivinar
     el tipo de una trama perdida.
+    ENG: Numbers the sample blocks and splits the capture at its gaps.
+    sample_arrivals: pairs (unwrapped sequence, arrival) of each valid MSG_SAMPLES.
+    measurement_sequences: sequences of the other frames. Returns (stretches, lost frames); each
+    stretch is a list of pairs (block, arrival).
+    A sequence gap does not tell the type of the missing frames, so it is not crossed: the next
+    stretch has its own origin and its own intercept.
     """
     first_sequence = sample_arrivals[0][0]
     last_sequence = sample_arrivals[-1][0]
@@ -244,7 +297,7 @@ def index_sample_blocks(
 def last_frame_of_each_read(
     segment: Sequence[Tuple[float, float]]
 ) -> List[Tuple[float, float]]:
-    """Se queda con la última trama de muestras de cada lectura del puerto.
+    """ESP: Se queda con la última trama de muestras de cada lectura del puerto.
 
     Las tramas de una misma lectura comparten la marca de llegada, que es la
     de la lectura. Esa marca le corresponde de verdad sólo a la última: las
@@ -252,6 +305,10 @@ def last_frame_of_each_read(
     tanda más que ninguna. Tomar la primera y la última trama de la corrida,
     como antes, restaba al tramo la espera de la primera, y de ahí salía un
     desfasaje fijo de unos 70 ms que el script leía como error de reloj.
+    ENG: Keeps the last sample frame of each port read.
+    The frames of one read share its arrival mark, which is only right for the last one: the others
+    waited in the buffer. Using the first and last frame of the run gave a fixed offset of about 70
+    ms, read as a clock error.
     """
     return [
         point for index, point in enumerate(segment)
@@ -263,7 +320,7 @@ def split_arrival_gaps(
     reads: Sequence[Tuple[float, float]]
 ) -> Tuple[List[List[Tuple[float, float]]], List[Tuple[Tuple[float, float],
                                                         Tuple[float, float]]]]:
-    """Parte un tramo de lecturas donde las llegadas se cortan.
+    """ESP: Parte un tramo de lecturas donde las llegadas se cortan.
 
     Con TIM2 detenido no se produce ningún bloque y la secuencia no salta,
     pero la lectura siguiente llega tarde: el tiempo entre dos lecturas
@@ -272,6 +329,9 @@ def split_arrival_gaps(
     propia ordenada, como ante un hueco de secuencia.
     @return Tupla (tramos, huecos); cada hueco es el par de lecturas
             (bloque, llegada) de sus dos lados.
+    ENG: Splits a stretch of reads where the arrivals are cut.
+    With TIM2 stopped no block is produced and the sequence does not jump, but the next read arrives
+    late. If the delay exceeds ARRIVAL_GAP_S the stretch is split there. Returns (stretches, gaps).
     """
     segments = [[]]
     gaps = []
@@ -292,9 +352,12 @@ def describe_arrival_gap(
     before: Tuple[float, float],
     after: Tuple[float, float],
 ) -> ArrivalGap:
-    """Pone las secuencias a un hueco: la primera trama después del hueco es
+    """ESP: Pone las secuencias a un hueco: la primera trama después del hueco es
     la primera de la lectura que llegó tarde, y la anterior a ella es la
-    última de antes."""
+    última de antes.
+    ENG: Gives a gap its sequences: the first frame after it is the first one of the late read, and
+    the previous one is the last from before.
+    """
     first_after = next(index for index, (_, arrival)
                        in enumerate(sample_arrivals) if arrival == after[1])
     return ArrivalGap(
@@ -308,12 +371,15 @@ def describe_arrival_gap(
 def fit_common_slope(
     segments: Sequence[Sequence[Tuple[float, float]]]
 ) -> Optional[FittedLine]:
-    """Ajusta llegada contra bloque con una pendiente común a los tramos.
+    """ESP: Ajusta llegada contra bloque con una pendiente común a los tramos.
 
     Cada tramo tiene su propia ordenada, porque su origen de bloques es
     arbitrario. La pendiente sale de las sumas centradas de todos los tramos
     juntos y su incertidumbre del desvío de los residuos, con un grado de
     libertad menos por la pendiente y uno por cada ordenada.
+    ENG: Fits arrival against block with a slope common to all stretches.
+    Each stretch has its own intercept. The slope comes from the centred sums of all the stretches
+    and its uncertainty from the residuals.
     """
     sxx = 0.0
     sxy = 0.0
@@ -349,7 +415,7 @@ def estimate_sample_rate(
     sample_arrivals: Sequence[Tuple[int, float]],
     measurement_sequences: Sequence[int],
 ) -> Optional[SampleRateEstimate]:
-    """Mide la frecuencia de muestreo efectiva con una recta de llegadas.
+    """ESP: Mide la frecuencia de muestreo efectiva con una recta de llegadas.
 
     @param sample_arrivals Pares (secuencia desenvuelta, instante de llegada)
            de cada MSG_SAMPLES válida, en orden de llegada. Las tramas de una
@@ -369,6 +435,11 @@ def estimate_sample_rate(
 
     Un hueco en las llegadas sin salto de secuencia (split_arrival_gaps)
     parte el tramo igual que un hueco de secuencia y se informa aparte.
+    ENG: Measures the effective sampling frequency with a line of arrivals.
+    Returns the estimate, or None if there is not enough data. Only the last whole frame of each
+    read is used, the one with the smallest delay. The slope is the block period against the PC
+    clock; the remaining delay appears as spread, not as bias, because it does not grow with the
+    length of the run. Gaps in the arrivals split the stretch and are reported apart.
     """
     if len(sample_arrivals) < 2:
         return None
@@ -408,20 +479,24 @@ def estimate_sample_rate(
 
 
 def scale_error_threshold_hz(estimate: SampleRateEstimate) -> float:
-    """Desvío a partir del cual se declara un error de escala, en Hz.
+    """ESP: Desvío a partir del cual se declara un error de escala, en Hz.
 
     Es la incertidumbre expandida más la tolerancia de los relojes de
     referencia, sumadas en el peor caso: un desvío por debajo puede ser
     ruido de la medición o diferencia entre el cristal de la PC y el del
     ST-LINK, y en ninguno de los dos casos se notaría en la frecuencia
     mostrada.
+    ENG: Deviation from which a scale error is declared, in Hz: expanded uncertainty plus tolerance
+    of the reference clocks, in the worst case.
     """
     tolerance_hz = REFERENCE_CLOCK_TOLERANCE_PPM * 1e-6 * EXPECTED_SAMPLE_RATE
     return K_EXPANSION * estimate.uncertainty_hz + tolerance_hz
 
 
 def is_scale_error(estimate: SampleRateEstimate) -> bool:
-    """Indica si el desvío de los 10 kHz nominales es un error de escala."""
+    """ESP: Indica si el desvío de los 10 kHz nominales es un error de escala.
+    ENG: Tells whether the deviation from the nominal 10 kHz is a scale error.
+    """
     deviation = estimate.rate_hz - EXPECTED_SAMPLE_RATE
     return abs(deviation) > scale_error_threshold_hz(estimate)
 
@@ -430,7 +505,7 @@ def format_sample_rate_report(
     estimate: SampleRateEstimate,
     gap_labels: Optional[Dict[Tuple[int, int], str]] = None,
 ) -> List[str]:
-    """Arma las líneas del informe de frecuencia de muestreo efectiva.
+    """ESP: Arma las líneas del informe de frecuencia de muestreo efectiva.
 
     El desvío respecto de los 10 kHz nominales se informa siempre como
     número. La lectura equivalente de una línea de 50 Hz, en cambio, se
@@ -442,6 +517,10 @@ def format_sample_rate_report(
 
     `gap_labels` agrega a cada hueco en las llegadas su causa, por el par de
     secuencias de sus dos lados (classify_arrival_gaps).
+    ENG: Builds the report lines of the effective sampling frequency.
+    The deviation is always given as a number. The equivalent reading of a 50 Hz line is given only
+    if the deviation exceeds the uncertainty plus the clock tolerance. `gap_labels` adds the cause
+    of each gap.
     """
     expanded = K_EXPANSION * estimate.uncertainty_hz
     deviation = estimate.rate_hz - EXPECTED_SAMPLE_RATE
@@ -502,8 +581,10 @@ def format_sample_rate_report(
 
 
 class StatusFrame(NamedTuple):
-    """Último MSG_STATUS (#12): contadores desde el arranque y tiempo de
-    process_adc_block en ciclos de CPU."""
+    """ESP: Último MSG_STATUS (#12): contadores desde el arranque y tiempo de
+    process_adc_block en ciclos de CPU.
+    ENG: Last MSG_STATUS: counters since start-up and time of process_adc_block in CPU cycles.
+    """
 
     timestamp_us: int
     uptime_ms: int
@@ -522,7 +603,9 @@ class StatusFrame(NamedTuple):
 
 
 def decode_status(raw: bytes) -> StatusFrame:
-    """Decodifica un MSG_STATUS ya validado por CRC."""
+    """ESP: Decodifica un MSG_STATUS ya validado por CRC.
+    ENG: Decodes a MSG_STATUS already validated by CRC.
+    """
     if len(raw) != STATUS_FRAME_BYTES:
         raise ValueError(f"MSG_STATUS mide {len(raw)}, esperado "
                          f"{STATUS_FRAME_BYTES}")
@@ -531,14 +614,18 @@ def decode_status(raw: bytes) -> StatusFrame:
 
 
 def cycles_to_ms(status: StatusFrame, cycles: int) -> Optional[float]:
-    """Pasa ciclos de CPU a milisegundos; None si no hay medición."""
+    """ESP: Pasa ciclos de CPU a milisegundos; None si no hay medición.
+    ENG: Converts CPU cycles to milliseconds; None if there is no measurement.
+    """
     if cycles == STATUS_NO_SAMPLE or status.core_clock_hz <= 0:
         return None
     return 1000.0 * cycles / status.core_clock_hz
 
 
 def format_status_report(status: StatusFrame) -> List[str]:
-    """Arma las líneas del informe del último MSG_STATUS."""
+    """ESP: Arma las líneas del informe del último MSG_STATUS.
+    ENG: Builds the report lines of the last MSG_STATUS.
+    """
     def times(last: int, minimum: int, maximum: int) -> str:
         values = [cycles_to_ms(status, value)
                   for value in (last, minimum, maximum)]
@@ -566,7 +653,7 @@ def format_status_report(status: StatusFrame) -> List[str]:
 
 
 class SampleTimestampTracker:
-    """Busca saltos del timestamp entre bloques sin tramas perdidas.
+    """ESP: Busca saltos del timestamp entre bloques sin tramas perdidas.
 
     Con el #12 el firmware fecha cada bloque con TIM5 y, si la adquisición
     se interrumpió, el timestamp salta lo medido. Entre dos MSG_SAMPLES sin
@@ -576,6 +663,9 @@ class SampleTimestampTracker:
     de 1 a n + 1 bloques y cualquier otro se cuenta: un bloque descartado
     por cola llena se sigue viendo aunque la UART haya perdido otra trama al
     lado.
+    ENG: Looks for timestamp jumps between blocks without lost frames.
+    Between two consecutive MSG_SAMPLES the timestamp must advance 12,800 µs; otherwise there is an
+    acquisition gap. With n lost frames in between, steps of 1 to n + 1 blocks are accepted.
     """
 
     def __init__(self) -> None:
@@ -584,33 +674,41 @@ class SampleTimestampTracker:
 
     def on_sample(self, sequence: int, timestamp_us: int,
                   frames_lost: int) -> None:
-        """Registra un MSG_SAMPLES válido.
+        """ESP: Registra un MSG_SAMPLES válido.
 
         @param frames_lost Tramas perdidas desde el MSG_SAMPLES anterior.
+        ENG: Registers a valid MSG_SAMPLES. frames_lost: frames lost since the previous one.
         """
         if self.previous is not None:
             step = (timestamp_us - self.previous[1]) % TIMESTAMP_MODULUS
             explained = {BLOCK_PERIOD_US * (1 + lost)
                          for lost in range(frames_lost + 1)}
             if step not in explained:
-                # Lo que no explican ni el bloque siguiente ni las tramas
+                # ESP: Lo que no explican ni el bloque siguiente ni las tramas
                 # perdidas, aun suponiendo que todas fueran bloques.
+                # ENG: What is explained neither by the next block nor by the lost frames, even if
+                # all of them were blocks.
                 self.jumps.append((self.previous[0], sequence,
                                    step - BLOCK_PERIOD_US * (1 + frames_lost)))
         self.previous = (sequence, timestamp_us)
 
 
-# Bloques que entran enteros en la primera ventana de medición después del
+# ESP: Bloques que entran enteros en la primera ventana de medición después del
 # bloque marcado con un hueco: una ventana son 2000 muestras, 15,625 bloques
 # de 128. El bloque siguiente cae en el borde con la segunda ventana.
+# ENG: Blocks that fit whole in the first measurement window after the block marked with a gap: a
+# window is 2000 samples, 15.625 blocks of 128.
 WINDOW_FULL_BLOCKS = 2000 // EXPECTED_SAMPLES_PER_CHANNEL
 
 
 class ArrivalGapCauses(NamedTuple):
-    """Huecos en las llegadas, separados por su causa.
+    """ESP: Huecos en las llegadas, separados por su causa.
 
     `interruptions` son cortes de la adquisición; `transport_delays`, demoras
     del camino a la PC con la adquisición corriendo de corrido.
+    ENG: Gaps in the arrivals, separated by cause.
+    `interruptions`: cuts of the acquisition. `transport_delays`: delays on the way to the PC with
+    the acquisition running.
     """
 
     interruptions: Tuple[ArrivalGap, ...]
@@ -622,7 +720,7 @@ def classify_arrival_gaps(
     timestamp_jumps: Sequence[Tuple[int, int, int]],
     status_seen: bool,
 ) -> ArrivalGapCauses:
-    """Separa los huecos en las llegadas en cortes de la adquisición y
+    """ESP: Separa los huecos en las llegadas en cortes de la adquisición y
     demoras del transporte.
 
     Un firmware que emite MSG_STATUS (#12) fecha cada bloque con TIM5: si la
@@ -635,6 +733,10 @@ def classify_arrival_gaps(
     antes.
     @param timestamp_jumps Saltos de SampleTimestampTracker: (secuencia
            antes, secuencia después, salto en µs).
+    ENG: Separates the gaps in the arrivals into acquisition cuts and transport delays.
+    With a firmware that sends MSG_STATUS, a gap without a timestamp jump is a delay on the way to
+    the PC: nothing was lost. Without MSG_STATUS they cannot be told apart and all count as cuts.
+    timestamp_jumps: (sequence before, sequence after, jump in µs).
     """
     if not status_seen:
         return ArrivalGapCauses(tuple(arrival_gaps), ())
@@ -649,7 +751,9 @@ def classify_arrival_gaps(
 
 
 class Extreme(NamedTuple):
-    """Un código extremo de un canal y la trama de muestras que lo trajo."""
+    """ESP: Un código extremo de un canal y la trama de muestras que lo trajo.
+    ENG: An extreme code of a channel and the sample frame that brought it.
+    """
 
     code: int
     sequence: int
@@ -657,8 +761,10 @@ class Extreme(NamedTuple):
 
 
 class ChannelExtremes:
-    """Mínimo y máximo de un canal, con la trama en que aparecieron por
-    primera vez."""
+    """ESP: Mínimo y máximo de un canal, con la trama en que aparecieron por
+    primera vez.
+    ENG: Minimum and maximum of a channel, with the frame where they first appeared.
+    """
 
     def __init__(self) -> None:
         self.minimum: Optional[Extreme] = None
@@ -666,7 +772,9 @@ class ChannelExtremes:
 
     def on_block(self, codes: Sequence[int], sequence: int,
                  arrival_s: float) -> None:
-        """Registra los códigos de un canal en una MSG_SAMPLES."""
+        """ESP: Registra los códigos de un canal en una MSG_SAMPLES.
+        ENG: Registers the codes of a channel in a MSG_SAMPLES.
+        """
         if not codes:
             return
         low = min(codes)
@@ -682,7 +790,7 @@ def position_after_gap(
     sample_sequences: Sequence[int],
     timestamp_jumps: Sequence[Tuple[int, int, int]],
 ) -> str:
-    """Dice si una trama de muestras cae junto a un hueco que midió el
+    """ESP: Dice si una trama de muestras cae junto a un hueco que midió el
     firmware, y dónde.
 
     El bloque marcado es el primero después del salto de timestamp: con TIM2
@@ -692,6 +800,10 @@ def position_after_gap(
     fraccionario cubre los WINDOW_FULL_BLOCKS bloques siguientes enteros; con
     el retardo activo arranca 62 muestras después, medio bloque.
     @return Texto para el informe, o vacío si no cae junto a ningún hueco.
+    ENG: Tells whether a sample frame is next to a gap measured by the firmware, and where.
+    The marked block is the first one after the timestamp jump and enters no window. The first
+    window after the gap, with ADC_DISCONTINUITY, starts at the next block (62 samples later with
+    the fractional delay). Returns text for the report, or an empty string.
     """
     index = {value: position for position, value in enumerate(sample_sequences)}
     if sequence not in index:
@@ -718,8 +830,11 @@ def position_after_gap(
 def format_extreme(extreme: Optional[Extreme],
                    sample_sequences: Sequence[int],
                    timestamp_jumps: Sequence[Tuple[int, int, int]]) -> str:
-    """Código extremo con su trama, su llegada y, si corresponde, su lugar
-    respecto de un hueco."""
+    """ESP: Código extremo con su trama, su llegada y, si corresponde, su lugar
+    respecto de un hueco.
+    ENG: Extreme code with its frame, its arrival and, if applicable, its place with respect to a
+    gap.
+    """
     if extreme is None:
         return "-"
     details = [f"secuencia {extreme.sequence}",
@@ -759,7 +874,7 @@ def crc16_ccitt(data: bytes) -> int:
 
 
 class SequenceTracker:
-    """Sigue la secuencia de las tramas válidas y clasifica cada salto.
+    """ESP: Sigue la secuencia de las tramas válidas y clasifica cada salto.
 
     Las dos pérdidas de tramas posibles se ven distinto en el flujo:
      - un salto **pegado a una trama inválida** —entre la última trama válida
@@ -772,13 +887,20 @@ class SequenceTracker:
     El criterio falla sólo si el driver pierde exactamente tramas enteras,
     de delimitador a delimitador, lo que es improbable con un desborde de
     buffer, que corta donde cae.
+    ENG: Follows the sequence of the valid frames and classifies each jump.
+    - A jump next to an invalid frame (COBS or CRC error) is a loss of bytes on the way to the PC.
+    - A clean jump between two whole frames is a frame that the firmware did not send: telemetry.c
+    uses a sequence number when it drops it.
+    The rule fails only if the driver loses exactly whole frames, which is unlikely.
     """
 
     def __init__(self) -> None:
         self.previous: Optional[int] = None
-        # Secuencia desenvuelta: el campo de la trama tiene 16 bits y da la
+        # ESP: Secuencia desenvuelta: el campo de la trama tiene 16 bits y da la
         # vuelta cada 65 536 tramas, que son unos 14 minutos de muestras. Se
         # acumulan los incrementos para que el tramo medido no se parta ahí.
+        # ENG: Unwrapped sequence: the field has 16 bits and wraps every 65,536 frames, about 14
+        # minutes. The increments are accumulated so that the stretch is not split there.
         self.total = 0
         self.invalid_since_valid = False
         self.byte_loss_gaps = 0
@@ -787,11 +909,15 @@ class SequenceTracker:
         self.clean_frames = 0
 
     def on_invalid(self) -> None:
-        """Registra una trama que no decodificó."""
+        """ESP: Registra una trama que no decodificó.
+        ENG: Registers a frame that did not decode.
+        """
         self.invalid_since_valid = True
 
     def on_valid(self, sequence: int) -> int:
-        """Registra una trama válida y devuelve su secuencia desenvuelta."""
+        """ESP: Registra una trama válida y devuelve su secuencia desenvuelta.
+        ENG: Registers a valid frame and returns its unwrapped sequence.
+        """
         if self.previous is not None:
             advance = (sequence - self.previous) & 0xFFFF
             missing = (advance - 1) & 0xFFFF
@@ -808,22 +934,29 @@ class SequenceTracker:
 
     @property
     def gaps(self) -> int:
-        """Saltos de secuencia de los dos tipos."""
+        """ESP: Saltos de secuencia de los dos tipos.
+        ENG: Sequence jumps of both types.
+        """
         return self.byte_loss_gaps + self.clean_gaps
 
     @property
     def lost_frames(self) -> int:
-        """Tramas faltantes de los dos tipos."""
+        """ESP: Tramas faltantes de los dos tipos.
+        ENG: Missing frames of both types.
+        """
         return self.byte_loss_frames + self.clean_frames
 
 
 def open_port(port: str, baud: int) -> serial.Serial:
-    """Abre el puerto y le pide al driver un buffer de recepción amplio.
+    """ESP: Abre el puerto y le pide al driver un buffer de recepción amplio.
 
     `set_buffer_size` existe sólo en la implementación de Windows de
     pyserial, que es donde el buffer por defecto es de 4096 bytes; en Linux
     el buffer lo fija el driver tty y no hay nada que pedir. El de
     transmisión se deja en los 4096 de siempre: el script no transmite.
+    ENG: Opens the port and asks the driver for a large reception buffer.
+    `set_buffer_size` exists only in the Windows version of pyserial, whose default buffer is 4096
+    bytes.
     """
     uart = serial.Serial(port, baud, timeout=0.1)
     if hasattr(uart, "set_buffer_size"):
@@ -833,7 +966,9 @@ def open_port(port: str, baud: int) -> serial.Serial:
 
 def save_arrivals(path: str, sample_arrivals: Sequence[Tuple[int, float]],
                   measurement_sequences: Sequence[int]) -> None:
-    """Guarda secuencias y llegadas para repetir el análisis sin la placa."""
+    """ESP: Guarda secuencias y llegadas para repetir el análisis sin la placa.
+    ENG: Saves sequences and arrivals to repeat the analysis without the board.
+    """
     rows = [(sequence, "S", f"{arrival:.9f}")
             for sequence, arrival in sample_arrivals]
     rows += [(sequence, "M", "") for sequence in measurement_sequences]
@@ -844,7 +979,9 @@ def save_arrivals(path: str, sample_arrivals: Sequence[Tuple[int, float]],
 
 
 def load_arrivals(path: str) -> Tuple[List[Tuple[int, float]], List[int]]:
-    """Lee un archivo escrito por `save_arrivals`."""
+    """ESP: Lee un archivo escrito por `save_arrivals`.
+    ENG: Reads a file written by `save_arrivals`.
+    """
     sample_arrivals = []
     measurement_sequences = []
     with open(path, newline="", encoding="utf-8") as handle:
@@ -876,7 +1013,9 @@ def parse_args() -> argparse.Namespace:
 
 
 def analyze_file(path: str) -> int:
-    """Repite la estimación de frecuencia de muestreo sobre un CSV guardado."""
+    """ESP: Repite la estimación de frecuencia de muestreo sobre un CSV guardado.
+    ENG: Repeats the sampling frequency estimate on a saved CSV.
+    """
     sample_arrivals, measurement_sequences = load_arrivals(path)
     estimate = estimate_sample_rate(sample_arrivals, measurement_sequences)
     if estimate is None:
@@ -891,9 +1030,11 @@ def main() -> int:
     args = parse_args()
     if args.analizar is not None:
         return analyze_file(args.analizar)
-    # `perf_counter` y no `monotonic`: en Windows el segundo resuelve en
+    # ESP: `perf_counter` y no `monotonic`: en Windows el segundo resuelve en
     # saltos de unos 16 ms, que es más que un bloque de muestras, y acá las
     # marcas de llegada sostienen una medición de frecuencia.
+    # ENG: `perf_counter` and not `monotonic`: on Windows the second one has steps of about 16 ms,
+    # more than a sample block.
     deadline = time.perf_counter() + args.seconds
     encoded = bytearray()
     sample_frames = 0
@@ -917,18 +1058,24 @@ def main() -> int:
         uart.reset_input_buffer()
         started = time.perf_counter()
         while time.perf_counter() < deadline:
-            # Se vacía todo lo que espera en el buffer: así la última trama
+            # ESP: Se vacía todo lo que espera en el buffer: así la última trama
             # de la lectura es la más reciente, que es la que usa la
             # estimación de la frecuencia de muestreo.
+            # ENG: Everything waiting in the buffer is read: the last frame of the read is then the
+            # newest, the one used by the estimate.
             chunk = uart.read(max(READ_SIZE, uart.in_waiting))
-            # Una lectura devuelve varias tramas juntas, así que la marca de
+            # ESP: Una lectura devuelve varias tramas juntas, así que la marca de
             # llegada es la de la lectura y no la del momento en que el bucle
             # llega a cada trama, que mediría la velocidad del parser.
+            # ENG: A read returns several frames together, so the arrival mark is that of the read,
+            # not the moment when the loop reaches each frame.
             chunk_arrival = time.perf_counter() - started
             for value in chunk:
-                # La lectura puede empezar a mitad de una trama. Ese resto no
+                # ESP: La lectura puede empezar a mitad de una trama. Ese resto no
                 # tiene principio, así que se descarta hasta el primer
                 # delimitador en vez de contarlo como trama inválida.
+                # ENG: The read can start in the middle of a frame. That part is discarded up to the
+                # first delimiter instead of counting it as an invalid frame.
                 if not synchronized:
                     synchronized = value == 0
                     continue
@@ -978,9 +1125,11 @@ def main() -> int:
                     elif message_type == MSG_STATUS:
                         last_status = decode_status(raw)
                         status_frames += 1
-                        # Como las mediciones, es una trama que no es de
+                        # ESP: Como las mediciones, es una trama que no es de
                         # muestras: el ajuste no la toma por perdida ni
                         # corta el tramo en ella.
+                        # ENG: Like the measurements, it is not a sample frame: the fit does not
+                        # take it as lost and does not cut the stretch.
                         measurement_sequences.append(sequence_total)
                     elif message_type == MSG_POWER_MEASUREMENTS:
                         if version == 1 and len(raw) == 62:
@@ -997,8 +1146,10 @@ def main() -> int:
                                 flag_windows[name] += 1
                 except (ValueError, struct.error) as error:
                     invalid_frames += 1
-                    # Una trama con CRC válido y contenido inesperado ya
+                    # ESP: Una trama con CRC válido y contenido inesperado ya
                     # consumió su secuencia: no es un hueco de bytes.
+                    # ENG: A frame with valid CRC and unexpected content already used its sequence:
+                    # it is not a gap of bytes.
                     if not tracked:
                         tracker.on_invalid()
                     print(f"trama inválida: {error}", file=sys.stderr)
@@ -1035,11 +1186,13 @@ def main() -> int:
     for before, after, jump in timestamps.jumps:
         print(f"  {jump / 1e6:+.6f} s entre las secuencias {before} y {after}")
 
-    # Las cuentas esperadas de arriba se comparan contra la duración total de
+    # ESP: Las cuentas esperadas de arriba se comparan contra la duración total de
     # la corrida, así que les faltan las tramas de los bordes: el script abre
     # el puerto a mitad de una trama y corta en otra. Son una verificación
     # gruesa de continuidad, no una medición de la base de tiempo; para eso
     # está la estimación de abajo, que ajusta una recta a las llegadas.
+    # ENG: The expected counts are compared with the total time of the run, so the frames at the
+    # edges are missing. They are a rough continuity check, not a measurement of the time base.
     estimate = estimate_sample_rate(sample_arrivals, measurement_sequences)
     arrival_gaps = estimate.arrival_gaps if estimate is not None else ()
     causes = classify_arrival_gaps(arrival_gaps, timestamps.jumps,
@@ -1069,7 +1222,7 @@ def main() -> int:
         for name, _ in MEAS_FLAGS:
             print(f"  {name}: {flag_windows[name]}")
 
-    # Las pérdidas posibles no son la misma cosa y no se arreglan igual:
+    # ESP: Las pérdidas posibles no son la misma cosa y no se arreglan igual:
     #  - ADC_DISCONTINUITY > 0: se perdieron MUESTRAS en la adquisición. Con
     #    el #12 la lleva la primera ventana después del hueco, que ya no
     #    mezcla los dos lados; la causa la dicen los contadores del
@@ -1087,6 +1240,15 @@ def main() -> int:
     #  - saltos limpios: el firmware descartó la TRAMA entera por buffer
     #    UART ocupado (telemetry.c consume un número de secuencia al
     #    descartar).
+    # ENG: The possible losses are different and are solved differently:
+    # - ADC_DISCONTINUITY > 0: SAMPLES were lost in the acquisition; the MSG_STATUS counters tell
+    # the cause.
+    # - Gap in the arrivals or timestamp jump without a sequence jump: the acquisition stopped
+    # without losing frames (TIM2 stopped, debugger pause).
+    # - Gap in the arrivals WITHOUT a timestamp jump, with MSG_STATUS: transport delay. It is
+    # reported but does not make the run fail.
+    # - Jumps next to an invalid frame: BYTES lost on the way to the PC.
+    # - Clean jumps: the firmware dropped the whole FRAME because the UART buffer was busy.
     if discontinuities:
         print(
             "DIAGNÓSTICO: se perdieron muestras en la adquisición "

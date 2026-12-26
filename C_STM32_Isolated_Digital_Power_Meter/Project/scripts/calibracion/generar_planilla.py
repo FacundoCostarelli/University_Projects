@@ -1,4 +1,4 @@
-"""Genera la planilla de calibración del vatímetro contra el Fluke 435-II.
+"""ESP: Genera la planilla de calibración del vatímetro contra el Fluke 435-II.
 
 Uso, desde la raíz del repositorio:
 
@@ -24,6 +24,16 @@ en docs/calibration/revision-incertidumbre-primera-entrega.md.
 La planilla se reconstruyó el 28/11/2026 desde la descripción de la planilla
 anterior, que no estaba en el repositorio. La escala de 380 V (borne 2 de
 J18) no está: R15 no está montada.
+ENG: Generates the calibration spreadsheet of the power meter against the Fluke 435-II.
+Run it from the repository root: python -X utf8 scripts/calibracion/generar_planilla.py [--salida
+PATH]
+The default output is docs/calibration/planillas/planilla-calibracion-vatimetro-fluke-435II.xlsx. It
+needs openpyxl.
+Yellow cells with blue text are data to fill in, grey ones are formulas, and each sheet has an
+example row in grey italics outside the summary ranges. All the calculations are plain Excel
+formulas, without Excel 365 functions. The uncertainty budget is in
+docs/calibration/revision-incertidumbre-primera-entrega.md. The 380 V range is not included: R15 is
+not mounted.
 """
 import argparse
 import os
@@ -47,16 +57,16 @@ VERDE = PatternFill("solid", fgColor="C6EFCE")
 ROJO = PatternFill("solid", fgColor="FFC7CE")
 BORDE = Border(*(Side(style="thin", color="A6A6A6"),) * 4)
 
-ESCALAS = [  # nombre, V_FS de pico (netlist de la R01), borne y llave
+ESCALAS = [  # ESP: nombre, V_FS de pico (netlist de la R01), borne y llave # ENG: name, peak V_FS (netlist of R01), terminal and switch
     ("0,1 V", 0.1, "J18.6 (Vin_0.1V), D2"),
     ("1 V", 1.0, "J18.5 (Vin_1V), D4"),
     ("10 V", 10.0, "J18.4 (Vin_10V), D5"),
     ("100 V", 100.0, "J18.3 (Vin_100V), D6"),
 ]
 PUNTOS_V = [("P0", 0.0), ("P1", 0.25), ("P2", 0.5), ("P3", 0.75), ("P4", 1.0)]
-UMBRAL_FLUKE_V = 5.0   # desde acá el Fluke (V_nom = 50 V) es mejor que el UT-61E
+UMBRAL_FLUKE_V = 5.0   # ESP: desde acá el Fluke (V_nom = 50 V) es mejor que el UT-61E # ENG: from here on the Fluke (V_nom = 50 V) is better than the UT-61E
 REPETICIONES = 3
-CORRIENTE = [  # bloque, espiras por la SCT por defecto, puntos (nombre, A·vuelta)
+CORRIENTE = [  # ESP: bloque, espiras por la SCT por defecto, puntos (nombre, A·vuelta) # ENG: block, default turns through the CT, points (name, A·turn)
     ("×13,5", 1, [("P1", 0.5), ("P2", 1), ("P3", 2), ("P4", 4), ("P5", 6), ("P6", 8)]),
     ("×1", 10, [("P0", 0), ("P1", 10), ("P2", 25), ("P3", 50), ("P4", 75), ("P5", 100)]),
 ]
@@ -68,8 +78,10 @@ FLUKE = "Fluke 430 Series II, docs/datasheets/Fluke_430-II_Series_Datasheet.pdf"
 UT61 = "UNI-T UT61, docs/datasheets/UNI-T_UT61A-E_Manual_EN.pdf, p. 48 (UT61E, 45 Hz a 1 kHz)"
 R3 = "SQRT(3)"
 
-# Parámetros: clave, nombre, símbolo, valor, unidad, distribución, divisor, fuente, estado.
+# ESP: Parámetros: clave, nombre, símbolo, valor, unidad, distribución, divisor, fuente, estado.
 # Una tupla de un solo elemento es el título de una sección.
+# ENG: Parameters: key, name, symbol, value, unit, distribution, divisor, source, state. A tuple
+# with one element is the title of a section.
 PARAMETROS = [
     ("Referencia: Fluke 435-II",),
     ("fl_v_pct", "Fluke: exactitud en tensión", "a_V,F", 0.1, "% de V_nom", "rectangular", R3,
@@ -185,7 +197,7 @@ PARAMETROS = [
     ("en_crit", "Criterio de E_n", "|E_n| máx.", 1, "—", "—", None, "ISO/IEC 17043", "dato"),
     ("Combinados (fórmulas)",),
 ]
-FILA = {}          # clave del parámetro -> fila
+FILA = {}          # ESP: clave del parámetro -> fila # ENG: parameter key -> row
 FILA_INICIAL = 5
 
 
@@ -204,16 +216,21 @@ _asignar_filas()
 
 
 def P(clave):
-    """Referencia absoluta al valor de un parámetro."""
+    """ESP: Referencia absoluta al valor de un parámetro.
+    ENG: Absolute reference to the value of a parameter.
+    """
     return f"'{HOJA_PAR}'!$C${FILA[clave]}"
 
 
 def C(clave):
-    """Celda del parámetro, para los textos."""
+    """ESP: Celda del parámetro, para los textos.
+    ENG: Cell of the parameter, for the texts.
+    """
     return f"C{FILA[clave]}"
 
 
-# ---------------------------------------------------------------- estilos
+# ESP: ---------------------------------------------------------------- estilos
+# ENG: styles
 
 def fuente(negrita=False, cursiva=False, azul=False, tam=10):
     return Font(name=FUENTE, bold=negrita, italic=cursiva, size=tam,
@@ -221,10 +238,12 @@ def fuente(negrita=False, cursiva=False, azul=False, tam=10):
 
 
 def celda(ws, ref, valor=None, tipo="texto", negrita=False, formato=None):
-    """Escribe una celda con el estilo de su tipo.
+    """ESP: Escribe una celda con el estilo de su tipo.
 
     tipo: «dato» (amarillo, azul), «formula» (gris), «encabezado»,
     «ejemplo» (gris, cursiva) o «texto».
+    ENG: Writes a cell with the style of its type: «dato» (data: yellow, blue), «formula» (grey),
+    «encabezado» (header), «ejemplo» (example: grey, italics) or «texto» (text).
     """
     c = ws[ref]
     if valor is not None:
@@ -264,12 +283,15 @@ def si_no(ws, rango):
 
 
 def fila(ws, r, columnas, ejemplo=False):
-    """columnas: lista de (letra, valor, tipo, formato)."""
+    """ESP: columnas: lista de (letra, valor, tipo, formato).
+    ENG: columnas: list of (letter, value, type, format).
+    """
     for letra, valor, tipo, formato in columnas:
         celda(ws, f"{letra}{r}", valor, "ejemplo" if ejemplo else tipo, formato=formato)
 
 
-# --------------------------------------------------------- Instrucciones
+# ESP: --------------------------------------------------------- Instrucciones
+# ENG: Instructions
 
 def hoja_instrucciones(wb):
     ws = wb.active
@@ -323,7 +345,8 @@ def hoja_instrucciones(wb):
     anchos(ws, {"A": 150})
 
 
-# --------------------------------------------------------------- Equipos
+# ESP: --------------------------------------------------------------- Equipos
+# ENG: Equipment
 
 def hoja_equipos(wb):
     ws = wb.create_sheet("Equipos")
@@ -347,7 +370,8 @@ def hoja_equipos(wb):
     anchos(ws, {"A": 44, "B": 28, "C": 28, "D": 28})
 
 
-# ------------------------------------------------ Parámetros incertidumbre
+# ESP: ------------------------------------------------ Parámetros incertidumbre
+# ENG: Uncertainty parameters
 
 def hoja_parametros(wb):
     ws = wb.create_sheet(HOJA_PAR)
@@ -408,10 +432,13 @@ def hoja_parametros(wb):
     ws.freeze_panes = "A5"
 
 
-# ----------------------------------------------------------------- Tensión
+# ESP: ----------------------------------------------------------------- Tensión
+# ENG: Voltage
 
 def u_ref_ut61(r, col="G"):
-    """u del UT-61E para la lectura de la celda col{r}, con el rango automático."""
+    """ESP: u del UT-61E para la lectura de la celda col{r}, con el rango automático.
+    ENG: u of the UT-61E for the reading in cell col{r}, with automatic range.
+    """
     g = f"{col}{r}"
 
     def por_rango(sufijo):
@@ -460,7 +487,9 @@ def hoja_tension(wb):
         celda(ws, f"{letra}12", texto, "encabezado")
 
     def formulas(r, p0, p1, b0, b1):
-        """Fórmulas de la fila r. p0..p1: filas del punto; b0..b1: filas del ajuste."""
+        """ESP: Fórmulas de la fila r. p0..p1: filas del punto; b0..b1: filas del ajuste.
+        ENG: Formulas of row r. p0..p1: rows of the point; b0..b1: rows of the fit.
+        """
         esc = f"MATCH(A{r},$A$5:$A$8,0)"
         vfs = f"INDEX($B$5:$B$8,{esc})"
         inl = (f"IF(N(I{r})>0,({P('inl')}/SQRT(3))/(I{r}/({vfs}/1.65)*SQRT(2)"
@@ -508,7 +537,7 @@ def hoja_tension(wb):
     bloques = {}
     for nombre, vfs, _ in ESCALAS:
         inicio = r
-        b0 = inicio + REPETICIONES  # P1..P4: el ajuste no usa P0
+        b0 = inicio + REPETICIONES  # ESP: P1..P4: el ajuste no usa P0 # ENG: P1..P4: the fit does not use P0
         b1 = inicio + REPETICIONES * len(PUNTOS_V) - 1
         for punto, frac in PUNTOS_V:
             p0, p1 = r, r + REPETICIONES - 1
@@ -533,7 +562,8 @@ def hoja_tension(wb):
     return bloques
 
 
-# --------------------------------------------------------------- Corriente
+# ESP: --------------------------------------------------------------- Corriente
+# ENG: Current
 
 def hoja_corriente(wb):
     ws = wb.create_sheet("Corriente")
@@ -631,7 +661,8 @@ def hoja_corriente(wb):
     return bloques
 
 
-# ----------------------------------------------------------------- Fase A
+# ESP: ----------------------------------------------------------------- Fase A
+# ENG: Phase A
 
 def hoja_fase(wb):
     ws = wb.create_sheet("Fase A")
@@ -664,7 +695,8 @@ def hoja_fase(wb):
                 "L": 14, "M": 16})
 
 
-# --------------------------------------------------------------- Potencia
+# ESP: --------------------------------------------------------------- Potencia
+# ENG: Power
 
 def hoja_potencia(wb):
     ws = wb.create_sheet("Potencia")
@@ -785,7 +817,8 @@ def hoja_potencia(wb):
     return filas_por_carga
 
 
-# ---------------------------------------------------------------- Resumen
+# ESP: ---------------------------------------------------------------- Resumen
+# ENG: Summary
 
 def maximo_abs(rangos):
     lista = ",".join(rangos)

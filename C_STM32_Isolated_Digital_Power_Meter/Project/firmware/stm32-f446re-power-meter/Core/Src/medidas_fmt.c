@@ -1,26 +1,28 @@
 /*
- * medidas_fmt.c
+ * ESP: medidas_fmt.c
  *
  * Formateo de magnitudes en punto fijo para campos de ancho fijo.
+ * ENG: Formatting of fixed-point quantities for fixed width fields.
  */
 
 #include "medidas_fmt.h"
 
 #include <string.h>
 
-/* Caracteres de relleno. */
+/* ESP: Caracteres de relleno. | ENG: Fill characters. */
 #define FMT_CHAR_INVALIDO   '-'
 #define FMT_CHAR_DESBORDE   '#'
 #define FMT_CHAR_ESPACIO    ' '
 
-/* Base decimal, para no dejar el 10 suelto en el codigo. */
+/* ESP: Base decimal, para no dejar el 10 suelto en el codigo. | ENG: Decimal base. */
 #define FMT_BASE            10u
 
 /* ------------------------------------------------------------------ */
-/* Auxiliares                                                          */
+/* ESP: Auxiliares | ENG: Helpers */
 /* ------------------------------------------------------------------ */
 
-/* 10^exponente, con exponente acotado por el llamador. */
+/* ESP: 10^exponente, con exponente acotado por el llamador.
+ * ENG: 10^exponente, with the exponent limited by the caller. */
 static uint32_t fmt_potencia_de_diez(uint8_t exponente)
 {
   uint32_t resultado = 1u;
@@ -33,7 +35,8 @@ static uint32_t fmt_potencia_de_diez(uint8_t exponente)
   return resultado;
 }
 
-/* Cantidad de digitos decimales de un entero (el cero tiene uno). */
+/* ESP: Cantidad de digitos decimales de un entero (el cero tiene uno).
+ * ENG: Number of decimal digits of an integer (zero has one). */
 static uint8_t fmt_cantidad_de_digitos(uint32_t valor)
 {
   uint8_t digitos = 1u;
@@ -46,14 +49,16 @@ static uint8_t fmt_cantidad_de_digitos(uint32_t valor)
   return digitos;
 }
 
-/* Llena el campo entero con un mismo caracter. */
+/* ESP: Llena el campo entero con un mismo caracter.
+ * ENG: Fills the whole field with one character. */
 static void fmt_rellenar(char *destino, uint8_t ancho, char relleno)
 {
   memset(destino, relleno, ancho);
   destino[ancho] = '\0';
 }
 
-/* Magnitud de un int32_t sin desbordar en INT32_MIN. */
+/* ESP: Magnitud de un int32_t sin desbordar en INT32_MIN.
+ * ENG: Magnitude of an int32_t without overflow at INT32_MIN. */
 static uint32_t fmt_magnitud(int32_t valor)
 {
   uint32_t magnitud;
@@ -68,9 +73,11 @@ static uint32_t fmt_magnitud(int32_t valor)
 }
 
 /*
- * Escribe el numero alineado a la derecha del campo, de atras hacia
+ * ESP: Escribe el numero alineado a la derecha del campo, de atras hacia
  * adelante: decimales, punto, parte entera, signo y espacios. El
  * llamador ya verifico que entra.
+ * ENG: Writes the number aligned to the right of the field, from back to front: decimals, point,
+ * integer part, sign and spaces. The caller has already checked that it fits.
  */
 static void fmt_componer(char *destino, uint8_t ancho, uint32_t entero,
                          uint32_t fraccion, uint8_t decimales, bool negativo)
@@ -108,7 +115,8 @@ static void fmt_componer(char *destino, uint8_t ancho, uint32_t entero,
   destino[ancho] = '\0';
 }
 
-/* Largo que ocuparia el numero, sin contar la columna del signo. */
+/* ESP: Largo que ocuparia el numero, sin contar la columna del signo.
+ * ENG: Length of the number, without the sign column. */
 static uint8_t fmt_largo(uint32_t entero, uint8_t decimales)
 {
   uint8_t largo = fmt_cantidad_de_digitos(entero);
@@ -153,15 +161,19 @@ void medidas_fmt_mili(char *destino, uint8_t ancho, int32_t mili,
 
   negativo = (mili < 0);
 
-  /* V, I, S y D no pueden ser negativas. Si llegan asi es un error de la
-   * cadena de medicion, y se muestra como tal en lugar de ocultarlo. */
+  /* ESP: V, I, S y D no pueden ser negativas. Si llegan asi es un error de la
+   * cadena de medicion, y se muestra como tal en lugar de ocultarlo.
+   * ENG: V, I, S and D cannot be negative. If they are, it is an error of the measurement chain and
+   * is shown as such. */
   if (negativo && !con_signo) {
     fmt_rellenar(destino, ancho, FMT_CHAR_DESBORDE);
     return;
   }
 
-  /* Con signo se reserva la columna siempre, tambien para los positivos,
-   * para que el valor no cambie de resolucion al cruzar el cero. */
+  /* ESP: Con signo se reserva la columna siempre, tambien para los positivos,
+   * para que el valor no cambie de resolucion al cruzar el cero.
+   * ENG: With sign, the column is always reserved, also for positive values, so that the resolution
+   * does not change when crossing zero. */
   util = con_signo ? (uint8_t)(ancho - 1u) : ancho;
   if (util == 0u) {
     fmt_rellenar(destino, ancho, FMT_CHAR_DESBORDE);
@@ -173,7 +185,8 @@ void medidas_fmt_mili(char *destino, uint8_t ancho, int32_t mili,
   for (decimales = MEDIDAS_FMT_DECIMALES_MAX; ; decimales--) {
     escala = fmt_potencia_de_diez(MEDIDAS_FMT_DECIMALES_MAX - decimales);
 
-    /* Redondeo al mas cercano; el empate se aleja de cero. */
+    /* ESP: Redondeo al mas cercano; el empate se aleja de cero.
+     * ENG: Rounding to the nearest; ties away from zero. */
     redondeado = (magnitud + (escala / 2u)) / escala;
     entero = redondeado / fmt_potencia_de_diez(decimales);
 

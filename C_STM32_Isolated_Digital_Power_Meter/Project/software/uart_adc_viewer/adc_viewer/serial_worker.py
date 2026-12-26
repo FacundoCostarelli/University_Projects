@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Lectura UART ejecutada fuera del hilo de la interfaz."""
+"""ESP: Lectura UART ejecutada fuera del hilo de la interfaz.
+ENG: UART reading outside the interface thread.
+"""
 
 import traceback
 
@@ -26,27 +28,35 @@ from .protocol import StreamDecoder
 
 READ_SIZE = 4096
 READ_TIMEOUT_SECONDS = 0.1
-# Buffer de recepción que se le pide al driver. pyserial pide 4096 bytes en
+# ESP: Buffer de recepción que se le pide al driver. pyserial pide 4096 bytes en
 # Windows, que con el caudal del firmware —unos 41,7 kB/s— son menos de
 # 100 ms: una demora de la interfaz de ese orden alcanza para que el driver
 # descarte bytes y una trama llegue truncada. 256 KiB cubren unos seis
 # segundos. El driver puede ignorar el pedido.
+# ENG: Reception buffer requested from the driver. pyserial asks for 4096 bytes on Windows, less
+# than 100 ms at 41.7 kB/s: a delay of the interface could lose bytes. 256 KiB cover about six
+# seconds. The driver may ignore it.
 RX_BUFFER_BYTES = 256 * 1024
 
 
 def enlarge_receive_buffer(connection) -> None:
-    """Pide al driver un buffer de recepción de RX_BUFFER_BYTES.
+    """ESP: Pide al driver un buffer de recepción de RX_BUFFER_BYTES.
 
     `set_buffer_size` existe sólo en la implementación de Windows de
     pyserial; en Linux el buffer lo fija el driver tty. El de transmisión
     queda en los 4096 bytes de siempre.
+    ENG: Asks the driver for a reception buffer of RX_BUFFER_BYTES.
+    `set_buffer_size` exists only in the Windows version of pyserial; on Linux the tty driver sets
+    it. The transmission one stays at 4096 bytes.
     """
     if hasattr(connection, "set_buffer_size"):
         connection.set_buffer_size(rx_size=RX_BUFFER_BYTES, tx_size=READ_SIZE)
 
 
 class SerialWorker(QObject):
-    """Lee y decodifica la UART hasta recibir una solicitud de detención."""
+    """ESP: Lee y decodifica la UART hasta recibir una solicitud de detención.
+    ENG: Reads and decodes the UART until it is asked to stop.
+    """
 
     block_received = pyqtSignal(object)
     raw_received = pyqtSignal(bytes)
@@ -67,7 +77,9 @@ class SerialWorker(QObject):
 
     @pyqtSlot()
     def run(self) -> None:
-        """Abre el puerto y procesa datos hasta detenerse o fallar."""
+        """ESP: Abre el puerto y procesa datos hasta detenerse o fallar.
+        ENG: Opens the port and processes data until it stops or fails.
+        """
         decoder = StreamDecoder()
         self.running = True
         try:
@@ -94,7 +106,7 @@ class SerialWorker(QObject):
                 self.disconnected.emit(str(error), detail)
             else:
                 self.failed.emit(str(error), detail)
-        except Exception as error:  # Una falla de software no debe parecer desconexión.
+        except Exception as error:  # ESP: Una falla de software no debe parecer desconexión. # ENG: A software fault must not look like a disconnection.
             self.failed.emit(str(error), traceback.format_exc())
         finally:
             self.running = False
@@ -103,7 +115,9 @@ class SerialWorker(QObject):
 
     @staticmethod
     def _looks_like_disconnect(error: BaseException) -> bool:
-        """Clasifica errores habituales del dispositivo retirado físicamente."""
+        """ESP: Clasifica errores habituales del dispositivo retirado físicamente.
+        ENG: Classifies the usual errors of a physically removed device.
+        """
         message = str(error).lower()
         markers = ("readfile failed", "device disconnected", "device not configured",
                    "input/output error", "clearcommerror", "permissionerror(13")
@@ -111,5 +125,7 @@ class SerialWorker(QObject):
 
     @pyqtSlot()
     def stop(self) -> None:
-        """Solicita finalizar la lectura en el siguiente timeout."""
+        """ESP: Solicita finalizar la lectura en el siguiente timeout.
+        ENG: Asks the reading to end at the next timeout.
+        """
         self.running = False

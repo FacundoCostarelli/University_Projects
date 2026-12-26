@@ -1,0 +1,7 @@
+1
+00:00:00,000 --> 00:00:02,000
+[Las lámparas encienden al caer el brazo]
+
+2
+00:00:02,100 --> 00:00:04,700
+[El brazo se detiene y se apagan]

@@ -18,8 +18,10 @@ extern "C" {
 #include "stm32l4xx_hal.h"
 #elif defined(STM32F0)
 #include "stm32f0xx_hal.h"
-// El proyecto power-meter define unicamente STM32F446xx (CubeMX no agrega la
+//ESP: El proyecto power-meter define unicamente STM32F446xx (CubeMX no agrega la
 // macro de familia STM32F4), por eso se acepta tambien la macro de dispositivo.
+//ENG: The power-meter project only defines STM32F446xx (CubeMX does not add the STM32F4 family
+// macro), so the device macro is accepted too.
 #elif defined(STM32F4) || defined(STM32F446xx)
 #include "stm32f4xx_hal.h"
 #elif defined(STM32G4)
@@ -34,19 +36,21 @@ extern "C" {
 #define __GPIO_PIN_SET__     GPIO_PIN_SET
 
 #define __SPI_MAX_DELAY__    HAL_MAX_DELAY
-#define __SPI_TX_BLOCK_MAX__ (1U * 1024U) // 1024 16-bit words (2 KiB)
+#define __SPI_TX_BLOCK_MAX__ (1U * 1024U) //ESP: 1024 palabras de 16 bits (2 KiB) //ENG: 1024 16-bit words (2 KiB)
 
 // ------------------------------------------------------------------- macros --
 
 #define __MSBYTEu16(u) (uint8_t)(((uint16_t)(u) >> 8U) & 0xFF)
 #define __LSBYTEu16(u) (uint8_t)(((uint16_t)(u)      ) & 0xFF)
 
-// convert value at addr to little-endian (16-bit)
+//ESP: convierte el valor en addr a little-endian (16 bits)
+//ENG: convert value at addr to little-endian (16-bit)
 #define __LEu16(addr)                                      \
     ( ( (((uint16_t)(*(((uint8_t *)(addr)) + 1)))      ) | \
         (((uint16_t)(*(((uint8_t *)(addr)) + 0))) << 8U) ) )
 
-// convert value at addr to little-endian (32-bit)
+//ESP: convierte el valor en addr a little-endian (32 bits)
+//ENG: convert value at addr to little-endian (32-bit)
 #define __LEu32(addr)                                       \
     ( ( (((uint32_t)(*(((uint8_t *)(addr)) + 3)))       ) | \
         (((uint32_t)(*(((uint8_t *)(addr)) + 2))) <<  8U) | \
@@ -55,7 +59,8 @@ extern "C" {
 
 #define __SWAP(t, a, b) { t s; s = a; a = b; b = s; }
 
-// resulting integer width given as t, e.g. __FROUND(uint16_t, -1.3)
+//ESP: redondea al entero de ancho t, p. ej. __FROUND(uint16_t, -1.3)
+//ENG: resulting integer width given as t, e.g. __FROUND(uint16_t, -1.3)
 #define __FROUND(t, x) ((x) < 0.0F ? -((t)((-(x)) + 0.5F)) : (t)((x) + 0.5F))
 #define __FABS(v) ((v) < 0.0F ? -(v) : (v))
 
@@ -73,7 +78,7 @@ typedef enum
 }
 ili9341_bool_t;
 
-typedef ili9341_bool_t ibool_t; // short-hand alias
+typedef ili9341_bool_t ibool_t; //ESP: alias corto //ENG: short-hand alias
 
 typedef struct
 {
@@ -92,7 +97,8 @@ ili9341_two_dimension_t;
 
 typedef enum
 {
-  // orientation is based on position of board pins when looking at the screen
+  //ESP: la orientación se toma según la posición de los pines mirando la pantalla
+  //ENG: orientation is based on position of board pins when looking at the screen
   isoNONE                     = -1,
   isoDown,   isoPortrait      = isoDown,  // = 0
   isoRight,  isoLandscape     = isoRight, // = 1

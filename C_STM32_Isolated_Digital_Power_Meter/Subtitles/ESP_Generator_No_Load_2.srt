@@ -1,0 +1,16 @@
+1
+00:00:00,000 --> 00:00:05,000
+Este ángulo no llega a la horizontal:
+20 grados por debajo, y lo deja caer.
+
+2
+00:00:05,100 --> 00:00:08,700
+[El brazo cae y hace girar el generador]
+
+3
+00:00:08,800 --> 00:00:10,400
+Bueno, bien.
+
+4
+00:00:11,300 --> 00:00:13,700
+Y ahí después baja y llega casi a cero.

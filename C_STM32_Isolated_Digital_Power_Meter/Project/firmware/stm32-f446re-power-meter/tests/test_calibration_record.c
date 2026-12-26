@@ -1,11 +1,15 @@
 /*! @file test_calibration_record.c
- *  @brief Pruebas en host del formato de registro de calibración v2 (F05).
+ *  @brief ESP: Pruebas en host del formato de registro de calibración v2 (F05).
  *
  *  El vector de referencia se generó de forma independiente con Python
  *  (`struct.pack("<IHH12f10f6ff4I", ...)` y `zlib.crc32`) el 2026-10-24, a
  *  partir de los mismos literales de `reference_values()`. Los límites los
  *  arma la prueba con los valores del plan de calibración por rango (D2),
  *  porque los de la aplicación los construye `calibration_table`.
+ * ENG: Host tests of the calibration record format v2.
+ * The reference vector was generated independently with Python (`struct.pack` and `zlib.crc32`)
+ * from the same literals as `reference_values()`. The test builds the limits with the values of the
+ * calibration plan.
  */
 #include "calibration_record.h"
 
@@ -26,10 +30,10 @@
 #define TEST_VOLTAGE_TOLERANCE  0.10f
 #define TEST_MAX_PHASE_US       500.0f
 #define TEST_SENSOR_REFERENCE_A 100.0f
-#define TEST_GAIN_X13_MIN       6.6666667f /*!< 0,9 · 100/13,5 A/V. */
-#define TEST_GAIN_X13_MAX       8.4615385f /*!< 1,1 · 100/13,0 A/V. */
-#define TEST_GAIN_X1_MIN        90.0f      /*!< 0,9 · 100/1,0 A/V. */
-#define TEST_GAIN_X1_MAX        114.23077f /*!< 1,1 · 100/0,963 A/V. */
+#define TEST_GAIN_X13_MIN       6.6666667f /*!< ESP: 0,9 · 100/13,5 A/V. | ENG: 0.9 · 100/13.5 A/V. */
+#define TEST_GAIN_X13_MAX       8.4615385f /*!< ESP: 1,1 · 100/13,0 A/V. | ENG: 1.1 · 100/13.0 A/V. */
+#define TEST_GAIN_X1_MIN        90.0f      /*!< ESP: 0,9 · 100/1,0 A/V. | ENG: 0.9 · 100/1.0 A/V. */
+#define TEST_GAIN_X1_MAX        114.23077f /*!< ESP: 1,1 · 100/0,963 A/V. | ENG: 1.1 · 100/0.963 A/V. */
 #define TEST_EMPTY_MIN          1.0f
 #define TEST_EMPTY_MAX          0.0f
 #define TEST_OFFSET_PAYLOAD     6U
@@ -39,17 +43,17 @@
 #define TEST_BYTE_BITS          8U
 #define TEST_BYTE_MASK          0xFFU
 #define TEST_OVER_DELAY_US      600.0f
-#define TEST_HIGH_GAIN_10V      6.8f    /*!< +12 % sobre la nominal de 10 V. */
+#define TEST_HIGH_GAIN_10V      6.8f    /*!< ESP: +12 % sobre la nominal de 10 V. | ENG: +12 % over the nominal value of 10 V. */
 #define TEST_NOMINAL_GAIN_10V   6.0606061f
 #define TEST_LOW_REST_V         1.40f
 #define TEST_HIGH_REST_V        1.90f
-#define TEST_OFF_CENTER_REST_V  1.818f  /*!< Media de PA0 el 19/10. */
-#define TEST_PA1_REST_V         1.5525f /*!< Reposo de PA1 el 17/10. */
+#define TEST_OFF_CENTER_REST_V  1.818f  /*!< ESP: Media de PA0 el 19/10. | ENG: Mean of PA0 on Oct. 19. */
+#define TEST_PA1_REST_V         1.5525f /*!< ESP: Reposo de PA1 el 17/10. | ENG: Rest level of PA1 on Oct. 17. */
 #define TEST_SENSOR_REST_V      1.60f
 #define TEST_GAIN_X13_INSIDE    7.7f
 #define TEST_GAIN_X1_INSIDE     104.0f
 #define TEST_GAIN_BETWEEN       40.0f
-#define TEST_GAIN_60A           4.5f    /*!< Dentro de la ventana ×13,5 de 60 A. */
+#define TEST_GAIN_60A           4.5f    /*!< ESP: Dentro de la ventana ×13,5 de 60 A. | ENG: Inside the ×13.5 window of 60 A. */
 #define TEST_IDENTITY_GAIN      1.0f
 #define TEST_IDENTITY_OFFSET    (-1.65f)
 #define TEST_BAD_RANGE_ID       99U
@@ -57,10 +61,12 @@
 #define TEST_LOW_REFERENCE_V    2.5f
 #define TEST_HIGH_REFERENCE_V   3.7f
 
-/*! Fondo de escala nominal de cada VoltageRangeId, en V de pico. */
+/*! ESP: Fondo de escala nominal de cada VoltageRangeId, en V de pico.
+ * ENG: Nominal full scale of each VoltageRangeId, in peak V. */
 static const float test_full_scale_v[CALIBRATION_VOLTAGE_RANGE_COUNT] = {
     1.65f, 0.1f, 1.0f, 10.0f, 100.0f, 400.0f};
-/*! Corriente nominal de cada CurrentRangeId para 1 V RMS, en A. */
+/*! ESP: Corriente nominal de cada CurrentRangeId para 1 V RMS, en A.
+ * ENG: Rated current of each CurrentRangeId for 1 V RMS, in A. */
 static const float test_sensor_a[CALIBRATION_CURRENT_RANGE_COUNT] = {
     0.0f, 100.0f, 60.0f, 50.0f, 30.0f};
 
@@ -81,7 +87,8 @@ static const uint8_t reference_record[TEST_SERIALIZED_SIZE] = {
     0x00U, 0x00U, 0x02U, 0x00U, 0x00U, 0x00U, 0x30U, 0x00U, 0x00U, 0x00U,
     0xE1U, 0x18U, 0x13U, 0x4BU};
 
-/*! Registro v1 del 2026-09-29 (32 bytes de carga útil). */
+/*! ESP: Registro v1 del 2026-09-29 (32 bytes de carga útil).
+ * ENG: v1 record of 2026-09-29 (32 payload bytes). */
 static const uint8_t v1_record[TEST_V1_RECORD_SIZE] = {
     0x50U, 0x4DU, 0x43U, 0x4CU, 0x01U, 0x00U, 0x20U, 0x00U, 0x00U, 0x00U,
     0xA0U, 0x3FU, 0x00U, 0x00U, 0x00U, 0xBFU, 0x00U, 0x00U, 0x70U, 0x42U,
@@ -89,19 +96,23 @@ static const uint8_t v1_record[TEST_V1_RECORD_SIZE] = {
     0x53U, 0x40U, 0x01U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U,
     0xDFU, 0x45U, 0x2CU, 0xC9U};
 
-/*! @brief Asigna ganancia y offset a una calibración. */
+/*! @brief ESP: Asigna ganancia y offset a una calibración.
+ * ENG: Sets the gain and offset of a calibration. */
 static void set_calibration(Calibration *calibration, float gain, float offset)
 {
   calibration->gain = gain;
   calibration->offset = offset;
 }
 
-/*! @brief Registro del vector: cinco tensiones, 100 A y fase en 100 y 220 V.
+/*! @brief ESP: Registro del vector: cinco tensiones, 100 A y fase en 100 y 220 V.
  *
  *  Tensiones con +2 % de ganancia y reposo de 1,66 V; corriente de 7,5 A/V
  *  con reposo de 1,60 V, dentro de la ventana ×13,5. La identidad queda en
  *  los slots de corriente sin validar, que es lo que trae un registro real
  *  cuando sólo se calibró un sensor.
+ * ENG: Record of the vector: five voltages, 100 A and phase at 100 and 220 V.
+ * Voltages with +2 % of gain and rest level of 1.66 V; current of 7.5 A/V with rest level of 1.60
+ * V, inside the ×13.5 window. The current slots that are not validated keep the identity.
  */
 static CalibrationRecord reference_values(void)
 {
@@ -130,7 +141,8 @@ static CalibrationRecord reference_values(void)
   return record;
 }
 
-/*! @brief Límites de D2: ±10 % en tensión, dos ventanas en corriente. */
+/*! @brief ESP: Límites de D2: ±10 % en tensión, dos ventanas en corriente.
+ * ENG: Limits: ±10 % in voltage, two windows in current. */
 static CalibrationLimits reference_limits(void)
 {
   CalibrationLimits limits;
@@ -162,14 +174,15 @@ static CalibrationLimits reference_limits(void)
   return limits;
 }
 
-/*! @brief Aplica límites dados a un registro. */
+/*! @brief ESP: Aplica límites dados a un registro. | ENG: Applies given limits to a record. */
 static CalibrationRecordStatus check_with(const CalibrationRecord *record,
                                           const CalibrationLimits *limits)
 {
   return calibration_record_check_limits(record, limits);
 }
 
-/*! @brief Aplica los límites de referencia a un registro. */
+/*! @brief ESP: Aplica los límites de referencia a un registro.
+ * ENG: Applies the reference limits to a record. */
 static CalibrationRecordStatus check(const CalibrationRecord *record)
 {
   CalibrationLimits limits;
@@ -178,7 +191,8 @@ static CalibrationRecordStatus check(const CalibrationRecord *record)
   return check_with(record, &limits);
 }
 
-/*! @brief Escribe el CRC-32 de los bytes 0..139 en su lugar. */
+/*! @brief ESP: Escribe el CRC-32 de los bytes 0..139 en su lugar.
+ * ENG: Writes the CRC-32 of bytes 0..139 in its place. */
 static void refresh_crc(uint8_t *buffer)
 {
   uint32_t crc;
@@ -192,7 +206,8 @@ static void refresh_crc(uint8_t *buffer)
   }
 }
 
-/*! @brief Verifica serialización contra el vector y la ida y vuelta. */
+/*! @brief ESP: Verifica serialización contra el vector y la ida y vuelta.
+ * ENG: Checks the serialization against the vector and the round trip. */
 static void test_round_trip(void)
 {
   CalibrationRecord record;
@@ -211,7 +226,8 @@ static void test_round_trip(void)
   assert(check(&decoded) == CALIBRATION_RECORD_OK);
 }
 
-/*! @brief Verifica los rechazos de cabecera, versión, tamaño, CRC y finitud. */
+/*! @brief ESP: Verifica los rechazos de cabecera, versión, tamaño, CRC y finitud.
+ * ENG: Checks the rejections by header, version, size, CRC and finite values. */
 static void test_rejections(void)
 {
   CalibrationRecord decoded;
@@ -246,7 +262,8 @@ static void test_rejections(void)
          CALIBRATION_RECORD_NON_FINITE);
 }
 
-/*! @brief Verifica bits fuera de lo definido y la regla 1 de las máscaras. */
+/*! @brief ESP: Verifica bits fuera de lo definido y la regla 1 de las máscaras.
+ * ENG: Checks undefined bits and rule 1 of the masks. */
 static void test_masks(void)
 {
   CalibrationRecord record;
@@ -255,8 +272,9 @@ static void test_masks(void)
   record = reference_values();
   record.voltage_validated_mask |= 1UL;
   assert(check(&record) == CALIBRATION_RECORD_OUT_OF_LIMITS);
-  /* El slot 0 de corriente lleva números que sus ventanas aceptan: sólo la
-     máscara puede rechazarlo. */
+  /* ESP: El slot 0 de corriente lleva números que sus ventanas aceptan: sólo la
+     máscara puede rechazarlo.
+     ENG: Current slot 0 has numbers accepted by its windows: only the mask can reject it. */
   record = reference_values();
   limits = reference_limits();
   memcpy(limits.current_gain[0], limits.current_gain[CURRENT_RANGE_100A_1V],
@@ -273,7 +291,8 @@ static void test_masks(void)
   assert(check(&record) == CALIBRATION_RECORD_OUT_OF_LIMITS);
 }
 
-/*! @brief La fase exige validado el sensor instalado, no cualquier sensor. */
+/*! @brief ESP: La fase exige validado el sensor instalado, no cualquier sensor.
+ * ENG: The phase requires the installed sensor to be validated, not just any sensor. */
 static void test_phase_sensor(void)
 {
   CalibrationRecord record;
@@ -292,7 +311,8 @@ static void test_phase_sensor(void)
   assert(check(&record) == CALIBRATION_RECORD_OK);
 }
 
-/*! @brief Verifica la ganancia de tensión validada y sin validar. */
+/*! @brief ESP: Verifica la ganancia de tensión validada y sin validar.
+ * ENG: Checks the voltage gain, validated and not validated. */
 static void test_voltage_gain(void)
 {
   CalibrationRecord record;
@@ -306,7 +326,8 @@ static void test_voltage_gain(void)
   assert(check(&record) == CALIBRATION_RECORD_OK);
 }
 
-/*! @brief Valida el sensor de 100 A con una ganancia y reposo de 1,60 V. */
+/*! @brief ESP: Valida el sensor de 100 A con una ganancia y reposo de 1,60 V.
+ * ENG: Validates the 100 A sensor with a gain and rest level of 1.60 V. */
 static CalibrationRecordStatus check_sensor_gain(float gain)
 {
   CalibrationRecord record;
@@ -317,7 +338,8 @@ static CalibrationRecordStatus check_sensor_gain(float gain)
   return check(&record);
 }
 
-/*! @brief Verifica las dos ventanas de ganancia de corriente (D3). */
+/*! @brief ESP: Verifica las dos ventanas de ganancia de corriente (D3).
+ * ENG: Checks both current gain windows. */
 static void test_current_gain(void)
 {
   CalibrationRecord record;
@@ -335,7 +357,8 @@ static void test_current_gain(void)
   assert(check(&record) == CALIBRATION_RECORD_OK);
 }
 
-/*! @brief Valida el slot de 10 V con la nominal y el reposo dado. */
+/*! @brief ESP: Valida el slot de 10 V con la nominal y el reposo dado.
+ * ENG: Validates the 10 V slot with the nominal values and the given rest level. */
 static CalibrationRecordStatus check_rest(float rest_v)
 {
   CalibrationRecord record;
@@ -346,7 +369,8 @@ static CalibrationRecordStatus check_rest(float rest_v)
   return check(&record);
 }
 
-/*! @brief Verifica la ventana de reposo implícito −offset/gain (D2). */
+/*! @brief ESP: Verifica la ventana de reposo implícito −offset/gain (D2).
+ * ENG: Checks the window of the implicit rest level −offset/gain. */
 static void test_rest_window(void)
 {
   CalibrationRecord record;
@@ -361,7 +385,8 @@ static void test_rest_window(void)
   assert(check(&record) == CALIBRATION_RECORD_OUT_OF_LIMITS);
 }
 
-/*! @brief Verifica el retardo en tomas con y sin fase validada. */
+/*! @brief ESP: Verifica el retardo en tomas con y sin fase validada.
+ * ENG: Checks the delay on taps with and without validated phase. */
 static void test_delay(void)
 {
   CalibrationRecord record;
@@ -381,7 +406,8 @@ static void test_delay(void)
   assert(check_with(&record, &limits) == CALIBRATION_RECORD_OUT_OF_LIMITS);
 }
 
-/*! @brief Verifica finitud en slots sin validar y en la referencia. */
+/*! @brief ESP: Verifica finitud en slots sin validar y en la referencia.
+ * ENG: Checks finite values in slots not validated and in the reference. */
 static void test_finite(void)
 {
   CalibrationRecord record;
@@ -400,7 +426,8 @@ static void test_finite(void)
   assert(check(&record) == CALIBRATION_RECORD_NON_FINITE);
 }
 
-/*! @brief Verifica sensor, referencia y bits ajenos (reglas de main). */
+/*! @brief ESP: Verifica sensor, referencia y bits ajenos (reglas de main).
+ * ENG: Checks sensor, reference and foreign bits. */
 static void test_header_fields(void)
 {
   CalibrationRecord record;

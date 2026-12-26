@@ -1,0 +1,52 @@
+1
+00:00:00,000 --> 00:00:03,000
+[Screen of the Fluke 435-II]
+
+2
+00:00:03,100 --> 00:00:09,000
+Well, here we are with the grinder
+as the load, at 60 V.
+
+3
+00:00:09,100 --> 00:00:14,000
+[Fluke: powers and power factor]
+
+4
+00:00:14,100 --> 00:00:19,300
+Here is the motor, and here the Fluke.
+
+5
+00:00:19,400 --> 00:00:23,000
+Good, and down to the bottom,
+so we have the whole table.
+
+6
+00:00:23,100 --> 00:00:28,500
+[Fluke: fundamental power and voltage]
+
+7
+00:00:28,600 --> 00:00:35,200
+[Fluke: energies]
+
+8
+00:00:35,400 --> 00:00:37,600
+Good, and here is ours.
+
+9
+00:00:37,700 --> 00:00:42,000
+[Page 2: P 264.6 W; Q -53.05 var;
+S 269.98 VA; PF 0.980]
+
+10
+00:00:42,100 --> 00:00:46,500
+[Page 1: 57.591 V; 4.629 A;
+263.83 W; PF 0.990]
+
+11
+00:00:46,600 --> 00:00:50,500
+[Page 3: voltage THD 2.6 %;
+current THD 5.2 %]
+
+12
+00:00:50,600 --> 00:00:54,300
+[Fluke: 260 W, 270 VA, PF 0.97]

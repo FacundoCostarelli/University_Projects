@@ -1,5 +1,7 @@
 # Visor ADC por UART
 
+[English](README_ENG.md) | **Español**
+
 Aplicación de escritorio para recibir bloques de muestras ADC desde un
 microcontrolador y graficarlos en tiempo real. La interfaz usa PyQt6 y
 pyqtgraph; la comunicación usa pyserial.

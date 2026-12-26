@@ -1,0 +1,36 @@
+1
+00:00:00,000 --> 00:00:05,000
+On to a second video. Here we are
+already changing the autotransformer,
+
+2
+00:00:05,100 --> 00:00:14,200
+and you can see how the blue one, the
+output, starts to clip, right?
+
+3
+00:00:14,900 --> 00:00:16,400
+We are already above 100 V.
+
+4
+00:00:16,500 --> 00:00:21,500
+Right, we are already above
+100 V peak to peak.
+
+5
+00:00:21,600 --> 00:00:29,300
+We had this input here, the brown and
+the blue wires, for 100 V peak to peak.
+
+6
+00:00:29,400 --> 00:00:35,000
+We are going a little over; there are
+the resistors, and that is why it clips,
+
+7
+00:00:35,100 --> 00:00:38,100
+because it cannot go any further.
+
+8
+00:00:38,200 --> 00:00:41,600
+[Autotransformer: 56 V, 0.16 A]

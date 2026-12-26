@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""acquire_signals.py — Adquisición y caracterización de señales simultáneas (Power Meter).
+"""ESP: acquire_signals.py — Adquisición y caracterización de señales simultáneas (Power Meter).
 
 Permite capturar señales en tiempo real desde la placa NUCLEO-F446RE vía UART (COBS/CRC),
 guardar las muestras crudas ADC (CH0=V, CH1=I) y las tramas de potencia IEEE 1459 en CSV/JSON,
@@ -18,6 +18,12 @@ Uso:
 
     # Analizar una captura previa ya guardada:
     python software/acquire_signals.py --analyze software/captures/capture_sine_..._samples.csv
+ENG: acquire_signals.py — Acquisition and characterization of simultaneous signals.
+It captures from the NUCLEO-F446RE board by UART (COBS/CRC), saves the raw ADC samples (CH0=V,
+CH1=I) and the IEEE 1459 power frames in CSV/JSON, and analyses simultaneity, skew and channel
+identity.
+Usage: --port COM6 --seconds 5 --waveform sine|square|triangle [--tag NAME] captures; --analyze
+FILE_samples.csv analyses a saved capture.
 """
 
 from __future__ import annotations
@@ -38,7 +44,8 @@ try:
 except ImportError:
     serial = None
 
-# Permitir importación del módulo protocol del visor
+# ESP: Permitir importación del módulo protocol del visor
+# ENG: Allow importing the protocol module of the viewer
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VIEWER_DIR = REPO_ROOT / "software" / "uart_adc_viewer"
 if str(VIEWER_DIR) not in sys.path:
@@ -63,12 +70,16 @@ SEQUENCE_MODULUS = 1 << 16
 
 @dataclass
 class FrameTally:
-    """Cuenta bloques y saltos de secuencia entre todas las tramas válidas.
+    """ESP: Cuenta bloques y saltos de secuencia entre todas las tramas válidas.
 
     La secuencia es una sola para todos los tipos de mensaje: un
     MSG_POWER_MEASUREMENTS o un MSG_STATUS entre dos bloques consume un
     número, y no es un salto. Guarda además el último MSG_STATUS, con los
     contadores de pérdidas del firmware.
+    ENG: Counts blocks and sequence jumps among all valid frames.
+    There is a single sequence for all message types: a MSG_POWER_MEASUREMENTS or MSG_STATUS between
+    two blocks uses a number and is not a jump. It also keeps the last MSG_STATUS, with the loss
+    counters of the firmware.
     """
 
     sample_blocks: int = 0
@@ -78,7 +89,9 @@ class FrameTally:
     last_status: object | None = None
 
     def add(self, frame) -> None:
-        """Registra una trama válida de cualquier tipo."""
+        """ESP: Registra una trama válida de cualquier tipo.
+        ENG: Records a valid frame of any type.
+        """
         if self.previous_sequence is not None:
             delta = (frame.sequence - self.previous_sequence) % SEQUENCE_MODULUS
             if delta > 1:
@@ -94,7 +107,8 @@ class FrameTally:
 ADC_VREF = 3.3
 ADC_MAX_CODE = 4095.0
 
-# Mapeo de ganancias nominales por ID de rango de tensión (1..5)
+# ESP: Mapeo de ganancias nominales por ID de rango de tensión (1..5)
+# ENG: Nominal gains by voltage range ID (1..5)
 NOMINAL_GAINS = {
     1: {"name": "0.1 V", "gain": 0.10 / 1.65, "offset": -0.10},
     2: {"name": "1 V", "gain": 1.00 / 1.65, "offset": -1.00},
@@ -103,24 +117,31 @@ NOMINAL_GAINS = {
     5: {"name": "220 Vrms", "gain": 400.0 / 1.65, "offset": -400.0},
 }
 
-# Bytes que pide cada lectura del puerto.
+# ESP: Bytes que pide cada lectura del puerto.
+# ENG: Bytes requested in each read of the port.
 READ_SIZE = 4096
 
-# Buffer de recepción que se le pide al driver al abrir el puerto. pyserial
+# ESP: Buffer de recepción que se le pide al driver al abrir el puerto. pyserial
 # pide 4096 bytes en Windows, que con el caudal del firmware —unos 41,7 kB/s—
 # son menos de 100 ms: una demora del script de ese orden alcanza para que el
 # driver descarte bytes y una trama llegue truncada. 256 KiB cubren unos seis
 # segundos. Es el mismo pedido que el smoke test de placa y el visor; el
 # driver puede ignorarlo.
+# ENG: Reception buffer requested when opening the port. pyserial asks for 4096 bytes on Windows,
+# less than 100 ms at 41.7 kB/s: a delay of the script could lose bytes. 256 KiB cover about six
+# seconds. The driver may ignore it.
 RX_BUFFER_BYTES = 256 * 1024
 
 
 def open_port(port: str, baud: int):
-    """Abre el puerto y le pide al driver un buffer de recepción amplio.
+    """ESP: Abre el puerto y le pide al driver un buffer de recepción amplio.
 
     `set_buffer_size` existe sólo en la implementación de Windows de
     pyserial; en Linux el buffer lo fija el driver tty y no hay nada que
     pedir. El de transmisión se deja en los 4096 de siempre.
+    ENG: Opens the port and asks the driver for a large reception buffer.
+    `set_buffer_size` exists only in the Windows version of pyserial; on Linux the tty driver sets
+    the buffer. The transmission one stays at 4096.
     """
     uart = serial.Serial(port, baud, timeout=0.1)
     if hasattr(uart, "set_buffer_size"):
@@ -129,7 +150,9 @@ def open_port(port: str, baud: int):
 
 
 def find_default_port() -> str:
-    """Busca automáticamente el puerto COM del ST-LINK conectado."""
+    """ESP: Busca automáticamente el puerto COM del ST-LINK conectado.
+    ENG: Looks for the COM port of the connected ST-LINK.
+    """
     if serial is None:
         return "COM6"
     ports = list(serial.tools.list_ports.comports())
@@ -141,16 +164,19 @@ def find_default_port() -> str:
 
 
 def fit_sine_wave(t: list[float], y: list[float], f_approx: float):
-    """Ajusta una senoidal y(t) = A*cos(2*pi*f*t) + B*sin(2*pi*f*t) + C por mínimos cuadrados.
+    """ESP: Ajusta una senoidal y(t) = A*cos(2*pi*f*t) + B*sin(2*pi*f*t) + C por mínimos cuadrados.
     
     Devuelve (amplitud, fase_rad, offset_dc).
+    ENG: Fits y(t) = A*cos(2*pi*f*t) + B*sin(2*pi*f*t) + C by least squares. Returns (amplitude,
+    phase_rad, dc_offset).
     """
     n = len(t)
     if n < 4:
         return 0.0, 0.0, 0.0
     omega = 2.0 * math.pi * f_approx
     
-    # Matriz de diseño para mínimos cuadrados lineales de 3 parámetros
+    # ESP: Matriz de diseño para mínimos cuadrados lineales de 3 parámetros
+    # ENG: Design matrix for 3-parameter linear least squares
     sum_c = sum(math.cos(omega * ti) for ti in t)
     sum_s = sum(math.sin(omega * ti) for ti in t)
     sum_cc = sum(math.cos(omega * ti) ** 2 for ti in t)
@@ -160,8 +186,9 @@ def fit_sine_wave(t: list[float], y: list[float], f_approx: float):
     sum_yc = sum(yi * math.cos(omega * ti) for yi, ti in zip(y, t))
     sum_ys = sum(yi * math.sin(omega * ti) for yi, ti in zip(y, t))
 
-    # Sistema 3x3: M * [A, B, C]^T = Y
+    # ESP: Sistema 3x3: M * [A, B, C]^T = Y
     # Resolvemos usando determinantes
+    # ENG: 3x3 system: M * [A, B, C]^T = Y, solved with determinants
     m = [
         [sum_cc, sum_cs, sum_c],
         [sum_cs, sum_ss, sum_s],
@@ -196,7 +223,9 @@ def fit_sine_wave(t: list[float], y: list[float], f_approx: float):
 
 
 def estimate_signal_frequency(samples: list[float], sample_rate: float) -> float:
-    """Estima la frecuencia fundamental mediante cruces por cero con histéresis."""
+    """ESP: Estima la frecuencia fundamental mediante cruces por cero con histéresis.
+    ENG: Estimates the fundamental frequency by zero crossings with hysteresis.
+    """
     n = len(samples)
     if n < 100:
         return 50.0
@@ -206,11 +235,12 @@ def estimate_signal_frequency(samples: list[float], sample_rate: float) -> float
     hysteresis = 0.15 * rms
 
     crossings = []
-    state = 0  # 1 = arriba, -1 = abajo
+    state = 0  # ESP: 1 = arriba, -1 = abajo # ENG: 1 = high, -1 = low
     for i, val in enumerate(centered):
         if state <= 0 and val > hysteresis:
             if state == -1 and i > 0:
-                # Interpolación lineal del cruce
+                # ESP: Interpolación lineal del cruce
+                # ENG: Linear interpolation of the crossing
                 prev_val = centered[i - 1]
                 dx = -prev_val / (val - prev_val) if (val - prev_val) != 0 else 0.5
                 crossings.append((i - 1) + dx)
@@ -232,7 +262,9 @@ def analyze_dataset(
     sample_rate: float = 10000.0,
     waveform: str = "sine",
 ) -> dict:
-    """Calcula estadísticas metrológicas de simultaneidad y calidad de señal."""
+    """ESP: Calcula estadísticas metrológicas de simultaneidad y calidad de señal.
+    ENG: Calculates simultaneity and signal quality statistics.
+    """
     total_samples = min(len(ch0_raw), len(ch1_raw))
     if total_samples == 0:
         return {}
@@ -245,7 +277,8 @@ def analyze_dataset(
     diff_raw = [c0 - c1 for c0, c1 in zip(ch0, ch1)]
     diff_v = [v0 - v1 for v0, v1 in zip(ch0_v, ch1_v)]
 
-    # Estadísticas básicas
+    # ESP: Estadísticas básicas
+    # ENG: Basic statistics
     mean_ch0 = sum(ch0) / total_samples
     mean_ch1 = sum(ch1) / total_samples
     std_ch0 = math.sqrt(sum((c - mean_ch0) ** 2 for c in ch0) / total_samples)
@@ -255,25 +288,30 @@ def analyze_dataset(
     ptp_ch0 = max_ch0 - min_ch0
     ptp_ch1 = max_ch1 - min_ch1
 
-    # Correlación de Pearson
+    # ESP: Correlación de Pearson
+    # ENG: Pearson correlation
     cov = sum((c0 - mean_ch0) * (c1 - mean_ch1) for c0, c1 in zip(ch0, ch1)) / total_samples
     correlation = cov / (std_ch0 * std_ch1) if (std_ch0 * std_ch1) > 0 else 0.0
 
-    # Estimación de frecuencia
+    # ESP: Estimación de frecuencia
+    # ENG: Frequency estimate
     f_est = estimate_signal_frequency(ch0_v, sample_rate)
 
-    # Análisis de Skew si la señal es senoidal
+    # ESP: Análisis de Skew si la señal es senoidal
+    # ENG: Skew analysis if the signal is a sine wave
     skew_us = None
     phase_diff_deg = None
     if ptp_ch0 > 50 and ptp_ch1 > 50:
-        # Tomar hasta 2000 muestras para el ajuste
+        # ESP: Tomar hasta 2000 muestras para el ajuste
+        # ENG: Take up to 2000 samples for the fit
         fit_len = min(total_samples, 2000)
         t_fit = [i / sample_rate for i in range(fit_len)]
         a0, phi0, dc0 = fit_sine_wave(t_fit, ch0_v[:fit_len], f_est)
         a1, phi1, dc1 = fit_sine_wave(t_fit, ch1_v[:fit_len], f_est)
         
         delta_phi = phi1 - phi0
-        # Normalizar a [-pi, pi]
+        # ESP: Normalizar a [-pi, pi]
+        # ENG: Normalize to [-pi, pi]
         delta_phi = (delta_phi + math.pi) % (2.0 * math.pi) - math.pi
         phase_diff_deg = math.degrees(delta_phi)
         if f_est > 0:
@@ -311,9 +349,11 @@ def analyze_dataset(
             "rms_diff_volts_adc": round(rms_diff_v, 5),
             "phase_diff_deg": round(phase_diff_deg, 4) if phase_diff_deg is not None else None,
             "temporal_skew_us": round(skew_us, 3) if skew_us is not None else None,
-            # Valor a cargar en tension.<escala>.phase_delay_us del JSON de
+            # ESP: Valor a cargar en tension.<escala>.phase_delay_us del JSON de
             # calibración: d > 0 es la corriente tarde, el signo opuesto al
             # skew (D4 del plan de calibración por rango).
+            # ENG: Value to load in tension.<range>.phase_delay_us of the calibration JSON: d > 0
+            # means late current, the opposite sign of the skew.
             "current_channel_delay_us": (
                 -round(skew_us, 3) if skew_us is not None else None
             ),
@@ -322,7 +362,9 @@ def analyze_dataset(
 
 
 def print_diagnostic_report(metrics: dict, output_dir: Path | None = None) -> None:
-    """Imprime en consola un reporte metrológico formateado."""
+    """ESP: Imprime en consola un reporte metrológico formateado.
+    ENG: Prints a formatted report on the console.
+    """
     print("\n" + "=" * 70)
     print("        REPORTE METROLÓGICO DE SEÑALES SIMULTÁNEAS (DUAL ADC)")
     print("=" * 70)
@@ -358,7 +400,8 @@ def print_diagnostic_report(metrics: dict, output_dir: Path | None = None) -> No
     print(f"  * Máxima diferencia puntual  : {cmp['max_abs_diff_raw_counts']} cuentas LSB")
     print("=" * 70)
 
-    # Evaluación de criterios
+    # ESP: Evaluación de criterios
+    # ENG: Evaluation of the criteria
     corr = cmp["pearson_correlation"]
     if corr > 0.999:
         print(">>> CRITERIO DE IDENTIDAD: EXCELENTE (r > 0.999). Ambos canales siguen la misma señal.")
@@ -377,7 +420,9 @@ def print_diagnostic_report(metrics: dict, output_dir: Path | None = None) -> No
 
 
 def acquire(args) -> int:
-    """Ejecuta la sesión de captura por UART y almacena los resultados."""
+    """ESP: Ejecuta la sesión de captura por UART y almacena los resultados.
+    ENG: Runs the UART capture session and saves the results.
+    """
     if serial is None or StreamDecoder is None:
         print("Error: Se requiere 'pyserial' y el módulo 'adc_viewer.protocol'.", file=sys.stderr)
         return 1
@@ -431,13 +476,15 @@ def acquire(args) -> int:
             for frame in frames:
                 tally.add(frame)
                 if isinstance(frame, SampleFrame):
-                    # Desempaquetar muestras de 2 canales
+                    # ESP: Desempaquetar muestras de 2 canales
+                    # ENG: Unpack the samples of 2 channels
                     ch0 = frame.samples[0::2]
                     ch1 = frame.samples[1::2]
                     ch0_all.extend(ch0)
                     ch1_all.extend(ch1)
                     
-                    # Progreso en consola cada 0.5s aprox
+                    # ESP: Progreso en consola cada 0.5s aprox
+                    # ENG: Progress on the console about every 0.5 s
                     elapsed = time.monotonic() - t_start
                     pct = min(100.0, (elapsed / duration) * 100.0)
                     print(
@@ -462,7 +509,8 @@ def acquire(args) -> int:
         print("Error: No se recibieron muestras válidas de ADC.", file=sys.stderr)
         return 1
 
-    # Guardar CSV de muestras crudas
+    # ESP: Guardar CSV de muestras crudas
+    # ENG: Save the CSV of raw samples
     print(f"Guardando {len(ch0_all):,} muestras en {samples_csv_path.name}...")
     with open(samples_csv_path, "w", encoding="utf-8") as f:
         f.write("sample_idx,time_s,ch0_raw,ch1_raw,ch0_v_adc,ch1_v_adc,diff_raw\n")
@@ -473,7 +521,8 @@ def acquire(args) -> int:
             v1 = c1 * (ADC_VREF / ADC_MAX_CODE)
             f.write(f"{i},{t_s:.6f},{c0},{c1},{v0:.5f},{v1:.5f},{c0 - c1}\n")
 
-    # Guardar CSV de potencias
+    # ESP: Guardar CSV de potencias
+    # ENG: Save the CSV of powers
     if power_frames:
         print(f"Guardando {len(power_frames)} tramas de potencia en {power_csv_path.name}...")
         with open(power_csv_path, "w", encoding="utf-8") as f:
@@ -489,7 +538,8 @@ def acquire(args) -> int:
                 row = [str(p.get(h, "")) for h in headers]
                 f.write(",".join(row) + "\n")
 
-    # Analizar y guardar resumen JSON
+    # ESP: Analizar y guardar resumen JSON
+    # ENG: Analyse and save the JSON summary
     metrics = analyze_dataset(ch0_all, ch1_all, 10000.0, args.waveform)
     metrics["capture_info"] = {
         "timestamp": timestamp_str,
@@ -503,7 +553,8 @@ def acquire(args) -> int:
         "power_frames_count": len(power_frames),
     }
     if tally.last_status is not None:
-        # Contadores de pérdidas del firmware y tiempo de process_adc_block.
+        # ESP: Contadores de pérdidas del firmware y tiempo de process_adc_block.
+        # ENG: Loss counters of the firmware and time of process_adc_block.
         metrics["firmware_status"] = asdict(tally.last_status)
     if power_frames:
         last_p = power_frames[-1]
@@ -530,7 +581,9 @@ def acquire(args) -> int:
 
 
 def analyze_file(csv_path_str: str) -> int:
-    """Lee un CSV de muestras previamente capturado y emite el reporte diagnóstico."""
+    """ESP: Lee un CSV de muestras previamente capturado y emite el reporte diagnóstico.
+    ENG: Reads a CSV of saved samples and prints the diagnostic report.
+    """
     path = Path(csv_path_str)
     if not path.is_file():
         print(f"Error: No existe el archivo {path}", file=sys.stderr)

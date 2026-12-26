@@ -1,10 +1,14 @@
-"""Pruebas de build_firmware.py: selector de artefactos y control del build.
+"""ESP: Pruebas de build_firmware.py: selector de artefactos y control del build.
 
 Las salidas de ejemplo copian el formato de la CLI de STM32CubeIDE: una
 sección «**** Build of configuration X for project Y ****» por compilación,
 cerrada por «Build Finished. N errors, M warnings.». Con `-build all` cada
 configuración aparece dos veces (la segunda, incremental), y con
 `-cleanBuild` se suma antes una sección «Clean-only build».
+ENG: Tests of build_firmware.py: artifact selection and build control.
+The sample outputs copy the format of the STM32CubeIDE CLI: one «**** Build of configuration X for
+project Y ****» section per build, closed by «Build Finished. N errors, M warnings.». With `-build
+all` each configuration appears twice, and `-cleanBuild` adds a «Clean-only build» section first.
 """
 
 import pathlib
@@ -46,9 +50,11 @@ arm-none-eabi-size  stm32-f446re-power-meter.elf
 19:48:56 Build Finished. 0 errors, 0 warnings. (took 689ms)
 """
 
-# El warning está en Debug, que compila primero: la última línea de resumen
+# ESP: El warning está en Debug, que compila primero: la última línea de resumen
 # es la de Release, limpia. El control anterior sólo buscaba una línea
 # «0 errors, 0 warnings» en cualquier parte y daba este build por bueno.
+# ENG: The warning is in Debug, which is built first: the last summary line is that of Release,
+# clean. Looking only for a «0 errors, 0 warnings» line would accept this build.
 DEBUG_WITH_WARNING = """\
 Building All Projects...
 19:48:27 **** Build of configuration Debug for project stm32-f446re-power-meter ****
@@ -67,7 +73,8 @@ Finished building target: stm32-f446re-power-meter.elf
 19:48:54 Build Finished. 0 errors, 0 warnings. (took 11s.240ms)
 """
 
-# Release arrancó y la salida termina sin su línea de resumen.
+# ESP: Release arrancó y la salida termina sin su línea de resumen.
+# ENG: Release started and the output ends without its summary line.
 RELEASE_WITHOUT_SUMMARY = """\
 Building All Projects...
 19:48:27 **** Build of configuration Debug for project stm32-f446re-power-meter ****
@@ -83,7 +90,9 @@ arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -Os -Wall -c -
 
 
 def report_line(lines, configuration):
-    """Devuelve la línea del resumen que corresponde a una configuración."""
+    """ESP: Devuelve la línea del resumen que corresponde a una configuración.
+    ENG: Returns the summary line of a configuration.
+    """
     matches = [line for line in lines if line.startswith(f"{configuration}:")]
     if len(matches) != 1:
         raise AssertionError(f"se esperaba una línea de {configuration}: {lines}")
@@ -91,7 +100,9 @@ def report_line(lines, configuration):
 
 
 class FirmwareArtifactTests(unittest.TestCase):
-    """Verifica que cada configuración seleccione su ELF correspondiente."""
+    """ESP: Verifica que cada configuración seleccione su ELF correspondiente.
+    ENG: Checks that each configuration selects its own ELF.
+    """
 
     def test_release_configuration_selects_release_elf(self) -> None:
         path = firmware_elf_path("Release")
@@ -101,7 +112,9 @@ class FirmwareArtifactTests(unittest.TestCase):
 
 
 class CubeIdeBuildCheckTests(unittest.TestCase):
-    """El build vale sólo si Debug y Release terminan, cada una, en 0/0."""
+    """ESP: El build vale sólo si Debug y Release terminan, cada una, en 0/0.
+    ENG: The build is valid only if Debug and Release both end in 0/0.
+    """
 
     def test_both_configurations_clean(self) -> None:
         ok, lines = check_cubeide_build(BOTH_CLEAN)
@@ -155,7 +168,9 @@ class CubeIdeBuildCheckTests(unittest.TestCase):
 
 
 class BuildFirmwareWindowsTests(unittest.TestCase):
-    """build_firmware_windows() falla con un warning aunque la CLI salga en 0."""
+    """ESP: build_firmware_windows() falla con un warning aunque la CLI salga en 0.
+    ENG: build_firmware_windows() fails with a warning even if the CLI returns 0.
+    """
 
     def run_build(self, output: str) -> bool:
         completed = subprocess.CompletedProcess(args=[], returncode=0,
@@ -175,8 +190,10 @@ class BuildFirmwareWindowsTests(unittest.TestCase):
         self.assertFalse(self.run_build(DEBUG_WITH_WARNING))
 
     def test_build_is_always_clean(self) -> None:
-        """Un build incremental no recompila los .c sin cambios y no muestra
-        sus warnings: el resumen daría 0/0 aunque el código tenga alguno."""
+        """ESP: Un build incremental no recompila los .c sin cambios y no muestra
+        sus warnings: el resumen daría 0/0 aunque el código tenga alguno.
+        ENG: An incremental build does not recompile the unchanged .c files or show their warnings.
+        """
         completed = subprocess.CompletedProcess(args=[], returncode=0,
                                                 stdout=BOTH_CLEAN, stderr="")
         with tempfile.TemporaryDirectory() as workspace, \

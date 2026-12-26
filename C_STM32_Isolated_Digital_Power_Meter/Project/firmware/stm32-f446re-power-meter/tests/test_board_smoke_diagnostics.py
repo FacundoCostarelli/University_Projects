@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pruebas de los diagnósticos del smoke test de placa que salieron de los
+"""ESP: Pruebas de los diagnósticos del smoke test de placa que salieron de los
 ensayos en casa del 10/11/2026.
 
 - **Demora del transporte.** En la corrida 1 del ensayo de TIM2 detenido,
@@ -11,6 +11,11 @@ ensayos en casa del 10/11/2026.
   no se pudieron ubicar, porque el script guardaba sólo el valor. Ahora
   informa la trama que los trajo y si cae junto a un hueco que midió el
   firmware.
+ENG: Tests of the diagnostics of the board smoke test.
+- Transport delay: with MSG_STATUS present, a gap in the arrivals not covered by a timestamp jump is
+a delay on the way to the PC.
+- Extremes with their frame: the report gives the frame that brought the minimum and maximum, and
+whether it is next to a gap measured by the firmware.
 """
 
 import importlib.util
@@ -23,7 +28,9 @@ TESTS_DIR = Path(__file__).resolve().parent
 
 
 def load_smoke_test_module():
-    """Carga board_smoke_test.py como módulo sin instalarlo como paquete."""
+    """ESP: Carga board_smoke_test.py como módulo sin instalarlo como paquete.
+    ENG: Loads board_smoke_test.py as a module without installing it as a package.
+    """
     path = TESTS_DIR / "board_smoke_test.py"
     spec = importlib.util.spec_from_file_location("board_smoke_test", path)
     module = importlib.util.module_from_spec(spec)
@@ -43,7 +50,8 @@ def gap(before, after):
                             at_s=1.0, excess_s=0.2)
 
 
-# --- clasificación de los huecos en las llegadas -------------------------
+# ESP: --- clasificación de los huecos en las llegadas -------------------------
+# ENG: --- classification of the gaps in the arrivals
 
 def test_hueco_con_salto_de_timestamp_es_corte_de_la_adquisicion():
     causes = smoke.classify_arrival_gaps(
@@ -53,8 +61,11 @@ def test_hueco_con_salto_de_timestamp_es_corte_de_la_adquisicion():
 
 
 def test_hueco_sin_salto_de_timestamp_es_demora_del_transporte():
-    """La corrida 1 del 10/11: 0,10 s entre 1284 y 1285 sin salto, y el
-    corte de TIM2 entre 1285 y 1291 con su salto."""
+    """ESP: La corrida 1 del 10/11: 0,10 s entre 1284 y 1285 sin salto, y el
+    corte de TIM2 entre 1285 y 1291 con su salto.
+    ENG: Real run: 0.10 s between 1284 and 1285 without a jump, and the TIM2 cut between 1285 and
+    1291 with its jump.
+    """
     causes = smoke.classify_arrival_gaps(
         [gap(1284, 1285), gap(1285, 1291)], [(1285, 1291, 5_225_329)],
         status_seen=True)
@@ -63,8 +74,11 @@ def test_hueco_sin_salto_de_timestamp_es_demora_del_transporte():
 
 
 def test_salto_dentro_del_hueco_lo_explica():
-    """Entre los dos lados de un hueco puede haber otras tramas de
-    muestras de la misma lectura: alcanza con que el salto caiga adentro."""
+    """ESP: Entre los dos lados de un hueco puede haber otras tramas de
+    muestras de la misma lectura: alcanza con que el salto caiga adentro.
+    ENG: There can be other sample frames of the same read between both sides of a gap: it is enough
+    that the jump falls inside.
+    """
     causes = smoke.classify_arrival_gaps(
         [gap(100, 110)], [(104, 105, 300_000)], status_seen=True)
     assert causes.interruptions == (gap(100, 110),)
@@ -77,8 +91,11 @@ def test_salto_fuera_del_hueco_no_lo_explica():
 
 
 def test_sin_msg_status_no_se_puede_distinguir():
-    """Un firmware anterior al #12 no fecha los huecos: todo hueco en las
-    llegadas sigue contando como corte, como antes."""
+    """ESP: Un firmware anterior al #12 no fecha los huecos: todo hueco en las
+    llegadas sigue contando como corte, como antes.
+    ENG: A firmware without MSG_STATUS does not date the gaps: every gap in the arrivals counts as a
+    cut.
+    """
     causes = smoke.classify_arrival_gaps([gap(1284, 1285)], [],
                                          status_seen=False)
     assert causes.interruptions == (gap(1284, 1285),)
@@ -97,14 +114,15 @@ def test_el_informe_pone_la_causa_a_cada_hueco():
     assert "de la corrida: " not in plain
 
 
-# --- extremos de cada canal -----------------------------------------------
+# ESP: --- extremos de cada canal -----------------------------------------------
+# ENG: --- extremes of each channel
 
 def test_extremos_con_la_trama_que_los_trajo():
     extremes = smoke.ChannelExtremes()
     extremes.on_block([1200, 1300], 10, 0.5)
     extremes.on_block([641, 1450], 11, 0.6)
-    extremes.on_block([641, 1450], 12, 0.7)      # empate: queda la primera
-    extremes.on_block([], 13, 0.8)               # sin códigos: nada
+    extremes.on_block([641, 1450], 12, 0.7)      # ESP: empate: queda la primera # ENG: tie: the first one is kept
+    extremes.on_block([], 13, 0.8)               # ESP: sin códigos: nada # ENG: no codes: nothing
     assert extremes.minimum == smoke.Extreme(641, 11, 0.6)
     assert extremes.maximum == smoke.Extreme(1450, 11, 0.6)
 
@@ -131,9 +149,12 @@ def test_posicion_respecto_del_bloque_marcado():
 
 
 def test_la_posicion_cuenta_bloques_y_no_secuencias():
-    """Entre dos tramas de muestras hay mediciones y MSG_STATUS que consumen
-    secuencia: la distancia al bloque marcado se cuenta en bloques."""
-    sequences = [10, 11, 13, 14, 16]      # 12 y 15 fueron mediciones
+    """ESP: Entre dos tramas de muestras hay mediciones y MSG_STATUS que consumen
+    secuencia: la distancia al bloque marcado se cuenta en bloques.
+    ENG: Between two sample frames there are measurements and MSG_STATUS that use sequence numbers:
+    the distance to the marked block is counted in blocks.
+    """
+    sequences = [10, 11, 13, 14, 16]      # ESP: 12 y 15 fueron mediciones # ENG: 12 and 15 were measurements
     jumps = [(11, 13, 300_000)]
     assert smoke.position_after_gap(16, sequences, jumps).startswith(
         "a 2 bloque(s) del bloque marcado")
@@ -150,10 +171,13 @@ def test_formato_del_extremo():
     assert smoke.format_extreme(None, [], []) == "-"
 
 
-# --- de punta a punta, con un reloj simulado ------------------------------
+# ESP: --- de punta a punta, con un reloj simulado ------------------------------
+# ENG: --- end to end, with a simulated clock
 
 def cobs_encode(raw):
-    """COBS como el del firmware, para armar tramas de prueba."""
+    """ESP: COBS como el del firmware, para armar tramas de prueba.
+    ENG: COBS like that of the firmware, to build test frames.
+    """
     encoded = bytearray([0])
     code_index = 0
     code = 1
@@ -198,7 +222,9 @@ def status_frame(sequence):
 
 
 class Clock:
-    """Reloj de la corrida: lo adelanta el puerto en cada lectura."""
+    """ESP: Reloj de la corrida: lo adelanta el puerto en cada lectura.
+    ENG: Clock of the run: the port advances it in each read.
+    """
 
     def __init__(self):
         self.now = 0.0
@@ -208,7 +234,9 @@ class Clock:
 
 
 class ScheduledPort:
-    """Puerto que entrega cada lectura en el instante indicado."""
+    """ESP: Puerto que entrega cada lectura en el instante indicado.
+    ENG: Port that delivers each read at the given instant.
+    """
 
     def __init__(self, clock, reads):
         self.clock = clock
@@ -233,14 +261,20 @@ class ScheduledPort:
 
 
 def next_sequence(block_count):
-    """Secuencia que sigue a `block_count` bloques armados con blocks(): una
-    por bloque y una por cada medición, cada 16 bloques."""
+    """ESP: Secuencia que sigue a `block_count` bloques armados con blocks(): una
+    por bloque y una por cada medición, cada 16 bloques.
+    ENG: Sequence that follows `block_count` blocks built with blocks(): one per block and one per
+    measurement, every 16 blocks.
+    """
     return block_count + block_count // 16
 
 
 def run_board(monkeypatch, capsys, reads, block_count, with_status=True):
-    """Corre main() sobre lecturas programadas: (instante, bytes). Con
-    `with_status`, una MSG_STATUS al final, con la secuencia que sigue."""
+    """ESP: Corre main() sobre lecturas programadas: (instante, bytes). Con
+    `with_status`, una MSG_STATUS al final, con la secuencia que sigue.
+    ENG: Runs main() on programmed reads: (instant, bytes). With `with_status`, a MSG_STATUS at the
+    end.
+    """
     clock = Clock()
     if with_status:
         last_time = reads[-1][0]
@@ -257,8 +291,11 @@ def run_board(monkeypatch, capsys, reads, block_count, with_status=True):
 
 def blocks(first, count, arrival_offset=0.0, timestamp_offset_us=0,
            voltage_at=None):
-    """Una trama de muestras por lectura, a 12,8 ms, con una medición cada
-    16 bloques. `voltage_at` es (bloque, código) para poner un mínimo."""
+    """ESP: Una trama de muestras por lectura, a 12,8 ms, con una medición cada
+    16 bloques. `voltage_at` es (bloque, código) para poner un mínimo.
+    ENG: One sample frame per read, every 12.8 ms, with a measurement every 16 blocks. `voltage_at`
+    is (block, code) to set a minimum.
+    """
     reads = []
     sequence = first + first // 16
     for index in range(first, first + count):
@@ -278,8 +315,10 @@ def blocks(first, count, arrival_offset=0.0, timestamp_offset_us=0,
 
 def test_demora_del_transporte_no_hace_fallar_la_corrida(monkeypatch,
                                                          capsys):
-    """Las tramas se demoran 0,3 s en el camino y llegan juntas, con los
-    timestamps de corrido: como la conexión del CLI por SWD del 10/11."""
+    """ESP: Las tramas se demoran 0,3 s en el camino y llegan juntas, con los
+    timestamps de corrido: como la conexión del CLI por SWD del 10/11.
+    ENG: The frames are delayed 0.3 s on the way and arrive together, with continuous timestamps.
+    """
     reads = blocks(0, 40)
     late = blocks(40, 40, arrival_offset=0.3)
     burst_time = late[4][0]
@@ -296,8 +335,11 @@ def test_demora_del_transporte_no_hace_fallar_la_corrida(monkeypatch,
 
 
 def test_corte_de_tim2_sigue_haciendo_fallar_la_corrida(monkeypatch, capsys):
-    """El mismo hueco, pero con el timestamp saltando lo que duró: es un
-    corte de la adquisición. Y el mínimo del canal, en el bloque marcado."""
+    """ESP: El mismo hueco, pero con el timestamp saltando lo que duró: es un
+    corte de la adquisición. Y el mínimo del canal, en el bloque marcado.
+    ENG: The same gap, but the timestamp jumps by its duration: it is an acquisition cut. The
+    minimum of the channel is in the marked block.
+    """
     reads = blocks(0, 40)
     reads += blocks(40, 40, arrival_offset=0.5, timestamp_offset_us=500_000,
                     voltage_at=(40, 641))

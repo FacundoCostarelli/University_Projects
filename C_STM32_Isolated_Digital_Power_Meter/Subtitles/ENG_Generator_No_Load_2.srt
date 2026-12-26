@@ -1,0 +1,16 @@
+1
+00:00:00,000 --> 00:00:05,000
+This angle is not quite horizontal:
+20 degrees below, and the arm is dropped.
+
+2
+00:00:05,100 --> 00:00:08,700
+[The arm falls and turns the generator]
+
+3
+00:00:08,800 --> 00:00:10,400
+Well, good.
+
+4
+00:00:11,300 --> 00:00:13,700
+And then it drops and gets almost to zero.

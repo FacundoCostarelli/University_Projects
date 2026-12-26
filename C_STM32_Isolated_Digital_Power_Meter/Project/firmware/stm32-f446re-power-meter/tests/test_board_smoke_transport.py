@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pruebas del transporte en el smoke test de placa.
+"""ESP: Pruebas del transporte en el smoke test de placa.
 
 Cubren dos cosas que salieron de la corrida B1 de 120 s del 21/10, con una
 trama inválida (COBS truncada) y un salto de 8 tramas:
@@ -10,6 +10,11 @@ trama inválida (COBS truncada) y un salto de 8 tramas:
 - el puerto se abre pidiéndole al driver un buffer de recepción mayor que
   los 4096 bytes que pyserial pide por defecto en Windows, que a este
   caudal son menos de 100 ms.
+ENG: Tests of the transport in the board smoke test.
+- The diagnosis must tell a jump next to an invalid frame (bytes lost on the way to the PC) from a
+clean jump (frames dropped by the firmware).
+- The port is opened asking for a reception buffer larger than the 4096 bytes of pyserial on
+Windows, less than 100 ms at this data rate.
 """
 
 import importlib.util
@@ -22,7 +27,9 @@ TESTS_DIR = Path(__file__).resolve().parent
 
 
 def load_smoke_test_module():
-    """Carga board_smoke_test.py como módulo sin instalarlo como paquete."""
+    """ESP: Carga board_smoke_test.py como módulo sin instalarlo como paquete.
+    ENG: Loads board_smoke_test.py as a module without installing it as a package.
+    """
     path = TESTS_DIR / "board_smoke_test.py"
     spec = importlib.util.spec_from_file_location("board_smoke_test", path)
     module = importlib.util.module_from_spec(spec)
@@ -35,7 +42,9 @@ smoke = load_smoke_test_module()
 
 
 def feed(events):
-    """Pasa una lista de secuencias, o None por trama inválida, al tracker."""
+    """ESP: Pasa una lista de secuencias, o None por trama inválida, al tracker.
+    ENG: Passes a list of sequences, or None for an invalid frame, to the tracker.
+    """
     tracker = smoke.SequenceTracker()
     for event in events:
         if event is None:
@@ -46,7 +55,9 @@ def feed(events):
 
 
 def test_salto_limpio_es_descarte_del_firmware():
-    """Entre dos tramas enteras faltan secuencias: las descartó el firmware."""
+    """ESP: Entre dos tramas enteras faltan secuencias: las descartó el firmware.
+    ENG: Sequences are missing between two whole frames: the firmware dropped them.
+    """
     tracker = feed([10, 11, 14, 15])
 
     assert tracker.clean_gaps == 1
@@ -57,7 +68,9 @@ def test_salto_limpio_es_descarte_del_firmware():
 
 
 def test_salto_pegado_a_una_trama_invalida_es_perdida_de_bytes():
-    """La corrida del 21/10: una trama truncada y 8 faltantes."""
+    """ESP: La corrida del 21/10: una trama truncada y 8 faltantes.
+    ENG: A real run: one truncated frame and 8 missing.
+    """
     tracker = feed([10, 11, None, 20, 21])
 
     assert tracker.byte_loss_gaps == 1
@@ -67,7 +80,9 @@ def test_salto_pegado_a_una_trama_invalida_es_perdida_de_bytes():
 
 
 def test_los_dos_casos_en_la_misma_corrida():
-    """Cada salto se clasifica por su cuenta."""
+    """ESP: Cada salto se clasifica por su cuenta.
+    ENG: Each jump is classified on its own.
+    """
     tracker = feed([1, 2, None, 6, 7, 9, None, None, 12])
 
     assert (tracker.byte_loss_gaps, tracker.byte_loss_frames) == (2, 5)
@@ -75,7 +90,9 @@ def test_los_dos_casos_en_la_misma_corrida():
 
 
 def test_la_trama_invalida_no_contamina_el_salto_siguiente():
-    """Una trama válida en el medio cierra la ventana de la inválida."""
+    """ESP: Una trama válida en el medio cierra la ventana de la inválida.
+    ENG: A valid frame in between closes the window of the invalid one.
+    """
     tracker = feed([1, None, 3, 4, 7])
 
     assert (tracker.byte_loss_gaps, tracker.byte_loss_frames) == (1, 1)
@@ -83,7 +100,9 @@ def test_la_trama_invalida_no_contamina_el_salto_siguiente():
 
 
 def test_secuencia_desenvuelta_y_vuelta_de_16_bits():
-    """La vuelta de 65 535 a 0 no es un salto, y el total sigue creciendo."""
+    """ESP: La vuelta de 65 535 a 0 no es un salto, y el total sigue creciendo.
+    ENG: The wrap from 65,535 to 0 is not a jump, and the total keeps growing.
+    """
     tracker = smoke.SequenceTracker()
     totals = [tracker.on_valid(sequence) for sequence in (65_534, 65_535, 0, 1)]
 
@@ -92,7 +111,9 @@ def test_secuencia_desenvuelta_y_vuelta_de_16_bits():
 
 
 class FakeWindowsSerial:
-    """Puerto con la API de Windows de pyserial."""
+    """ESP: Puerto con la API de Windows de pyserial.
+    ENG: Port with the Windows API of pyserial.
+    """
 
     def __init__(self, *args, **kwargs):
         self.args = args
@@ -103,7 +124,9 @@ class FakeWindowsSerial:
 
 
 class FakePosixSerial:
-    """Puerto sin `set_buffer_size`, como en Linux."""
+    """ESP: Puerto sin `set_buffer_size`, como en Linux.
+    ENG: Port without `set_buffer_size`, as on Linux.
+    """
 
     def __init__(self, *args, **kwargs):
         self.args = args
@@ -115,7 +138,8 @@ def test_open_port_agranda_el_buffer_en_windows(monkeypatch):
 
     assert uart.args == ("COM6", 921_600)
     assert uart.buffer == (smoke.RX_BUFFER_BYTES, smoke.READ_SIZE)
-    # Más de un segundo de caudal: 534 bytes cada 12,8 ms son 41,7 kB/s.
+    # ESP: Más de un segundo de caudal: 534 bytes cada 12,8 ms son 41,7 kB/s.
+    # ENG: More than one second of data: 534 bytes every 12.8 ms is 41.7 kB/s.
     assert smoke.RX_BUFFER_BYTES > 534 / 0.0128
 
 
@@ -127,7 +151,9 @@ def test_open_port_sin_set_buffer_size(monkeypatch):
 
 
 def test_llegadas_guardadas_reproducen_la_estimacion(tmp_path):
-    """El CSV de --guardar-llegadas da la misma estimación con --analizar."""
+    """ESP: El CSV de --guardar-llegadas da la misma estimación con --analizar.
+    ENG: The CSV of --guardar-llegadas gives the same estimate with --analizar.
+    """
     arrivals = [(sequence, 0.0128 * sequence + 0.001 * (sequence % 3))
                 for sequence in range(0, 400) if sequence % 17 != 16]
     measurements = [sequence for sequence in range(0, 400)
@@ -144,28 +170,34 @@ def test_llegadas_guardadas_reproducen_la_estimacion(tmp_path):
 
 
 def test_saltos_de_timestamp_sin_trama_perdida():
-    """Con el #12 el firmware salta el timestamp de MSG_SAMPLES lo que estuvo
+    """ESP: Con el #12 el firmware salta el timestamp de MSG_SAMPLES lo que estuvo
     detenida la adquisición. Entre dos bloques sin tramas perdidas en el
-    medio, todo lo que no sea 12 800 µs es un hueco de la adquisición."""
+    medio, todo lo que no sea 12 800 µs es un hueco de la adquisición.
+    ENG: The firmware makes the MSG_SAMPLES timestamp jump by the time the acquisition was stopped.
+    Between two blocks without lost frames, anything other than 12,800 µs is an acquisition gap.
+    """
     tracker = smoke.SampleTimestampTracker()
     tracker.on_sample(0, 0, frames_lost=0)
     tracker.on_sample(1, 12_800, frames_lost=0)
-    tracker.on_sample(3, 25_600, frames_lost=0)   # medición en el medio
+    tracker.on_sample(3, 25_600, frames_lost=0)   # ESP: medición en el medio # ENG: measurement in between
     tracker.on_sample(4, 25_600 + 12_800 + 5_245_000, frames_lost=0)
 
     assert tracker.jumps == [(3, 4, 5_245_000)]
 
 
 def test_tramas_perdidas_explican_solo_sus_bloques():
-    """Con n tramas perdidas desde el bloque anterior, sólo se aceptan pasos
+    """ESP: Con n tramas perdidas desde el bloque anterior, sólo se aceptan pasos
     de 1 a n + 1 bloques: las perdidas pudieron ser bloques. Un bloque
     descartado por cola llena justo antes de una trama perdida por la UART
-    se sigue viendo, como en el descarte forzado de la placa."""
+    se sigue viendo, como en el descarte forzado de la placa.
+    ENG: With n frames lost since the previous block, only steps of 1 to n + 1 blocks are accepted.
+    A block discarded by a full queue just before a frame lost by the UART is still seen.
+    """
     tracker = smoke.SampleTimestampTracker()
     tracker.on_sample(0, 0, frames_lost=0)
-    tracker.on_sample(2, 2 * 12_800, frames_lost=1)       # explicado
-    tracker.on_sample(4, 3 * 12_800, frames_lost=1)       # medición perdida
-    tracker.on_sample(6, 6 * 12_800, frames_lost=1)       # 1 bloque de más
+    tracker.on_sample(2, 2 * 12_800, frames_lost=1)       # ESP: explicado # ENG: explained
+    tracker.on_sample(4, 3 * 12_800, frames_lost=1)       # ESP: medición perdida # ENG: lost measurement
+    tracker.on_sample(6, 6 * 12_800, frames_lost=1)       # ESP: 1 bloque de más # ENG: 1 block too many
 
     assert tracker.jumps == [(4, 6, 12_800)]
 
@@ -179,7 +211,9 @@ def test_salto_de_timestamp_a_traves_del_desborde():
 
 
 def test_msg_status_se_decodifica():
-    """El MSG_STATUS (0x03) del #12: 62 bytes, contadores y ciclos."""
+    """ESP: El MSG_STATUS (0x03) del #12: 62 bytes, contadores y ciclos.
+    ENG: MSG_STATUS (0x03): 62 bytes, counters and cycles.
+    """
     raw = struct.pack("<BBHI13I", 1, 0x03, 9, 1_280_000, 61_000, 84_000_000,
                       4_700, 2, 1, 3, 5, 116_719, 110_000, 130_000,
                       260_960, 250_000, 270_000)
@@ -198,7 +232,9 @@ def test_msg_status_se_decodifica():
 
 
 def cobs_encode(raw):
-    """COBS como el del firmware, para armar tramas de prueba."""
+    """ESP: COBS como el del firmware, para armar tramas de prueba.
+    ENG: COBS like that of the firmware, to build test frames.
+    """
     encoded = bytearray([0])
     code_index = 0
     code = 1
@@ -242,7 +278,9 @@ def status_frame_bytes(sequence):
 
 
 class FakePort:
-    """Puerto que entrega una trama por lectura y después nada."""
+    """ESP: Puerto que entrega una trama por lectura y después nada.
+    ENG: Port that delivers one frame per read and then nothing.
+    """
 
     def __init__(self, frames):
         self.frames = list(frames)
@@ -263,11 +301,14 @@ class FakePort:
 
 def test_main_lee_msg_status_y_saltos_de_timestamp(monkeypatch, capsys,
                                                   tmp_path):
-    """De punta a punta: el MSG_STATUS no es una trama inválida ni deja un
+    """ESP: De punta a punta: el MSG_STATUS no es una trama inválida ni deja un
     salto de secuencia; su secuencia queda con las de las tramas que no son
     de muestras, también en el CSV de llegadas, así que el ajuste de la
     frecuencia no la toma por perdida; y un salto de timestamp sin tramas
-    perdidas, solo, hace fallar la corrida (la medición viene sin banderas)."""
+    perdidas, solo, hace fallar la corrida (la medición viene sin banderas).
+    ENG: End to end: MSG_STATUS is neither an invalid frame nor a sequence jump, also in the CSV of
+    arrivals; and a timestamp jump without lost frames, by itself, makes the run fail.
+    """
     frames = [b"\x00" + sample_frame(0, 0), sample_frame(1, 12_800),
               power_frame(2, 0) + status_frame_bytes(3),
               sample_frame(4, 25_600 + 5_245_000)]

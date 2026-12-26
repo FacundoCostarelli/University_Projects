@@ -1,0 +1,17 @@
+1
+00:00:00,000 --> 00:00:04,000
+[Generador en vacío: el multímetro
+y el vatímetro lado a lado]
+
+2
+00:00:04,100 --> 00:00:06,600
+[El brazo cae]
+
+3
+00:00:06,700 --> 00:00:10,400
+Bien, hasta 80 y pico llegó este,
+así que va a estar bien.
+
+4
+00:00:11,300 --> 00:00:14,000
+Bueno, ahora tendremos que darle una carga.

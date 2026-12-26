@@ -1,0 +1,635 @@
+% Manuscript of the paper of the Power Meter project (English version).
+% Updated to the real state of the main branch on 11 December 2026.
+% The original IEEEtran template is kept in template/bare_jrnl.tex.
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{dblfloatfix}
+\usepackage{placeins}
+
+\hyphenation{micro-con-trol-ler elec-tro-mag-net-ic}
+
+% Inserts figures/<base>.{pdf|png|jpg} if it exists; otherwise draws a reserved box.
+% Usage: \espaciofigura[width]{base}{height}{TYPE}{Description}
+\newcommand{\espaciofigura}[5][\columnwidth]{%
+  \IfFileExists{figures/#2.pdf}{%
+    \includegraphics[width=#1]{figures/#2.pdf}%
+  }{%
+    \IfFileExists{figures/#2.png}{%
+      \includegraphics[width=#1]{figures/#2.png}%
+    }{%
+      \IfFileExists{figures/#2.jpg}{%
+        \includegraphics[width=#1]{figures/#2.jpg}%
+      }{%
+        \fcolorbox{gray!70}{gray!6}{%
+          \begin{minipage}[c][#3][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}%
+            \centering\footnotesize
+            \textbf{[RESERVED SPACE --- #4]}\\[2pt]
+            \texttt{figures/\detokenize{#2}.\{pdf|png|jpg\}}\\[4pt]
+            #5%
+          \end{minipage}%
+        }%
+      }%
+    }%
+  }%
+}
+
+\begin{document}
+
+\title{Design of a Single-Phase Power Meter with Galvanic Isolation and Embedded Digital Processing}
+
+\author{Enzo~Nicolás~Belmonte,
+        Facundo~Lautaro~Costarelli,
+        Francisco~Javier~Germaniez
+        and~Diego~Nicolás~González%
+\thanks{Final consolidated version of December 11, 2026; academic submission made on November 30, 2026, and validation campaigns on the bench and in the field completed in December 2026, within the course Electronic Measurements~I (R4053), Group~5.}%
+\thanks{E.~N. Belmonte, F.~L. Costarelli, F.~J. Germaniez and D.~N. González are with the Department of Electronic Engineering, Universidad Tecnológica Nacional, Facultad Regional Buenos Aires (UTN FRBA), Buenos Aires, Argentina (e-mails: ebelmonte@frba.utn.edu.ar; fcostarelli@frba.utn.edu.ar; fgermaniez@frba.utn.edu.ar; diegogonzalez@frba.utn.edu.ar).}%
+\thanks{Work developed under the supervision of F.~J. Pérez~Gunella (Professor) and M.~R. Hammer (Head of Practical Work), Electronic Measurements~I, UTN FRBA.}}
+
+\markboth{UTN FRBA --- Electronic Measurements~I (R4053), Group~5 (December 2026)}%
+{Belmonte \MakeLowercase{{\fontshape{it}\selectfont et al.}}: Single-Phase Power Meter}
+
+\maketitle
+
+\begin{abstract}
+This work presents the design, implementation and characterization of a single-phase power and power quality meter with an isolated analog front end (AFE) and embedded processing. The analog stage uses IL300-D linear optocouplers, OP77FP and MCP6002 operational amplifiers, active filtering (four ranges up to 100~V) and an \texttt{SCT013-100} current transformer (100~A/1~V). On an STM32F446RE (Cortex-M4F at 84~MHz), the acquisition runs in simultaneous Dual ADC mode at 10~kS/s with DMA and 1~MHz time stamps. The CMSIS-DSP engine calculates true RMS values, frequency with a coherent window, powers according to IEEE Std 1459-2010 ($P$, $S$, $Q_1$, $N$, $\mathrm{PF}_1$), derived distortion $D$, $\mathrm{THD}_{V,I}$ and harmonics up to order~15. The system includes a range selector, phase compensation with a fractional FIR filter, an ILI9341 TFT screen and COBS/CRC-16 telemetry to a Python/PyQt6 viewer. The verification shows a simultaneity of $+29$~ns, continuous operation for 30~min ($9999.65$~Hz, without losses), calibration in voltage (\texttt{0.1}--\texttt{100}~V, $R^2 \ge 0.99993$, $|e| \le 0.24\,\%$ on 100~V) and current ($7.829\,\text{A/V}$, $R^2 = 0.99961$, residual $\le 0.087$~A up to 8~A), and a delay of $-42.29\,\mu\text{s}$ on 100~V. The comparison with the Fluke 435-II on 100~V gives $|E_n(P)| \le 0.06$ and $|E_n(\mathrm{PF})| \le 0.39$ (GUM $k=2$: $1.12\,\%$ in V; of the meter itself, $1.44\,\%$ in I and $1.8\text{--}2.4\,\%$ in P, or $3.24\,\%$ and $3.4\text{--}3.8\,\%$ with the reference in its range), and the meter was validated in the field on a wave-energy generator (RoHS~3 BOM of USD~132--134).
+\end{abstract}
+
+\begin{IEEEkeywords}
+CMSIS-DSP, electronic instrumentation, galvanic isolation, IEEE 1459, power measurement, power quality, single-phase meter, STM32F446.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{T}{he} measurement of voltage, current, power and power quality in single-phase networks must preserve, at the same time, the electrical safety of the operator, the integrity of the digital stages with respect to the mains, and the exact time relation between both analog channels. Under nonlinear loads, an analysis based only on the rectified mean value or on sinusoidal assumptions is not enough, so true RMS calculation and the separation of fundamental reactive power from harmonic distortion are required \cite{ieee1459,iec61000,trerms}.
+
+In the recent literature, open platforms such as OpenZmeter \cite{openzmeter} and low-cost calibrated prototypes for prosumers \cite{sanchezsutil2019} have shown that specific analog conditioning, synchronous analog-to-digital conversion and embedded spectral processing can be combined for electrical monitoring. Local academic developments based on dedicated integrated circuits and \texttt{SCT-013} current transformers \cite{bustos2019} illustrate how sensitive the active power error is to uncompensated phase shifts at low power factor. This work adopts a modular layered architecture (\emph{application $\rightarrow$ measurement API $\rightarrow$ DSP wrappers $\rightarrow$ CMSIS-DSP}) that decouples the metrological calculations from the specific hardware of the board and allows each algorithm to be validated on a desktop computer with unit tests in C before it runs in real time on the microcontroller.
+
+From the point of view of applied engineering, this development answers the need for low-cost electrical instrumentation built with criteria of industrial architecture ---galvanic isolation, deterministic synchronous acquisition, decomposition according to IEEE Std 1459-2010 and reproducible verification--- in settings where commercial power quality analyzers are too expensive. In particular, the platform is conceived as a modular building block to instrument experimental renewable energy benches within the institution, with a planned focus on the wave-energy laboratory of UTN FRBA (in which Eng.\ Oscar Pugliese takes part), where scale prototypes with a multipole permanent-magnet generator are tested under a variable oscillating regime \cite{pelissero2020,pelissero2019,remar2024}.
+
+The scope of this first stage is strictly single-phase (one voltage channel and one current channel), so that the isolated conditioning chain, the DSP engine and the uncertainty budget can be fully validated before the design is scaled. The extension to a three-phase architecture ---an operating requirement of the wave-energy bench, connected in delta without neutral with a line voltage $V_{\text{LL}} \le 80\,\text{V}_{\text{rms}}$, variable frequency between $0$ and $100\,\text{Hz}$ and a 6-pulse three-phase rectifier (whose line current concentrates harmonics $h_5, h_7, h_{11}, h_{13}$)--- is left outside this article as a future line of development, although it already motivates the ceiling of the \texttt{100~V} range ($84.48\,\text{V}_{\text{rms}}$), the True-RMS/IEEE 1459 calculation and the monitoring of harmonics $h_2\text{--}h_{15}$. At the closing date of this manuscript (December 11, 2026), the complete design ---\emph{as-built} AFE R01, Dual ADC acquisition, DSP processing, physical range selector, TFT display and telemetry--- includes the calibration record of November 30, 2026 (active ranges \texttt{0.1}--\texttt{100}~V, current \texttt{100A\_1V} and Stage~A phase on \texttt{100}~V), the sustained 30-min run with AFE R01 of December 1, 2026, the experimental Stage~B comparison of December 3, 2026 with the available loads against the Fluke 435-II ($|E_n(P)| \le 0.06$ and $|E_n(\mathrm{PF})| \le 0.39$ on \texttt{100}~V), the field campaign on the wave-energy generator of December 10, 2026, the quotable RoHS~3 replacement bill of materials and the regulatory/SDG framework. To preserve metrological rigor, the points not proven because of bench availability or standards are stated explicitly (inductive test at $\mathrm{PF} \approx 0.5$, $O(1)$ optimization of the FIR, frequency sweep of \texttt{U11A} and dielectric test/IEC certification).
+
+\section{Theoretical Framework and Metrological Definitions}
+Over each continuous observation window of 200~ms ($M = 2000$ samples per channel at $f_s = 10\,\text{kS/s}$, equivalent to ten nominal cycles of a 50~Hz network), when a valid fundamental frequency $f_1$ is detected in the domain from 30 to 100~Hz (at least two complete cycles), the firmware trims the analysis prefix to a whole number of periods, $M_{\mathrm{coh}} = \operatorname{round}(\lfloor M f_1 / f_s \rfloor \cdot f_s / f_1) \le M$, to estimate the DC mean value, the alternating RMS components ($V_{\mathrm{rms,ac}}$, $I_{\mathrm{rms,ac}}$) and the global powers; without a valid fundamental, $M_{\mathrm{coh}} = M$ is used. Because the fundamental period does not necessarily contain a whole number of samples, the rounding of $M_{\mathrm{coh}}$ introduces a residual truncation error of at most $\pm 0.5\,T_s = \pm 50\,\mu\text{s}$ over the whole window ($\le 0.025\,\%$ of the 200~ms observation interval, or $\le 0.25\,\%$ of a 50~Hz cycle). Once the coherent DC component of the voltage $v[n]$ and the current $i[n]$ has been removed, the definitions of IEEE Std 1459-2010 \cite{ieee1459} are implemented together with the time-domain approach of instantaneous power \cite{powerinstant,trerms}.
+
+The active power of the alternating component $P$ (as opposed to the total mean power $P_{\mathrm{tot}} = P + V_{\mathrm{dc}} I_{\mathrm{dc}}$ when physical DC components exist, taking into account that the current transformer blocks the primary DC), the alternating apparent power $S$ and the power factor $\mathrm{PF}$ are calculated over the coherent window of $M_{\mathrm{coh}}$ samples with:
+\begin{equation}
+  P = \frac{1}{M_{\mathrm{coh}}}\sum_{n=0}^{M_{\mathrm{coh}}-1} v[n]\,i[n],
+  \label{eq:potencia_activa}
+\end{equation}
+\begin{equation}
+  S = V_{\mathrm{rms,ac}} \cdot I_{\mathrm{rms,ac}}, \quad
+  \mathrm{PF} = \operatorname{clip}\!\left(\frac{P}{S},\,-1,\,1\right).
+  \label{eq:potencia_aparente_fp}
+\end{equation}
+The sign of $P$ and $\mathrm{PF}$ gives the direction of the active power flow, but does not identify the inductive or capacitive character of the load. To separate the effect of the fundamental phase shift from the harmonic distortion, the classic Budeanu formulation is discarded and the reactive power of the fundamental component $Q_1$ and the total nonactive power $N$ defined in IEEE 1459 \cite{ieee1459} are adopted:
+\begin{equation}
+  Q_1 = V_1 I_1 \sin\varphi_1 = \operatorname{Im}\!\left(\underline{V}_1\,\underline{I}_1^{*}\right),
+  \label{eq:reactiva_fundamental}
+\end{equation}
+\begin{equation}
+  N = \sqrt{\max\!\bigl(0,\,S^2 - P^2\bigr)},
+  \label{eq:no_activa}
+\end{equation}
+where $\underline{V}_1$ and $\underline{I}_1$ are the fundamental RMS phasors estimated over the $M_{\mathrm{coh}}$ samples by synchronous projection with a symmetric Hann window at the detected fundamental frequency, and $\varphi_1 = \theta_{v1} - \theta_{i1}$ (positive for an inductive load and negative for a capacitive one). As a complementary indicator, a derived estimate of the distortion power $D$ is calculated:
+\begin{equation}
+  D = \sqrt{\max\!\bigl(0,\,N^2 - Q_1^2\bigr)} =
+  \sqrt{\max\!\bigl(0,\,S^2 - P^2 - Q_1^2\bigr)},
+  \label{eq:distorsion}
+\end{equation}
+This equality represents the distortion power only under the hypothesis of negligible harmonic active power ($P_H \approx 0$, that is, $P \approx P_1$). It must be stated explicitly that $D$ is a quantity derived from $N$ and $Q_1$ (not a literal definition of IEEE 1459) and that it is numerically ill-conditioned when it approaches zero in the presence of noise or window truncation residuals. The fundamental displacement power factor is obtained as:
+\begin{equation}
+  \mathrm{PF}_1 = \cos\varphi_1 =
+  \frac{\operatorname{Re}\!\left(\underline{V}_1\,\underline{I}_1^{*}\right)}
+       {|\underline{V}_1|\,|\underline{I}_1|}.
+  \label{eq:fp1}
+\end{equation}
+
+The spectral analysis multiplies the $M = 2000$ centered samples by a symmetric Hann window $w[n] = 0.5\bigl(1 - \cos(2\pi n/(M-1))\bigr)$ ($n = 0,\dots,M-1$, coherent sum $S_w = \sum_{n=0}^{M-1} w[n] = 0.5(M-1) = 999.5$) and applies zero-padding up to $N_{\mathrm{FFT}} = 2048$ points to run a real RFFT $X[k]$ (bin spacing $\Delta f = f_s / N_{\mathrm{FFT}} \approx 4.883$~Hz). For each harmonic order $h \in \{1,\dots,H\}$ with $h f_1 < f_s/2 = 5\,\text{kHz}$, the central bin $k_h = \lfloor h f_1 N_{\mathrm{FFT}}/f_s + 0.5 \rfloor$ is located and the energy is integrated within a radius $r = 2$ (five bins, $k_h \pm 2$, without overlap between adjacent harmonics because $\Delta k \ge 6.14$ bins for $f_1 \ge 30$~Hz):
+\begin{equation}
+  A_h = \frac{2}{S_w}\sqrt{\sum_{k=k_h-2}^{k_h+2} |X[k]|^2}, \quad
+  \mathrm{THD} = \frac{\sqrt{\sum_{h=2}^{H} A_h^2}}{A_1},
+  \label{eq:thd}
+\end{equation}
+with an algorithmic limit $H = 40$ subject to $h f_1 < 5\,\text{kHz}$ in the fundamental range from 30 to 100~Hz. A distinction is made here between the algorithmic capacity of the estimator (verified up to order 40 in unit tests) and the effective metrological bandwidth of the analog chain, limited by the growing attenuation and phase shift of the Sallen-Key filter ($f_c \approx 4.95\,\text{kHz}$) near its cutoff frequency. Because the fixed 200~ms window works with fixed sampling and without a frequency-synchronized PLL, this calculation is documented as a diagnostic indicator of distortion and harmonic content (including the harmonics $I_h/I_1 = A_h/A_1$ for $h=2\dots 15$ on the screen), and it does \emph{not} prove compliance with IEC 61000-4-7 \cite{iec61000} or IEC 61000-4-30 (neither Class~A, because there is no UTC/GPS synchronization and no 3~s/10~min/2~h aggregation, nor Class~S, because $U_{95\%}(V) = 1.12\,\%$ against the limit of $\pm 0.5\,\%$). The crest factor of each channel ($\mathrm{CF}$) is evaluated as the peak excursion of the raw samples with respect to their mean value divided by their alternating RMS value, before the fractional delay filter, to avoid overestimating fast edges.
+
+Finally, the relation between the relative error of active power $e_P$ and a spurious residual phase shift $\Delta\theta$ between the voltage and current channels is:
+\begin{equation}
+  e_P \approx -\tan(\varphi)\,\Delta\theta.
+  \label{eq:error_fase}
+\end{equation}
+For an inductive load with $\mathrm{PF} = 0.5$ ($\varphi = 60^\circ$), an angular error of only $0.5^\circ$ ($27.8\,\mu\text{s}$ at 50~Hz) produces a systematic bias of $-1.51\,\%$ in $P$, which justifies both the simultaneous sampling in silicon and the digital compensation of the delay between channels. As an experimental reference, in \cite{bustos2019} the uncompensated phase shift of \texttt{SCT-013} transformers raised the mean error in $P$ from $1.3\,\%$ ($\mathrm{PF}=1$) to $3.8\,\%$ ---with peaks of $7.1\,\%$--- at $\mathrm{PF}=0.5$.
+
+\section{General System Architecture}
+The complete architecture of the meter is structured in six coupled subsystems (Fig.~\ref{fig:arquitectura}):
+\begin{enumerate}
+  \item voltage conditioning and galvanic isolation (\emph{as-built} AFE R01, four active ranges up to 100~V with \texttt{R15} not assembled, and 2-pole \texttt{SR25} selector);
+  \item clamp-type current sensor (\texttt{YHDC SCT013-100}) and level-shifting and active filtering stage;
+  \item synchronous Dual ADC acquisition (\texttt{ADC1}+\texttt{ADC2}), \texttt{TIM2}\slash\texttt{TIM5} timing and DMA transfer on the STM32F446RE \cite{stm32f446,stm32rm0390};
+  \item DSP engine based on CMSIS-DSP, physical range selector and per-range calibration record with fractional delay compensation;
+  \item local interface on an ILI9341 TFT display (3 pages) and external NO/NC changeover push button;
+  \item COBS/CRC-16 serialization over UART DMA and monitoring application on the PC (\texttt{uart\_adc\_viewer}).
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\espaciofigura[\textwidth]{en/fig01_arquitectura_general}{6.0cm}{DIAGRAM}{General block diagram of the single-phase meter.}
+\caption{Implemented general architecture of the single-phase power meter.}
+\label{fig:arquitectura}
+\end{figure*}
+
+Table~\ref{tab:parametros} summarizes the effective technical configuration of the instrument in the main branch of the project, including the memory footprint measured in the \emph{Release} build (\texttt{-Os}).
+
+\begin{table}[!t]
+\caption{Technical Parameters Implemented in Firmware and Hardware}
+\label{tab:parametros}
+\centering
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.39\columnwidth}>{\raggedright\arraybackslash}p{0.51\columnwidth}}
+\toprule
+Parameter & Current implementation\\
+\midrule
+Microcontroller & STM32F446RE (Cortex-M4F, 84~MHz)\\
+Time base & HSE Bypass 8~MHz (ST-LINK MCO) with HSI fallback\\
+Acquisition & Dual ADC1+ADC2 12~bits (\texttt{ADC\_DUALMODE\_REGSIMULT})\\
+Trigger and sampling & \texttt{TIM2\_TRGO} at $f_s = 10\,\text{kS/s}$ per channel ($T_s = 100\,\mu\text{s}$)\\
+DMA and ADC queue & \texttt{DMA2\_Stream0} 32~bits (very high priority), double buffer of 128 pairs, 3-block queue\\
+Time base for gaps & Free-running 32-bit \texttt{TIM5} at 1~MHz and \texttt{DWT->CYCCNT}\\
+DSP window & $M = 2000$ samples/channel (200~ms), coherent window and hysteresis of 15\,\% RMS\\
+Spectral analysis & 2048-point RFFT with Hann window; THD up to 40 harmonics ($h f_1 < 5$~kHz)\\
+Calculated quantities & Total/AC RMS, DC, $f$, $P$, $S$, $Q_1$, $N$, $D$, $\mathrm{PF}$, $\mathrm{PF}_1$, CF, $\mathrm{THD}_{V,I}$, $I_{h2\dots 15}$\\
+V range selector & 5 ranges in firmware (\texttt{D2, D4--D7}, 30~ms); 4 active in AFE R01 (\texttt{R15} not assembled)\\
+Phase compensation & Delay of 31 samples (V, delta FIR) + 63-tap Blackman sinc FIR (I); $d = -42.29\,\mu\text{s}$ on 100~V (Stages~A and B)\\
+Local interface & ILI9341 TFT ($240\times 320$, SPI1 42~MHz DMA, 3 pages) + NO/NC push button (\texttt{PB8/PB9})\\
+PC telemetry & \texttt{USART2\_TX} DMA (921\,600~baud, 8N1), COBS + CRC-16/CCITT-FALSE (PyQt6 viewer)\\
+Release footprint (\texttt{-Os}) & 76\,268~B code (\texttt{.text}), 96~B \texttt{.data}, 69\,344~B \texttt{.bss}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Analog Hardware (AFE R01)}
+The physical design that was manufactured and assembled is revision \textbf{R01} (\texttt{hardware/IL300\_Isolated\_AFE/R01/}). Revision R02 is kept in the repository as an independent and electrically equivalent KiCad project that only renames sheets and nets; therefore, every reference to the physical hardware in this work is exclusively to R01. Likewise, the bills of materials generated from KiCad reflect the original schematic design, while the components really assembled on the board (\emph{as-built}) were confirmed directly on the physical hardware and are detailed below (only the synchronization of the KiCad files after the freeze is pending).
+
+\subsection{Voltage Channel and Galvanic Isolation}
+The schematic design of the voltage input provided a passive resistive divider with five ranges on a six-terminal block \texttt{J18} ($R_4=10\,\text{k}\Omega$, $R_1=90\,\text{k}\Omega$, $R_2=900\,\text{k}\Omega$, $R_3=9\,\text{M}\Omega$ and $R_{15}=30\,\text{M}\Omega$) referred to the isolated primary ground \texttt{GND1} and associated in firmware with the physical selector on the NUCLEO-F446RE. However, the \emph{as-built} survey of the manufactured board (Fig.~\ref{fig:afe_r01}, Table~\ref{tab:escalas_tension}) recorded two critical differences from the schematic. First, the assembled ladder uses standard E24/E12 values ($R_1=100\,\text{k}\Omega$, $R_2=1\,\text{M}\Omega$, $R_3=10\,\text{M}\Omega$ together with $R_4=10\,\text{k}\Omega$), which give attenuation ratios of $1$, $1/11$, $1/111$ and $1/1111$ with peak full scales of $0.1$, $1.1$, $11.1$ and $111.1\,\text{V}$ ($9\text{--}10\,\%$ above the nominal decades of the firmware). Second, resistor $R_{15}$ ($30\,\text{M}\Omega$, mains tap on terminal 2 of \texttt{J18}) \textbf{is not assembled} because no SMD resistors rated for mains voltage were available, which leaves that terminal open and limits the current hardware to four ranges up to $100\,\text{V}$ peak ($70.7\,\text{V}_{\text{rms}}$).
+
+Next, two Vishay IL300 linear optocouplers \cite{il300,vishay_an50} with differential optical feedback (physically assembled at \texttt{U3} and \texttt{U5} as \texttt{IL300-D}, bin $K_3 \in [0.765;\,0.859]$) and OP77 precision operational amplifiers \cite{op77} (equivalent second source \texttt{CALOGIC OP77FP} at \texttt{U1}, \texttt{U2}, \texttt{U4} and \texttt{U6}) transfer the bipolar signal to the secondary domain \texttt{GND2}. The output stage \texttt{U7} was designed in the schematic with the \texttt{MCP6022} (10~MHz GBWP, $7\,\text{V}/\mu\text{s}$ \cite{mcp6022}), but the assembled physical board has the \texttt{MCP6002} (1~MHz GBWP, $0.6\,\text{V}/\mu\text{s}$ \cite{mcp6002}), after counterfeit \texttt{MCP6022} circuits were detected in the original batch. In this stage, \texttt{U7A} shifts the DC level to $+1.65\,\text{V}$ (center of the unipolar ADC range from $0$ to $3.3\,\text{V}$) and \texttt{U7B} implements a second-order Sallen-Key active low-pass filter with the same topology as the current channel ($R_{A1}=R_{B1}=10\,\text{k}\Omega$, $C_{A1}=4.7\,\text{nF}$, $C_{B1}=2.2\,\text{nF}$, nominal cutoff frequency $f_c \approx 4.95\,\text{kHz}$, $Q \approx 0.73$). The real spread of components between \texttt{U7B} and \texttt{U11B}, added to the IL300 loop and the clamp, causes the differential delay between channels that is compensated digitally.
+
+\begin{table}[!t]
+\caption{Voltage Ranges Assembled in AFE R01 (As-Built) Against the Firmware Selector}
+\label{tab:escalas_tension}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+Range & Terminal & MCU pin & Real $R_{\text{series}}$ & Real peak & Status\\
+\midrule
+0.1~V & \texttt{J18.6} & \texttt{D2/PA10} & $0\,\Omega$ (dir.) & $0.10\,\text{V}$ & Active\\
+1~V & \texttt{J18.5} & \texttt{D4/PB5} & $100\,\text{k}\Omega$ & $1.10\,\text{V}$ & Active ($1/11$)\\
+10~V & \texttt{J18.4} & \texttt{D5/PB4} & $1\,\text{M}\Omega$ & $11.1\,\text{V}$ & Active ($1/111$)\\
+100~V & \texttt{J18.3} & \texttt{D6/PB10} & $10\,\text{M}\Omega$ & $111.1\,\text{V}$ & Active ($1/1111$)\\
+220~Vrms & \texttt{J18.2} & \texttt{D7/PA8} & Not assembled & -- & Disabled\\
+\bottomrule
+\end{tabular*}
+\par\vspace{3pt}
+\begin{minipage}{\columnwidth}
+\scriptsize\raggedright
+The KiCad schematic provided $90\,\text{k}\Omega$, $900\,\text{k}\Omega$, $9\,\text{M}\Omega$ and $R_{15}=30\,\text{M}\Omega$, but the physical board has $100\,\text{k}\Omega$, $1\,\text{M}\Omega$ and $10\,\text{M}\Omega$ (changing $\alpha$ by $-9\text{ to }-10\,\%$) and leaves $R_{15}$ unassembled (mains tap open at \texttt{J18.2}).
+\end{minipage}
+\end{table}
+
+Board R01 has two \texttt{Bourns 3296W} multiturn trimmers of $5\,\text{k}\Omega$ \cite{bourns3296}: \texttt{R10} (gain of the IL300 receiver loop, in series with $R_9$) and \texttt{R8} (DC zero adjustment in series with \texttt{R7}, designed as $3.3\,\text{k}\Omega$ but populated with $5\,\text{k}\Omega$). In addition, \texttt{R9} is assembled with $8.2\,\text{k}\Omega$ (code \texttt{822}) instead of the $7.5\,\text{k}\Omega$ of the schematic and the $8.8\,\text{k}\Omega$ assumed in the preliminary calculations. To center the resting voltage at $+1.65\,\text{V}$ (which was limited to $\approx 2.533\,\text{V}$ with the initial configuration), \texttt{R7} was physically changed from $4.7\,\text{k}\Omega$ to $5.6\,\text{k}\Omega$. However, with $R_9 = 8.2\,\text{k}\Omega$ and \texttt{R10} at its maximum ($R_9+R_{10} = 13.2\,\text{k}\Omega$), the maximum gain of the IL300-D bridge is $1.04\,K_3 \in [0.80;\,0.89]$ of the nominal one, below the lower limit of $0.91$ ($\pm 10\,\%$) originally required by the calibration record of the firmware. Combined with the $1/111$ ratio of the attenuator, this condition explains the effective gains from $0.75$ to $0.78$ measured on November 19 and the deviations from $+20.74\,\%$ to $+32.53\,\%$ with respect to the nominal value obtained in the physical calibration of November 30, 2026 (Section~\ref{sec:metodologia}, where the resting voltage measured at \texttt{PA0} stayed between $1.795$ and $1.823\,\text{V}$, within the accepted window $[1.4025;\,1.8975]\,\text{V}$). To include the calibration of the \emph{as-built} hardware without modifying the nominal full scales, the plausibility tolerance of the voltage gain in firmware was widened to $\pm 40\,\%$; replacing \texttt{R9} with $\approx 12\,\text{k}\Omega$ and readjusting \texttt{R10}/\texttt{R8} is left as an optional later analog improvement to center the dynamic range of the ADC.
+
+\subsection{Current Channel and Isolated Power Supply}
+Although the preliminary selection on paper (P0) considered a $60\,\text{A}/1\,\text{V}$ clamp (\texttt{SCT-013-060}), the physical sensor available and used in the project is the YHDC \texttt{SCT013-100} split-core current transformer ($100\,\text{A}_{\text{rms}} / 1.0\,\text{V}_{\text{rms}}$, nominal sensitivity $10.0\,\text{mV/A}$, internal burden resistance of $20\,\Omega$ and $7.5\,\text{V}$ protection TVS) \cite{sct013}. The signal enters through connector \texttt{J19} to stage \texttt{U11} (\texttt{MCP6022} in the schematic, physically assembled with \texttt{MCP6002}) with an input impedance of $27\,\text{k}\Omega$ ($R_{\text{IN2}}=1\,\text{k}\Omega$, $R_{\text{REF2}}=26\,\text{k}\Omega$, loading error on the secondary $< 0.074\,\%$), is shifted to $+1.65\,\text{V}$ in \texttt{U11A} and goes through the second-order Sallen-Key filter in \texttt{U11B} ($R_{A2}=R_{B2}=10\,\text{k}\Omega$, $C_{A2}=4.7\,\text{nF}$, $C_{B2}=2.2\,\text{nF}$, $f_c \approx 4.95\,\text{kHz}$, $Q \approx 0.73$). For $f_s = 10\,\text{kS/s}$ ($f_{\text{Nyquist}} = 5\,\text{kHz}$), a second-order filter with cutoff at $4.95\,\text{kHz}$ attenuates only $\approx 3\,\text{dB}$ at 5~kHz and $\approx 8\,\text{dB}$ at 8~kHz (a component that aliases onto 2~kHz, harmonic 40 of 50~Hz), and the \texttt{MCP6002} (1~MHz GBWP) lets components of $0.1\text{--}1\,\text{MHz}$ reach the ADC pins, as verified in the laboratory (Section~VII-B). For this reason, stage \texttt{U7B}/\texttt{U11B} works as a wideband low-pass filter and \emph{not} as a strict \emph{anti-aliasing} filter. Consequently, the calibrated board without rework showed a no-load noise floor of $10.3\text{--}12.8\,\text{LSB}$, so inserting a passive RC low-pass filter ($1\,\text{k}\Omega$ in series and $10\,\text{nF}$ C0G/NP0 to ground next to \texttt{PA0} and \texttt{PA1}, $f_c = 15.9\,\text{kHz}$) remains a recommended analog improvement to raise the effective resolution (ENOB).
+
+In the physical hardware assembled for R01, \texttt{U11A} keeps the original resistors of the schematic ($R_{F2}=25\,\text{k}\Omega$, $R_{G2}=2\,\text{k}\Omega$, nominal noninverting gain $\times 13.5$ and theoretical transfer $v_{\mathrm{PA1}} = 13.0\,v_{\mathrm{J14}} + 1.65\,\text{V}$), working with the confirmed variant of the \texttt{SCT013-100} clamp ($100\,\text{A}/1\,\text{V}$, voltage output with internal burden). The bench calibration of November 30, 2026 verified a slope of $7.829\,\text{A/V}$ (effective analog gain of the \texttt{U11A}+\texttt{U11B} chain of $\approx 12.77\,\text{V/V}$), a resting voltage of $1.559\,\text{V}$, a resolution of $\approx 6.3\,\text{mA/LSB}$ and an excursion without clipping up to $\approx 8.6\,\text{A}_{\text{rms}}$, which confirms the $\times 13.5$ block without rework within the firmware window. With the assembled \texttt{MCP6002} (1~MHz GBWP and $0.6\,\text{V}/\mu\text{s}$ \cite{mcp6002}), the $\times 13.5$ gain reduces the closed-loop bandwidth to $\approx 74\,\text{kHz}$ and restricts the loop gain margin for the upper harmonics and the accuracy of the Sallen-Key filter. As a complementary characterization outside the scope of this submission, the frequency and distortion sweep of \texttt{U11A} with a generator at \texttt{J19} is still to be done, as well as filing a legible photograph of the clamp label in the repository.
+
+The isolated supply uses two isolated DC/DC converters (\texttt{PS1} for the primary domain \texttt{GND1} and \texttt{PS2} for the secondary domain \texttt{GND2}), specified on the MORNSUN \texttt{URA2415YMD-10WR3} reference series (input 9--36~VDC, output $\pm 15\,\text{V}/333\,\text{mA}$ and nominal input/output isolation of $1.5\,\text{kVDC}$ \cite{ura2415}) and physically populated on the board with two PHiNK \texttt{URA2415YMD-10WR3} modules (\emph{pin-to-pin}), followed by \texttt{LM7805} (5~V) and \texttt{AMS1117-3.3} (3.3~V) linear regulators. Because the cited datasheet belongs to the reference family, the real dielectric strength of the installed PHiNK modules must be proven by a physical test or by their own specification. On the assembled R01 board, the no-load output voltages were already verified and the \texttt{CTRL} pin (pin~3 of \texttt{PS1} and \texttt{PS2}) stays connected to the \texttt{+9V} input net, in agreement with the schematic and the manufacturing Gerber files; the prototype works with both $9\,\text{V}$ and $12\,\text{V}$ (on the bench, $12\,\text{V}$ is better to keep a margin against UVLO undervoltage at 9~V, checking the dissipation of the following linear regulator and the \texttt{CTRL} limit). Only the test of dielectric strength and insulation distances between \texttt{GND1} and \texttt{GND2} is still to be completed. With this, the \emph{as-built} configuration of R01 is closed with the components really visible on the board (\texttt{IL300-D}, \texttt{CALOGIC OP77FP}, \texttt{MCP6002}, two \texttt{PHiNK URA2415YMD-10WR3}, \texttt{Bourns 3296W} trimmers of $5\,\text{k}\Omega$, $100\,\text{k}\Omega$/$1\,\text{M}\Omega$/$10\,\text{M}\Omega$ divider without \texttt{R15}, \texttt{R7} of $5.6\,\text{k}\Omega$, \texttt{R9} of $8.2\,\text{k}\Omega$ and \texttt{U11A} at $\times 13.5$), and the update of the KiCad project is left for after the freeze.
+
+\subsection{Prototype Cost, RoHS~3 BOM and Safety Scope}
+The documented direct expense for the development batch (5~PCBs manufactured by JLCPCB, 3~boards populated with SMD passives and 1~complete working unit in a 3D-printed PETG enclosure of $212.3 \times 127 \times 60.5\,\text{mm}$, with spare parts) is $\$267\,915.82\;\text{ARS} + \text{USD}\;136.26$. In addition, to document replicability and environmental compliance with \textbf{RoHS~3} (Directives 2011/65/EU and 2015/863), a quotable replacement bill of materials (BOM) was prepared for one complete unit from the \emph{as-built} survey (38 active items at authorized distributors, adopting the \emph{pin-to-pin} replacements \texttt{OP77FP} $\to$ \texttt{TI OP07CP} and \texttt{URA2415YMD-10WR3} $\to$ \texttt{RECOM REC10K-2415DAW/H2} of $3\,\text{kVDC}$ with UL/IEC~62368-1 certification). The unit cost of goods is \textbf{USD~133.89} at DigiKey (37 RoHS~3 items, and \texttt{REC10K} declared RoHS~10/10 and REACH by the manufacturer) and \textbf{USD~132.37} at Mouser (20 direct items and 18 with current Annex~III exemptions), which gives a total material cost per individual unit of \textbf{USD~245.46} ($\$405\,017\,\text{ARS}$, Dec.\ 2026) including 1/5 of the JLCPCB batch, freight/import, \texttt{SCT013-100} clamp, \texttt{LM2596S} buck module, PETG enclosure and connectors. The RECOM declarations of conformity, the \texttt{IPC-1752} declaration of the \texttt{L7805CV} regulator, the CE marking of the \texttt{NUCLEO-F446RE}, the UL/cUL/VDE certificates of the \texttt{IL300} and the UL/RoHS~3/REACH certificates of JLCPCB were also filed.
+
+From the point of view of electrical safety (IEC~61010-1/-2-030/-2-032), because \texttt{R15} is not assembled (limit of $100\,\text{V}_{\text{p}}$), the prototype works only on secondary laboratory circuits and does \textbf{not} prove category CAT~II/III or its own dielectric test on the \texttt{PHiNK} modules (or commercialization under Resolution~16/2025~SIC). To enable direct measurement on the $220\,\text{V}_{\text{rms}}$ mains, four constructive improvements are required: replacing the supplies with modules with reinforced insulation ($\ge 3\,\text{kVDC}$, such as \texttt{REC10K}), sizing the \texttt{R15} chain and the HRC protection against transients of $2.5\text{--}4\,\text{kV}$, auditing \emph{clearance}/\emph{creepage} distances on the PCB, and moving to a UL~94~V-0 enclosure and a certified clamp.
+
+\begin{figure*}[!t]
+\centering
+\espaciofigura[0.74\textwidth]{fig02_afe_r01_esquema_pcb}{5.8cm}{IMAGE / PCB}{%
+  Top photograph of the assembled AFE R01 board.}
+\caption{Top view of the manufactured and assembled board of the isolated analog front end AFE R01 (primary \texttt{GND1} on the left and secondary \texttt{GND2} on the right, separated by the two IL300 optocouplers and the two PHiNK \texttt{URA2415YMD-10WR3} isolated converters; the four-sheet vector schematic is filed in \texttt{figures/material\_apoyo/}).}
+\label{fig:afe_r01}
+\end{figure*}
+
+\section{Synchronous Acquisition, DSP and Embedded Calibration}
+
+\subsection{HSE Time Base, Dual ADC and Time Continuity}
+During the first characterizations with the internal HSI clock, the measured sampling frequency had a drift of $+0.41\,\%$ ($10\,041$~Hz). To eliminate this time-scale error, the clock tree was moved to \textbf{HSE Bypass}, fed by the 8~MHz MCO signal of the ST-LINK (\texttt{PLLM=8}, \texttt{PLLN=336}, \texttt{PLLP=4}), which gives exactly $\mathrm{SYSCLK} = 84\,\text{MHz}$. If the HSE signal is missing at startup, the system switches to the fallback HSI and sets bit 13 (\texttt{CLOCK\_HSI\_FALLBACK}) in all the frames to invalidate the frequency reading without stopping the RMS or power measurement.
+
+The two analog channels (\texttt{PA0} = voltage at \texttt{ADC1\_IN0}, \texttt{PA1} = current at \texttt{ADC2\_IN1}) are acquired in the hardware mode \texttt{ADC\_DUALMODE\_REGSIMULT} \cite{stm32rm0390}. Timer \texttt{TIM2} (\texttt{PSC=83}, \texttt{ARR=99}) triggers both converters simultaneously at 10~kHz through \texttt{TIM2\_TRGO}. The two channels share a sampling time of 84 cycles (\texttt{ADC\_SAMPLETIME\_84CYCLES}), with a total conversion of 96 cycles at $\mathrm{ADCCLK}=21\,\text{MHz}$ ($4.571\,\mu\text{s}$), which preserves the 12-bit resolution and keeps the aperture \emph{skew} in the order of nanoseconds \cite{ad_mt001}. The common 32-bit register \texttt{ADC\_CDR} packs both samples so that they are transferred with a single \texttt{DMA2\_Stream0} request at very high priority. This controller works in circular mode over a double buffer of 256 words (128 pairs per half, or 12.8~ms/block) and copies each stable block to a fixed three-slot queue, which avoids concurrent reads and limits the ISR to memory copies.
+
+To guarantee continuous time traceability in case of debugging pauses or queue overflows, each DMA half captures the free-running 32-bit counter \texttt{TIM5} at 1~MHz. If the separation between halves differs by more than $100\,\mu\text{s}$ from the nominal step of $12\,800\,\mu\text{s}$, the block is marked with \texttt{gap\_before}. With that flag, the \texttt{measurement\_window} manager restarts the DSP window exactly at that boundary and avoids mixing samples from both sides of a gap, and it also propagates \texttt{ADC\_DISCONTINUITY} and the sample-by-sample \emph{clipping}. In addition, the cycle counter \texttt{DWT->CYCCNT} permanently records the minimum, maximum and last time of \texttt{process\_adc\_block}, separating the intermediate blocks from the ends of window. Fig.~\ref{fig:pipeline} shows the complete real-time flow in the microcontroller.
+
+\begin{figure}[!t]
+\centering
+\espaciofigura[\columnwidth]{en/fig03_pipeline_firmware}{6.2cm}{DIAGRAM}{Real-time flow of the firmware.}
+\caption{Real-time acquisition, DSP processing and dispatch pipeline.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{DSP Processing, Range Selector and Fractional Delay}
+The frequency estimator first filters the raw voltage with a continuous 2nd-order Butterworth low-pass filter at $150\,\text{Hz}$, applies an adaptive hysteresis of $15\,\%$ of the alternating RMS value at the rising zero crossings and requires a spread between consecutive intervals $\le 5\,\%$, working in the domain of $30\text{--}100\,\text{Hz} \pm 0.05\,\text{Hz}$. The validity of the quantities is governed by thresholds relative to full scale with a reactivation hysteresis of $\times 1.25$ ($2\,\%$ of the full-scale RMS for frequency, $\mathrm{CF}$, $\mathrm{PF}_1$, $Q_1$ and $D$, and $10\,\%$ of the peak for $\mathrm{THD}$ and harmonic bars), together with a coherent window of whole cycles to reduce \emph{spectral leakage} in $P$, $S$, $Q_1$, $N$, $D$ and $\mathrm{PF}$.
+
+The physical selector reads the five GPIO pins (\texttt{D2, D4--D7}) with internal \emph{pull-up} resistors and a 30~ms debounce. If no contact or more than one contact is active, the telemetry and the screen set the \texttt{RANGE\_UNSTABLE} flag and keep the last known range or the safe nominal fallback. The empirical calibration is managed with a versioned record (\texttt{CalibrationRecord} v2, 144~B) compiled in \texttt{calibration\_data.c} from validated JSON files in \texttt{docs/calibration/datos/}. This record stores a gain/offset pair per voltage range (with a tolerance widened to $\pm 40\,\%$ of the nominal value to absorb the $8.2\,\text{k}\Omega$ \texttt{R9} and the $1/11$--$1/1111$ dividers, keeping the resting voltage at $1.65\,\text{V}\pm 15\,\%$) and the factor of the current channel ($\pm 10\,\%$: $6.67\text{--}8.46\,\text{A/V}$ for $\times 13.5$, or $90.0\text{--}114.2\,\text{A/V}$ for $\times 1$). It also includes the delay $d$ ($|d| \le 500\,\mu\text{s}$) for 100~V and 220~V, validity masks and a CRC-32 check at startup. The current binary compiles the record \texttt{2026-11-30-r01.json} with the four active voltage ranges, current \texttt{100A\_1V} and $d = -42.29\,\mu\text{s}$ on \texttt{100V} (\texttt{fase\_validada = true}, later compared with the available loads in Stage~B on December 3, 2026; the inductive test at $\mathrm{PF}\approx 0.5$ was outside the scope because of bench availability). If the record is empty or its CRC fails, the firmware uses the nominal fallback calibration and sets the \texttt{CALIBRATION\_IDENTITY} and \texttt{PHASE\_UNCALIBRATED} flags.
+
+To compensate for the phase shift between the voltage channel (IL300 loop + filters) and the current clamp, a fractional delay module was implemented. Conceptually, this module applies an exact integer delay of 31 samples to the voltage and a 63-coefficient \emph{sinc} FIR filter with a Blackman window to the current (net delay $31 - d f_s$), acting only in the power and THD windows for the 100~V and 220~V ranges with validated phase. With \texttt{float32} arithmetic, the filter reaches a verified numerical error $\le 0.00017\,\%$ in magnitude and $\le 0.00007^\circ$ in phase between 50~Hz and 2.5~kHz ($|d|\le 300\,\mu\text{s}$). Because the clamp introduces a frequency-dependent phase lead and not a pure delay, the compensation is calibrated at 50~Hz and is not declared as validated for higher harmonics. In the current unified implementation, the voltage channel is also evaluated with an inner product of 63 terms over a discrete delta function centered at sample 31; replacing that branch with a direct $O(1)$ shift in a circular buffer is a future optimization to recover margin below $12.8\,\text{ms}$. The \emph{Release} executable (\texttt{-Os}) must be flashed on the board, because the \emph{Debug} build (\texttt{-O0}) cannot process each block in time and overflows the queue, activating the \texttt{PM} alarm.
+
+\section{Local Interface, Telemetry and PC Software}
+The instrument has an ILI9341 TFT display ($240\times 320$~pixels) connected through \texttt{SPI1} at 42~MHz with transfers by \texttt{DMA2\_Stream3} at low priority, below the ADC acquisition; the low-level primitives of the controller were adapted to the STM32F446RE HAL over a layer of our own for staged redrawing with a pixel budget. The interface organizes the quantities in three pages: (1) AC RMS values of $V$ and $I$, frequency and $\mathrm{PF}$; (2) power decomposition $P$, $S$, $Q_1$, $N$ and $D$; and (3) power quality with $\mathrm{THD}_V$, $\mathrm{THD}_I$, $\mathrm{PF}_1$, crest factors and a bar chart of current harmonics 2 to 15 with automatic stepped scale (5, 10, 20, 50 and 100\,\%) and hysteresis when going down. To avoid blocking the main loop, each redraw is divided into bounded stages ($\le 3000$~pixels per stage, worst complete refresh of 12\,632~pixels within the budget of 14\,000) and the harmonic bars are repainted one per iteration.
+
+The footer of the screen shows the active range, the status indicators (\texttt{ADQ}, \texttt{CAL}, \texttt{CLP}, \texttt{PM}) and the button legend. Over-range is shown in red reverse video when the alternating RMS value exceeds 95\,\% of $V_{\mathrm{FS}}/\sqrt{2}$, while the \texttt{SAT} indicator stays as dashes because R01 has no analog saturation detector before the ADC. The page is changed with an external metal push button with a changeover contact (NO at \texttt{PB8}/\texttt{D15}, NC at \texttt{PB9}/\texttt{D14} and common to \texttt{GND}), which replaces the internal push button \texttt{B1}, hidden inside the enclosure. Its state is read by atomic polling of \texttt{GPIOB->IDR}, which allows an open wire or a short circuit to be diagnosed after 250~ms (shown on the screen as \texttt{BOTON: CABLE} / \texttt{BOTON: CORTO}).
+
+The telemetry to the PC uses \texttt{USART2\_TX} through \texttt{DMA1\_Stream6} at 921\,600~baud (8N1) with a double transmission buffer and COBS encoding with CRC-16/CCITT-FALSE and delimiter \texttt{0x00}. The firmware sends three types of frame: \texttt{MSG\_SAMPLES} (\texttt{0x01}, 530 raw bytes every 128 pairs), \texttt{MSG\_POWER\_MEASUREMENTS} v2 (\texttt{0x06}, every 200~ms with all the quantities and a 32-bit \texttt{flags} word) and \texttt{MSG\_STATUS} (\texttt{0x03}, 62~B at 1~Hz), which is sent only when the UART is free so that it never displaces samples, and reports queue overflows, ADC restarts, \texttt{TIM5} gaps, UART discards and processing times. The Python and PyQt6 viewer (\texttt{uart\_adc\_viewer}, under the GNU GPL-3.0 license) works with a 256~KiB reception buffer and shows a triggered dual oscillogram, IEEE~1459 and THD cards with coherent autoscaling (V/mV and A/mA), online status alerts and an auxiliary visual warning when the AC RMS voltage exceeds $30\,\text{V}_{\text{rms}}$ (hidden if the reading is not usable, and stating that it does not replace an electrical safety detector). Fig.~\ref{fig:interfaz} shows the composite panel with the three real pages of the TFT display during the Stage~B test (December 3, 2026) and a real capture of the PC viewer taken during the sustained run of December 1, 2026.
+
+\begin{figure*}[!t]
+\centering
+\espaciofigura[\textwidth]{en/fig04_interfaz_tft_visor}{9.0cm}{PHOTOGRAPHS / CAPTURE}{Composite panel of the user interface.}
+\caption{Local interface on the ILI9341 TFT display (test of December 3, 2026) and PC viewer \texttt{uart\_adc\_viewer} (capture of December 1, 2026). The texts of the screen and the viewer are in Spanish: FP is the power factor and FC the crest factor. In (d), the notice at the top reflects the normal inhibition of $\mathrm{THD}_V$ because $8.66\,\text{V} < 10\,\%$~FS on the \texttt{100~V} range.}
+\label{fig:interfaz}
+\end{figure*}
+
+\section{Reproducible Verification Performed}
+\label{sec:verificacion}
+To avoid mixing software checks or bench checks without the AFE with the final metrological calibration, Table~\ref{tab:verificacion_placa} consolidates the reproducible verifications already carried out on the design.
+
+\begin{table*}[!t]
+\caption{Summary of Reproducible Verifications Carried Out in Software, KiCad, AFE R01 and NUCLEO-F446RE (Without Final Calibration)}
+\label{tab:verificacion_placa}
+\centering
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}}
+\toprule
+Verification & Condition and setup & Measured quantitative result & Status\\
+\midrule
+KiCad CLI (R01 and R02) & Automatic export of schematics, BOM and ERC & 0 ERC violations in both projects & Passed\\
+ARM build and host/PC tests & CubeIDE CLI (Debug and Release) + GCC + pytest & 0 errors / 0 warnings; 16 C suites on the host, 136 viewer tests and 102 tool tests & Passed\\
+Dual ADC Stage 1 (50~Hz) & Generator split directly to \texttt{PA0}/\texttt{PA1} ($2\,\text{V}_{\text{pp}}$, $+1.65\,\text{V}$) & Sine: $r=0.999997$, $\Delta\phi=+0.0005^\circ$, $\Delta t=+29\,\text{ns}$; Square: $+170\,\text{ns}$; Triang.: $-315\,\text{ns}$; 0 overruns & Passed\\
+AFE R01: V phase and Stage 2 & OWON HDS1022M-I isolated oscilloscope (50 and 200~Hz) and Dual ADC capture at \texttt{J18.5} (1~V, $44\,672$ pairs) & In phase at $50.05\,\text{Hz}$ (mains at $50\,\text{V/div}$ vs.\ isolated output) and $199.85\,\text{Hz}$; Stage 2: $r=0.999071$, $\Delta\phi=+0.0938^\circ$, $\Delta t=+5.067\,\mu\text{s}$ (\texttt{CH1} saturated) & Measured (partial)\\
+HSE time base (120~s) & NUCLEO-F446RE Release (fixed 10~V range to \texttt{GND}, TFT active) & $f_s = 9999.85 \pm 0.03\,\text{Hz}$ ($-15.1\,\text{ppm}$, $k=2$); 0 invalid frames, 0 gaps, 0 \texttt{ADC\_DISCONTINUITY} & Passed\\
+\texttt{TIM5} continuity and discard & \texttt{TIM2} stopped for $5.203\,\text{s}$ while running and forced discard of 2 blocks & \texttt{TIM5} jump of $+5.203530\,\text{s}$ (1 marked window) and $+0.025600\,\text{s}$ for 2 blocks; 0 spurious gaps & Passed\\
+Calibration per range and CRC & Test record + 50~Hz signal on the 100~V range ($\pm 100\,\mu\text{s}$) & $Q_1/S = -0.03137$ and $+0.03139$ (theoretical $\pm 0.0314$); corrupt CRC rejected & Passed\\
+CPU times (\texttt{DWT->CYCCNT}) & Release \texttt{-Os}, 84~MHz, without FIR and with FIR active & Without FIR: intermediate $1.57\,\text{ms}$, end $11.87\,\text{ms}$; with FIR (30~min): intermediate $1.69\text{--}3.42\,\text{ms}$, end $14.15\text{--}14.49\,\text{ms}$ & Passed (0 overruns)\\
+Sustained acquisition (30~min) & AFE R01 + \texttt{SCT013-100} + TFT + viewer (\texttt{COM10}, Dec.\ 1) & $1800.11\,\text{s}$, $140\,622$ blocks, $9\,000$ windows; $f_s = 9999.65 \pm 0.00\,\text{Hz}$ ($-35.3\,\text{ppm}$); 0 losses/gaps & Passed\\
+TFT display and NO/NC button & ILI9341 panel + \texttt{PB8/PB9} button (continuous refresh, pages and faults) & 0 losses in 120~s ($9999.88 \pm 0.04\,\text{Hz}$); cut wire and short circuit detected in 250~ms & Passed (without AFE)\\
+TFT/viewer tests (B4, B10 and B13) & Direct generator \texttt{PA0}/\texttt{PA1} (Nov.\ 19 and 28) & B4 (4 cases screen vs.\ viewer); square wave $2\,\text{V}_{\text{pp}}$ ($0/150$ over-range); B13 (4th harmonic); B10 ($349/349$ windows) & Passed (without AFE)\\
+Diagnosis §10 with AFE R01 & AFE R01 at \texttt{PA0}/\texttt{PA1} (Nov.\ 19, cases C/D/A vs.\ F/G/H) + OWON & HF noise ($0.1\text{--}1\,\text{MHz}$) aliased ($\sigma_{\text{robust}}=7\text{--}14$ vs.\ $2.7\text{--}4.1$ counts, $r=0.89$); $4\,\text{Hz}$ TFT bursts; gain $0.75\text{--}0.78$; resting voltage $1.84\,\text{V}$ & Diagnosed (partial)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Verification of Design, Software and Reproducibility}
+With the KiCad CLI, the schematics were exported to PDF, the BOMs to CSV, Excel and PDF, and the ERC reports of R01 and R02 showed no violations; this verifies the consistency of the documents and does not imply a physical safety validation. The official build environment with the STM32CubeIDE CLI (\texttt{-cleanBuild}) builds the \emph{Debug} and \emph{Release} configurations with 0 errors and 0 warnings, together with an independent ARM recipe on Linux/WSL and 16 unit test modules in C compiled with GCC for the DSP engine, continuous windows, harmonic accuracy (error $\le 0.064$~pp between 49.5 and 50.5~Hz in odd harmonics), calibration record, fractional filter, telemetry, TFT adapter and button state machine. On the PC side, the automated suite has 136 tests of the viewer and 102 tests of the \emph{smoke test}, the telemetry flags, the calibration generator and the LaTeX auditor. To guarantee experimental reproducibility, the repository of the project keeps under version control the schematics and PCB of R01, the embedded and desktop source code, the JSON calibration schemas, the verifiable uncertainty spreadsheets (\texttt{scripts/calibracion/}) and the raw data sets (CSV and JSON summaries in \texttt{software/captures/} and multimedia evidence indexed in \texttt{docs/testing/evidencia-banco/}) of the captures analyzed in this article.
+
+\subsection{Tests on the NUCLEO-F446RE Board and Phase Measurements with AFE R01}
+Fig.~\ref{fig:dual_adc} shows the experimental results of the Stage 1 characterization of simultaneous acquisition: by splitting a 50~Hz, $2\,\text{V}_{\text{pp}}$ sine wave with a $+1.65\,\text{V}$ offset directly to \texttt{PA0} and \texttt{PA1} ($44\,032$ sample pairs), the sequential skew of $4.571\,\mu\text{s}$ of the initial design was eliminated, with a Pearson correlation coefficient $r = 0.999997$ and a time \emph{skew} between converters of only $+29\,\text{ns}$ ($+0.0005^\circ$). This value characterizes only the sampling simultaneity of the STM32F446RE silicon; to compare the complete chain with instruments such as OpenZmeter (which reports a maximum deviation between channels $< 0.5\,\mu\text{s}$ after its software correction \cite{openzmeter}), the transfer of the isolated analog front end must be included.
+
+Along these lines, two experimental phase verifications were carried out on the physical hardware \textbf{AFE R01} (files in \path{software/captures/} and \path{figures/material_apoyo/}):
+\begin{enumerate}
+  \item \emph{Transfer and phase of the isolated voltage channel with an isolated-channel oscilloscope (\texttt{OWON HDS1022M-I}):} by measuring at the same time the primary input referred to \texttt{GND1} and the conditioned output on \texttt{GND2} (double IL300 optical bridge + \texttt{MCP6002} + Sallen-Key \texttt{U7B}), the signals were seen to overlap in phase, without inversion or appreciable delay, both with a generator at $50.03\,\text{Hz}$ ($500\,\text{mV/div}$) and at $199.85\,\text{Hz}$ (4th harmonic, $200\,\text{mV/div}$), and with direct mains excitation at $50.05\,\text{Hz}$ (primary \texttt{CH1} at $50\,\text{V/div}$ vs.\ isolated secondary \texttt{CH2} at $500\,\text{mV/div}$, aligned at \texttt{M~0.000~ms}).
+  \item \emph{Dual ADC acquisition with AFE R01 connected (Stage 2, capture \path{capture_sine_afe_1v_seno50hz_20261019_191419}):} by injecting a $51.45\,\text{Hz}$ sine wave through the terminal of the 1~V range (\texttt{J18.5}) and acquiring $44\,672$ sample pairs at $10\,\text{kS/s}$ (0 ADC \emph{overruns}), the least-squares fit gave a Pearson correlation $r = 0.999071$, a measured angular difference $\Delta\phi = +0.0938^\circ$ and an equivalent time \emph{skew} $\Delta t = +5.067\,\mu\text{s}$. Because this preliminary capture was made before reworking \texttt{R7} ($4.7\,\text{k}\Omega \to 5.6\,\text{k}\Omega$) and adjusting trimmer \texttt{R8}, the voltage channel was off center at $+1.8177\,\text{V}$ ($0.3941\,\text{V}_{\text{pp}}$, $2009\dots 2498$ counts) and the current channel saturated against the lower rail ($0\dots 4087$ counts, $3.2936\,\text{V}_{\text{pp}}$). Because asymmetric clipping introduces a mathematical bias in the sine fit, and the phase lead of the \texttt{SCT013-100} clamp was not yet included, the phase shift of the chain in the linear regime was determined later, in the bench test of November 30, 2026 (Section~\ref{sec:metodologia}, Stage~A).
+\end{enumerate}
+
+\begin{figure}[!t]
+\centering
+\espaciofigura[\columnwidth]{en/fig05_simultaneidad_dual_adc}{4.8cm}{CHART}{Experimental verification of the Dual ADC, Stage 1.}
+\caption{Experimental characterization of the simultaneity of the Dual ADC mode (Stage 1).}
+\label{fig:dual_adc}
+\end{figure}
+
+In sustained tests of 120~s with the ILI9341 panel active and the HSE time base, the statistical estimator of the transport recorded $f_s = 9999.85 \pm 0.03\,\text{Hz}$ ($-15.1\,\text{ppm}$, $k=2$) and $9999.88 \pm 0.04\,\text{Hz}$ ($-11.6\,\text{ppm}$ with active page changes through the button), without invalid frames or sequence gaps. The functional tests of the calibration record on the board confirmed the dynamic switching per range, the rejection of a corrupt CRC and the correct sign of the fractional delay at $\pm 100\,\mu\text{s}$.
+
+On the other hand, the permanent cycle measurement in \emph{Release} (\texttt{-Os}) without the fractional delay active showed a consumption of $1.56\text{--}1.57\,\text{ms}$ in intermediate blocks and $11.68\text{--}11.75\,\text{ms}$ at the ends of window with an active 50~Hz fundamental, with a session maximum of $11.87\,\text{ms}$ and a margin of $0.93\,\text{ms}$ against the block period of $12.8\,\text{ms}$ (Fig.~\ref{fig:cpu_timing}). With the calibrated record enabled, the 63-coefficient fractional FIR in both channels, the continuous $150\,\text{Hz}$ low-pass filter and the RFFT, during the sustained 30-min run with AFE R01, TFT and viewer active of December 1, 2026 ($1800.11\,\text{s}$, $140\,622$ \texttt{MSG\_SAMPLES} frames and $9\,000$ \texttt{MSG\_POWER\_MEASUREMENTS} windows), the intermediate blocks took $1.69\text{--}3.42\,\text{ms}$ and the ends of window $14.15\text{--}14.49\,\text{ms}$. Although the end of window exceeds the period of one block by up to $1.69\,\text{ms}$, the excess is fully absorbed by the three-block queue ($14.49 + 3.42 = 17.91\,\text{ms} < 25.6\,\text{ms}$), with $0$ invalid frames, $0$ sequence gaps, $0$ \texttt{ADC\_DISCONTINUITY} and $0$ \texttt{queue\_overruns} ($f_s = 9999.65 \pm 0.00\,\text{Hz}$, $-35.3\,\text{ppm}$). Replacing the integer voltage branch with an $O(1)$ shift of 31 samples remains a future optimization to recover margin below $12.8\,\text{ms}$.
+
+In addition, the laboratory sessions of November 19 and 28 completed the functional verification of the digital chain (B4 in 4 cases comparing screen and viewer within the variation between windows, $2\,\text{V}_{\text{pp}}$ square wave with $0/150$ over-range windows, page 3 B13 with the 4th harmonic, and over-range test B10 with $349/349$ windows matching the threshold) and allowed the connected AFE R01 to be diagnosed (cases C, D and A against the direct cases F, G and H). High-frequency noise ($0.1\text{--}1\,\text{MHz}$) aliased into the band by the ADC was observed ($\sigma_{\text{robust}} = 7\text{--}14$ counts with the AFE against $2.7\text{--}4.1$ direct, correlation $0.89$ between \texttt{PA0} and \texttt{PA1}), together with periodic $4\,\text{Hz}$ bursts associated with the SPI refresh of the TFT, an effective gain of $0.75\text{--}0.78$ and a resting voltage of $1.84\,\text{V}$. This diagnosis led both to the recommended analog mitigation ($1\,\text{k}\Omega$/$10\,\text{nF}$ C0G RC filter, change of \texttt{R9} and adjustment of \texttt{R10}/\texttt{R8}) and to the stability improvements integrated in the final firmware ($5\,\%$ regularity criterion in zero crossings, continuous $150\,\text{Hz}$ low-pass filter for the frequency estimator and thresholds relative to full scale).
+
+\begin{figure}[!t]
+\centering
+\espaciofigura[\columnwidth]{en/fig06_tiempos_ejecucion_cpu}{4.8cm}{CHART}{Execution time profile of \texttt{process\_adc\_block}.}
+\caption{DSP execution time budget measured in Release at 84~MHz.}
+\label{fig:cpu_timing}
+\end{figure}
+
+\section{Experimental Methodology, Calibration and Uncertainty Evaluation}
+\label{sec:metodologia}
+The physical calibration of voltage, current and delay (Stage~A) was carried out on November 30, 2026 in the Electronic Measurements~I laboratory (UTN FRBA, Medrano site, ambient temperature $25\,^\circ\text{C}$) on the \emph{as-built} AFE R01 board coupled to the NUCLEO-F446RE (firmware \texttt{2fd12dd}, measured reference $\mathrm{VREF} = 3.299\,\text{V}$, although the firmware converts counts nominally with $3.3\,\text{V}$), using a \texttt{SIGLENT SDG1032X} sine generator in \texttt{HighZ} mode at $50.00\,\text{Hz}$. Because the Fluke 435-II analyzer specifies its RMS voltage channel between 1~V and 1000~V ($\pm 0.1\,\%$ of the nominal voltage $V_{\text{nom}}$ from $50$ to $500\,\text{V}$ \cite{fluke435}, that is, $\pm 0.05\,\text{V}$ for $V_{\text{nom}}=50\,\text{V}$), it cannot be used as a reference on the lower ranges of AFE R01 (\texttt{0.1~V} and \texttt{1~V}). Therefore, those ranges were calibrated against the available True-RMS digital multimeter \texttt{UNI-T UT61E} (S/N \texttt{H160776194}, verified on July 1, 2016 \cite{unit61e}, $\pm(1.0\,\% + 10)$ on 220~mV and $\pm(0.8\,\% + 10)$ on 2.2/22/220~V), reserving the \texttt{Fluke 435 Series II} (S/N \texttt{26093101}, calibrated on November 18, 2013) for the \texttt{10~V} (P3--P4) and \texttt{100~V} ranges, current and phase shift (the \texttt{220~Vrms} range is disabled because \texttt{R15} is not assembled). According to the reference datasheets, the expanded uncertainty of the reference ($k=2$) is $U_{\text{ref}} = 0.08\,\%$ at 100~V P4 ($70.7\,\text{V}$), $0.33\,\%$ at 100~V P1 ($17.7\,\text{V}$), $0.82\,\%$ at 10~V P4, $1.09\,\%$ at 1~V P4 and $1.32\,\%$ at 0.1~V P4; consequently, the criterion of $\pm 0.50\,\%$ in voltage can be strictly decided only on the \texttt{100~V} range. Table~\ref{tab:comparacion_fluke} and Fig.~\ref{fig:fase_fluke} consolidate the experimental comparison carried out in Stage~B (December 3, 2026) against the Fluke 435-II with the real loads available.
+
+\subsection{Safety Protocol, V/I Calibration and Results}
+The standardized methodology defined in the protocols of the repository requires: (a) feeding the 100~V and 220~Vrms ranges only through a 1:1 isolation transformer, a preceding variac and a 200~mA fast fuse, verifying a resistance above $100\,\text{M}\Omega$ between \texttt{GND1} and \texttt{GND2}; (b) referring all the secondary instrumentation (oscilloscope and NUCLEO) to \texttt{GND2}; (c) evaluating the active voltage ranges with five points (\texttt{P0}--\texttt{P4}: 0\,\%, 25\,\%, 50\,\%, 75\,\% and 100\,\% at 50~Hz, three repetitions per point, 60 captures in total), fitting the gain by ordinary least squares over \texttt{P1}--\texttt{P4} and setting the sample offset \texttt{offset} $= -m_k\,V_{\text{rest}}$ from the mean value at \texttt{P0} (reporting, with no input, the input-referred RMS noise floor and the ENOB, and at \texttt{P1}--\texttt{P4} the maximum relative error $|e_{\text{fit}}| \le 0.50\,\%$, RMSE, nonlinearity in \%FS, $R^2 \ge 0.9995$ and ADC codes within $100\text{--}4000$~LSB); and (d) calibrating the current channel with the \texttt{SCT013-100} clamp ($N_V = 1$ turn in the clamp and $N_F = 1$ turn in the Fluke probe) at six points (\texttt{P1}--\texttt{P6}: $0.5$, $1$, $2$, $4$, $6$ and $8\,\text{A}$, 18 captures in total), requiring $|e_{\text{fit}}| \le 1.00\,\%$ in the high linear regime, a no-load noise floor $< 0.25\,\text{A}$ and $R^2 \ge 0.9990$.
+
+Table~\ref{tab:resultados_calibracion} and Figs.~\ref{fig:cal_v} and \ref{fig:cal_i} summarize the coefficients and metrics obtained in the test of November 30, 2026 (compiled record \texttt{2026-11-30-r01.json}). In voltage, the four active ranges reach $R^2 \ge 0.99993$, nonlinearity $\le 0.25\,\%\text{FS}$ and ADC codes without saturation ($588\text{--}3883$~LSB), with a measured resting voltage between $1.795$ and $1.823\,\text{V}$. The \texttt{100~V} range meets all the criteria of the protocol without remarks ($|e_{\text{fit}}| \le 0.24\,\%$, $\text{RMSE} = 0.12\,\%$, $R^2 = 0.999995$). On \texttt{0.1~V}, excluding one isolated anomalous point (\texttt{R25} at \texttt{P3 r3}, where the multimeter recorded $0.0249\,\text{V}$ against $0.02656$ and $0.02652\,\text{V}$ with an identical capture reading) raises $R^2$ from $0.99805$ to $0.999992$ with max.\ $|e_{\text{fit}}| = 0.27\,\%$. On \texttt{1~V}, \texttt{P2}--\texttt{P4} keep $|e_{\text{fit}}| \le 0.22\,\%$, rising to $2.07\,\%$ at \texttt{P1 r2} ($\sim 88\,\text{mV}_{\text{rms}}$) because of the spread between repetitions of the \texttt{UT61E}. On \texttt{10~V}, the change of reference between \texttt{P2} (\texttt{UT61E}) and \texttt{P3} (\texttt{Fluke}) introduces a bias between references ($|e_{\text{fit}}| \le 0.76\,\%$, $R^2 = 0.999935$). In current (\texttt{100A\_1V}, $\times 13.5$ block), the fit gives $m = 7.829128\,\text{A/V}$, $\text{offset} = -12.2028\,\text{A}$ (resting voltage $1.559\,\text{V}$), $R^2 = 0.999614$, a maximum absolute residual of $0.087\,\text{A}$ and a no-load noise floor of $0.071\,\text{A}_{\text{rms}}$ (60 runs). Between $4$ and $8\,\text{A}$ (\texttt{P4}--\texttt{P6}), the relative error stays within $0.37\text{--}1.15\,\%$, while at $0.5\text{--}2\,\text{A}$ (\texttt{P1}--\texttt{P3}) the $0.1\,\text{A}$ quantization ($\pm 0.05\,\text{A}$) of the Fluke with $N_F = 1$ turn explains variations of up to $10.17\,\%$ at $0.5\,\text{A}$ (Fig.~\ref{fig:cal_i}); at $8\,\text{A}$ (\texttt{P6}) the minimum code reached $50\,\text{LSB}$ (without clipping, linear limit $\approx 8.6\,\text{A}_{\text{rms}}$). The no-load noise of $10.3\text{--}12.8\,\text{LSB}$ ($\mathrm{ENOB} = 6.53\text{--}6.85$~bits) confirms the HF coupling without a passive RC filter identified in Section~\ref{sec:verificacion}. With the four voltage ranges and \texttt{100A\_1V} validated, the firmware clears \texttt{CALIBRATION\_IDENTITY} (\texttt{CAL:OK}) up to 100~V.
+
+\begin{table*}[!t]
+\caption{Results of the Linear Voltage and Current Calibration on the Bench (November 30, 2026) Against UT61E and Fluke 435-II}
+\label{tab:resultados_calibracion}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}lccccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+Channel / Range (Reference) & \shortstack{Gain\\$m_k$} & \shortstack{Offset\\{}[V or A]} & \shortstack{Nonlin.\ [\%FS]\\($R^2$)} & \shortstack{Max.\ $|e_{\text{fit}}|$\\{} / RMSE [\%]} & \shortstack{RMS noise\\(0\,\%) / ENOB} & Status / Criterion\\
+\midrule
+Voltage 0.1~V (\texttt{D2}, UT61E) & $0.073174\,\text{V/V}$ & $-0.1334$ & $0.10$ ($0.999992$) & $0.27$ / $0.15$ & $0.68\,\text{mV}$ / $6.68$~b & Validated ($n=11$, excl.\ outlier \texttt{R25})\\
+Voltage 1~V (\texttt{D4}, UT61E) & $0.803219\,\text{V/V}$ & $-1.4452$ & $0.25$ ($0.999963$) & $2.07$ / $0.67$ & $6.63\,\text{mV}$ / $6.85$~b & Validated (\texttt{UT61E} spread at P1; $\le 0.22\,\%$ P2--P4)\\
+Voltage 10~V (\texttt{D5}, UT61E/Fluke) & $7.862241\,\text{V/V}$ & $-14.1156$ & $0.17$ ($0.999935$) & $0.76$ / $0.51$ & $74.7\,\text{mV}$ / $6.65$~b & Validated (reference change \texttt{UT61E}/\texttt{Fluke} P2--P3)\\
+Voltage 100~V (\texttt{D6}, Fluke) & $79.460145\,\text{V/V}$ & $-142.7499$ & $0.19$ ($0.999995$) & $0.24$ / $0.12$ & $0.82\,\text{V}$ / $6.53$~b & Validated (meets all the criteria, $588\text{--}3883$~LSB)\\
+Voltage 220~Vrms (\texttt{D7}) & $242.424\,\text{V/V}$ & $-400.0$ & -- & -- & -- & Disabled (\texttt{R15} not assembled in R01)\\
+Current \texttt{SCT013-100} (Fluke) & $7.829128\,\text{A/V}$ & $-12.2028$ & $1.09$ ($0.999614$) & $1.15$ / $0.86$* & $0.071\,\text{A}$ / $6.71$~b & Validated ($0.5\text{--}8\,\text{A}$, max.\ $|r|=0.087\,\text{A}$, limit $8.6\,\text{A}$)\\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\begin{minipage}{\textwidth}
+\scriptsize\raggedright
+*For current, max.\ $|e_{\text{fit}}|$ and RMSE are reported over the $4\text{--}8\,\text{A}$ section (\texttt{P4}--\texttt{P6}); at $0.5\text{--}2\,\text{A}$ ($N_F=1$) the $0.1\,\text{A}$ step of the Fluke raises the relative error up to $10.17\,\%$.
+\end{minipage}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\espaciofigura[\columnwidth]{en/fig07_calibracion_tension_residuales}{4.6cm}{CHART}{Voltage calibration curve and residuals.}
+\caption{Transfer curve and calibration residuals of the voltage channel (November 30, 2026).}
+\label{fig:cal_v}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\espaciofigura[\columnwidth]{en/fig08_calibracion_corriente_residuales}{4.6cm}{CHART}{Current calibration curve and residuals.}
+\caption{Transfer curve and calibration residuals of the current channel (November 30, 2026).}
+\label{fig:cal_i}
+\end{figure}
+
+\subsection{Phase Characterization, Stage~B Comparison and Field Test}
+The net differential analog delay between channels on the 100~V range (the highest range assembled, because \texttt{R15} is missing) was determined in \textbf{Stage~A} on November 30, 2026 under a purely resistive load ($\mathrm{PF}\approx 1$) with five consecutive captures (\texttt{fp2}--\texttt{fp6}, correlation $r \in [0.999469;\,0.999483]$). The mean delay was $\overline{\Delta t} = -42.290\,\mu\text{s}$ (the current leads the voltage by about $0.79^\circ$ at 50~Hz), with repeatability $\sigma = 1.215\,\mu\text{s} \le 3.0\,\mu\text{s}$ and uncertainty of the mean $u_A(\overline{\Delta t}) = 0.543\,\mu\text{s}$, well within the limit of the record ($|d| \le 500\,\mu\text{s}$). The record \texttt{2026-11-30-r01.json} loaded \texttt{phase\_delay\_us = -42.29} with \texttt{fase\_validada = true} on \texttt{100V} to enable the fractional delay compensation at 50~Hz (without declaring it validated for higher harmonics).
+
+\textbf{Stage~B} was carried out on December 3, 2026 in the Medrano laboratory with the \texttt{Fluke 435-II} (S/N~\texttt{26093101}, \texttt{i430-Flex} probe with $N_V = N_F = 1$ in \texttt{230~V 50~Hz 3\O{} WYE} mode, resolution $10\,\text{W}/10\,\text{VA}/10\,\text{var}$) and an \texttt{EL TOROIDE} autotransformer, reading directly on the TFT display without a PC, with three real loads: a Davonis angle grinder with no load ($\mathrm{PF} \approx 0.99$ cap.), a Dixter~2809 vacuum pump ($\mathrm{PF} \approx 0.77$ ind.) and a $1500\,\mu\text{F}$ capacitor bank ($\mathrm{PF} \approx 0.20\text{--}0.30$ cap.). To ensure consistent mathematical definitions, the Fluke used the \texttt{Classic} method (IEEE Std 1459) instead of \texttt{Unified} \cite{fluke435}. The datasheet analysis shows that the analyzer with the \texttt{i430-Flex} flexible clamp has an accuracy of $\pm 0.5\,\% \pm 5$~counts in current plus $\pm 1.0\,\%$ of reading, $\pm 2.0\,\%$ for the position of the conductor and $\pm 1^\circ$ of phase in the probe \cite{fluke435}. Added to the $10\,\text{W}$ quantization step in the $230\,\text{V}$ 3\O{} WYE mode with $N_F = 1$ ($4.6\text{--}6.6\,\text{A}$, far below the $\ge 60\,\text{A}$ recommended for the probe), this raises the expanded uncertainty of the reference to $U_{\text{ref}}(P) \approx 118\,\text{W}$. Because the uncertainty of the reference itself exceeds the original design goals ($|e_P| \le 1.00\,\%$ and $|\Delta\mathrm{PF}| \le 0.010$), those percentage criteria cannot be decided directly with the \texttt{i430-Flex}; for this reason, the validation evaluates the normalized compatibility error $E_n = (x_{\mathrm{meter}} - x_{\mathrm{ref}}) / \sqrt{U_{\mathrm{meter}}^2 + U_{\mathrm{ref}}^2}$ (requiring $|E_n| \le 1$) with the coverage factor $k$ calculated by Welch-Satterthwaite.
+
+As Table~\ref{tab:comparacion_fluke} and Fig.~\ref{fig:fase_fluke} show, all the compensated measurements on the \texttt{100~V} range satisfy $|E_n(P)| \le 0.06$ and $|E_n(\mathrm{PF})| \le 0.39$. With the angle grinder ($254.12$ and $264.5\,\text{W}$ against $250$ and $260\,\text{W}$), $e_{\mathrm{PF}} = +0.002\text{ to }+0.003$ and $Q_1 = -40.22\,\text{var}$ (against $-40\,\text{var}$) were obtained; with the vacuum pump ($44.7\,\text{V}$, $5.964\,\text{A}$), the measurements were $P = 206.6\,\text{W}$ (against $200\,\text{W}$, $W_{\text{fund}}=210\,\text{W}$), $Q_1 = +166.8\,\text{var}$ (against $+170\,\text{var}$), $S = 266.84\,\text{VA}$ (against $270\,\text{VA}$), $\mathrm{PF} = 0.775$ (against $0.77$), $\mathrm{THD}_V = 3.0\,\%$, $\mathrm{THD}_I = 10.6\,\%$ and $D = 26.32\,\text{var}$. The effectiveness of the fractional delay ($-42.29\,\mu\text{s}$) was verified by contrast on the $1500\,\mu\text{F}$ capacitor ($\tan\varphi \approx 3.2$, more sensitive to the angular error than $\mathrm{PF}=0.5$): on \texttt{100~V} (compensated) the deviation was only $e_{\mathrm{PF}} = -0.001$ ($|E_n(\mathrm{PF})| = 0.05$), while on \texttt{10~V} (\texttt{PHASE\_UNCALIBRATED}, 4 readings) it fell to $e_{\mathrm{PF}} = -0.021\text{ to }-0.040$ ($|E_n(\mathrm{PF})| = 1.08\text{--}2.07 > 1$). It is stated explicitly that the $10\,\text{W}$ quantization dominates the direct percentages $e_P = +1.65\text{--}3.30\,\%$, and that it was not possible to test an inductive load of $\mathrm{PF} \approx 0.5$ or to multiply $N_F$ because of the equipment available in the laboratory.
+
+In addition, on December 10, 2026 a field campaign was carried out in the Civil Engineering Laboratory (UTN FRBA Campus) on the scale wave-energy generator (multipole permanent-magnet machine connected in delta without neutral, with direct reading on the TFT and a True-RMS multimeter in parallel, measuring on the AC side before the rectifier and applying the two-wattmeter method $P_{3\phi} = P_1 + P_2$). On the \texttt{100~V} range, the prototype recorded with no load $30.746\,\text{V}$ with medium waves and $69.812\,\text{V}$ at maximum power (no-load current of $0.095\text{--}0.100\,\text{A}$, frequency shown as dashes below $30\,\text{Hz}$), as well as readings under parallel lamp loads filed in 30 multimedia records. This proves robustness under an oscillating regime and is not a metrological calibration or a formal characterization of the generator.
+
+\begin{table*}[!t]
+\caption{Experimental Stage~B Comparison (December 3, 2026) Against the Fluke 435-II (Classic IEEE 1459 Mode, $N_V = N_F = 1$)}
+\label{tab:comparacion_fluke}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{@{}lcccccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+Load / Range & \shortstack{Fluke $P$/$S$/$Q_1$\\{}[W / VA / var]} & \shortstack{R01 $P$/$S$/$Q_1$\\{}[W / VA / var]} & \shortstack{Fluke / R01\\PF [--]} & \shortstack{$e_P$ [\%]\\($|E_n(P)|$)} & \shortstack{$e_{\mathrm{PF}}$\\($|E_n(\mathrm{PF})|$)} & \shortstack{$U(P)$ R01\\{}[W]} & Remarks and status\\
+\midrule
+Grinder R1 (\texttt{100~V}) & $250$/$250$/$-10$ & $254.12$/--/-- & $0.995$/$0.997$ & $+1.65$ ($0.03$) & $+0.002$ ($0.21$) & $29.44$* & No load ($\sim 57.6\,\text{V}$, $4.42\,\text{A}$); meets $|E_n|\le 1$\\
+Grinder R2 (\texttt{100~V}) & $260$/$270$/$-40$ & $264.5$/$267.74$/$-40.22$ & $0.985$/$0.988$ & $+1.73$ ($0.04$) & $+0.003$ ($0.31$) & $29.89$* & $\mathrm{THD}_V{=}2.6\,\%$, $\mathrm{THD}_I{=}5.0\,\%$, $D{=}10.25\,\text{var}$; meets the criterion\\
+Dixter pump (\texttt{100~V}) & $200$/$270$/$+170$ & $206.6$/$266.84$/$+166.8$ & $0.77$/$0.775$ & $+3.30$ ($0.06$) & $+0.005$ ($0.39$) & $6.38$ & Inductive ($\sim 44.7\,\text{V}$, $5.96\,\text{A}$, $D{=}26.3\,\text{var}$); meets the criterion\\
+Cap.\ $1500\,\mu\text{F}$ R1 (\texttt{100~V}) & --/--/$-10$ & $4.192$/--/-- & $0.30$/$0.299$ & -- & $-0.001$ ($0.05$) & $0.13$ & Active comp. ($-42.29\,\mu\text{s}$); meets the criterion\\
+Cap.\ $1500\,\mu\text{F}$ R2 (\texttt{100~V}) & --/$110$/-- & $22.55$/$111.2$/-- & $0.22^\dagger$/$0.203$ & -- & -- & $0.70$ & $16.68\,\text{V}$, $6.67\,\text{A}$ (W not shown on the Fluke screen)\\
+Cap.\ R1--R4 (\texttt{10~V}, n/c) & $0\text{--}10$/$10\text{--}20$/$-10$ & $0.76\text{--}5.23$/--/-- & \shortstack{$0.26\text{--}0.31^\dagger$\\/$0.239\text{--}0.246$} & ($0.04$ in R2) & \shortstack{$-0.021\text{ to }-0.040$\\($1.08\text{--}2.07$)} & $0.02\text{--}0.16$ & No phase comp.\ (no phase cal.)\\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\begin{minipage}{\textwidth}
+\scriptsize\raggedright
+*For Grinder R1/R2, $U(P)$ ($k = 4.53$ for $n=2$) reflects the variation of the motor current ($4.42$ vs.\ $4.63\,\text{A}$, $u_A = 5.19\,\text{W}$); in the other rows $n=1$ ($k = 2.00$). $^\dagger$Displacement $\cos\varphi$ shown by the Fluke when it did not show the total PF. n/c: not compensated. No inductive load at $\mathrm{PF}\approx 0.5$ was available on the bench.
+\end{minipage}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\espaciofigura[\columnwidth]{en/fig09_compensacion_fase_fluke}{4.8cm}{CHART}{Stage~B comparison against the Fluke 435-II.}
+\caption{Stage~B results and effect of the phase compensation against the Fluke 435-II.}
+\label{fig:fase_fluke}
+\end{figure}
+
+\subsection{Uncertainty Budget Model (JCGM 100)}
+Following JCGM 100:2008 (GUM, Eq.~13) and NIST TN 1297 \cite{gum,nist1297}, for each measurand $y = f(x_1,\dots,x_K)$ with sensitivity coefficients $c_i = \partial f / \partial x_i$, the combined standard uncertainty $u_c(y)$ and the expanded uncertainty $U$ (coverage factor $k=2$, approximate confidence level of 95\,\%) are expressed as:
+\begin{align}
+  u_c^2(y) &= \sum_{i=1}^{K} c_i^2\,u^2(x_i)
+    + 2\!\!\sum_{1\le i<j\le K}\!\! c_i\,c_j\,u(x_i,x_j), \notag\\
+  U &= k\,u_c(y), \qquad
+    \nu_{\mathrm{eff}} = \frac{u_c^4}{\sum_{i} u_i^4/\nu_i}, \notag\\
+  u_r^2(P) &= u_r^2(V) + u_r^2(I) + \bigl(\tan\varphi\,u(\varphi)\bigr)^2, \notag\\
+  u^2(\varphi) &= \bigl(2\pi f\,u(\Delta t)\bigr)^2 + u^2(\varphi_{\mathrm{SCT}}), \notag\\
+  u(\mathrm{PF}) &= \sqrt{\bigl(\sin\varphi\,u(\varphi)\bigr)^2 + u_{\mathrm{res}}^2},
+  \label{eq:gum}
+\end{align}
+where $u_r(Q_1)$ replaces $\tan\varphi$ with $\cot\varphi$, the Type~B contributions are modeled with a rectangular distribution ($a/\sqrt{3}$, $\nu_i = \infty$) and $k = t_{0.9545}(\nu_{\mathrm{eff}})$. Because $\mathrm{VREF} = 3.299\,\text{V}$ did not change between visits, the drift of \texttt{VDDA} added no numerical cross term between $V$ and $I$; likewise, when $E_n$ is evaluated against the Fluke~435-II (without a current certificate, rectangular distribution), the correlation from reusing the same reference is not discounted, which keeps a conservative criterion. The positions of \texttt{R10}/\texttt{R8} assume the design weight $w_{R10} = 0.38$ under $\Delta T \le 5\,^\circ\text{C}$ and validity at 50~Hz within 12 months after the calibration.
+
+\begin{table}[!t]
+\caption{Reconciled GUM Budget ($k\approx 2$, $\Delta T \le 5\,^\circ\text{C}$) for V, I, Phase, P, PF, f and THD}
+\label{tab:incertidumbre_gum}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.34\columnwidth}c>{\raggedright\arraybackslash}p{0.19\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Source of uncertainty & Type & Distribution & Contribution $u_i$\\
+\midrule
+Repeatability ($n=3$, Nov.\ 30) & A & Normal ($s/\sqrt{n}$) & $0.016\,\%$ (V) / $0.012\,\%$ (I)\\
+V fit residual ($s_r=61.8\,\text{mV}$) & A & Normal ($\nu=10$) & $0.087\,\%$ (\texttt{100~V} full scale)\\
+$K_3$ thermal drift (IL300) & B & Rect.\ ($\pm 0.15\,\%/^\circ\text{C}$) & $0.433\,\%$ (V)\\
+\texttt{R10} stability ($\pm 1\,\%$, $0.38$) & B & Rectangular & $0.219\,\%$ (V)\\
+IL300 / \texttt{SCT013} nonlinearity & B & Rectangular & $0.144\,\%$ (V) / $0.115\,\%$ (I)\\
+TCR 0805 ($100\,\text{ppm}/^\circ\text{C}$) and \texttt{R10} & B & Rectangular & $0.072\,\%$ (V) / $0.041\,\%$ (I)\\
+ADC INL ($\pm 3\,\text{LSB}$) and res. & B & Rectangular & $0.105\,\%$ (V) / $0.095\,\%$ (I)\\
+V reference (Fluke \texttt{230~V} at $70.7\,\text{V}$) & B & Rectangular & $0.188\,\%$ (\texttt{UT61E}: $0.62\text{--}0.79\,\%$)\\
+I reference (Fluke + \texttt{i430-Flex}) & B & Rectangular & $1.45\,\%$ ($N_F{=}10$) / $4.1\,\%$ ($N_F{=}1$)\\
+Phase: $\Delta t$ ($0.54\,\mu\text{s}$) + $\Delta\varphi_{\text{SCT}}$ ($\pm 0.45^\circ$) & A/B & Norm./Rect. & $0.17 + 4.5\,\text{mrad}$ ($u_\varphi=4.5\,\text{mrad}$)\\
+PF resolution on TFT ($0.001$) & B & Rectangular & $0.0003$ (--)\\
+\midrule
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.58\columnwidth}}{\textbf{V (\texttt{100~V} $70.7\,\text{V}$ / \texttt{0.1--10~V} high): $U_{95\%}$}} & \textbf{1.12\,\%} ($2.98\,\%$ P1) / $1.70\text{--}1.98\,\%$\\
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.58\columnwidth}}{\textbf{I ($\times 13.5$, $7.9\,\text{A}$, meter itself / $N_F{=}10$ / $N_F{=}1$): $U_{95\%}$}} & \textbf{1.44\,\%} / \textbf{3.24\,\%} / $8.40\,\%$\\
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.58\columnwidth}}{\textbf{V--I phase / PF ($\mathrm{PF}=0.77\text{--}0.3$): $U_{95\%}$}} & $\mathbf{\pm 0.52^\circ}$ / $\mathbf{\pm 0.006\text{--}0.009}$\\
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.58\columnwidth}}{\textbf{P (\texttt{100~V} $7.9\,\text{A}$, meter itself / $N_F{=}10$ / $N_F{=}1$): $U_{95\%}$}} & \textbf{1.8--2.4\,\%} / \textbf{3.4--3.8\,\%} / $8.5\,\%$\\
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.58\columnwidth}}{\textbf{Frequency ($30\text{--}100\,\text{Hz}$) / THD (diagn.): $U_{95\%}$}} & $\mathbf{\pm 0.01\,\text{Hz}}$ / $\mathbf{\pm 0.3\,\text{pp}}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:incertidumbre_gum} consolidates the GUM budget reconciled with the real data of the calibration and Stage~B. In voltage (\texttt{100~V}, full scale $70.7\,\text{V}$), adding repeatability ($0.016\,\%$), fit residual ($s_r = 61.8\,\text{mV} \Rightarrow 0.087\,\%$, $\nu=10$), maximum $K_3$ drift ($0.433\,\%$), \texttt{R10} stability ($0.219\,\%$), ADC INL ($0.105\,\%$) and the Fluke reference in \texttt{230~V} mode ($0.188\,\%$), the result is $u_c = 0.56\,\%$ ($\nu_{\mathrm{eff}}>10^4$, $k=2.00$) and $U_{95\%} = \mathbf{1.12\,\%}$ ($0.79\,\text{V}$; it would fall to $\sim 0.6\,\%$ with the typical $K_3$ drift of $0.005\,\%/^\circ\text{C}$, and it rises to $2.98\,\%$ at \texttt{P1} $= 7.09\,\text{V}$). On \texttt{0.1}, \texttt{1} and \texttt{10~V} the \texttt{UT61E} dominates, with $U_{95\%} = 1.70\text{--}1.98\,\%$ at the high point ($2.44\text{--}3.16\,\%$ at \texttt{P1}). In current ($\times 13.5$, $N_V=1$, $7.93\,\text{A}$), the uncertainty of the meter itself is $1.44\,\%$ ($2.85\,\%$ at $3.97\,\text{A}$); including the reference, it rises to $3.24\,\%$ in the linear range of the reference ($N_F=10$, $80\,\text{A}$) and to $8.40\,\%$ with $N_F=1$ (dominated by the $\pm 5$~counts $= \pm 0.5\,\text{A}$ of the Fluke). Combining $u(\Delta t)=0.543\,\mu\text{s}$ ($0.17\,\text{mrad}$) with the phase variation of the clamp estimated in Stage~B ($\pm 0.45^\circ \Rightarrow 4.5\,\text{mrad}$, from $e_{\mathrm{PF}}=0.005$ at $\mathrm{PF}=0.77$), the result is $u(\varphi)=4.5\,\text{mrad}$ ($U(\varphi)=\pm 0.52^\circ$). On \texttt{100~V} / $7.9\,\text{A}$ ($k=2$), the uncertainty of $P$ of the meter itself is $\mathbf{1.8\,\%}$ ($\mathrm{PF}=1$), $\mathbf{1.9\,\%}$ ($\mathrm{PF}=0.77$), $\mathbf{2.4\,\%}$ ($\mathrm{PF}=0.5$) and $\mathbf{3.4\,\%}$ ($\mathrm{PF}=0.3$), or $3.4\text{--}3.8\,\%$ with the $N_F=10$ reference ($8.5\text{--}9.0\,\%$ with $N_F=1$), while $U(\mathrm{PF}) = \pm 0.006$ ($\mathrm{PF}=0.77$) to $\pm 0.009$ ($\mathrm{PF}=0.3$). In addition, $U(f) \approx \pm 0.01\,\text{Hz}$ ($30\text{--}100\,\text{Hz}$, drift $-35.3\,\text{ppm}$ and res.\ $0.01\,\text{Hz}$) and $U(\mathrm{THD}) \approx \pm 0.3\,\text{pp}$ (diagnostic indicator, square wave measured $47.2\,\%$ vs.\ $47.0\,\%$ in theory).
+
+\begin{table*}[!tb]
+\caption{Technical Comparison of the AFE R01 Platform with Open Reference Developments}
+\label{tab:benchmarking}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Criterion & This work (AFE R01) & OpenZmeter \cite{openzmeter} & Sánchez-Sutil \emph{et al.} \cite{sanchezsutil2019} & Bustos \emph{et al.} \cite{bustos2019}\\
+\midrule
+Architecture and computing & STM32F446RE (Cortex-M4F 84~MHz) without OS; real-time CMSIS-DSP & STM32 + NanoPi Neo Air (quad-core ARM Cortex-A7, Linux) & Arduino Uno~R3 + Wemos D1~R1 (Wi-Fi) + SD card & Dedicated IC \texttt{ADE7758} + Arduino + ESP8266\\
+Isolation and sensors & Double \texttt{IL300-D} + \texttt{OP77FP} + \texttt{SCT013-100} (100~A/1~V) & Resistive divider / \texttt{TLI4970} Hall sensor up to 50~A peak (or clamps/Rogowski) & \texttt{ZMPT101B} voltage transformer + \texttt{SCT-013} CT & Dividers and \texttt{SCT-013} CT (100~A / 0.05~A, 3\,\% error)\\
+Sampling and synchronism & Dual~ADC 12~bits, 10~kS/s/channel, $\Delta t = +29\,\text{ns}$, \texttt{TIM5} 1~MHz & $15.625\,\text{kS/s}$ ($64\,\mu\text{s}$), deviation between channels $< 0.5\,\mu\text{s}$ & External \texttt{ADS1115} ADC (16~bits); 10-cycle window at 1~kHz & Internal 16-bit $\Sigma\text{-}\Delta$ in \texttt{ADE7758}\\
+Quantities and phase & IEEE~1459 ($P,S,Q_1,N,\mathrm{PF}_1$), $D$, $\mathrm{THD}$, $h_2\text{--}h_{15}$; 63-tap FIR ($-42.29\,\mu\text{s}$) & IEEE~1459 / EN~50160 / IEC~61000-4-30; FFT and power quality & IEC~61000-4-30 steady-state variables and GUM uncertainty & Three-phase $V_{\mathrm{rms}}, I_{\mathrm{rms}}, P, Q$ (without \texttt{SCT-013} phase comp.)\\
+Accuracy and uncertainty & V (\texttt{100~V}): $\le 0.24\,\%$; Stage~B $|E_n(P)| \le 0.06$; GUM $U_{95\%}(V/I/P)$ & V accuracy: $0.1\,\%$; Hall I: $1\,\%$; $f$: $10\,\text{mHz}$ & Class~1 ($\le 1\,\%$) with GUM uncertainty propagation & Mean $P$ error: $1.3\,\%$ ($\mathrm{PF}=1$) and $3.8\,\%$ (max.\ $7.1\,\%$, $\mathrm{PF}=0.5$)\\
+Scope / Ref.\ cost & Single-phase ($\le 100\,\text{V}$ \emph{as-built}), without IEC cert.; RoHS~3 BOM USD~132--134 & Single-phase/three-phase; reported assembled cost $< 50\,\text{USD}$ & Single-phase PV; prototype cost $\approx 60\,\text{EUR}$ & Wireless three-phase; cost not specified\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Comparative Discussion, Regulatory Framework and Future Work}
+
+\subsection{Comparison with the State of the Art}
+Table~\ref{tab:benchmarking} compares the implemented platform with three open reference developments cited in the Introduction, using only specifications verified in their original publications \cite{openzmeter,sanchezsutil2019,bustos2019}. Compared with solutions based on a Linux microprocessor (\emph{OpenZmeter}) or dedicated integrated circuits (\texttt{ADE7758}), the instrument developed here offers its own linear optical isolation in the voltage channel, Dual~ADC sampling with a characterized \emph{skew} of $+29\,\text{ns}$, deterministic IEEE~1459 calculation on a Cortex-M4F without an operating system, digital phase compensation and a GUM budget ($k=2$), and it also makes its limits clear (single-phase architecture, internal 12-bit converter and no compliance with IEC~61000-4-7/4-30).
+
+\subsection{Regulatory Framework, Traceability and SDG Impact}
+The instrument follows a functional profile for diagnosis and teaching without formal certification: it does not comply with IEC~61000-4-7 (it has no PLL synchronized to 10 cycles, and the Sallen-Key filter cuts off at $\approx 4.95\,\text{kHz}$) or IEC~61000-4-30 Class~A/S (without UTC/GPS synchronization or standardized aggregations, and $U_{95\%}(V) = 1.12\,\% > 0.5\,\%$), and the teaching references used were last calibrated or verified in 2013 and 2016, so the characterization is not equivalent to an OAA-accredited certificate under IRAM-ISO/IEC~17025. Regarding sustainability (UN 2030 Agenda), the project provides verifiable evidence on four Sustainable Development Goals: \textbf{SDG~7} (instrumentation at $30\text{--}100\,\text{Hz}$ for tests of the wave-energy generator), \textbf{SDG~9} (open, reproducible and low-cost design with 16 C suites and 238 Python tests), \textbf{SDG~12} (replacement BOM with 38/38 RoHS~3 items, repairable modularity and no disposable batteries) and \textbf{SDG~4} (manuals, GUM budget and replicable guides for engineering education). No direct contribution to SDG~14 and no carbon footprint calculation under ISO~14067 are claimed.
+
+\subsection{Future Work}
+Five technical lines are planned after the submission: (1) scaling the platform to a \textbf{three-phase} architecture (synchronized voltage and current channels, or a two-wattmeter scheme for a delta connection without neutral) for the simultaneous characterization of the phases of the wave-energy generator of UTN FRBA; (2) \textbf{replacing the current clamp} \texttt{SCT013-100} (limited to AC and to $8\,\text{A}_{\text{rms}}$ with \texttt{U11A} at $\times 13.5$) with a closed-loop Hall-effect sensor or an AC/DC clamp of better accuracy and range, which would allow the DC component to be measured at rectified outputs and would reduce the phase uncertainty; (3) adding a \textbf{rechargeable battery} with a charging and protection circuit on the $9\text{--}36\,\text{V}_{\text{dc}}$ input for portable and stand-alone operation in field tests without a bench supply; (4) evolving to revision R02 for $220\,\text{V}_{\text{rms}}$ CAT~II/III with \texttt{RECOM REC10K} supplies, HV chain \texttt{R15}, HRC fuse, automatic range switching, RC filter at \texttt{PA0}/\texttt{PA1}, adjustment of \texttt{R9}/\texttt{R10}/\texttt{R8}, UL~94~V-0 enclosure and dielectric test; and (5) completing the inductive comparison at $\mathrm{PF} \approx 0.5$ with a multiplied $N_F$, the frequency sweep ($50\,\text{Hz}\text{--}2.5\,\text{kHz}$), the \texttt{VDDA} compensation with \texttt{VREFINT}, the $O(1)$ optimization of the fractional FIR ($< 12.8\,\text{ms}$), the \texttt{OVR} interrupt and the export of quality data in the viewer.
+
+\section{Conclusions}
+A single-phase power and power quality meter was designed, implemented, calibrated on the bench and experimentally verified, with a galvanic isolation barrier (AFE R01), synchronous Dual ADC acquisition at 10~kS/s on an STM32F446RE with HSE clock, calculation according to IEEE Std 1459-2010 with CMSIS-DSP, physical range selector, v2 calibration record with fractional delay compensation, ILI9341 TFT display with external NO/NC push button and COBS/CRC-16 telemetry to a PyQt6 viewer. The reproducible verifications show a hardware simultaneity of $+29\,\text{ns}$ ($r = 0.999997$), continuous operation for 30~min with AFE, TFT and viewer without losses or queue overflows ($9999.65 \pm 0.00\,\text{Hz}$, $9\,000$ windows), exact detection of discontinuities with \texttt{TIM5} and functional consistency between the TFT screen and the viewer.
+
+On the \emph{as-built} board, the linear calibration of November 30, 2026 reached $R^2 \ge 0.99993$ in voltage (\texttt{0.1}--\texttt{100}~V, $|e_{\text{fit}}| \le 0.24\,\%$ on \texttt{100~V}), $7.829\,\text{A/V}$ ($R^2 = 0.99961$, residual $\le 0.087\,\text{A}$) in current with the \texttt{SCT013-100} up to 8~A, and a Stage~A delay of $-42.29\,\mu\text{s}$ ($\sigma = 1.22\,\mu\text{s}$) on \texttt{100~V}. In Stage~B (December 3, 2026) against the Fluke 435-II with real loads, the compensated measurements on \texttt{100~V} met $|E_n(P)| \le 0.06$ and $|E_n(\mathrm{PF})| \le 0.39$ within the GUM budget ($k=2$: $1.12\,\%$ in V on \texttt{100~V}; uncertainty of the meter itself of $1.44\,\%$ in I and $1.8\text{--}2.4\,\%$ in P, or $3.24\,\%$ and $3.4\text{--}3.8\,\%$ with the $N_F=10$ reference; $\pm 0.52^\circ$ in phase, $\pm 0.006\text{--}0.009$ in PF and $\pm 0.01\,\text{Hz}$ in frequency), which verifies the corrective effect of the fractional delay on a capacitive load ($e_{\mathrm{PF}} = -0.001$ on \texttt{100~V} against $-0.021\text{ to }-0.040$ without compensation on \texttt{10~V}). Finally, the campaign on the wave-energy generator (December 10, 2026) and the RoHS~3 replacement BOM of USD~132--134 (USD~245.46 of materials per unit) consolidate an open and traceable platform, ready for its future three-phase evolution.
+
+\FloatBarrier
+
+\section*{Acknowledgments}
+The authors thank Prof.\ Eng.\ Federico Javier Pérez Gunella and the Head of Practical Work, Eng.\ Miguel Rodolfo Hammer, for their technical and metrological supervision in the course Electronic Measurements~I (R4053), and the Department of Electronic Engineering of UTN FRBA for access to the test equipment and reference instruments. They also thank Eng.\ Jorge Alberto Matricali (Electrical Machines area) and UTNLAT ---Laboratory for Research and Testing in High Voltage, created by an agreement between Universidad Tecnológica Nacional, Facultad Regional Avellaneda (UTN FRA), and the company Inducor Ingeniería S.A.--- for lending the OWON digital oscilloscope with isolated channels used during the preliminary tests of the analog front end. Finally, they thank Eng.\ Oscar Pugliese, professor and researcher of the Department of Electronic Engineering (Power Electronics area) and member of the wave-energy laboratory of UTN FRBA, for the support, technical exchange and authorization to plan the three-phase evolution of this platform for the measurement needs of that laboratory.
+
+\begin{thebibliography}{25}
+
+\bibitem{ieee1459}
+IEEE Power \& Energy Society, \emph{IEEE Standard Definitions for the
+Measurement of Electric Power Quantities Under Sinusoidal, Nonsinusoidal,
+Balanced, or Unbalanced Conditions}, IEEE Std. 1459-2010 (R2020), 2010.
+
+\bibitem{iec61000}
+IEC, \emph{Electromagnetic Compatibility (EMC)--Part 4-7: Testing and
+Measurement Techniques--General Guide on Harmonics and Interharmonics
+Measurements and Instrumentation}, IEC 61000-4-7:2002+AMD1:2008, 2009.
+
+\bibitem{trerms}
+U.~B. Mujumdar and J.~S. Joshi, ``Microcontroller based true RMS current
+measurement under harmonic conditions,'' in \emph{Proc. 2010 IEEE Int. Conf.
+Sustainable Energy Technologies (ICSET)}, Kandy, Sri Lanka, Dec. 2010,
+pp. 1--5, doi: 10.1109/ICSET.2010.5684468.
+
+\bibitem{openzmeter}
+E.~Viciana \emph{et al.}, ``OpenZmeter: An Efficient Low-Cost Energy Smart
+Meter and Power Quality Analyzer,'' \emph{Sustainability}, vol. 10, no. 11,
+Art. no. 4038, Nov. 2018, doi: 10.3390/su10114038.
+
+\bibitem{sanchezsutil2019}
+F.~Sánchez-Sutil, A.~Cano-Ortega, J.~C. Hernández, and C.~Rus-Casas,
+``Development and Calibration of an Open Source, Low-Cost Power Smart Meter
+Prototype for PV Household-Prosumers,'' \emph{Electronics}, vol. 8, no. 8,
+Art. no. 878, Aug. 2019, doi: 10.3390/electronics8080878.
+
+\bibitem{bustos2019}
+C.~Bustos, O.~Rodríguez, H.~Mazzeo, M.~Zabaljauregui, and G.~Cocha,
+``Implementación de un Sistema de Medición de Potencia Inalámbrico para una
+Carga Trifásica,'' in \emph{Actas 3.º Congr. de Investigación y Transferencia
+Tecnológica en Ingeniería Eléctrica (CITTIE 2019)}, UTN FRLP, Berisso,
+Argentina, Sep. 2019.
+
+\bibitem{pelissero2020}
+M.~Pelissero, P.~A. Haim, F.~Gallo, and R.~Tula, ``Actualización de las
+actividades del Proyecto Undimotriz. Diez años de desarrollo en el sector
+energético marino,'' \emph{Proyecciones}, vol. 18, no. 2, pp. 27--42, Oct.
+2020.
+
+\bibitem{pelissero2019}
+M.~Pelissero, A.~Haim, F.~Muiño, J.~Pozzo, and F.~Gallo, ``Generador eléctrico
+UNDI UTN.BA: su análisis oscilatorio,'' \emph{Proyecciones}, vol. 17, no. 2,
+pp. 39--50, Oct. 2019.
+
+\bibitem{remar2024}
+P.~A. Haim, R.~M. Tula, A.~J. Lifschitz, and N.~Cristofaro, ``Las energías del
+mar en Argentina,'' in \emph{Las energías del mar en los países de
+Iberoamérica: Políticas, capacidades, recurso e integración en sus redes},
+Informe de la Red REMAR, Programa Iberoamericano de Ciencia y Tecnología para
+el Desarrollo (CYTED), Dec. 2024.
+
+\bibitem{powerinstant}
+D.~Chatterjee and S.~Dalapati, ``Single-Phase Average Power Measurement Using
+Instantaneous Power Theory in a Fixed Point Processor,'' in \emph{Proc. 2020
+IEEE Calcutta Conf. (CALCON)}, Kolkata, India, Feb. 2020, pp. 297--301,
+doi: 10.1109/CALCON49167.2020.9106506.
+
+\bibitem{stm32f446}
+STMicroelectronics, ``STM32F446xC/E advanced Arm-based 32-bit MCUs,''
+Datasheet DS10693, Rev. 11, Geneva, Switzerland, May 2026.
+
+\bibitem{stm32rm0390}
+STMicroelectronics, ``RM0390 Reference Manual: STM32F446xx advanced
+Arm-based 32-bit MCUs,'' Rev. 9, Geneva, Switzerland, Feb. 2026.
+
+\bibitem{il300}
+Vishay Semiconductors, ``IL300 Linear Optocoupler,'' Datasheet 83622,
+Rev. 2.8, Malvern, PA, USA, Jul. 2026.
+
+\bibitem{vishay_an50}
+Vishay Semiconductors, ``Designing Linear Amplifiers Using the IL300
+Optocoupler,'' Application Note 50, Doc. 83708, Rev. 1.8, Malvern, PA, USA,
+Oct. 2021.
+
+\bibitem{op77}
+Analog Devices, ``OP77 Precision Operational Amplifier,'' Datasheet,
+Rev. G, Wilmington, MA, USA, Oct. 2015.
+
+\bibitem{mcp6022}
+Microchip Technology, ``MCP6021/2/3/4 2.7V to 5.5V Low-Power Rail-to-Rail
+Input/Output Operational Amplifiers,'' DS20001685E, Chandler, AZ, USA,
+Jan. 2017.
+
+\bibitem{mcp6002}
+Microchip Technology, ``MCP6001/1R/1U/2/4 1 MHz, Low-Power Op Amp,''
+Datasheet DS20001733L, Chandler, AZ, USA, Mar. 2020.
+
+\bibitem{bourns3296}
+Bourns, Inc., ``3296--3/8'' Square Trimpot\textregistered{} Trimming
+Potentiometer,'' Datasheet, Riverside, CA, USA, 2019.
+
+\bibitem{sct013}
+Beijing Yaohuadechang Electronic Co., Ltd. (YHDC), ``SCT013 Split-Core
+Current Transformer Series,'' Datasheet (variant SCT013-100, 100~A/1~V), Beijing, China, Jul. 2024.
+
+\bibitem{ura2415}
+MORNSUN Guangzhou Science \& Technology Co., Ltd., ``URA\_YMD-10WR3 \&
+URB\_YMD-10WR3 Series: 10W Isolated DC-DC Converter,'' Datasheet, Rev.
+2025.01.21-B/4, Guangzhou, China, Jan. 2025.
+
+\bibitem{ad_mt001}
+W.~Kester, ``Taking the Mystery out of the Infamous Formula, `SNR =
+6.02N + 1.76 dB,' and Why You Should Care,'' Analog Devices, Tutorial MT-001,
+Wilmington, MA, USA, Feb. 2009.
+
+\bibitem{fluke435}
+Fluke Corporation, ``Fluke 434-II/435-II/437-II Three Phase Energy and Power
+Quality Analyzers Users Manual,'' Everett, WA, USA, 2012.
+
+\bibitem{unit61e}
+Uni-Trend Technology (China) Co., Ltd., ``UT61A\slash UT61B\slash UT61C\slash UT61D\slash UT61E
+Modern Digital Multimeters Operating Manual,'' P/N 110401104786X, Rev.~9, Dongguan, China, Jun. 2018.
+
+\bibitem{gum}
+JCGM, \emph{Evaluation of Measurement Data--Guide to the Expression of
+Uncertainty in Measurement}, JCGM 100:2008, BIPM, 2008.
+
+\bibitem{nist1297}
+B.~N. Taylor and C.~E. Kuyatt, ``Guidelines for Evaluating and Expressing the
+Uncertainty of NIST Measurement Results,'' NIST Technical Note 1297, 1994.
+
+\end{thebibliography}
+
+\end{document}

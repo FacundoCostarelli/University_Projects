@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Pruebas del worker serie con un puerto simulado."""
+"""ESP: Pruebas del worker serie con un puerto simulado.
+ENG: Tests of the serial worker with a simulated port.
+"""
 
 import unittest
 from unittest.mock import patch
@@ -27,7 +29,9 @@ from adc_viewer.serial_worker import (READ_SIZE, RX_BUFFER_BYTES, SerialWorker,
 
 
 class FakeSerial:
-    """Context manager mínimo que entrega una trama y finaliza."""
+    """ESP: Context manager mínimo que entrega una trama y finaliza.
+    ENG: Minimal context manager that delivers one frame and ends.
+    """
 
     worker = None
 
@@ -46,7 +50,9 @@ class FakeSerial:
 
 
 class SerialWorkerTests(unittest.TestCase):
-    """Valida conexión y clasificación de desconexión sin UART física."""
+    """ESP: Valida conexión y clasificación de desconexión sin UART física.
+    ENG: Checks the connection and the classification of a disconnection without a physical UART.
+    """
 
     def test_successful_connection_and_frame(self):
         worker = SerialWorker("COM_TEST", 921600); FakeSerial.worker = worker; opened = []; blocks = []
@@ -60,11 +66,12 @@ class SerialWorkerTests(unittest.TestCase):
             def set_buffer_size(self, rx_size=4096, tx_size=None): self.buffer = (rx_size, tx_size)
         port = WindowsPort(); enlarge_receive_buffer(port)
         self.assertEqual(port.buffer, (RX_BUFFER_BYTES, READ_SIZE))
-        # Más de un segundo del caudal del firmware: 534 bytes cada 12,8 ms.
+        # ESP: Más de un segundo del caudal del firmware: 534 bytes cada 12,8 ms.
+        # ENG: More than one second of firmware data: 534 bytes every 12.8 ms.
         self.assertGreater(RX_BUFFER_BYTES, 534 / 0.0128)
 
     def test_receive_buffer_without_set_buffer_size(self):
-        enlarge_receive_buffer(object())  # Linux: no hay nada que pedir.
+        enlarge_receive_buffer(object())  # ESP: Linux: no hay nada que pedir. # ENG: Linux: nothing to ask for.
 
     def test_windows_readfile_error_is_disconnect(self):
         error = serial.SerialException("ReadFile failed (PermissionError(13, 'Acceso denegado'))")

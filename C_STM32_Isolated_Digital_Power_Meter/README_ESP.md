@@ -44,7 +44,7 @@ Multiplicar volts por amperes solo es correcto con cargas simples. Los motores, 
 ---
 
 ## Videos de demostración
-Hacé clic en una imagen para abrir la primera parte de cada ensayo.
+Hacé clic en una imagen para abrir la primera parte de cada ensayo. Los subtítulos en español están en la tabla de abajo; los videos del canal de tensión no tienen. El texto entre corchetes describe la imagen.
 
 | Canal de tensión, 9 V | Canal de tensión, ±15 V |
 | :---: | :---: |
@@ -58,17 +58,17 @@ Hacé clic en una imagen para abrir la primera parte de cada ensayo.
 
 **Todos los videos del informe:**
 
-| Ensayo | Partes |
-| :--- | :--- |
-| Canal de tensión, 9 V | [1](https://www.youtube.com/watch?v=kMa2PcxsMpk) · [2](https://www.youtube.com/watch?v=0vgHDCKhj8A) |
-| Canal de tensión, ±15 V | [1](https://www.youtube.com/watch?v=nJlI8Z9zBPI) · [2](https://www.youtube.com/watch?v=2lBBs8xOWNQ) |
-| Autotransformador | [1](https://www.youtube.com/watch?v=tvnULchhOMw) · [2](https://www.youtube.com/watch?v=eostca4KF6w) |
-| Amoladora | [1](https://www.youtube.com/watch?v=CGc5pDABTiY) · [2](https://www.youtube.com/watch?v=LfaIruNX5XU) |
-| Bomba de vacío | [1](https://www.youtube.com/watch?v=sKpFBPDF8dY) |
-| Generador en vacío | [1](https://www.youtube.com/watch?v=YyKnEdaqTOw) · [2](https://www.youtube.com/watch?v=b0W6f3tVLWg) |
-| Generador, parámetros en vacío | [1](https://www.youtube.com/watch?v=ELGxzYQPoog) · [2](https://www.youtube.com/watch?v=pT-vnkBlEys) · [3](https://www.youtube.com/watch?v=3DPyYT0ZaY4) · [4](https://www.youtube.com/watch?v=kUCh1VGW1hM) |
-| Generador con carga | [1](https://www.youtube.com/watch?v=LYSmOY5JejM) · [2](https://www.youtube.com/watch?v=ots9gCKZuLY) · [3](https://www.youtube.com/watch?v=2j1GDwEMALw) · [4](https://www.youtube.com/watch?v=fS5sVhQFJSE) · [5](https://www.youtube.com/watch?v=gxxaWHIiYY0) · [6](https://www.youtube.com/watch?v=c4NDRS_irtc) |
-| Generador, cargas en paralelo | [1](https://www.youtube.com/watch?v=JFyl4CzpoXg) · [2](https://www.youtube.com/watch?v=vaxLpj8ECEM) · [3](https://www.youtube.com/watch?v=f2PAxEcOWUQ) |
+| Ensayo | Partes del video | Subtítulos en español |
+| :--- | :--- | :--- |
+| Canal de tensión, 9 V | [1](https://www.youtube.com/watch?v=kMa2PcxsMpk) · [2](https://www.youtube.com/watch?v=0vgHDCKhj8A) | — |
+| Canal de tensión, ±15 V | [1](https://www.youtube.com/watch?v=nJlI8Z9zBPI) · [2](https://www.youtube.com/watch?v=2lBBs8xOWNQ) | — |
+| Autotransformador | [1](https://www.youtube.com/watch?v=tvnULchhOMw) · [2](https://www.youtube.com/watch?v=eostca4KF6w) · [3](Project/docs/testing/evidencia-banco/ensayo_autotransformador_pt3.mp4) | [1](Subtitles/ESP_Autotransformer_1.srt) · [2](Subtitles/ESP_Autotransformer_2.srt) · [3](Subtitles/ESP_Autotransformer_3_Current_Channel.srt) |
+| Amoladora | [1](https://www.youtube.com/watch?v=CGc5pDABTiY) · [2](https://www.youtube.com/watch?v=LfaIruNX5XU) | [1](Subtitles/ESP_Angle_Grinder_1.srt) · [2](Subtitles/ESP_Angle_Grinder_2.srt) |
+| Bomba de vacío | [1](https://www.youtube.com/watch?v=sKpFBPDF8dY) | [1](Subtitles/ESP_Vacuum_Pump.srt) |
+| Generador en vacío | [1](https://www.youtube.com/watch?v=YyKnEdaqTOw) · [2](https://www.youtube.com/watch?v=b0W6f3tVLWg) | [1](Subtitles/ESP_Generator_No_Load_1.srt) · [2](Subtitles/ESP_Generator_No_Load_2.srt) |
+| Generador, parámetros en vacío | [1](https://www.youtube.com/watch?v=ELGxzYQPoog) · [2](https://www.youtube.com/watch?v=pT-vnkBlEys) · [3](https://www.youtube.com/watch?v=3DPyYT0ZaY4) · [4](https://www.youtube.com/watch?v=kUCh1VGW1hM) | [1](Subtitles/ESP_Generator_No_Load_Parameters_1.srt) · [2](Subtitles/ESP_Generator_No_Load_Parameters_2.srt) · [3](Subtitles/ESP_Generator_No_Load_Parameters_3.srt) · [4](Subtitles/ESP_Generator_No_Load_Parameters_4.srt) |
+| Generador con carga | [1](https://www.youtube.com/watch?v=LYSmOY5JejM) · [2](https://www.youtube.com/watch?v=ots9gCKZuLY) · [3](https://www.youtube.com/watch?v=2j1GDwEMALw) · [4](https://www.youtube.com/watch?v=fS5sVhQFJSE) · [5](https://www.youtube.com/watch?v=gxxaWHIiYY0) · [6](https://www.youtube.com/watch?v=c4NDRS_irtc) | [1](Subtitles/ESP_Generator_With_Load_1.srt) · [2](Subtitles/ESP_Generator_With_Load_2.srt) · [3](Subtitles/ESP_Generator_With_Load_3.srt) · [4](Subtitles/ESP_Generator_With_Load_4.srt) · [5](Subtitles/ESP_Generator_With_Load_5.srt) · [6](Subtitles/ESP_Generator_With_Load_6.srt) |
+| Generador, cargas en paralelo | [1](https://www.youtube.com/watch?v=JFyl4CzpoXg) · [2](https://www.youtube.com/watch?v=vaxLpj8ECEM) · [3](https://www.youtube.com/watch?v=f2PAxEcOWUQ) | [1](Subtitles/ESP_Generator_Parallel_Loads_1.srt) · [2](Subtitles/ESP_Generator_Parallel_Loads_2.srt) · [3](Subtitles/ESP_Generator_Parallel_Loads_3.srt) |
 
 ---
 
@@ -154,25 +154,31 @@ Aplicación en Python y PyQt6 que muestra las formas de onda y las mediciones en
 | [firmware/stm32-f446re-power-meter](Project/firmware/stm32-f446re-power-meter) | Firmware del STM32: adquisición, cálculo, pantalla y comunicación, con sus pruebas |
 | [software/uart_adc_viewer](Project/software/uart_adc_viewer) | Visor de PC en Python, simulador y pruebas |
 | [hardware/IL300_Isolated_AFE](Project/hardware/IL300_Isolated_AFE) | Placa analógica en KiCad: R01 (fabricada) y R02 (revisión siguiente), con lista de materiales |
-| [hardware/analog-front-end](Project/hardware/analog-front-end) | Primer prototipo y simulaciones en LTspice |
+| [hardware/analog-front-end](Project/hardware/analog-front-end) | Primer prototipo y simulaciones en LTspice, con [notas de los comandos usados](Project/hardware/analog-front-end/simulations/reference/README.md) |
 | [hardware/enclosure](Project/hardware/enclosure) | Gabinete para impresión 3D |
 | [docs/calibration](Project/docs/calibration) | Protocolos, datos e informes de calibración |
 | [docs/testing](Project/docs/testing) | Guías de ensayo y fotos de las pruebas |
 | [docs/status](Project/docs/status) | Bitácora de avance e informes de ensayo |
 | [purchasing](Project/purchasing) | Compras y costo de los componentes |
+| [Subtitles](Subtitles) | Subtítulos de los videos, en español e inglés |
 | [Images](Images) | Imágenes de este documento |
 
 **Documentos principales:**
 
-| Documento | Páginas |
-| :--- | :---: |
-| [Informe final](Project/docs/reports/Informe_Final_Proyecto_ME1_G5_2026.pdf) | 144 |
-| [Artículo en formato IEEE](Project/docs/paper/power_meter_paper.pdf) | 16 |
-| [Manual de usuario](Project/docs/manuals/manual_usuario_vatimetro.pdf) | 12 |
-| [Manual técnico de diseño, calibración y mantenimiento](Project/docs/manuals/manual_reservado_interno_vatimetro.pdf) | 17 |
-| [Manual comercial, con análisis económico](Project/docs/manuals/manual_comercial_vatimetro.pdf) | 11 |
-| [Presentación final](Project/docs/reports/presentaciones/V2_Final_Vatimetro_Undimotriz.pptx.pdf) | 55 |
-| [Esquemático de la placa R01](Project/hardware/IL300_Isolated_AFE/R01/IL300_Isolated_AFE_R01.pdf) | 4 |
+| Documento | Español | Inglés |
+| :--- | :--- | :--- |
+| Informe final | [144 páginas](Project/docs/reports/Informe_Final_Proyecto_ME1_G5_2026.pdf) | [142 páginas](Project/docs/reports/ENG_Final_Report_ME1_G5_2026.pdf) |
+| Artículo en formato IEEE | [16 páginas](Project/docs/paper/power_meter_paper.pdf) | [15 páginas](Project/docs/paper/ENG_power_meter_paper.pdf) |
+| Manual de usuario | [12 páginas](Project/docs/manuals/manual_usuario_vatimetro.pdf) | [12 páginas](Project/docs/manuals/ENG_user_manual_power_meter.pdf) |
+| Manual técnico de diseño, calibración y mantenimiento | [17 páginas](Project/docs/manuals/manual_reservado_interno_vatimetro.pdf) | [17 páginas](Project/docs/manuals/ENG_internal_technical_manual_power_meter.pdf) |
+| Manual comercial, con análisis económico | [11 páginas](Project/docs/manuals/manual_comercial_vatimetro.pdf) | [11 páginas](Project/docs/manuals/ENG_commercial_manual_power_meter.pdf) |
+| Guía de desarrollo del proyecto | [README](Project/README.md) | [README](Project/README_ENG.md) |
+| Guía del firmware | [README](Project/firmware/stm32-f446re-power-meter/README.md) | [README](Project/firmware/stm32-f446re-power-meter/README_ENG.md) |
+| Guía del visor de PC | [README](Project/software/uart_adc_viewer/README.md) | [README](Project/software/uart_adc_viewer/README_ENG.md) |
+| Presentación final | [55 diapositivas](Project/docs/reports/presentaciones/V2_Final_Vatimetro_Undimotriz.pptx.pdf) | — |
+| Esquemático de la placa R01 | [4 páginas](Project/hardware/IL300_Isolated_AFE/R01/IL300_Isolated_AFE_R01.pdf) | Mismo archivo |
+
+Los comentarios del código están en español e inglés. La bitácora y las notas internas de trabajo están solo en español.
 
 Las hojas de datos, normas y tesis de terceros no se copian: sus listas están en [datasheets](Project/docs/datasheets/README.md) y [papers](Project/docs/papers/README.md).
 

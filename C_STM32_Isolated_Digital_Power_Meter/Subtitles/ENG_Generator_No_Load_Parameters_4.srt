@@ -1,0 +1,12 @@
+1
+00:00:00,000 --> 00:00:02,900
+[Page 3: distortion and crest factor]
+
+2
+00:00:03,000 --> 00:00:06,300
+Good, it reaches 180 and I release it.
+
+3
+00:00:06,400 --> 00:00:11,200
+[The arm falls. The voltage crest factor
+changes with each reading]

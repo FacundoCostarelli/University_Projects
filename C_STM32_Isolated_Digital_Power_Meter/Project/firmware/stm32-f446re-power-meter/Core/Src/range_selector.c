@@ -1,14 +1,18 @@
 /*! @file range_selector.c
- *  @brief Implementación del selector físico de rango de tensión con antirrebote. */
+ *  @brief ESP: Implementación del selector físico de rango de tensión con antirrebote.
+ * ENG: Implementation of the physical voltage range selector with debounce. */
 
 #include "range_selector.h"
 
 #include <math.h>
 #include <stddef.h>
 
-/*! @brief Decodifica una máscara de pines activos en bajo a su VoltageRangeId.
+/*! @brief ESP: Decodifica una máscara de pines activos en bajo a su VoltageRangeId.
  *  @param[in] mask Máscara filtrada a los 5 bits del selector.
- *  @return Identificador de rango si es único; VOLTAGE_RANGE_ADC_DIRECT si es cero o múltiple. */
+ *  @return Identificador de rango si es único; VOLTAGE_RANGE_ADC_DIRECT si es cero o múltiple.
+ * ENG: Decodes an active-low pin mask to its VoltageRangeId.
+ * mask: filtered to the 5 bits of the selector. Returns VOLTAGE_RANGE_ADC_DIRECT if none or several
+ * are active. */
 static VoltageRangeId decode_pin_mask(uint8_t mask)
 {
   switch (mask)
@@ -44,7 +48,8 @@ void range_selector_init(RangeSelector *selector)
   selector->initialized = true;
 }
 
-/*! @brief Gestiona el temporizador de circuito abierto y el respaldo a 10 V. */
+/*! @brief ESP: Gestiona el temporizador de circuito abierto y el respaldo a 10 V.
+ * ENG: Handles the open-circuit timer and the 10 V backup. */
 static void handle_open_circuit(RangeSelector *selector, uint32_t now_ms)
 {
   selector->candidate_range = VOLTAGE_RANGE_ADC_DIRECT;
@@ -61,7 +66,8 @@ static void handle_open_circuit(RangeSelector *selector, uint32_t now_ms)
   }
 }
 
-/*! @brief Evalúa el antirrebote de una posición candidata única. */
+/*! @brief ESP: Evalúa el antirrebote de una posición candidata única.
+ * ENG: Evaluates the debounce of a single candidate position. */
 static bool handle_candidate_debounce(RangeSelector *selector,
                                       VoltageRangeId detected,
                                       uint32_t now_ms,
@@ -116,7 +122,7 @@ bool range_selector_update(RangeSelector *selector,
   detected = decode_pin_mask(mask);
   if (detected == VOLTAGE_RANGE_ADC_DIRECT)
   {
-    /* Múltiples pines activos a la vez */
+    /* ESP: Múltiples pines activos a la vez | ENG: Several pins active at the same time */
     selector->candidate_range = VOLTAGE_RANGE_ADC_DIRECT;
     selector->position_valid = false;
     selector->open_waiting = false;
@@ -181,11 +187,14 @@ bool range_selector_is_over_range(const RangeSelector *selector,
       selector, ac_rms_volts, &nominal, RANGE_ADC_REFERENCE_VOLTS);
 }
 
-/*! @brief Excursión de pico admitida en el pin antes de recortar, en V.
+/*! @brief ESP: Excursión de pico admitida en el pin antes de recortar, en V.
  *  @param[in] calibration Calibración aplicada.
  *  @param[in] reference_voltage Referencia del ADC, en V.
  *  @return min(V_rep, referencia − V_rep) con V_rep = −offset/ganancia, o
- *          un valor no positivo si no se puede calcular. */
+ *          un valor no positivo si no se puede calcular.
+ * ENG: Peak swing allowed at the pin before clipping, in V.
+ * Returns min(V_rest, reference − V_rest) with V_rest = −offset/gain, or a non-positive value if it
+ * cannot be computed. */
 static float pin_margin_volts(const Calibration *calibration,
                               float reference_voltage)
 {
@@ -218,8 +227,10 @@ bool range_selector_is_over_range_calibrated(const RangeSelector *selector,
     return false;
   }
 
-  /* Un reposo fuera del ADC o una calibración sin margen calculable no
-     dejan saber cuándo recorta: se avisa. */
+  /* ESP: Un reposo fuera del ADC o una calibración sin margen calculable no
+     dejan saber cuándo recorta: se avisa.
+     ENG: A rest level outside the ADC, or a calibration without a margin, does not tell when it
+     clips: the warning is given. */
   margin = pin_margin_volts(calibration, reference_voltage);
   if (!(margin > 0.0f))
   {
@@ -241,9 +252,12 @@ void range_selector_get_calibration(VoltageRangeId range_id,
     return;
   }
 
-  /* Cada rango lleva su fondo de escala de pico a los extremos del ADC: la
+  /* ESP: Cada rango lleva su fondo de escala de pico a los extremos del ADC: la
      ganancia escala la mitad de la referencia a V_FS y el offset quita el
-     punto medio. Un identificador desconocido cae al respaldo de 10 V. */
+     punto medio. Un identificador desconocido cae al respaldo de 10 V.
+     ENG: Each range takes its peak full scale to the ends of the ADC: the gain scales half of the
+     reference to V_FS and the offset removes the midpoint. An unknown identifier uses the 10 V
+     backup. */
   full_scale = range_selector_full_scale_volts(range_id);
   if (full_scale <= 0.0f)
   {

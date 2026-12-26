@@ -1,4 +1,6 @@
-"""Pruebas unitarias para tools/build_paper.py y auditoría del manuscrito IEEE."""
+"""ESP: Pruebas unitarias para tools/build_paper.py y auditoría del manuscrito IEEE.
+ENG: Unit tests of tools/build_paper.py and check of the IEEE manuscript.
+"""
 
 import pathlib
 import tempfile
@@ -9,7 +11,9 @@ from tools import build_paper
 
 
 class PaperAuditTests(unittest.TestCase):
-    """Verifica las reglas de auditoría LaTeX y consistencia del paper real."""
+    """ESP: Verifica las reglas de auditoría LaTeX y consistencia del paper real.
+    ENG: Checks the LaTeX rules and the consistency of the real paper.
+    """
 
     def test_real_paper_passes_audit(self) -> None:
         ok, msgs = build_paper.audit_latex_source(
@@ -97,7 +101,9 @@ Ver \ref{fig:inexistente}.
 
 
 class CompileTexTests(unittest.TestCase):
-    """Verifica la invocación a pdflatex y el aislamiento de auxiliares."""
+    """ESP: Verifica la invocación a pdflatex y el aislamiento de auxiliares.
+    ENG: Checks the call to pdflatex and the isolation of the auxiliary files.
+    """
 
     def test_compile_tex_runs_two_passes_and_copies_pdf(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

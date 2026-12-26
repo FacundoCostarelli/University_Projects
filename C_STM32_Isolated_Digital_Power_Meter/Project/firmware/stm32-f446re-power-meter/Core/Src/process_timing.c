@@ -1,5 +1,6 @@
 /*! @file process_timing.c
- *  @brief Tiempo de process_adc_block en ciclos de CPU (issue #12).
+ *  @brief ESP: Tiempo de process_adc_block en ciclos de CPU (issue #12).
+ * ENG: Time of process_adc_block in CPU cycles.
  */
 #include "process_timing.h"
 
@@ -7,7 +8,7 @@
 
 #define PROCESS_TIMING_MAX_COUNT 0xFFFFFFFFUL
 
-/*! @brief Deja una estadística vacía. */
+/*! @brief ESP: Deja una estadística vacía. | ENG: Clears one set of statistics. */
 static void clear_stats(ProcessTimingStats *stats)
 {
   stats->last = 0U;

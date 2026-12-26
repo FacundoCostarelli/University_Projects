@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,13 +14,17 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Buffer circular NumPy para muestras de adquisición."""
+"""ESP: Buffer circular NumPy para muestras de adquisición.
+ENG: NumPy circular buffer for acquisition samples.
+"""
 
 import numpy as np
 
 
 class SampleRingBuffer:
-    """Almacena muestras (uint16 por defecto) sin realocar ni copiar el historial completo."""
+    """ESP: Almacena muestras (uint16 por defecto) sin realocar ni copiar el historial completo.
+    ENG: Stores samples (uint16 by default) without reallocating or copying the whole history.
+    """
 
     def __init__(self, capacity: int, dtype=np.uint16) -> None:
         if capacity <= 0:
@@ -34,7 +38,9 @@ class SampleRingBuffer:
         return self._size
 
     def extend(self, values) -> None:
-        """Agrega valores conservando únicamente los más recientes."""
+        """ESP: Agrega valores conservando únicamente los más recientes.
+        ENG: Adds values keeping only the most recent ones.
+        """
         incoming = np.asarray(values, dtype=self._data.dtype).reshape(-1)
         if incoming.size == 0:
             return
@@ -53,7 +59,9 @@ class SampleRingBuffer:
         self._size = min(self.capacity, self._size + incoming.size)
 
     def tail(self, count: int) -> np.ndarray:
-        """Devuelve como máximo las últimas `count` muestras en orden temporal."""
+        """ESP: Devuelve como máximo las últimas `count` muestras en orden temporal.
+        ENG: Returns at most the last `count` samples in time order.
+        """
         count = min(max(0, count), self._size)
         if count == 0:
             return np.empty(0, dtype=self._data.dtype)
@@ -65,6 +73,8 @@ class SampleRingBuffer:
         return np.concatenate((first, second))
 
     def clear(self) -> None:
-        """Descarta lógicamente todas las muestras."""
+        """ESP: Descarta lógicamente todas las muestras.
+        ENG: Logically discards all the samples.
+        """
         self._size = 0
         self._write_index = 0

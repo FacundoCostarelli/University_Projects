@@ -1,0 +1,16 @@
+1
+00:00:00,000 --> 00:00:06,000
+[Generador con carga. El multímetro
+no está conectado en esta prueba]
+
+2
+00:00:06,100 --> 00:00:10,000
+[44,895 V; 0,159 A; 6,885 W]
+
+3
+00:00:10,100 --> 00:00:13,000
+[63,318 V; 0,185 A; 11,206 W]
+
+4
+00:00:13,100 --> 00:00:15,100
+[Las lecturas bajan con la velocidad]

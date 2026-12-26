@@ -1,11 +1,15 @@
 /*! @file test_telemetry_status.c
- *  @brief Prueba el MSG_STATUS (issue #12): formato y emisión sólo con la
+ *  @brief ESP: Prueba el MSG_STATUS (issue #12): formato y emisión sólo con la
  *         UART libre.
  *
  *  El estado se manda una vez por segundo y nunca compite con las muestras:
  *  si la UART tiene algo en curso o en espera, telemetry_queue_status() no
  *  emite, no consume secuencia y no cuenta un descarte, y main.c lo vuelve
  *  a intentar en la vuelta siguiente del lazo.
+ * ENG: Tests MSG_STATUS: format and transmission only with the UART free.
+ * The status is sent once per second and never competes with the samples: if the UART is busy,
+ * telemetry_queue_status() sends nothing, uses no sequence number and counts no drop, and main.c
+ * tries again later.
  */
 
 #include "telemetry.h"
@@ -34,7 +38,8 @@ HAL_StatusTypeDef HAL_UART_Transmit_DMA(UART_HandleTypeDef *uart,
   return HAL_OK;
 }
 
-/*! @brief Decodifica COBS sin el delimitador final y devuelve el largo. */
+/*! @brief ESP: Decodifica COBS sin el delimitador final y devuelve el largo.
+ * ENG: Decodes COBS without the final delimiter and returns the length. */
 static uint16_t cobs_decode(const uint8_t *encoded, uint16_t length,
                             uint8_t *decoded)
 {
@@ -58,7 +63,8 @@ static uint16_t cobs_decode(const uint8_t *encoded, uint16_t length,
   return decoded_index;
 }
 
-/*! @brief CRC-16/CCITT-FALSE, como el del protocolo. */
+/*! @brief ESP: CRC-16/CCITT-FALSE, como el del protocolo.
+ * ENG: CRC-16/CCITT-FALSE, like that of the protocol. */
 static uint16_t crc16(const uint8_t *data, size_t length)
 {
   uint16_t crc = 0xFFFFU;
@@ -83,7 +89,8 @@ static uint32_t read_u32(const uint8_t *data)
          ((uint32_t)data[2] << 16U) | ((uint32_t)data[3] << 24U);
 }
 
-/*! @brief Un estado con un valor distinto en cada campo. */
+/*! @brief ESP: Un estado con un valor distinto en cada campo.
+ * ENG: A status with a different value in each field. */
 static TelemetryStatus example_status(void)
 {
   TelemetryStatus status;
@@ -104,8 +111,10 @@ static TelemetryStatus example_status(void)
   return status;
 }
 
-/*! @brief Con la UART libre sale un MSG_STATUS v1 de 62 bytes, con los
- *         campos en el orden de PROTOCOL.md y el CRC correcto. */
+/*! @brief ESP: Con la UART libre sale un MSG_STATUS v1 de 62 bytes, con los
+ *         campos en el orden de PROTOCOL.md y el CRC correcto.
+ * ENG: With the UART free, a 62-byte MSG_STATUS v1 is sent, with the fields in the order of
+ * PROTOCOL.md and the right CRC. */
 static void check_layout(UART_HandleTypeDef *uart)
 {
   static const uint32_t expected[13] = {
@@ -133,8 +142,9 @@ static void check_layout(UART_HandleTypeDef *uart)
   telemetry_uart_tx_complete(uart);
 }
 
-/*! @brief Con la UART ocupada no se emite, no se consume secuencia ni se
- *         cuenta un descarte: la próxima trama sigue la numeración. */
+/*! @brief ESP: Con la UART ocupada no se emite, no se consume secuencia ni se
+ *         cuenta un descarte: la próxima trama sigue la numeración.
+ * ENG: With the UART busy nothing is sent, no sequence number is used and no drop is counted. */
 static void check_busy_uart_defers(UART_HandleTypeDef *uart)
 {
   TelemetryStatus status = example_status();

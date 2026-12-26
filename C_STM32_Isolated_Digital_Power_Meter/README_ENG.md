@@ -9,7 +9,7 @@ Instrument that measures how much electrical energy a load uses and how well it 
 
 *The equipment measuring an angle grinder. Click on the image to open the video.*
 
-**Where to start:** the [final report](Project/docs/reports/Informe_Final_Proyecto_ME1_G5_2026.pdf) covers the whole development, and the [paper](Project/docs/paper/power_meter_paper.pdf) summarizes it in 16 pages. Both are in Spanish.
+**Where to start:** the [final report](Project/docs/reports/ENG_Final_Report_ME1_G5_2026.pdf) covers the whole development, and the [paper](Project/docs/paper/ENG_power_meter_paper.pdf) summarizes it in 15 pages.
 
 ---
 
@@ -44,7 +44,7 @@ Multiplying volts by amperes is only correct for simple loads. Motors, switching
 ---
 
 ## Demo videos
-Click on an image to open the first part of each test. The audio is in Spanish.
+Click on an image to open the first part of each test. The audio is in Spanish; English subtitles are in this repository, in the table below. The voltage channel videos have no subtitles. Text in brackets describes the image.
 
 | Voltage channel, 9 V | Voltage channel, ±15 V |
 | :---: | :---: |
@@ -58,17 +58,17 @@ Click on an image to open the first part of each test. The audio is in Spanish.
 
 **All the videos of the report:**
 
-| Test | Parts |
-| :--- | :--- |
-| Voltage channel, 9 V | [1](https://www.youtube.com/watch?v=kMa2PcxsMpk) · [2](https://www.youtube.com/watch?v=0vgHDCKhj8A) |
-| Voltage channel, ±15 V | [1](https://www.youtube.com/watch?v=nJlI8Z9zBPI) · [2](https://www.youtube.com/watch?v=2lBBs8xOWNQ) |
-| Autotransformer | [1](https://www.youtube.com/watch?v=tvnULchhOMw) · [2](https://www.youtube.com/watch?v=eostca4KF6w) |
-| Angle grinder | [1](https://www.youtube.com/watch?v=CGc5pDABTiY) · [2](https://www.youtube.com/watch?v=LfaIruNX5XU) |
-| Vacuum pump | [1](https://www.youtube.com/watch?v=sKpFBPDF8dY) |
-| Generator, no load | [1](https://www.youtube.com/watch?v=YyKnEdaqTOw) · [2](https://www.youtube.com/watch?v=b0W6f3tVLWg) |
-| Generator, no-load parameters | [1](https://www.youtube.com/watch?v=ELGxzYQPoog) · [2](https://www.youtube.com/watch?v=pT-vnkBlEys) · [3](https://www.youtube.com/watch?v=3DPyYT0ZaY4) · [4](https://www.youtube.com/watch?v=kUCh1VGW1hM) |
-| Generator, with load | [1](https://www.youtube.com/watch?v=LYSmOY5JejM) · [2](https://www.youtube.com/watch?v=ots9gCKZuLY) · [3](https://www.youtube.com/watch?v=2j1GDwEMALw) · [4](https://www.youtube.com/watch?v=fS5sVhQFJSE) · [5](https://www.youtube.com/watch?v=gxxaWHIiYY0) · [6](https://www.youtube.com/watch?v=c4NDRS_irtc) |
-| Generator, loads in parallel | [1](https://www.youtube.com/watch?v=JFyl4CzpoXg) · [2](https://www.youtube.com/watch?v=vaxLpj8ECEM) · [3](https://www.youtube.com/watch?v=f2PAxEcOWUQ) |
+| Test | Video parts | English subtitles |
+| :--- | :--- | :--- |
+| Voltage channel, 9 V | [1](https://www.youtube.com/watch?v=kMa2PcxsMpk) · [2](https://www.youtube.com/watch?v=0vgHDCKhj8A) | — |
+| Voltage channel, ±15 V | [1](https://www.youtube.com/watch?v=nJlI8Z9zBPI) · [2](https://www.youtube.com/watch?v=2lBBs8xOWNQ) | — |
+| Autotransformer | [1](https://www.youtube.com/watch?v=tvnULchhOMw) · [2](https://www.youtube.com/watch?v=eostca4KF6w) · [3](Project/docs/testing/evidencia-banco/ensayo_autotransformador_pt3.mp4) | [1](Subtitles/ENG_Autotransformer_1.srt) · [2](Subtitles/ENG_Autotransformer_2.srt) · [3](Subtitles/ENG_Autotransformer_3_Current_Channel.srt) |
+| Angle grinder | [1](https://www.youtube.com/watch?v=CGc5pDABTiY) · [2](https://www.youtube.com/watch?v=LfaIruNX5XU) | [1](Subtitles/ENG_Angle_Grinder_1.srt) · [2](Subtitles/ENG_Angle_Grinder_2.srt) |
+| Vacuum pump | [1](https://www.youtube.com/watch?v=sKpFBPDF8dY) | [1](Subtitles/ENG_Vacuum_Pump.srt) |
+| Generator, no load | [1](https://www.youtube.com/watch?v=YyKnEdaqTOw) · [2](https://www.youtube.com/watch?v=b0W6f3tVLWg) | [1](Subtitles/ENG_Generator_No_Load_1.srt) · [2](Subtitles/ENG_Generator_No_Load_2.srt) |
+| Generator, no-load parameters | [1](https://www.youtube.com/watch?v=ELGxzYQPoog) · [2](https://www.youtube.com/watch?v=pT-vnkBlEys) · [3](https://www.youtube.com/watch?v=3DPyYT0ZaY4) · [4](https://www.youtube.com/watch?v=kUCh1VGW1hM) | [1](Subtitles/ENG_Generator_No_Load_Parameters_1.srt) · [2](Subtitles/ENG_Generator_No_Load_Parameters_2.srt) · [3](Subtitles/ENG_Generator_No_Load_Parameters_3.srt) · [4](Subtitles/ENG_Generator_No_Load_Parameters_4.srt) |
+| Generator, with load | [1](https://www.youtube.com/watch?v=LYSmOY5JejM) · [2](https://www.youtube.com/watch?v=ots9gCKZuLY) · [3](https://www.youtube.com/watch?v=2j1GDwEMALw) · [4](https://www.youtube.com/watch?v=fS5sVhQFJSE) · [5](https://www.youtube.com/watch?v=gxxaWHIiYY0) · [6](https://www.youtube.com/watch?v=c4NDRS_irtc) | [1](Subtitles/ENG_Generator_With_Load_1.srt) · [2](Subtitles/ENG_Generator_With_Load_2.srt) · [3](Subtitles/ENG_Generator_With_Load_3.srt) · [4](Subtitles/ENG_Generator_With_Load_4.srt) · [5](Subtitles/ENG_Generator_With_Load_5.srt) · [6](Subtitles/ENG_Generator_With_Load_6.srt) |
+| Generator, loads in parallel | [1](https://www.youtube.com/watch?v=JFyl4CzpoXg) · [2](https://www.youtube.com/watch?v=vaxLpj8ECEM) · [3](https://www.youtube.com/watch?v=f2PAxEcOWUQ) | [1](Subtitles/ENG_Generator_Parallel_Loads_1.srt) · [2](Subtitles/ENG_Generator_Parallel_Loads_2.srt) · [3](Subtitles/ENG_Generator_Parallel_Loads_3.srt) |
 
 ---
 
@@ -130,9 +130,9 @@ Application in Python and PyQt6 that shows the waveforms and the measurements in
 | :---: | :---: |
 | ![Comparison with the Fluke](Images/03_Bench_Fluke_Comparison.jpg) | ![Wave energy generator](Images/04_Wave_Energy_Generator.jpg) |
 
-![Voltage calibration](Images/07_Voltage_Calibration.png)
+![Voltage calibration](Images/ENG_07_Voltage_Calibration.png)
 
-*Calibration of the voltage channel (labels in Spanish). Top: measured value against the reference. Bottom: remaining error on each scale.*
+*Calibration of the voltage channel. Top: measured value against the reference. Bottom: remaining error on each scale.*
 
 **Limitations:** it is an educational prototype without electrical safety certification, and the calibration of the reference instruments had expired. The voltage range ends at 100 V peak, so it **must not be connected directly to the 220 V mains**. The current clamp does not measure direct current.
 
@@ -154,25 +154,31 @@ Application in Python and PyQt6 that shows the waveforms and the measurements in
 | [firmware/stm32-f446re-power-meter](Project/firmware/stm32-f446re-power-meter) | STM32 firmware: acquisition, calculations, display and communication, with its tests |
 | [software/uart_adc_viewer](Project/software/uart_adc_viewer) | PC viewer in Python, simulator and tests |
 | [hardware/IL300_Isolated_AFE](Project/hardware/IL300_Isolated_AFE) | Analog board in KiCad: R01 (manufactured) and R02 (next revision), with bill of materials |
-| [hardware/analog-front-end](Project/hardware/analog-front-end) | First prototype and LTspice simulations |
+| [hardware/analog-front-end](Project/hardware/analog-front-end) | First prototype and LTspice simulations, with [notes on the commands used](Project/hardware/analog-front-end/simulations/reference/README.md) |
 | [hardware/enclosure](Project/hardware/enclosure) | Enclosure for 3D printing |
 | [docs/calibration](Project/docs/calibration) | Calibration protocols, data and reports |
 | [docs/testing](Project/docs/testing) | Test guides and photos of the trials |
 | [docs/status](Project/docs/status) | Progress log and test reports |
 | [purchasing](Project/purchasing) | Purchases and cost of the components |
+| [Subtitles](Subtitles) | Subtitles of the videos, in English and Spanish |
 | [Images](Images) | Images of this document |
 
-**Main documents** (in Spanish):
+**Main documents:**
 
-| Document | Pages |
-| :--- | :---: |
-| [Final report](Project/docs/reports/Informe_Final_Proyecto_ME1_G5_2026.pdf) | 144 |
-| [Paper in IEEE format](Project/docs/paper/power_meter_paper.pdf) | 16 |
-| [User manual](Project/docs/manuals/manual_usuario_vatimetro.pdf) | 12 |
-| [Technical manual: design, calibration and maintenance](Project/docs/manuals/manual_reservado_interno_vatimetro.pdf) | 17 |
-| [Commercial manual, with economic analysis](Project/docs/manuals/manual_comercial_vatimetro.pdf) | 11 |
-| [Final presentation](Project/docs/reports/presentaciones/V2_Final_Vatimetro_Undimotriz.pptx.pdf) | 55 |
-| [Schematic of the R01 board](Project/hardware/IL300_Isolated_AFE/R01/IL300_Isolated_AFE_R01.pdf) | 4 |
+| Document | English | Spanish |
+| :--- | :--- | :--- |
+| Final report | [142 pages](Project/docs/reports/ENG_Final_Report_ME1_G5_2026.pdf) | [144 pages](Project/docs/reports/Informe_Final_Proyecto_ME1_G5_2026.pdf) |
+| Paper in IEEE format | [15 pages](Project/docs/paper/ENG_power_meter_paper.pdf) | [16 pages](Project/docs/paper/power_meter_paper.pdf) |
+| User manual | [12 pages](Project/docs/manuals/ENG_user_manual_power_meter.pdf) | [12 pages](Project/docs/manuals/manual_usuario_vatimetro.pdf) |
+| Technical manual: design, calibration and maintenance | [17 pages](Project/docs/manuals/ENG_internal_technical_manual_power_meter.pdf) | [17 pages](Project/docs/manuals/manual_reservado_interno_vatimetro.pdf) |
+| Commercial manual, with economic analysis | [11 pages](Project/docs/manuals/ENG_commercial_manual_power_meter.pdf) | [11 pages](Project/docs/manuals/manual_comercial_vatimetro.pdf) |
+| Development guide of the project | [README](Project/README_ENG.md) | [README](Project/README.md) |
+| Firmware guide | [README](Project/firmware/stm32-f446re-power-meter/README_ENG.md) | [README](Project/firmware/stm32-f446re-power-meter/README.md) |
+| PC viewer guide | [README](Project/software/uart_adc_viewer/README_ENG.md) | [README](Project/software/uart_adc_viewer/README.md) |
+| Final presentation | — | [55 slides](Project/docs/reports/presentaciones/V2_Final_Vatimetro_Undimotriz.pptx.pdf) |
+| Schematic of the R01 board | [4 pages](Project/hardware/IL300_Isolated_AFE/R01/IL300_Isolated_AFE_R01.pdf) | Same file |
+
+The code comments are in Spanish and English. The progress log and the internal working notes are only in Spanish.
 
 Third-party datasheets, standards and theses are not copied: they are listed in [datasheets](Project/docs/datasheets/README.md) and [papers](Project/docs/papers/README.md).
 

@@ -1,4 +1,4 @@
-"""Recalcula la planilla de calibración y busca errores de fórmula.
+"""ESP: Recalcula la planilla de calibración y busca errores de fórmula.
 
 Uso, desde la raíz del repositorio:
 
@@ -10,6 +10,12 @@ la recalcula y compara tres valores con la cuenta hecha a mano en Python.
 
 Requiere openpyxl y formulas (un motor de cálculo de Excel en Python), porque
 LibreOffice no está en todas las PC.
+ENG: Recalculates the calibration spreadsheet and looks for formula errors.
+Run it from the repository root: python -X utf8 scripts/calibracion/verificar_planilla.py
+[--con-datos]
+Without arguments it recalculates the empty spreadsheet. With --con-datos it loads test data into a
+temporary copy, recalculates it and compares three values with the calculation done in Python. It
+needs openpyxl and formulas (an Excel engine in Python).
 """
 import argparse
 import math
@@ -54,10 +60,12 @@ def errores(valores):
 
 
 def cargar_datos(ruta):
-    """Datos de prueba: 10 V completo, Corriente ×13,5 completo, Fase A y una carga."""
+    """ESP: Datos de prueba: 10 V completo, Corriente ×13,5 completo, Fase A y una carga.
+    ENG: Test data: complete 10 V, complete ×13.5 current, Phase A and one load.
+    """
     wb = load_workbook(ruta)
     t = wb["Tensión"]
-    inicio = 14 + 2 * 15  # la escala de 10 V es la tercera
+    inicio = 14 + 2 * 15  # ESP: la escala de 10 V es la tercera # ENG: the 10 V range is the third one
     ganancia = 0.93
     for k in range(15):
         r = inicio + k
@@ -108,8 +116,10 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
         return 1 if malos else 0
 
-    # 1) Tensión, primera repetición de P4 de 10 V: E_n contra la cuenta a mano,
+    # ESP: 1) Tensión, primera repetición de P4 de 10 V: E_n contra la cuenta a mano,
     #    con los parámetros leídos de la planilla
+    # ENG: 1) Voltage, first repetition of P4 at 10 V: E_n against the hand calculation, with the
+    # parameters read from the spreadsheet
     r = inicio + 12
     wb = load_workbook(RUTA_ACTUAL)
     t, par = wb["Tensión"], wb["Parámetros incertidumbre"]
@@ -139,7 +149,8 @@ def main():
     calc = leer(valores, "Tensión", f"Z{r}")
     print(f"Tensión Z{r} (E_n): planilla {float(calc):.6f}, a mano {e_n:.6f}")
 
-    # 2) Resumen, pendiente del ajuste de 10 V
+    # ESP: 2) Resumen, pendiente del ajuste de 10 V
+    # ENG: 2) Summary, slope of the 10 V fit
     gs = [t[f"G{x}"].value for x in range(inicio + 3, inicio + 15)]
     xs = [t[f"I{x}"].value for x in range(inicio + 3, inicio + 15)]
     mx, my = statistics.mean(xs), statistics.mean(gs)
@@ -147,7 +158,8 @@ def main():
     print(f"Resumen C8 (pendiente de 10 V): planilla {float(leer(valores, 'Resumen', 'C8')):.6f}, "
           f"a mano {m:.6f}")
 
-    # 3) Fase A: u de la media de 220 V
+    # ESP: 3) Fase A: u de la media de 220 V
+    # ENG: 3) Phase A: u of the 220 V mean
     d = [141.0, 143.5, 142.2, 140.9, 142.8]
     print(f"Fase A L6: planilla {float(leer(valores, 'Fase A', 'L6')):.4f}, "
           f"a mano {statistics.stdev(d) / math.sqrt(5):.4f}")

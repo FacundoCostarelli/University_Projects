@@ -11,8 +11,10 @@
 #define STATUS_FIELD_COUNT        13U
 #define STATUS_DATA_SIZE          60U
 #define MSG_POWER_MEASUREMENTS    0x06U
-/* Versión 2 de MSG_POWER_MEASUREMENTS: agrega Q1, N y D después de flags
- * (F06). La versión 1 de 60 bytes queda supersedida. */
+/* ESP: Versión 2 de MSG_POWER_MEASUREMENTS: agrega Q1, N y D después de flags
+ * (F06). La versión 1 de 60 bytes queda supersedida.
+ * ENG: Version 2 of MSG_POWER_MEASUREMENTS: it adds Q1, N and D after flags. It replaces version 1,
+ * of 60 bytes. */
 #define POWER_MEASUREMENT_VERSION 0x02U
 #define POWER_MEASUREMENT_FLOAT_COUNT 12U
 #define POWER_MEASUREMENT_EXTRA_FLOAT_COUNT 3U
@@ -132,10 +134,13 @@ static size_t cobs_encode(const uint8_t *input, size_t input_length,
   return write_index;
 }
 
-/*! @brief Registra una trama descartada por falta de buffer UART.
+/*! @brief ESP: Registra una trama descartada por falta de buffer UART.
  *
  * Consume un número de secuencia para que el receptor detecte el hueco
  * mediante el salto de `sequence`, sin modificar el formato de trama.
+ * ENG: Registers a frame dropped because there was no free UART buffer.
+ * It uses a sequence number so that the receiver detects the gap by the jump of `sequence`, without
+ * changing the frame format.
  */
 static void discard_frame_without_buffer(void)
 {
@@ -375,7 +380,8 @@ bool telemetry_queue_power_measurement(
   return true;
 }
 
-/*! @brief Indica si los dos buffers de transmisión están libres. */
+/*! @brief ESP: Indica si los dos buffers de transmisión están libres.
+ * ENG: Tells whether both transmission buffers are free. */
 static bool uart_idle(void)
 {
   return (uart_tx_buffers[0].state == UART_BUFFER_FREE) &&

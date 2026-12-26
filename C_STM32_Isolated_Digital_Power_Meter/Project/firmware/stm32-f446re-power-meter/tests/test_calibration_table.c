@@ -1,9 +1,12 @@
 /*! @file test_calibration_table.c
- *  @brief Pruebas en host de la tabla de calibración por rango.
+ *  @brief ESP: Pruebas en host de la tabla de calibración por rango.
  *
  *  Verifica la nominal de respaldo, que un slot sin su bit nunca se aplique,
  *  las banderas de la tabla D3 del plan de calibración por rango y los
  *  límites que arma calibration_table_limits().
+ * ENG: Host tests of the calibration table per range.
+ * They check the nominal backup, that a slot without its bit is never applied, the calibration
+ * flags and the limits of calibration_table_limits().
  */
 #include "calibration_table.h"
 #include "calibration_data.h"
@@ -34,19 +37,21 @@
    MEAS_FLAG_INVALID)
 #define TEST_PHASE_FLAGS (MEAS_FLAG_PHASE_UNCALIBRATED | MEAS_FLAG_INVALID)
 
-/*! Nominal escrita a mano, igual que en test_signal_tools.c. */
+/*! ESP: Nominal escrita a mano, igual que en test_signal_tools.c.
+ * ENG: Nominal values written by hand, as in test_signal_tools.c. */
 static const float expected_gain[TEST_RANGE_COUNT] = {
     1.0f, 0.06060606f, 0.6060606f, 6.060606f, 60.60606f, 242.4242f};
 static const float expected_offset[TEST_RANGE_COUNT] = {
     -1.65f, -0.1f, -1.0f, -10.0f, -100.0f, -400.0f};
 
-/*! @brief Compara con tolerancia relativa. */
+/*! @brief ESP: Compara con tolerancia relativa. | ENG: Compares with a relative tolerance. */
 static bool nearly(float actual, float expected)
 {
   return fabsf(actual - expected) <= (TEST_RELATIVE_TOL * fabsf(expected));
 }
 
-/*! @brief Serializa un registro y arma la tabla con esos bytes. */
+/*! @brief ESP: Serializa un registro y arma la tabla con esos bytes.
+ * ENG: Serializes a record and builds the table with those bytes. */
 static void load(CalibrationTable *table, const CalibrationRecord *record)
 {
   uint8_t buffer[CALIBRATION_RECORD_SIZE];
@@ -56,10 +61,12 @@ static void load(CalibrationTable *table, const CalibrationRecord *record)
   calibration_table_init(table, buffer, sizeof(buffer));
 }
 
-/*! @brief Registro con 10 V y el sensor de 100 A validados.
+/*! @brief ESP: Registro con 10 V y el sensor de 100 A validados.
  *
  *  El slot de 100 V trae números distintos de la nominal pero sin su bit:
  *  la tabla tiene que ignorarlos.
+ * ENG: Record with 10 V and the 100 A sensor validated. The 100 V slot has numbers other than the
+ * nominal ones but not its bit: the table must ignore them.
  */
 static CalibrationRecord record_10v_and_sensor(void)
 {
@@ -77,7 +84,8 @@ static CalibrationRecord record_10v_and_sensor(void)
   return record;
 }
 
-/*! @brief Sin registro: nominal en todo y las dos banderas en los seis. */
+/*! @brief ESP: Sin registro: nominal en todo y las dos banderas en los seis.
+ * ENG: Without a record: nominal values everywhere and both flags in all six ranges. */
 static void test_empty(void)
 {
   CalibrationTable table;
@@ -99,7 +107,8 @@ static void test_empty(void)
          (cal.offset == TEST_IDENTITY_OFFSET));
 }
 
-/*! @brief El registro compilado trae las 4 escalas de tensión y 100A_1V. */
+/*! @brief ESP: El registro compilado trae las 4 escalas de tensión y 100A_1V.
+ * ENG: The compiled record brings the 4 voltage ranges and 100A_1V. */
 static void test_initial_data(void)
 {
   const uint8_t *data;
@@ -138,7 +147,8 @@ static void test_initial_data(void)
          TEST_BOTH_FLAGS);
 }
 
-/*! @brief Un slot sin su bit da la nominal aunque traiga números. */
+/*! @brief ESP: Un slot sin su bit da la nominal aunque traiga números.
+ * ENG: A slot without its bit gives the nominal values even if it has numbers. */
 static void test_partial(void)
 {
   CalibrationTable table;
@@ -161,7 +171,8 @@ static void test_partial(void)
          TEST_BOTH_FLAGS);
 }
 
-/*! @brief Con la fase de 100 V validada se apagan las dos banderas. */
+/*! @brief ESP: Con la fase de 100 V validada se apagan las dos banderas.
+ * ENG: With the 100 V phase validated both flags are cleared. */
 static void test_phase(void)
 {
   CalibrationTable table;
@@ -186,7 +197,8 @@ static void test_phase(void)
   assert(delay_us == 0.0f);
 }
 
-/*! @brief Un registro corrupto o fuera de límites deja la nominal en todo. */
+/*! @brief ESP: Un registro corrupto o fuera de límites deja la nominal en todo.
+ * ENG: A corrupt or out-of-limits record leaves the nominal values everywhere. */
 static void test_rejected(void)
 {
   CalibrationTable table;
@@ -212,7 +224,8 @@ static void test_rejected(void)
   assert(!calibration_table_current(&table, &cal));
 }
 
-/*! @brief Aplica los límites de la tabla a un registro de prueba. */
+/*! @brief ESP: Aplica los límites de la tabla a un registro de prueba.
+ * ENG: Applies the limits of the table to a test record. */
 static CalibrationRecordStatus check(const CalibrationRecord *record)
 {
   CalibrationLimits limits;
@@ -221,7 +234,8 @@ static CalibrationRecordStatus check(const CalibrationRecord *record)
   return calibration_record_check_limits(record, &limits);
 }
 
-/*! @brief Valida un único slot de tensión con la ganancia escalada. */
+/*! @brief ESP: Valida un único slot de tensión con la ganancia escalada.
+ * ENG: Validates a single voltage slot with the scaled gain. */
 static CalibrationRecordStatus check_voltage(uint32_t range, float factor)
 {
   CalibrationRecord record;
@@ -233,7 +247,8 @@ static CalibrationRecordStatus check_voltage(uint32_t range, float factor)
   return check(&record);
 }
 
-/*! @brief Valida el sensor de 100 A con la ganancia dada. */
+/*! @brief ESP: Valida el sensor de 100 A con la ganancia dada.
+ * ENG: Validates the 100 A sensor with the given gain. */
 static CalibrationRecordStatus check_current(float gain)
 {
   CalibrationRecord record;
@@ -245,8 +260,9 @@ static CalibrationRecordStatus check_current(float gain)
   return check(&record);
 }
 
-/*! @brief Límites: ±40 % en tensión; dos ventanas en corriente, sin la
- *         identidad. */
+/*! @brief ESP: Límites: ±40 % en tensión; dos ventanas en corriente, sin la
+ *         identidad.
+ * ENG: Limits: ±40 % in voltage; two windows in current, without the identity. */
 static void test_limits(void)
 {
   CalibrationRecord record;
@@ -271,7 +287,8 @@ static void test_limits(void)
          CALIBRATION_RECORD_OUT_OF_LIMITS);
 }
 
-/*! @brief Nominal del registro: identidad en corriente, sensor de 100 A. */
+/*! @brief ESP: Nominal del registro: identidad en corriente, sensor de 100 A.
+ * ENG: Nominal record: identity in current, 100 A sensor. */
 static void test_nominal_record(void)
 {
   CalibrationRecord record;
@@ -291,11 +308,14 @@ static void test_nominal_record(void)
           record.phase_validated_mask) == 0UL);
 }
 
-/*! @brief Prueba cruzada: el registro que genera Python lo acepta C.
+/*! @brief ESP: Prueba cruzada: el registro que genera Python lo acepta C.
  *
  *  Los valores esperados son los de tests/fixtures/calibracion_ejemplo.json:
  *  10 V y 100 V con la nominal, el sensor de 100 A con 7,5 A/V y reposo de
  *  1,65 V, y la fase de 100 V con +100 µs.
+ * ENG: Cross test: C accepts the record generated by Python.
+ * The expected values are those of tests/fixtures/calibracion_ejemplo.json: 10 V and 100 V nominal,
+ * the 100 A sensor with 7.5 A/V and rest level of 1.65 V, and the 100 V phase with +100 µs.
  */
 static void test_generated_fixture(void)
 {
@@ -322,7 +342,8 @@ static void test_generated_fixture(void)
   assert(calibration_table_flags(&table, VOLTAGE_RANGE_1V) == TEST_BOTH_FLAGS);
 }
 
-/*! @brief El retardo que acepta la tabla es el que compensa el filtro. */
+/*! @brief ESP: El retardo que acepta la tabla es el que compensa el filtro.
+ * ENG: The delay accepted by the table is the one compensated by the filter. */
 static void test_delay_limit_matches_filter(void)
 {
   CalibrationLimits limits;

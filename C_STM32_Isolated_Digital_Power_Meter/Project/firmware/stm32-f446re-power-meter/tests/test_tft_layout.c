@@ -1,5 +1,5 @@
 /*! @file test_tft_layout.c
- *  @brief Pruebas en host de la geometría y el redibujado de las páginas.
+ *  @brief ESP: Pruebas en host de la geometría y el redibujado de las páginas.
  *
  *  Usa el sustituto de `tests/host_stubs` para registrar qué celdas dibujaría
  *  el display, sin hardware. Verifica lo que una prueba en placa no puede
@@ -10,6 +10,12 @@
  *  del redibujado de página pase del presupuesto de píxeles**, que es la
  *  propiedad que impide que un cambio de página le robe ancho de banda a la
  *  telemetría (ver el encabezado de `tft_pantallas.h`).
+ * ENG: Host tests of the geometry and redraw of the pages.
+ * It uses the stub of `tests/host_stubs` to record which cells the display would draw. It checks
+ * that everything fits in the 240x320 panel, that no field overlaps another field or label, that
+ * the partial redraw sends no unchanged cells, that an invalid value is shown as dashes, and that
+ * **no stage of the page redraw exceeds the pixel budget**, which keeps page changes from taking
+ * bandwidth from the telemetry.
  */
 #include "ili9341_stub.h"
 #include "medidas.h"
@@ -21,26 +27,33 @@
 #include <stdio.h>
 #include <string.h>
 
-/*! @brief Tope de píxeles de un tick de refresco, el caso en que las once
+/*! @brief ESP: Tope de píxeles de un tick de refresco, el caso en que las once
  *         magnitudes cambian a la vez (por ejemplo al pasar todas a
  *         guiones). No se reparte en etapas porque un tick así es raro y
  *         aislado, pero tiene que quedar holgadamente por debajo de los
- *         12,8 ms de un bloque del ADC: 14000 píxeles son 5,3 ms. */
+ *         12,8 ms de un bloque del ADC: 14000 píxeles son 5,3 ms.
+ * ENG: Pixel limit of a refresh tick when all eleven quantities change at once. It is not split
+ * into stages because it is rare, but it must be well below the 12.8 ms of an ADC block: 14000
+ * pixels are 5.3 ms. */
 #define TICK_PIXELES_MAX   14000U
 
-/*! @brief Primera fila del pie: todo lo que cae en ella o debajo es pie. */
+/*! @brief ESP: Primera fila del pie: todo lo que cae en ella o debajo es pie.
+ * ENG: First row of the footer. */
 #define PIE_Y   (PANTALLAS_CONTENIDO_Y + PANTALLAS_CONTENIDO_H)
 
-/*! @brief Columna y ancho del estado del pulsador en el pie (issue #33). */
+/*! @brief ESP: Columna y ancho del estado del pulsador en el pie (issue #33).
+ * ENG: Column and width of the button state in the footer. */
 #define PULSADOR_X        146U
 #define PULSADOR_CELDAS   13U
 
-/*! @brief Capacidad del acumulado de celdas del pie de `test_pie`. */
+/*! @brief ESP: Capacidad del acumulado de celdas del pie de `test_pie`.
+ * ENG: Capacity of the footer cells of `test_pie`. */
 #define PIE_CELDAS_MAX   64U
 
 static ili9341_t panel;
 
-/*! @brief Medidas coherentes y válidas de una carga de 230 V y 1.224 A. */
+/*! @brief ESP: Medidas coherentes y válidas de una carga de 230 V y 1.224 A.
+ * ENG: Consistent and valid measurements of a 230 V, 1.224 A load. */
 static medidas_t medidas_nominales(void)
 {
   medidas_t m;
@@ -75,12 +88,13 @@ static medidas_t medidas_nominales(void)
   m.validez.thd_u = true;
   m.validez.thd_i = true;
   m.validez.q_con_signo = true;
-  /* Página 3 (issue #31): el 8,7 % de THDi sale del h3 y el h5. */
+  /* ESP: Página 3 (issue #31): el 8,7 % de THDi sale del h3 y el h5.
+   * ENG: Page 3: the 8.7 % of THDi comes from h3 and h5. */
   m.fp1_x1000 = 986;
   m.fc_u_x100 = 141;
   m.fc_i_x100 = 160;
-  m.armonicos_i_x10[1] = 70;     /* h3: 7,0 % */
-  m.armonicos_i_x10[3] = 50;     /* h5: 5,0 % */
+  m.armonicos_i_x10[1] = 70;     /* ESP: h3: 7,0 % | ENG: h3: 7.0 % */
+  m.armonicos_i_x10[3] = 50;     /* ESP: h5: 5,0 % | ENG: h5: 5.0 % */
   m.validez.fp1 = true;
   m.validez.fc_u = true;
   m.validez.fc_i = true;
@@ -88,33 +102,35 @@ static medidas_t medidas_nominales(void)
   return m;
 }
 
-/*! @brief Medidas en el fondo de escala del instrumento. */
+/*! @brief ESP: Medidas en el fondo de escala del instrumento.
+ * ENG: Measurements at the full scale of the instrument. */
 static medidas_t medidas_fondo_de_escala(void)
 {
   medidas_t m = medidas_nominales();
 
-  m.rango = MED_RANGO_220V; /* el rotulo de rango mas largo          */
-  m.v_rms_mv = 400000;      /* 400 V, rango de 220 Vrms del selector */
-  m.i_rms_ma = 100000;      /* 100 A, pinza de 100 A / 1 V           */
+  m.rango = MED_RANGO_220V; /* ESP: el rotulo de rango mas largo | ENG: the longest range label */
+  m.v_rms_mv = 400000;      /* ESP: 400 V, rango de 220 Vrms del selector | ENG: 400 V, 220 Vrms range of the selector */
+  m.i_rms_ma = 100000;      /* ESP: 100 A, pinza de 100 A / 1 V | ENG: 100 A, 100 A / 1 V clamp */
   m.p_mw = -40000000;       /* -40 kW                                */
   m.q_mvar = -40000000;
   m.s_mva = 40000000;
   m.d_mvar = 40000000;
   m.fp_x1000 = -1000;
-  m.f_hz_x100 = 10000;      /* 100.00 Hz                             */
-  m.thd_u_x10 = 9999;       /* 999.9 %                               */
+  m.f_hz_x100 = 10000;      /* ESP: 100.00 Hz | ENG: 100.00 Hz */
+  m.thd_u_x10 = 9999;       /* ESP: 999.9 % | ENG: 999.9 % */
   m.thd_i_x10 = 9999;
   m.fp1_x1000 = -1000;
-  m.fc_u_x100 = 9999;       /* 99.99: una ventana con un solo pico   */
+  m.fc_u_x100 = 9999;       /* ESP: 99.99: una ventana con un solo pico | ENG: 99.99: a window with a single peak */
   m.fc_i_x100 = 9999;
-  m.armonicos_i_x10[13] = 9999;   /* h15 en 999,9 %                  */
+  m.armonicos_i_x10[13] = 9999;   /* ESP: h15 en 999,9 % | ENG: h15 at 999.9 % */
   return m;
 }
 
-/*! @brief Verifica que dos celdas no compartan ningún píxel.
+/*! @brief ESP: Verifica que dos celdas no compartan ningún píxel.
  *  @param a Primera celda.
  *  @param b Segunda celda.
  *  @return true si se solapan.
+ * ENG: Tells whether two cells overlap.
  */
 static bool se_solapan(const StubCell *a, const StubCell *b)
 {
@@ -126,7 +142,8 @@ static bool se_solapan(const StubCell *a, const StubCell *b)
   return !separadas_en_x && !separadas_en_y;
 }
 
-/*! @brief Comprueba que todo lo dibujado entre en el panel y no se solape. */
+/*! @brief ESP: Comprueba que todo lo dibujado entre en el panel y no se solape.
+ * ENG: Checks that everything drawn fits in the panel and does not overlap. */
 static void verificar_registro(const char *contexto)
 {
   size_t total = stub_cell_count();
@@ -165,13 +182,16 @@ static void verificar_registro(const char *contexto)
   }
 }
 
-/*! @brief Comprueba que la página no invada la barra de estado ni el pie.
+/*! @brief ESP: Comprueba que la página no invada la barra de estado ni el pie.
  *  @param contexto Texto para el mensaje de error.
  *
  *  Es más fuerte que buscar solapamientos contra la barra: el área de
  *  contenido es exactamente lo que se limpia al cambiar de página, así que
  *  cualquier cosa dibujada fuera de ella sobreviviría al cambio y quedaría
  *  como un fantasma de la página anterior.
+ * ENG: Checks that the page does not enter the status bar or the footer. The content area is
+ * exactly what is cleared when the page changes, so anything outside it would remain as a ghost.
+ * contexto: text for the error message.
  */
 static void verificar_dentro_del_contenido(const char *contexto)
 {
@@ -193,9 +213,11 @@ static void verificar_dentro_del_contenido(const char *contexto)
   }
 }
 
-/*! @brief Busca una cadena entre las celdas dibujadas en una misma fila.
+/*! @brief ESP: Busca una cadena entre las celdas dibujadas en una misma fila.
  *  @param texto Secuencia de caracteres contiguos a buscar.
  *  @return true si aparece como celdas consecutivas del registro.
+ * ENG: Looks for a string among the cells drawn in the same row. Returns true if it appears as
+ * consecutive cells.
  */
 static bool aparece(const char *texto)
 {
@@ -224,8 +246,9 @@ static bool aparece(const char *texto)
   return false;
 }
 
-/*! @brief Completa el redibujado de página pendiente, etapa por etapa.
+/*! @brief ESP: Completa el redibujado de página pendiente, etapa por etapa.
  *  @return Cantidad de etapas que hizo falta ejecutar.
+ * ENG: Completes the pending page redraw, stage by stage. Returns the number of stages.
  */
 static unsigned completar_dibujo(void)
 {
@@ -240,7 +263,7 @@ static unsigned completar_dibujo(void)
   return etapas;
 }
 
-/*! @brief Deja en el registro el redibujado completo de una página.
+/*! @brief ESP: Deja en el registro el redibujado completo de una página.
  *  @param pagina Página a dibujar, 1..PANTALLAS_CANTIDAD.
  *  @param m Medidas con las que pintarla.
  *
@@ -250,6 +273,9 @@ static unsigned completar_dibujo(void)
  *  limpio. No hace falta un tick posterior: el redibujado ya deja la página
  *  pintada con esas medidas, y así en el registro queda exactamente el área
  *  de contenido, sin la barra de estado ni el indicador de página.
+ * ENG: Leaves the complete redraw of a page in the record.
+ * pagina: 1..PANTALLAS_CANTIDAD. m: measurements to paint. The initial tick sets the measurements
+ * used by the staged redraw; the record then has exactly the content area.
  */
 static void dibujar_pagina(uint8_t pagina, const medidas_t *m)
 {
@@ -278,15 +304,17 @@ static void dibujar_pagina(uint8_t pagina, const medidas_t *m)
   assert(pantallas_actual() == pagina);
 }
 
-/*! @brief Deja en el registro la barra de estado y el pie recién pintados. */
+/*! @brief ESP: Deja en el registro la barra de estado y el pie recién pintados.
+ * ENG: Leaves the freshly painted status bar and footer in the record. */
 static void dibujar_barra(const medidas_t *m)
 {
   pantallas_init(&panel);
   stub_reset();
-  pantallas_tick(m);   /* el primer tick tras init pinta la barra entera */
+  pantallas_tick(m);   /* ESP: el primer tick tras init pinta la barra entera | ENG: the first tick after init paints the whole bar */
 }
 
-/*! @brief Las tres páginas entran en el panel y no se solapan. */
+/*! @brief ESP: Las tres páginas entran en el panel y no se solapan.
+ * ENG: The three pages fit in the panel and do not overlap. */
 static void test_geometria(void)
 {
   medidas_t m = medidas_nominales();
@@ -303,12 +331,14 @@ static void test_geometria(void)
   }
 }
 
-/*! @brief Ninguna celda cruza la frontera entre la barra y el contenido.
+/*! @brief ESP: Ninguna celda cruza la frontera entre la barra y el contenido.
  *
  *  La pantalla tiene tres bandas: la barra de estado, el área de contenido
  *  (lo único que se limpia al cambiar de página) y el pie. Una celda que
  *  cruzara una frontera quedaría medio borrada en el primer cambio de
  *  página, así que cada una tiene que caer entera en una sola banda.
+ * ENG: No cell crosses the limit between the bar and the content: it would be half erased at the
+ * first page change. The screen has three bands: status bar, content area and footer.
  */
 static void test_bandas(void)
 {
@@ -341,13 +371,15 @@ static void test_bandas(void)
     }
   }
 
-  /* La barra y el pie se dibujaron: ADQ, CAL y el indicador de página. */
+  /* ESP: La barra y el pie se dibujaron: ADQ, CAL y el indicador de página.
+   * ENG: The bar and the footer were drawn: ADQ, CAL and the page indicator. */
   assert(aparece("RUN"));
   assert(aparece("PEND"));
   assert(aparece("1/3"));
 }
 
-/*! @brief El fondo de escala no desborda ningún campo ni sale del panel. */
+/*! @brief ESP: El fondo de escala no desborda ningún campo ni sale del panel.
+ * ENG: Full scale does not overflow any field or leave the panel. */
 static void test_fondo_de_escala(void)
 {
   medidas_t m = medidas_fondo_de_escala();
@@ -361,7 +393,8 @@ static void test_fondo_de_escala(void)
     snprintf(contexto, sizeof(contexto), "pagina %u fondo", pagina);
     verificar_registro(contexto);
 
-    /* Un '#' significaría que el valor no entró en el campo. */
+    /* ESP: Un '#' significaría que el valor no entró en el campo.
+     * ENG: A '#' would mean that the value did not fit. */
     if (aparece("#"))
     {
       printf("%s: hay un campo desbordado\n", contexto);
@@ -369,15 +402,17 @@ static void test_fondo_de_escala(void)
     }
   }
 
-  /* Los valores del fondo de escala, tal como se leen en pantalla. */
+  /* ESP: Los valores del fondo de escala, tal como se leen en pantalla.
+   * ENG: The full-scale values, as they are read on the screen. */
   dibujar_pagina(1u, &m);
   assert(aparece("400.00"));
   assert(aparece("100.00"));
   assert(aparece("-40000"));
   assert(aparece("-1.000"));
 
-  /* La página 3 ya no muestra la f, que repetía la de la página 1: su
-     lugar es de cos phi1 (issue #31). */
+  /* ESP: La página 3 ya no muestra la f, que repetía la de la página 1: su
+     lugar es de cos phi1 (issue #31).
+     ENG: Page 3 no longer shows f: its place is for cos phi1. */
   dibujar_pagina(3u, &m);
   assert(aparece("999.9"));
   assert(aparece("-1.000"));
@@ -386,7 +421,8 @@ static void test_fondo_de_escala(void)
   assert(!aparece("100.00"));
 }
 
-/*! @brief Un valor inválido se ve con guiones, nunca como número. */
+/*! @brief ESP: Un valor inválido se ve con guiones, nunca como número.
+ * ENG: An invalid value is shown as dashes, never as a number. */
 static void test_invalidos_con_guiones(void)
 {
   medidas_t m = medidas_nominales();
@@ -396,9 +432,9 @@ static void test_invalidos_con_guiones(void)
 
   dibujar_pagina(1u, &m);
   verificar_registro("pagina 1 invalida");
-  assert(aparece("------"));   /* V, con su ancho de 6 */
-  assert(aparece("-------"));  /* P, con su ancho de 7 */
-  assert(aparece("---"));      /* el indicador ind/cap */
+  assert(aparece("------"));   /* ESP: V, con su ancho de 6 | ENG: V, width 6 */
+  assert(aparece("-------"));  /* ESP: P, con su ancho de 7 | ENG: P, width 7 */
+  assert(aparece("---"));      /* ESP: el indicador ind/cap | ENG: the ind/cap indicator */
   assert(!aparece("230"));
   assert(!aparece("50.02"));
 
@@ -408,21 +444,24 @@ static void test_invalidos_con_guiones(void)
 
   dibujar_pagina(3u, &m);
   verificar_registro("pagina 3 invalida");
-  assert(aparece("-----"));    /* THD, con su ancho de 5 */
+  assert(aparece("-----"));    /* ESP: THD, con su ancho de 5 | ENG: THD, width 5 */
   assert(!aparece("2.4"));
-  assert(aparece("------"));   /* cos phi1, con su ancho de 6 */
+  assert(aparece("------"));   /* ESP: cos phi1, con su ancho de 6 | ENG: cos phi1, width 6 */
   assert(!aparece("0.986"));
   assert(!aparece("1.41"));
   assert(aparece("H-- -----%"));
 }
 
-/*! @brief Con el HSI de respaldo la frecuencia se dibuja en guiones.
+/*! @brief ESP: Con el HSI de respaldo la frecuencia se dibuja en guiones.
  *
  *  De punta a punta: la bandera llega en una vista como la que arma
  *  `display_tft.c`, pasa por el adaptador y se dibuja. La frecuencia, que
  *  vale 50,02 Hz, no puede aparecer como número en la página 1, la única
  *  que la muestra desde el issue #31; la tensión, en cambio, sí. La
  *  página 3 sigue mostrando el THD.
+ * ENG: With the backup HSI the frequency is drawn as dashes. End to end: the flag arrives in a view
+ * like that of `display_tft.c`, goes through the adapter and is drawn. The voltage and the THD are
+ * still shown.
  */
 static void test_frecuencia_en_guiones_con_hsi(void)
 {
@@ -450,15 +489,15 @@ static void test_frecuencia_en_guiones_con_hsi(void)
   dibujar_pagina(1u, &m);
   verificar_registro("pagina 1 con HSI");
   assert(!aparece("50.02"));
-  assert(aparece("------"));   /* la frecuencia, con su ancho de 6 */
+  assert(aparece("------"));   /* ESP: la frecuencia, con su ancho de 6 | ENG: the frequency, width 6 */
   assert(aparece("230.1"));
 
   dibujar_pagina(3u, &m);
   verificar_registro("pagina 3 con HSI");
   assert(!aparece("50.02"));
-  assert(aparece("2.4"));      /* el THD de tensión sigue valiendo */
+  assert(aparece("2.4"));      /* ESP: el THD de tensión sigue valiendo | ENG: the voltage THD is still valid */
 
-  /* La misma ventana con HSE sí la muestra. */
+  /* ESP: La misma ventana con HSE sí la muestra. | ENG: The same window with the HSE shows it. */
   view.flags &= ~MEDIDAS_FLAG_CLOCK_HSI_FALLBACK;
   medidas_adaptador_publish(&view, 1200U);
   medidas_adaptador_state(1200U, &m);
@@ -466,7 +505,8 @@ static void test_frecuencia_en_guiones_con_hsi(void)
   assert(aparece("50.02"));
 }
 
-/*! @brief Sin datos, la barra de estado lo dice y no queda ningún número. */
+/*! @brief ESP: Sin datos, la barra de estado lo dice y no queda ningún número.
+ * ENG: Without data, the status bar says so and no number is left. */
 static void test_sin_datos(void)
 {
   medidas_t m = medidas_nominales();
@@ -476,20 +516,22 @@ static void test_sin_datos(void)
   m.fp_tipo = MED_FP_DESCONOCIDO;
 
   dibujar_barra(&m);
-  assert(aparece("----"));     /* ADQ:---- */
+  assert(aparece("----"));     /* ESP: ADQ:---- | ENG: ADQ:---- */
 
   dibujar_pagina(1u, &m);
   verificar_registro("pagina 1 sin datos");
   assert(!aparece("230.10"));
 }
 
-/*! @brief La saturación sin detector se muestra con guiones, no apagada. */
+/*! @brief ESP: La saturación sin detector se muestra con guiones, no apagada.
+ * ENG: Saturation without a detector is shown as dashes, not as off. */
 static void test_saturacion_sin_detector(void)
 {
   medidas_t m = medidas_nominales();
 
   dibujar_barra(&m);
-  /* El campo de SAT mide 3 caracteres: con detector mostraría "SAT". */
+  /* ESP: El campo de SAT mide 3 caracteres: con detector mostraría "SAT".
+   * ENG: The SAT field has 3 characters: with a detector it would show "SAT". */
   assert(!aparece("SAT"));
   assert(aparece("---"));
 
@@ -498,7 +540,7 @@ static void test_saturacion_sin_detector(void)
   assert(aparece("SAT"));
 }
 
-/*! @brief Copia al acumulado las celdas del registro que caen en el pie.
+/*! @brief ESP: Copia al acumulado las celdas del registro que caen en el pie.
  *  @param destino Acumulado de celdas del pie.
  *  @param cantidad Cuántas hay ya en el acumulado; se actualiza.
  *
@@ -506,6 +548,9 @@ static void test_saturacion_sin_detector(void)
  *  los campos en el primer tick—, así que verificar una sola no alcanza:
  *  un campo mal ubicado pisaría un rótulo sin que ninguna de las dos lo
  *  note. Hay que juntarlas y recién ahí buscar solapamientos.
+ * ENG: Copies the cells of the record that fall in the footer.
+ * destino: accumulated cells. cantidad: how many there are; it is updated. The footer is drawn in
+ * two parts (fixed labels and fields), so they must be joined before looking for overlaps.
  */
 static void juntar_celdas_del_pie(StubCell *destino, size_t *cantidad)
 {
@@ -525,13 +570,15 @@ static void juntar_celdas_del_pie(StubCell *destino, size_t *cantidad)
   }
 }
 
-/*! @brief El pie entra en su banda y sus tres bloques no se pisan.
+/*! @brief ESP: El pie entra en su banda y sus tres bloques no se pisan.
  *
  *  El indicador de rango se metió en el hueco que quedaba entre el número de
  *  página y la ayuda del botón. Es el lugar donde tiene que estar —fuera del
  *  área de contenido, para que sobreviva a un cambio de página y para que el
  *  sobre-rango no espere a que el redibujado termine—, pero es también el
  *  lugar más fácil de desbordar: son 240 columnas y ya había dos inquilinos.
+ * ENG: The footer fits in its band and its three blocks (page, range and button) do not overlap.
+ * They share 240 columns, so it is the easiest place to overflow.
  */
 static void test_pie_geometria(void)
 {
@@ -542,19 +589,21 @@ static void test_pie_geometria(void)
   size_t j;
 
   stub_reset();
-  pantallas_init(&panel);      /* rótulos fijos del pie */
+  pantallas_init(&panel);      /* ESP: rótulos fijos del pie | ENG: fixed labels of the footer */
   juntar_celdas_del_pie(pie, &total);
 
   stub_reset();
-  pantallas_tick(&m);          /* campos del pie */
+  pantallas_tick(&m);          /* ESP: campos del pie | ENG: fields of the footer */
   juntar_celdas_del_pie(pie, &total);
 
   assert(total > 0U);
   for (i = 0U; i < total; i++)
   {
-    /* El pie entero tiene que entrar en el panel y empezar debajo del área
+    /* ESP: El pie entero tiene que entrar en el panel y empezar debajo del área
        de contenido: una celda que la invadiera la borraría el primer cambio
-       de página. */
+       de página.
+       ENG: The whole footer must fit in the panel and start below the content area: a cell inside
+       it would be erased by the first page change. */
     assert(((size_t)pie[i].x + pie[i].width) <= STUB_SCREEN_WIDTH);
     assert(((size_t)pie[i].y + pie[i].height) <= STUB_SCREEN_HEIGHT);
     assert(pie[i].y >= PIE_Y);
@@ -571,7 +620,8 @@ static void test_pie_geometria(void)
     }
   }
 
-  /* Y los tres bloques están: página, rango y ayuda del botón. */
+  /* ESP: Y los tres bloques están: página, rango y ayuda del botón.
+   * ENG: And the three blocks are there: page, range and button help. */
   assert(aparece("10V"));
   stub_reset();
   pantallas_init(&panel);
@@ -580,7 +630,8 @@ static void test_pie_geometria(void)
   assert(aparece("Boton: pagina"));
 }
 
-/*! @brief Cada posición de la llave tiene su rótulo, y la inválida guiones. */
+/*! @brief ESP: Cada posición de la llave tiene su rótulo, y la inválida guiones.
+ * ENG: Each switch position has its label, and the invalid one has dashes. */
 static void test_indicador_de_rango(void)
 {
   static const struct {
@@ -607,8 +658,10 @@ static void test_indicador_de_rango(void)
     }
   }
 
-  /* Sin posición válida no se afirma ningún rango: cuatro guiones, que es
-     el ancho del campo, y ni rastro del rótulo anterior. */
+  /* ESP: Sin posición válida no se afirma ningún rango: cuatro guiones, que es
+     el ancho del campo, y ni rastro del rótulo anterior.
+     ENG: Without a valid position no range is stated: four dashes, the width of the field, and no
+     trace of the previous label. */
   m.rango = MED_RANGO_INVALIDO;
   dibujar_barra(&m);
   assert(aparece("----"));
@@ -616,11 +669,13 @@ static void test_indicador_de_rango(void)
   assert(!aparece("10V"));
 }
 
-/*! @brief El sobre-rango pinta el rango en video inverso rojo.
+/*! @brief ESP: El sobre-rango pinta el rango en video inverso rojo.
  *
  *  Es la misma regla visual de `CLP` y `PM`, en el único indicador que no
  *  vive en la barra de estado: lo que está mal no es la medición sino el
  *  rango elegido, así que el aviso se lee sobre el dato que hay que cambiar.
+ * ENG: The over-range paints the range in red inverse video, like `CLP` and `PM`: what is wrong is
+ * the chosen range, so the warning is read on it.
  */
 static void test_sobre_rango_en_video_inverso(void)
 {
@@ -640,16 +695,18 @@ static void test_sobre_rango_en_video_inverso(void)
 
     if (a->bg == ILI9341_RED)
     {
-      /* El video inverso es del indicador de rango y de nadie más. */
+      /* ESP: El video inverso es del indicador de rango y de nadie más.
+       * ENG: Only the range indicator is in inverse video. */
       assert(a->y >= PIE_Y);
       assert(a->fg == ILI9341_BLACK);
       invertidas++;
     }
   }
-  assert(invertidas == 4U);    /* el ancho completo del campo */
+  assert(invertidas == 4U);    /* ESP: el ancho completo del campo | ENG: the full width of the field */
   assert(aparece("10V"));
 
-  /* Y vuelve a su color normal cuando el sobre-rango se apaga. */
+  /* ESP: Y vuelve a su color normal cuando el sobre-rango se apaga.
+   * ENG: And it returns to its normal color when the over-range ends. */
   m.alarma_sobre_rango = MED_ALARMA_INACTIVA;
   dibujar_barra(&m);
   total = stub_cell_count();
@@ -659,10 +716,12 @@ static void test_sobre_rango_en_video_inverso(void)
   }
 }
 
-/*! @brief El sobre-rango se ve aunque llegue durante un cambio de página.
+/*! @brief ESP: El sobre-rango se ve aunque llegue durante un cambio de página.
  *
  *  Misma razón que la alarma de recorte: el pie vive fuera del área de
  *  contenido, así que el redibujado no lo pisa y no hay por qué esperarlo.
+ * ENG: The over-range is seen even if it arrives during a page change: the footer is outside the
+ * content area.
  */
 static void test_sobre_rango_durante_el_redibujado(void)
 {
@@ -679,16 +738,19 @@ static void test_sobre_rango_durante_el_redibujado(void)
   m.alarma_sobre_rango = MED_ALARMA_ACTIVA;
   pantallas_tick(&m);
 
-  /* Las cuatro celdas del indicador, repintadas en video inverso, y nada
-     más: el área de contenido está a medio limpiar y no se toca. */
+  /* ESP: Las cuatro celdas del indicador, repintadas en video inverso, y nada
+     más: el área de contenido está a medio limpiar y no se toca.
+     ENG: The four cells of the indicator, repainted in inverse video, and nothing else. */
   assert(stub_cell_count() == 4U);
   assert(stub_cell(0U)->y >= PIE_Y);
   assert(stub_fill_rect_count() == 0U);
 }
 
-/*! @brief Verifica que todo lo pintado sea el campo del pulsador, en el
+/*! @brief ESP: Verifica que todo lo pintado sea el campo del pulsador, en el
  *         pie, con los colores pedidos.
- *  @return Cantidad de celdas pintadas. */
+ *  @return Cantidad de celdas pintadas.
+ * ENG: Checks that everything painted is the button field, in the footer, with the requested
+ * colors. Returns the number of painted cells. */
 static size_t celdas_del_pulsador(ili9341_color_t fg, ili9341_color_t bg)
 {
   size_t total = stub_cell_count();
@@ -706,12 +768,15 @@ static size_t celdas_del_pulsador(ili9341_color_t fg, ili9341_color_t bg)
   return total;
 }
 
-/*! @brief El estado del pulsador en el pie (issue #33).
+/*! @brief ESP: El estado del pulsador en el pie (issue #33).
  *
  *  En servicio, la ayuda en gris tenue desde el arranque. Cada falla pasa
  *  el campo entero a video inverso rojo, y al volver al servicio, de nuevo
  *  a la ayuda: siempre las 13 celdas, porque cambian los colores. Un tick
- *  sin cambio del pulsador no pinta nada. */
+ *  sin cambio del pulsador no pinta nada.
+ * ENG: The button state in the footer. In service, the help in dim grey. Each fault turns the whole
+ * field into red inverse video, and returning to service restores the help: always the 13 cells. A
+ * tick without a change paints nothing. */
 static void test_pulsador_en_el_pie(void)
 {
   static const struct {
@@ -740,7 +805,7 @@ static void test_pulsador_en_el_pie(void)
            PULSADOR_CELDAS);
 
     stub_reset();
-    pantallas_tick(&m);                 /* sin cambios: nada */
+    pantallas_tick(&m);                 /* ESP: sin cambios: nada | ENG: no changes: nothing */
     assert(stub_cell_count() == 0U);
 
     stub_reset();
@@ -752,8 +817,9 @@ static void test_pulsador_en_el_pie(void)
   }
 }
 
-/*! @brief La falla del pulsador se ve aunque llegue durante un cambio de
- *         página: el campo vive en el pie, fuera del área de contenido. */
+/*! @brief ESP: La falla del pulsador se ve aunque llegue durante un cambio de
+ *         página: el campo vive en el pie, fuera del área de contenido.
+ * ENG: The button fault is seen even if it arrives during a page change. */
 static void test_pulsador_durante_el_redibujado(void)
 {
   medidas_t m = medidas_nominales();
@@ -776,7 +842,8 @@ static void test_pulsador_durante_el_redibujado(void)
   (void)completar_dibujo();
 }
 
-/*! @brief Un tick con los mismos datos no transmite ninguna celda. */
+/*! @brief ESP: Un tick con los mismos datos no transmite ninguna celda.
+ * ENG: A tick with the same data sends no cell. */
 static void test_redibujado_parcial(void)
 {
   medidas_t m = medidas_nominales();
@@ -788,27 +855,32 @@ static void test_redibujado_parcial(void)
   pantallas_tick(&m);
   assert(stub_cell_count() == 0U);
 
-  /* Un cambio en el último dígito de la tensión: 230.10 -> 230.11 V.
-     Sólo puede cambiar esa celda. */
+  /* ESP: Un cambio en el último dígito de la tensión: 230.10 -> 230.11 V.
+     Sólo puede cambiar esa celda.
+     ENG: A change in the last digit of the voltage: 230.10 -> 230.11 V. Only that cell can change. */
   m.v_rms_mv = 230105;
   stub_reset();
   pantallas_tick(&m);
   assert(stub_cell_count() == 1U);
   assert(stub_cell(0U)->character == '1');
 
-  /* Un valor que pasa a inválido repinta las seis celdas del campo. */
+  /* ESP: Un valor que pasa a inválido repinta las seis celdas del campo.
+   * ENG: A value that becomes invalid repaints the six cells of the field. */
   m.validez.v_rms = false;
   stub_reset();
   pantallas_tick(&m);
   assert(stub_cell_count() == 6U);
 }
 
-/*! @brief El cambio de página se hace por etapas acotadas y no bloquea.
+/*! @brief ESP: El cambio de página se hace por etapas acotadas y no bloquea.
  *
  *  Es la propiedad crítica para no perder muestras ni tramas: limpiar el
  *  área de contenido de una sola vez son unos 26 ms de SPI, y pintar la
  *  página entrante otros 8, por encima del margen cómodo de 25 ms del lazo
  *  principal y cerca del límite duro de 38,4 ms de la cola del ADC.
+ * ENG: The page change is done in bounded stages and does not block. Clearing the content area at
+ * once is about 26 ms of SPI and painting the page another 8, near the hard limit of 38.4 ms of the
+ * ADC queue.
  */
 static void test_cambio_de_pagina_por_etapas(void)
 {
@@ -822,7 +894,8 @@ static void test_cambio_de_pagina_por_etapas(void)
   pantallas_init(&panel);
   pantallas_tick(&m);
 
-  /* pantallas_siguiente() no dibuja nada: sólo deja el trabajo pendiente. */
+  /* ESP: pantallas_siguiente() no dibuja nada: sólo deja el trabajo pendiente.
+   * ENG: pantallas_siguiente() draws nothing: it only leaves the work pending. */
   stub_reset();
   pantallas_siguiente();
   assert(stub_fill_rect_count() == 0U);
@@ -830,18 +903,21 @@ static void test_cambio_de_pagina_por_etapas(void)
   assert(stub_pixel_count() == 0U);
   assert(pantallas_dibujo_pendiente());
 
-  /* Mientras el redibujado está en curso, un tick sin novedades no
-     transmite nada: el área de contenido está a medio limpiar. */
+  /* ESP: Mientras el redibujado está en curso, un tick sin novedades no
+     transmite nada: el área de contenido está a medio limpiar.
+     ENG: During the redraw, a tick without news sends nothing: the content area is half cleared. */
   pantallas_tick(&m);
   assert(stub_cell_count() == 0U);
 
   etapas = completar_dibujo();
   assert(etapas <= PANTALLAS_ETAPAS_MAX);
-  assert(etapas > PANTALLAS_FRANJAS);   /* franjas + rótulos + campos */
+  assert(etapas > PANTALLAS_FRANJAS);   /* ESP: franjas + rótulos + campos | ENG: strips + labels + fields */
   assert(!pantallas_dibujo_pendiente());
 
-  /* Las franjas cubren el área de contenido exactamente una vez, en orden,
-     sin huecos ni solapamientos, y ninguna excede el alto máximo. */
+  /* ESP: Las franjas cubren el área de contenido exactamente una vez, en orden,
+     sin huecos ni solapamientos, y ninguna excede el alto máximo.
+     ENG: The strips cover the content area exactly once, in order, without gaps or overlaps, and
+     none exceeds the maximum height. */
   franjas = stub_fill_rect_count();
   assert(franjas == PANTALLAS_FRANJAS);
   for (i = 0U; i < franjas; i++)
@@ -858,9 +934,11 @@ static void test_cambio_de_pagina_por_etapas(void)
   }
   assert(cubierto == PANTALLAS_CONTENIDO_H);
 
-  /* El redibujado deja la página entrante pintada con las medidas que ya
+  /* ESP: El redibujado deja la página entrante pintada con las medidas que ya
      tenía: si no llegaron otras, al tick siguiente sólo le queda el dígito
-     del indicador de página, que el redibujado formateó sin transmitir. */
+     del indicador de página, que el redibujado formateó sin transmitir.
+     ENG: The redraw leaves the page painted with the current measurements: the next tick only has
+     the digit of the page indicator left. */
   stub_reset();
   pantallas_tick(&m);
   assert(stub_cell_count() == 1U);
@@ -868,7 +946,7 @@ static void test_cambio_de_pagina_por_etapas(void)
   assert(pantallas_actual() == 2u);
 }
 
-/*! @brief Ninguna etapa del redibujado pasa del presupuesto de píxeles.
+/*! @brief ESP: Ninguna etapa del redibujado pasa del presupuesto de píxeles.
  *
  *  Es la prueba que cierra el hallazgo de los saltos de secuencia del
  *  ensayo B2. El costo de una etapa es proporcional a los píxeles que
@@ -876,10 +954,14 @@ static void test_cambio_de_pagina_por_etapas(void)
  *  SPI1 a 42 MHz y 16 bits por píxel, el tope de PANTALLAS_ETAPA_PIXELES_MAX
  *  son unos 1,15 ms de lazo bloqueado. Imprime el peor caso real para que
  *  quede en el registro de la corrida.
+ * ENG: No redraw stage exceeds the pixel budget.
+ * The cost of a stage is proportional to its pixels, because the driver waits for the SPI DMA; at
+ * 42 MHz and 16 bits per pixel, PANTALLAS_ETAPA_PIXELES_MAX is about 1.15 ms of blocked loop. It
+ * prints the real worst case.
  */
 static void test_presupuesto_de_etapa(void)
 {
-  medidas_t m = medidas_fondo_de_escala();   /* el texto más largo */
+  medidas_t m = medidas_fondo_de_escala();   /* ESP: el texto más largo | ENG: the longest text */
   size_t peor_etapa = 0U;
   unsigned peor_pagina = 0U;
   unsigned peor_indice = 0U;
@@ -909,8 +991,9 @@ static void test_presupuesto_de_etapa(void)
                (unsigned)PANTALLAS_ETAPA_PIXELES_MAX);
         assert(0);
       }
-      /* Ninguna página dibuja oblicuas: el driver las haría píxel por
-         píxel, con una ventana de direccionamiento por píxel. */
+      /* ESP: Ninguna página dibuja oblicuas: el driver las haría píxel por
+         píxel, con una ventana de direccionamiento por píxel.
+         ENG: No page draws oblique lines: the driver would do them pixel by pixel. */
       assert(stub_diagonal_line_count() == 0U);
 
       if (pixeles > peor_etapa)
@@ -929,12 +1012,14 @@ static void test_presupuesto_de_etapa(void)
   assert(peor_etapa > 0U);
 }
 
-/*! @brief El tick más caro sigue muy por debajo de un bloque del ADC.
+/*! @brief ESP: El tick más caro sigue muy por debajo de un bloque del ADC.
  *
  *  Es el caso en que todas las magnitudes cambian a la vez: por ejemplo la
  *  ventana en que aparece un recorte y los once campos pasan a guiones. El
  *  pulsador entra en falla en el mismo tick, que pinta además sus 13
  *  celdas del pie (issue #33).
+ * ENG: The most expensive tick is still far below an ADC block: all eleven fields become dashes at
+ * once and the button fails in the same tick (13 more cells).
  */
 static void test_presupuesto_del_tick(void)
 {
@@ -945,7 +1030,7 @@ static void test_presupuesto_del_tick(void)
 
   memset(&invalidas.validez, 0, sizeof(invalidas.validez));
   invalidas.fp_tipo = MED_FP_DESCONOCIDO;
-  invalidas.rango = MED_RANGO_INVALIDO;   /* el pie también se va a guiones */
+  invalidas.rango = MED_RANGO_INVALIDO;   /* ESP: el pie también se va a guiones | ENG: the footer also becomes dashes */
 
   pantallas_init(&panel);
   for (pagina = 1u; pagina <= PANTALLAS_CANTIDAD; pagina++)
@@ -974,11 +1059,13 @@ static void test_presupuesto_del_tick(void)
   assert(peor <= TICK_PIXELES_MAX);
 }
 
-/*! @brief Una alarma se ve aunque llegue durante un cambio de página.
+/*! @brief ESP: Una alarma se ve aunque llegue durante un cambio de página.
  *
  *  La barra de estado vive fuera del área de contenido, así que el
  *  redibujado de página no la pisa y no hay razón para posponerla: una
  *  alarma que dura una sola ventana tiene que verse igual.
+ * ENG: An alarm is seen even if it arrives during a page change: the status bar is outside the
+ * content area.
  */
 static void test_alarma_durante_el_redibujado(void)
 {
@@ -988,15 +1075,16 @@ static void test_alarma_durante_el_redibujado(void)
   pantallas_tick(&m);
 
   pantallas_siguiente();
-  pantallas_avanzar_dibujo();          /* redibujado a medio hacer */
+  pantallas_avanzar_dibujo();          /* ESP: redibujado a medio hacer | ENG: redraw half done */
   assert(pantallas_dibujo_pendiente());
 
   stub_reset();
   m.alarma_clip = MED_ALARMA_ACTIVA;
   pantallas_tick(&m);
 
-  /* Las tres celdas de "CLP", repintadas en video inverso, y nada más: el
-     área de contenido está a medio limpiar y no se toca. */
+  /* ESP: Las tres celdas de "CLP", repintadas en video inverso, y nada más: el
+     área de contenido está a medio limpiar y no se toca.
+     ENG: The three cells of "CLP", repainted in inverse video, and nothing else. */
   assert(stub_cell_count() == 3U);
   assert(aparece("CLP"));
   assert(((size_t)stub_cell(0U)->y + stub_cell(0U)->height) <=
@@ -1005,11 +1093,12 @@ static void test_alarma_durante_el_redibujado(void)
 }
 
 /* ------------------------------------------------------------------ */
-/* Barras de armónicos de la página 3 (issue #31)                      */
+/* ESP: Barras de armónicos de la página 3 (issue #31) | ENG: Harmonic bars of page 3 */
 /* ------------------------------------------------------------------ */
 
-/*! @brief Repinta todas las barras pendientes, una por llamada.
+/*! @brief ESP: Repinta todas las barras pendientes, una por llamada.
  *  @return Cuántas llamadas hicieron falta.
+ * ENG: Repaints all the pending bars, one per call. Returns how many calls were needed.
  */
 static unsigned completar_barras(void)
 {
@@ -1024,7 +1113,8 @@ static unsigned completar_barras(void)
   return llamadas;
 }
 
-/*! @brief Columna izquierda de la barra de un armónico, del 2 al 15. */
+/*! @brief ESP: Columna izquierda de la barra de un armónico, del 2 al 15.
+ * ENG: Left column of the bar of a harmonic, from 2 to 15. */
 static int16_t barra_x(unsigned armonico)
 {
   return (int16_t)(PANTALLAS_BARRAS_X0 +
@@ -1032,7 +1122,8 @@ static int16_t barra_x(unsigned armonico)
                     PANTALLAS_BARRAS_PASO));
 }
 
-/*! @brief Medidas de una cuadrada: los impares del 3 al 15. */
+/*! @brief ESP: Medidas de una cuadrada: los impares del 3 al 15.
+ * ENG: Measurements of a square wave: the odd harmonics from 3 to 15. */
 static medidas_t medidas_cuadrada(void)
 {
   static const int32_t impares[] = {333, 200, 143, 111, 91, 77, 67};
@@ -1048,9 +1139,11 @@ static medidas_t medidas_cuadrada(void)
   return m;
 }
 
-/*! @brief Comprueba que los rellenos registrados sean de barras o guiones
+/*! @brief ESP: Comprueba que los rellenos registrados sean de barras o guiones
  *         dentro del marco de la zona y que no pisen ninguna celda.
  *  @return Cuántos rellenos de barra o de guion hubo.
+ * ENG: Checks that the recorded fills are bars or dashes inside the frame and do not cover any
+ * cell. Returns how many there were.
  */
 static size_t verificar_barras_en_la_zona(const char *contexto)
 {
@@ -1067,7 +1160,7 @@ static size_t verificar_barras_en_la_zona(const char *contexto)
 
     if (r.w == PANTALLAS_CONTENIDO_W)
     {
-      continue;   /* una franja del cambio de página */
+      continue;   /* ESP: una franja del cambio de página | ENG: a strip of the page change */
     }
     barras++;
     if ((r.x <= 4) || ((r.x + (int16_t)r.w) >= 235) ||
@@ -1097,8 +1190,10 @@ static size_t verificar_barras_en_la_zona(const char *contexto)
   return barras;
 }
 
-/*! @brief Las barras del 8,7 % de THDi: el h3 y el h5, en la escala de
- *         10 %, dentro de la zona y sin pisar ningún rótulo. */
+/*! @brief ESP: Las barras del 8,7 % de THDi: el h3 y el h5, en la escala de
+ *         10 %, dentro de la zona y sin pisar ningún rótulo.
+ * ENG: The bars of 8.7 % of THDi: h3 and h5, on the 10 % scale, inside the area and without
+ * covering any label. */
 static void test_barras_nominales(void)
 {
   medidas_t m = medidas_nominales();
@@ -1116,7 +1211,8 @@ static void test_barras_nominales(void)
   assert(aparece("H3    7.0%"));
   assert(aparece(" 10%"));
 
-  /* Sólo cambian el h3 y el h5: las demás barras ya están en cero. */
+  /* ESP: Sólo cambian el h3 y el h5: las demás barras ya están en cero.
+   * ENG: Only h3 and h5 change: the other bars are already zero. */
   assert(pantallas_barras_pendientes());
   assert(completar_barras() == 2U);
   assert(verificar_barras_en_la_zona("barras nominales") == 2U);
@@ -1125,7 +1221,7 @@ static void test_barras_nominales(void)
   h5 = stub_last_fill_rect();
   assert(h3.x == barra_x(3U));
   assert(h3.w == PANTALLAS_BARRAS_ANCHO);
-  assert(h3.h == 45U);                       /* 7,0 % de 10 %: 44,8 */
+  assert(h3.h == 45U);                       /* ESP: 7,0 % de 10 %: 44,8 | ENG: 7.0 % of 10 %: 44.8 */
   assert((h3.y + (int16_t)h3.h) == PANTALLAS_BARRAS_BASE_Y);
   assert(h3.color == ILI9341_CYAN);
   assert(h5.x == barra_x(5U));
@@ -1133,8 +1229,10 @@ static void test_barras_nominales(void)
   assert(!pantallas_barras_pendientes());
 }
 
-/*! @brief Una barra que cambia se repinta sólo en la diferencia: el tramo
- *         que crece en cian, el que se achica en negro. */
+/*! @brief ESP: Una barra que cambia se repinta sólo en la diferencia: el tramo
+ *         que crece en cian, el que se achica en negro.
+ * ENG: A bar that changes is repainted only in the difference: the part that grows in cyan, the
+ * part that shrinks in black. */
 static void test_barras_solo_la_diferencia(void)
 {
   medidas_t m = medidas_nominales();
@@ -1143,7 +1241,7 @@ static void test_barras_solo_la_diferencia(void)
   dibujar_pagina(3u, &m);
   (void)completar_barras();
 
-  m.armonicos_i_x10[1] = 75;                 /* 45 -> 48 píxeles */
+  m.armonicos_i_x10[1] = 75;                 /* ESP: 45 -> 48 píxeles | ENG: 45 -> 48 pixels */
   pantallas_tick(&m);
   stub_reset();
   assert(completar_barras() == 1U);
@@ -1165,8 +1263,10 @@ static void test_barras_solo_la_diferencia(void)
   assert(r.color == ILI9341_BLACK);
 }
 
-/*! @brief Las barras se repintan de a una por vuelta del lazo y ninguna
- *         pasa del presupuesto de una etapa, aun cuando cambian todas. */
+/*! @brief ESP: Las barras se repintan de a una por vuelta del lazo y ninguna
+ *         pasa del presupuesto de una etapa, aun cuando cambian todas.
+ * ENG: The bars are repainted one per loop iteration and none exceeds the budget of a stage, even
+ * if all change. */
 static void test_barras_una_por_vuelta(void)
 {
   medidas_t m = medidas_nominales();
@@ -1176,7 +1276,8 @@ static void test_barras_una_por_vuelta(void)
   dibujar_pagina(3u, &m);
   (void)completar_barras();
 
-  /* La cuadrada sube la escala de 10 a 50 %: cambian los siete impares. */
+  /* ESP: La cuadrada sube la escala de 10 a 50 %: cambian los siete impares.
+   * ENG: The square wave takes the scale from 10 to 50 %: the seven odd ones change. */
   pantallas_tick(&cuadrada);
   while (pantallas_barras_pendientes())
   {
@@ -1192,7 +1293,8 @@ static void test_barras_una_por_vuelta(void)
                                      (2U * PANTALLAS_GUION_ANCHO));
     assert(stub_pixel_count() <= PANTALLAS_ETAPA_PIXELES_MAX);
     assert(stub_cell_count() == 0U);
-    /* Todo lo de esta llamada cae en el ancho de una sola barra. */
+    /* ESP: Todo lo de esta llamada cae en el ancho de una sola barra.
+     * ENG: Everything in this call falls within the width of a single bar. */
     assert(stub_fill_rect_count() > 0U);
     ranura = (int16_t)((stub_fill_rect(0U).x - (int16_t)PANTALLAS_BARRAS_X0) /
                        (int16_t)PANTALLAS_BARRAS_PASO);
@@ -1209,14 +1311,17 @@ static void test_barras_una_por_vuelta(void)
   }
   assert(llamadas == 7U);
 
-  /* Dibujada de cero, la página muestra la escala nueva. */
+  /* ESP: Dibujada de cero, la página muestra la escala nueva.
+   * ENG: Drawn from scratch, the page shows the new scale. */
   dibujar_pagina(3u, &cuadrada);
   assert(aparece(" 50%"));
   assert(aparece("H3   33.3%"));
 }
 
-/*! @brief Sin THD válido cada barra pasa a un guion gris, y el armónico
- *         mayor y la escala a guiones: una barra vacía se leería 0 %. */
+/*! @brief ESP: Sin THD válido cada barra pasa a un guion gris, y el armónico
+ *         mayor y la escala a guiones: una barra vacía se leería 0 %.
+ * ENG: Without valid THD each bar becomes a grey dash, and the largest harmonic and the scale
+ * become dashes: an empty bar would be read as 0 %. */
 static void test_barras_con_thd_invalido(void)
 {
   medidas_t m = medidas_nominales();
@@ -1228,8 +1333,9 @@ static void test_barras_con_thd_invalido(void)
   dibujar_pagina(3u, &m);
   (void)completar_barras();
 
-  /* El texto en guiones lo verifica test_invalidos_con_guiones con la
-     página dibujada de cero; acá, las barras. */
+  /* ESP: El texto en guiones lo verifica test_invalidos_con_guiones con la
+     página dibujada de cero; acá, las barras.
+     ENG: test_invalidos_con_guiones checks the text; here, the bars. */
   m.validez.armonicos_i = false;
   pantallas_tick(&m);
   stub_reset();
@@ -1245,7 +1351,8 @@ static void test_barras_con_thd_invalido(void)
     }
     else
     {
-      /* Lo único que se borra son las dos barras que había, enteras. */
+      /* ESP: Lo único que se borra son las dos barras que había, enteras.
+       * ENG: Only the two existing bars are erased, whole. */
       assert(r.color == ILI9341_BLACK);
       assert(((r.x == barra_x(3U)) && (r.h == 45U)) ||
              ((r.x == barra_x(5U)) && (r.h == 32U)));
@@ -1255,8 +1362,9 @@ static void test_barras_con_thd_invalido(void)
   assert(guiones == PANTALLAS_BARRAS);
   assert(borrados == 2U);
 
-  /* Y vuelven al volver el THD: los catorce guiones se borran y vuelven las
-     dos barras. */
+  /* ESP: Y vuelven al volver el THD: los catorce guiones se borran y vuelven las
+     dos barras.
+     ENG: And they return with the THD: the fourteen dashes are erased and the two bars come back. */
   m.validez.armonicos_i = true;
   pantallas_tick(&m);
   stub_reset();
@@ -1280,12 +1388,13 @@ static void test_barras_con_thd_invalido(void)
   assert(barras == 2U);
 }
 
-/*! @brief Un armónico de más del 100 % se recorta y su barra va en rojo. */
+/*! @brief ESP: Un armónico de más del 100 % se recorta y su barra va en rojo.
+ * ENG: A harmonic above 100 % is clipped and its bar is red. */
 static void test_barra_recortada_en_rojo(void)
 {
   medidas_t m = medidas_nominales();
 
-  m.armonicos_i_x10[13] = 1500;              /* h15 en 150 % */
+  m.armonicos_i_x10[13] = 1500;              /* ESP: h15 en 150 % | ENG: h15 at 150 % */
   dibujar_pagina(3u, &m);
   assert(aparece("100%"));
   assert(aparece("H15 150.0%"));
@@ -1295,7 +1404,8 @@ static void test_barra_recortada_en_rojo(void)
   assert(stub_last_fill_rect().h == PANTALLAS_BARRAS_ALTO);
   assert(stub_last_fill_rect().color == ILI9341_RED);
 
-  /* Justo el 100 % no es recorte: barra entera, en cian. */
+  /* ESP: Justo el 100 % no es recorte: barra entera, en cian.
+   * ENG: Exactly 100 % is not clipping: full bar, in cyan. */
   m.armonicos_i_x10[13] = 1000;
   dibujar_pagina(3u, &m);
   stub_reset();
@@ -1305,8 +1415,10 @@ static void test_barra_recortada_en_rojo(void)
   assert(stub_last_fill_rect().color == ILI9341_CYAN);
 }
 
-/*! @brief Las barras no se dibujan fuera de la página 3 ni durante un
- *         cambio de página, y salir de la página 3 cancela las pendientes. */
+/*! @brief ESP: Las barras no se dibujan fuera de la página 3 ni durante un
+ *         cambio de página, y salir de la página 3 cancela las pendientes.
+ * ENG: The bars are not drawn outside page 3 or during a page change, and leaving page 3 cancels
+ * the pending ones. */
 static void test_barras_solo_en_la_pagina_3(void)
 {
   medidas_t m = medidas_nominales();
@@ -1320,10 +1432,10 @@ static void test_barras_solo_en_la_pagina_3(void)
   pantallas_siguiente();
   (void)completar_dibujo();
   pantallas_tick(&cuadrada);
-  assert(!pantallas_barras_pendientes());    /* página 2 */
+  assert(!pantallas_barras_pendientes());    /* ESP: página 2 | ENG: page 2 */
 
-  pantallas_siguiente();                     /* a la página 3 */
-  assert(!pantallas_barras_pendientes());    /* la zona está a medio limpiar */
+  pantallas_siguiente();                     /* ESP: a la página 3 | ENG: to page 3 */
+  assert(!pantallas_barras_pendientes());    /* ESP: la zona está a medio limpiar | ENG: the area is half cleared */
   pantallas_avanzar_dibujo();
   assert(!pantallas_barras_pendientes());
   (void)completar_dibujo();
@@ -1331,15 +1443,17 @@ static void test_barras_solo_en_la_pagina_3(void)
 
   pantallas_avanzar_barras();
   assert(pantallas_barras_pendientes());
-  pantallas_siguiente();                     /* sale con barras a medias */
+  pantallas_siguiente();                     /* ESP: sale con barras a medias | ENG: leaves with half-drawn bars */
   assert(!pantallas_barras_pendientes());
   (void)completar_dibujo();
-  assert(!pantallas_barras_pendientes());    /* página 1 */
+  assert(!pantallas_barras_pendientes());    /* ESP: página 1 | ENG: page 1 */
 }
 
-/*! @brief Con el armónico mayor oscilando alrededor del 20 % la escala no
+/*! @brief ESP: Con el armónico mayor oscilando alrededor del 20 % la escala no
  *         salta: después de subir a 50 % se repinta sólo esa barra. Si la
- *         escala cambiara, cambiaría también la barra del h5. */
+ *         escala cambiara, cambiaría también la barra del h5.
+ * ENG: With the largest harmonic oscillating around 20 % the scale does not jump: after going up to
+ * 50 % only that bar is repainted. */
 static void test_escala_sin_saltos(void)
 {
   medidas_t m = medidas_nominales();
@@ -1365,7 +1479,7 @@ static void test_escala_sin_saltos(void)
   }
 }
 
-/*! @brief B2 sobre la página 3: con B1 cada ~300 ms y las barras cambiando,
+/*! @brief ESP: B2 sobre la página 3: con B1 cada ~300 ms y las barras cambiando,
  *         ninguna vuelta del lazo pasa del presupuesto de una etapa, ni
  *         con el tick que le caiga encima del de un tick; ninguna barra se
  *         pinta fuera de la página 3, y en cada visita a la página 3 las
@@ -1374,6 +1488,10 @@ static void test_escala_sin_saltos(void)
  *  Simula el lazo de `display_tft_poll()`: una etapa del cambio de página o,
  *  si no hay, una barra; y un tick cada 250 ms, con las medidas alternadas
  *  en cada uno. A ~1 ms por vuelta, 300 vueltas son una pulsación.
+ * ENG: Fast page changes with the bars changing: no loop iteration exceeds the budget of a stage;
+ * no bar is painted outside page 3, and each visit to page 3 paints the bars again.
+ * It simulates the loop of `display_tft_poll()`: one stage of the page change or one bar, and a
+ * tick every 250 ms with alternating measurements. 300 iterations of ~1 ms are one press.
  */
 static void test_b2_con_la_pagina_3(void)
 {
@@ -1398,7 +1516,8 @@ static void test_b2_con_la_pagina_3(void)
       bool barra = false;
       size_t etapa;
 
-      /* Nunca barras pendientes con la zona a medio limpiar. */
+      /* ESP: Nunca barras pendientes con la zona a medio limpiar.
+       * ENG: Never pending bars with the area half cleared. */
       assert(!(pantallas_dibujo_pendiente() &&
                pantallas_barras_pendientes()));
       stub_reset();
@@ -1415,7 +1534,8 @@ static void test_b2_con_la_pagina_3(void)
       }
       if (!barra && (stub_fill_rect_count() > 0U))
       {
-        /* Fuera de una vuelta de barra, sólo franjas de limpieza. */
+        /* ESP: Fuera de una vuelta de barra, sólo franjas de limpieza.
+         * ENG: Outside a bar iteration, only clearing strips. */
         assert(stub_last_fill_rect().w == PANTALLAS_CONTENIDO_W);
       }
       etapa = stub_pixel_count();
@@ -1432,7 +1552,8 @@ static void test_b2_con_la_pagina_3(void)
           peor_tick = stub_pixel_count() - antes;
         }
       }
-      /* La vuelta entera, con el tick si le tocó, dentro de un tick. */
+      /* ESP: La vuelta entera, con el tick si le tocó, dentro de un tick.
+       * ENG: The whole iteration, with the tick if there was one, within a tick. */
       assert(stub_pixel_count() <= TICK_PIXELES_MAX);
       if (stub_pixel_count() > peor_vuelta)
       {
@@ -1441,8 +1562,10 @@ static void test_b2_con_la_pagina_3(void)
     }
     if (pantallas_actual() == 3u)
     {
-      /* Al entrar se pintan las barras de la medida vigente, y el tick de
-         la vuelta 250 trae la otra: al menos las dos del 8,7 % de THDi. */
+      /* ESP: Al entrar se pintan las barras de la medida vigente, y el tick de
+         la vuelta 250 trae la otra: al menos las dos del 8,7 % de THDi.
+         ENG: On entering, the bars of the current measurement are painted, and the tick of
+         iteration 250 brings the other one: at least the two of 8.7 % of THDi. */
       assert(barras_en_la_visita >= 2U);
       visitas++;
     }
@@ -1455,24 +1578,29 @@ static void test_b2_con_la_pagina_3(void)
 }
 
 /* ------------------------------------------------------------------ */
-/* La zona de barras, píxel por píxel (revisión del PR #32)            */
+/* ESP: La zona de barras, píxel por píxel (revisión del PR #32)
+ * ENG: The bar area, pixel by pixel */
 /* ------------------------------------------------------------------ */
 
-/*! @brief Estado del generador pseudoaleatorio de la prueba. */
+/*! @brief ESP: Estado del generador pseudoaleatorio de la prueba.
+ * ENG: State of the pseudorandom generator of the test. */
 static uint32_t azar_estado;
 
-/*! @brief Generador congruencial lineal: determinista y repetible. */
+/*! @brief ESP: Generador congruencial lineal: determinista y repetible.
+ * ENG: Linear congruential generator: deterministic and repeatable. */
 static uint32_t azar(void)
 {
   azar_estado = (azar_estado * 1664525UL) + 1013904223UL;
   return azar_estado >> 8;
 }
 
-/*! @brief La escala que tiene que tener la página, llevada con las mismas
- *         reglas en cada tick de la prueba. */
+/*! @brief ESP: La escala que tiene que tener la página, llevada con las mismas
+ *         reglas en cada tick de la prueba.
+ * ENG: The scale that the page must have, kept with the same rules in each tick. */
 static barras_escala_t escala_espejo;
 
-/*! @brief Un tick que además lleva la escala espejo. */
+/*! @brief ESP: Un tick que además lleva la escala espejo.
+ * ENG: A tick that also updates the mirror scale. */
 static void tick_con_espejo(const medidas_t *m)
 {
   uint8_t mayor;
@@ -1489,8 +1617,10 @@ static void tick_con_espejo(const medidas_t *m)
   pantallas_tick(m);
 }
 
-/*! @brief Medidas al azar: espectros, recortes de más de 100 %, la escala
- *         al borde de un paso y THD inválido. */
+/*! @brief ESP: Medidas al azar: espectros, recortes de más de 100 %, la escala
+ *         al borde de un paso y THD inválido.
+ * ENG: Random measurements: spectra, clipping above 100 %, the scale at the edge of a step and
+ * invalid THD. */
 static medidas_t medidas_al_azar(void)
 {
   medidas_t m = medidas_nominales();
@@ -1524,7 +1654,8 @@ static medidas_t medidas_al_azar(void)
   return m;
 }
 
-/*! @brief Una vuelta del lazo de `display_tft_poll()`, sin el tick. */
+/*! @brief ESP: Una vuelta del lazo de `display_tft_poll()`, sin el tick.
+ * ENG: One iteration of the `display_tft_poll()` loop, without the tick. */
 static void una_vuelta(void)
 {
   assert(!(pantallas_dibujo_pendiente() && pantallas_barras_pendientes()));
@@ -1541,7 +1672,8 @@ static void una_vuelta(void)
   assert(stub_pixel_count() <= PANTALLAS_ETAPA_PIXELES_MAX);
 }
 
-/*! @brief Color que tiene que tener un píxel de la zona de barras. */
+/*! @brief ESP: Color que tiene que tener un píxel de la zona de barras.
+ * ENG: Color that a pixel of the bar area must have. */
 static ili9341_color_t pixel_esperado(const medidas_t *m, int32_t fondo,
                                       uint16_t x, uint16_t y)
 {
@@ -1575,12 +1707,14 @@ static ili9341_color_t pixel_esperado(const medidas_t *m, int32_t fondo,
     return (m->armonicos_i_x10[i] > BARRAS_FONDO_MAX_X10) ? ILI9341_RED
                                                           : ILI9341_CYAN;
   }
-  return ILI9341_BLACK;   /* entre barras */
+  return ILI9341_BLACK;   /* ESP: entre barras | ENG: between bars */
 }
 
-/*! @brief Compara la zona de barras con lo esperado, píxel por píxel, desde
+/*! @brief ESP: Compara la zona de barras con lo esperado, píxel por píxel, desde
  *         tres columnas antes de la primera barra hasta tres después de la
- *         última y desde el tope de las barras hasta el eje. */
+ *         última y desde el tope de las barras hasta el eje.
+ * ENG: Compares the bar area with the expected one, pixel by pixel, from three columns before the
+ * first bar to three after the last one. */
 static void verificar_zona_de_barras(const medidas_t *m, unsigned paso)
 {
   int32_t fondo = barras_escala_fondo(&escala_espejo);
@@ -1604,7 +1738,7 @@ static void verificar_zona_de_barras(const medidas_t *m, unsigned paso)
   }
 }
 
-/*! @brief La zona de barras converge siempre a lo que tiene que mostrar.
+/*! @brief ESP: La zona de barras converge siempre a lo que tiene que mostrar.
  *
  *  Una secuencia al azar, pero repetible, de ticks con medidas variadas,
  *  cambios de página y vueltas sueltas del lazo, incluso a mitad de un
@@ -1613,6 +1747,10 @@ static void verificar_zona_de_barras(const medidas_t *m, unsigned paso)
  *  barras pendientes. Si la página 3 está en pantalla, la zona de barras se
  *  compara píxel por píxel con lo que tiene que mostrar: barras de su alto
  *  y color, guiones o negro, sin restos de lo anterior.
+ * ENG: The bar area always converges to what it must show.
+ * A random but repeatable sequence of ticks with varied measurements, page changes and loose loop
+ * iterations, even in the middle of a redraw. From time to time the redraw is left to finish and
+ * the area is compared pixel by pixel: bars with their height and color, dashes or black.
  */
 static void test_barras_pixel_a_pixel(void)
 {
@@ -1668,9 +1806,11 @@ static void test_barras_pixel_a_pixel(void)
   assert(verificaciones >= 20U);
 }
 
-/*! @brief Una barra que cambia de color se repinta entera: de roja,
+/*! @brief ESP: Una barra que cambia de color se repinta entera: de roja,
  *         recortada, a cian más baja, y de vuelta. Ida y vuelta, la zona
- *         queda píxel por píxel como tiene que quedar. */
+ *         queda píxel por píxel como tiene que quedar.
+ * ENG: A bar that changes color is repainted whole: from red and clipped to a lower cyan one, and
+ * back. */
 static void test_barra_cambia_de_color(void)
 {
   medidas_t m = medidas_nominales();

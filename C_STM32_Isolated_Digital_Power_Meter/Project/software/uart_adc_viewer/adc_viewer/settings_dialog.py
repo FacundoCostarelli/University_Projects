@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Diálogo de preferencias operativas y perfiles."""
+"""ESP: Diálogo de preferencias operativas y perfiles.
+ENG: Dialog of operating preferences and profiles.
+"""
 
 from copy import deepcopy
 
@@ -31,7 +33,9 @@ from .config import ADC_MID_CODE, AppConfig, DEFAULTS, VOLTAGE_RANGES
 
 
 class SettingsDialog(QDialog):
-    """Edita una copia de preferencias y solo persiste al guardar."""
+    """ESP: Edita una copia de preferencias y solo persiste al guardar.
+    ENG: Edits a copy of the preferences and saves only when requested.
+    """
 
     applied = pyqtSignal(dict, bool)
     BUILTIN_PROFILES = ("Laboratorio", "Simulación")

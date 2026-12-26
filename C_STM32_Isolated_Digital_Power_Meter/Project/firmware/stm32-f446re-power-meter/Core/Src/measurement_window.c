@@ -1,20 +1,25 @@
 /*! @file measurement_window.c
- *  @brief Continuidad de las ventanas de medición (issue #12).
+ *  @brief ESP: Continuidad de las ventanas de medición (issue #12).
+ * ENG: Continuity of the measurement windows.
  */
 #include "measurement_window.h"
 
 #include <stddef.h>
 
-/*! @brief Muestras crudas anteriores al comienzo de una ventana que entran
+/*! @brief ESP: Muestras crudas anteriores al comienzo de una ventana que entran
  *         en su ventana de potencia: las del cebado, con el retardo activo,
- *         y ninguna sin él. */
+ *         y ninguna sin él.
+ * ENG: Raw samples before the start of a window that enter its power window: the priming ones with
+ * the delay active, none without it. */
 static uint32_t lookback_samples(const SignalProcessor *processor)
 {
   return processor->delay_enabled ? FRACTIONAL_DELAY_PRIMING_SAMPLES : 0U;
 }
 
-/*! @brief Descarta lo acumulado para la ventana en curso: la próxima
- *         arranca en el próximo bloque que se procese. */
+/*! @brief ESP: Descarta lo acumulado para la ventana en curso: la próxima
+ *         arranca en el próximo bloque que se procese.
+ * ENG: Discards what was accumulated for the current window: the next one starts at the next
+ * processed block. */
 static void restart_window(MeasurementWindow *window,
                            const SignalProcessor *processor)
 {
@@ -43,8 +48,10 @@ void measurement_window_init(MeasurementWindow *window,
   restart_window(window, processor);
 }
 
-/*! @brief Anota los recortes de un par de muestras en la ventana en curso
- *         y cuenta las muestras desde el último recorte de cada canal. */
+/*! @brief ESP: Anota los recortes de un par de muestras en la ventana en curso
+ *         y cuenta las muestras desde el último recorte de cada canal.
+ * ENG: Records the clipping of a pair of samples in the current window and counts the samples since
+ * the last clipping of each channel. */
 static void track_sample(MeasurementWindow *window,
                          const SignalProcessor *processor,
                          const uint16_t *pair)
@@ -67,9 +74,11 @@ static void track_sample(MeasurementWindow *window,
   }
 }
 
-/*! @brief Cierra la ventana en curso en la muestra actual: le pasa sus
+/*! @brief ESP: Cierra la ventana en curso en la muestra actual: le pasa sus
  *         recortes al resultado y arrastra a la siguiente los que caen
- *         dentro de su ventana de potencia. */
+ *         dentro de su ventana de potencia.
+ * ENG: Closes the current window at the present sample: passes its clipping to the result and
+ * carries to the next one what falls inside its power window. */
 static void close_clips(MeasurementWindow *window,
                         const SignalProcessor *processor,
                         MeasurementWindowResult *result)
@@ -85,9 +94,11 @@ static void close_clips(MeasurementWindow *window,
   }
 }
 
-/*! @brief Recorre las muestras del bloque asignando cada recorte a su
+/*! @brief ESP: Recorre las muestras del bloque asignando cada recorte a su
  *         ventana. completion_offset es la primera muestra de la ventana
- *         siguiente, o 0 si ninguna cerró. */
+ *         siguiente, o 0 si ninguna cerró.
+ * ENG: Goes through the samples of the block assigning each clipping to its window.
+ * completion_offset is the first sample of the next window, or 0 if none closed. */
 static void assign_clips(MeasurementWindow *window,
                          const SignalProcessor *processor,
                          const MeasurementBlock *block,
@@ -112,8 +123,9 @@ static void assign_clips(MeasurementWindow *window,
   }
 }
 
-/*! @brief Reinicia el procesador en un bloque marcado con un hueco. El
- *         bloque no entra en ninguna ventana. */
+/*! @brief ESP: Reinicia el procesador en un bloque marcado con un hueco. El
+ *         bloque no entra en ninguna ventana.
+ * ENG: Resets the processor at a block marked with a gap. The block enters no window. */
 static void handle_gap(MeasurementWindow *window, SignalProcessor *processor)
 {
   signal_processor_reset(processor);
@@ -121,7 +133,8 @@ static void handle_gap(MeasurementWindow *window, SignalProcessor *processor)
   window->discontinuity_pending = true;
 }
 
-/*! @brief Llena el resultado de una ventana cerrada y fecha la siguiente. */
+/*! @brief ESP: Llena el resultado de una ventana cerrada y fecha la siguiente.
+ * ENG: Fills the result of a closed window and dates the next one. */
 static void finish_window(MeasurementWindow *window,
                           SignalProcessor *processor,
                           const MeasurementBlock *block,

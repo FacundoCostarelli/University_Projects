@@ -1,6 +1,6 @@
 # Evidencia multimedia de ensayos de banco (`docs/testing/evidencia-banco/`)
 
-> **Nota de publicación:** de los videos, esta copia incluye solo `ensayo_autotransformador_pt3.mp4`. Los demás se ven en los enlaces de YouTube.
+> **Nota de publicación:** de los videos, esta copia incluye solo `ensayo_autotransformador_pt3.mp4`. Los demás se ven en los enlaces de YouTube. Los subtítulos en español e inglés están en [Subtitles](../../../../Subtitles).
 
 Material único incorporado desde `docs/bench_testing/` (commit `0f39546` del 23/11/2026), normalizado sin espacios ni errores tipográficos en los nombres de archivo.
 

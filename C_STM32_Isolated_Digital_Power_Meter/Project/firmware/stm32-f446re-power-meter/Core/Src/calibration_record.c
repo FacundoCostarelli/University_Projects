@@ -1,5 +1,5 @@
 /*! @file calibration_record.c
- *  @brief Serialización y validación del registro de calibración v2.
+ *  @brief ESP: Serialización y validación del registro de calibración v2.
  *
  *  Disposición little-endian (offsets en bytes):
  *  0 magic u32, 4 versión u16, 6 tamaño de carga útil u16,
@@ -8,6 +8,11 @@
  *  124 id de sensor de corriente u32, 128 máscara de tensión u32,
  *  132 máscara de corriente u32, 136 máscara de fase u32,
  *  140 CRC-32 u32 sobre 0..139.
+ * ENG: Serialization and validation of calibration record v2.
+ * Little-endian layout (offsets in bytes): 0 magic u32, 4 version u16, 6 payload size u16, 8
+ * voltage[6] (gain f32, offset f32), 56 current[5] (same), 96 phase delay[6] f32 in µs, 120 ADC
+ * reference V f32, 124 current sensor id u32, 128 voltage mask u32, 132 current mask u32, 136 phase
+ * mask u32, 140 CRC-32 u32 over 0..139.
  */
 #include "calibration_record.h"
 
@@ -51,14 +56,16 @@ _Static_assert(OFFSET_REFERENCE ==
 _Static_assert(OFFSET_CRC == 140U, "calibration record layout changed");
 _Static_assert(sizeof(float) == FLOAT_SIZE, "calibration record requires float32");
 
-/*! @brief Escribe un entero de 16 bits en little-endian. */
+/*! @brief ESP: Escribe un entero de 16 bits en little-endian.
+ * ENG: Writes a 16-bit integer in little-endian. */
 static void write_u16_le(uint8_t *buffer, uint16_t value)
 {
   buffer[0] = (uint8_t)(value & BYTE_MASK);
   buffer[1] = (uint8_t)((value >> BITS_PER_BYTE) & BYTE_MASK);
 }
 
-/*! @brief Escribe un entero de 32 bits en little-endian. */
+/*! @brief ESP: Escribe un entero de 32 bits en little-endian.
+ * ENG: Writes a 32-bit integer in little-endian. */
 static void write_u32_le(uint8_t *buffer, uint32_t value)
 {
   uint32_t index;
@@ -69,7 +76,8 @@ static void write_u32_le(uint8_t *buffer, uint32_t value)
   }
 }
 
-/*! @brief Escribe un float32 IEEE 754 en little-endian. */
+/*! @brief ESP: Escribe un float32 IEEE 754 en little-endian.
+ * ENG: Writes an IEEE 754 float32 in little-endian. */
 static void write_float_le(uint8_t *buffer, float value)
 {
   uint32_t bits;
@@ -78,13 +86,15 @@ static void write_float_le(uint8_t *buffer, float value)
   write_u32_le(buffer, bits);
 }
 
-/*! @brief Lee un entero de 16 bits en little-endian. */
+/*! @brief ESP: Lee un entero de 16 bits en little-endian.
+ * ENG: Reads a 16-bit integer in little-endian. */
 static uint16_t read_u16_le(const uint8_t *buffer)
 {
   return (uint16_t)(buffer[0] | ((uint16_t)buffer[1] << BITS_PER_BYTE));
 }
 
-/*! @brief Lee un entero de 32 bits en little-endian. */
+/*! @brief ESP: Lee un entero de 32 bits en little-endian.
+ * ENG: Reads a 32-bit integer in little-endian. */
 static uint32_t read_u32_le(const uint8_t *buffer)
 {
   uint32_t value;
@@ -98,7 +108,8 @@ static uint32_t read_u32_le(const uint8_t *buffer)
   return value;
 }
 
-/*! @brief Lee un float32 IEEE 754 en little-endian. */
+/*! @brief ESP: Lee un float32 IEEE 754 en little-endian.
+ * ENG: Reads an IEEE 754 float32 in little-endian. */
 static float read_float_le(const uint8_t *buffer)
 {
   uint32_t bits;
@@ -109,13 +120,15 @@ static float read_float_le(const uint8_t *buffer)
   return value;
 }
 
-/*! @brief Indica si una calibración tiene ganancia y offset finitos. */
+/*! @brief ESP: Indica si una calibración tiene ganancia y offset finitos.
+ * ENG: Tells whether a calibration has finite gain and offset. */
 static bool calibration_is_finite(const Calibration *calibration)
 {
   return isfinite(calibration->gain) && isfinite(calibration->offset);
 }
 
-/*! @brief Indica si todos los valores reales del registro son finitos. */
+/*! @brief ESP: Indica si todos los valores reales del registro son finitos.
+ * ENG: Tells whether all the real values of the record are finite. */
 static bool record_is_finite(const CalibrationRecord *record)
 {
   uint32_t index;
@@ -138,13 +151,15 @@ static bool record_is_finite(const CalibrationRecord *record)
   return isfinite(record->reference_voltage);
 }
 
-/*! @brief Indica si el bit k de una máscara está encendido. */
+/*! @brief ESP: Indica si el bit k de una máscara está encendido.
+ * ENG: Tells whether bit k of a mask is set. */
 static bool mask_has(uint32_t mask, uint32_t index)
 {
   return (mask & (1UL << index)) != 0UL;
 }
 
-/*! @brief Indica si la ganancia cae en alguna de las ventanas del slot. */
+/*! @brief ESP: Indica si la ganancia cae en alguna de las ventanas del slot.
+ * ENG: Tells whether the gain falls in one of the windows of the slot. */
 static bool gain_in_windows(float gain, const CalibrationGainWindow *windows)
 {
   uint32_t index;
@@ -159,7 +174,8 @@ static bool gain_in_windows(float gain, const CalibrationGainWindow *windows)
   return false;
 }
 
-/*! @brief Verifica ganancia y reposo implícito −offset/gain de un slot. */
+/*! @brief ESP: Verifica ganancia y reposo implícito −offset/gain de un slot.
+ * ENG: Checks the gain and the implicit rest level −offset/gain of a slot. */
 static bool slot_within(const Calibration *calibration,
                         const CalibrationGainWindow *windows,
                         const CalibrationLimits *limits)
@@ -176,7 +192,8 @@ static bool slot_within(const Calibration *calibration,
          (rest_v <= limits->maximum_rest_v);
 }
 
-/*! @brief Verifica sensor, referencia y bits definidos de las máscaras. */
+/*! @brief ESP: Verifica sensor, referencia y bits definidos de las máscaras.
+ * ENG: Checks sensor, reference and defined bits of the masks. */
 static bool header_fields_valid(const CalibrationRecord *record)
 {
   if ((record->current_range_id < (uint32_t)CURRENT_RANGE_100A_1V) ||
@@ -197,10 +214,12 @@ static bool header_fields_valid(const CalibrationRecord *record)
           0UL);
 }
 
-/*! @brief Verifica cada toma de tensión validada y su fase (reglas 1 a 3).
+/*! @brief ESP: Verifica cada toma de tensión validada y su fase (reglas 1 a 3).
  *
  *  Las comparaciones contra límites se escriben de modo que un límite NaN
  *  rechace: `!(x <= max)` en lugar de `x > max`.
+ * ENG: Checks each validated voltage tap and its phase (rules 1 to 3).
+ * The comparisons are written so that a NaN limit rejects: `!(x <= max)` instead of `x > max`.
  */
 static bool voltage_slots_valid(const CalibrationRecord *record,
                                 const CalibrationLimits *limits)
@@ -230,7 +249,8 @@ static bool voltage_slots_valid(const CalibrationRecord *record,
   return true;
 }
 
-/*! @brief Verifica cada sensor de corriente validado (regla 2). */
+/*! @brief ESP: Verifica cada sensor de corriente validado (regla 2).
+ * ENG: Checks each validated current sensor (rule 2). */
 static bool current_slots_valid(const CalibrationRecord *record,
                                 const CalibrationLimits *limits)
 {
@@ -248,7 +268,8 @@ static bool current_slots_valid(const CalibrationRecord *record,
   return true;
 }
 
-/*! @brief Escribe una calibración (ganancia y offset) en little-endian. */
+/*! @brief ESP: Escribe una calibración (ganancia y offset) en little-endian.
+ * ENG: Writes a calibration (gain and offset) in little-endian. */
 static void write_calibration_le(uint8_t *buffer,
                                  const Calibration *calibration)
 {
@@ -256,7 +277,8 @@ static void write_calibration_le(uint8_t *buffer,
   write_float_le(&buffer[FLOAT_SIZE], calibration->offset);
 }
 
-/*! @brief Lee una calibración (ganancia y offset) en little-endian. */
+/*! @brief ESP: Lee una calibración (ganancia y offset) en little-endian.
+ * ENG: Reads a calibration (gain and offset) in little-endian. */
 static void read_calibration_le(const uint8_t *buffer,
                                 Calibration *calibration)
 {
@@ -283,7 +305,8 @@ uint32_t calibration_record_crc32(const uint8_t *data, uint32_t length)
   return crc ^ CRC32_FINAL_XOR;
 }
 
-/*! @brief Escribe la carga útil en el orden de campos del registro. */
+/*! @brief ESP: Escribe la carga útil en el orden de campos del registro.
+ * ENG: Writes the payload in the field order of the record. */
 static void write_payload(const CalibrationRecord *record, uint8_t *buffer)
 {
   uint32_t index;
@@ -307,7 +330,8 @@ static void write_payload(const CalibrationRecord *record, uint8_t *buffer)
   write_u32_le(&buffer[OFFSET_PHASE_MASK], record->phase_validated_mask);
 }
 
-/*! @brief Lee la carga útil en el orden de campos del registro. */
+/*! @brief ESP: Lee la carga útil en el orden de campos del registro.
+ * ENG: Reads the payload in the field order of the record. */
 static void read_payload(const uint8_t *buffer, CalibrationRecord *record)
 {
   uint32_t index;
@@ -355,10 +379,13 @@ CalibrationRecordStatus calibration_record_serialize(
   return CALIBRATION_RECORD_OK;
 }
 
-/*! @brief Valida magic y versión con sólo la cabecera disponible.
+/*! @brief ESP: Valida magic y versión con sólo la cabecera disponible.
  *
  *  Se revisa antes que el tamaño total para que un registro de otra versión,
  *  que puede ser más corto, se informe como versión no soportada.
+ * ENG: Checks magic and version with only the header available.
+ * It is done before checking the total size, so that a record of another version, which may be
+ * shorter, is reported as an unsupported version.
  */
 static CalibrationRecordStatus check_header(const uint8_t *buffer,
                                             uint32_t buffer_size)
@@ -379,7 +406,8 @@ static CalibrationRecordStatus check_header(const uint8_t *buffer,
   return CALIBRATION_RECORD_OK;
 }
 
-/*! @brief Valida cabecera, tamaño y CRC de un registro serializado. */
+/*! @brief ESP: Valida cabecera, tamaño y CRC de un registro serializado.
+ * ENG: Checks header, size and CRC of a serialized record. */
 static CalibrationRecordStatus check_envelope(const uint8_t *buffer,
                                               uint32_t buffer_size)
 {

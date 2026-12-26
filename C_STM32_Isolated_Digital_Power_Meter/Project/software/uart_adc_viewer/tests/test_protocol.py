@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Pruebas unitarias del protocolo UART ADC."""
+"""ESP: Pruebas unitarias del protocolo UART ADC.
+ENG: Unit tests of the UART ADC protocol.
+"""
 
 import struct
 import math
@@ -30,7 +32,9 @@ from adc_viewer.protocol import (
 
 
 def encode_measurement_for_test(frame: MeasurementFrame) -> bytes:
-    """Construye una trama de medición como la emitida por el firmware."""
+    """ESP: Construye una trama de medición como la emitida por el firmware.
+    ENG: Builds a measurement frame like that of the firmware.
+    """
     data = struct.pack(
         "<BBHIffff", PROTOCOL_VERSION, MSG_MEASUREMENTS, frame.sequence,
         frame.timestamp_us, frame.rms_volts, frame.ac_rms_volts,
@@ -40,7 +44,9 @@ def encode_measurement_for_test(frame: MeasurementFrame) -> bytes:
 
 
 class ProtocolTests(unittest.TestCase):
-    """Valida vectores conocidos, ida y vuelta y recuperación de errores."""
+    """ESP: Valida vectores conocidos, ida y vuelta y recuperación de errores.
+    ENG: Checks known vectors, round trip and error recovery.
+    """
 
     def test_crc_known_vector(self) -> None:
         self.assertEqual(crc16_ccitt(b"123456789"), 0x29B1)
@@ -157,7 +163,8 @@ class ProtocolTests(unittest.TestCase):
         self.assertIsNone(frame.distortion_power_var)
 
     def test_power_measurement_v2_reference_vector(self) -> None:
-        # Bytes UART de firmware/stm32-f446re-power-meter/PROTOCOL.md (versión 2).
+        # ESP: Bytes UART de firmware/stm32-f446re-power-meter/PROTOCOL.md (versión 2).
+        # ENG: UART bytes of firmware/stm32-f446re-power-meter/PROTOCOL.md (version 2).
         uart = bytes.fromhex(
             "09 02 06 34 12 04 03 02 01 01 03 66 43 01 03 a0"
             "40 01 0f 65 43 cd cc 9c 40 33 33 d3 3f 85 eb d1"
@@ -273,8 +280,11 @@ class ProtocolTests(unittest.TestCase):
         )
 
     def test_status_reference_vector(self) -> None:
-        """MSG_STATUS (0x03) v1: cabecera de 8 bytes, 13 enteros de 32 bits
-        y el CRC: 62 bytes antes de COBS (PROTOCOL.md)."""
+        """ESP: MSG_STATUS (0x03) v1: cabecera de 8 bytes, 13 enteros de 32 bits
+        y el CRC: 62 bytes antes de COBS (PROTOCOL.md).
+        ENG: MSG_STATUS (0x03) v1: 8-byte header, 13 32-bit integers and the CRC: 62 bytes before
+        COBS (PROTOCOL.md).
+        """
         data = struct.pack(
             "<BBHI13I", 1, MSG_STATUS, 7, 1_280_000, 61_000, 84_000_000,
             4_700, 2, 1, 3, 5, 116_719, 110_000, 130_000, 260_960, 250_000,
@@ -295,8 +305,11 @@ class ProtocolTests(unittest.TestCase):
         self.assertIsNone(frame.cycles_to_us(0xFFFFFFFF))
 
     def test_status_has_its_own_version(self) -> None:
-        """La versión del MSG_STATUS es propia del mensaje: una versión
-        desconocida se rechaza como versión de estado."""
+        """ESP: La versión del MSG_STATUS es propia del mensaje: una versión
+        desconocida se rechaza como versión de estado.
+        ENG: The version of MSG_STATUS belongs to the message: an unknown one is rejected as a
+        status version.
+        """
         data = struct.pack("<BBHI13I", 2, MSG_STATUS, 7, 0, *range(13))
         packet = data + struct.pack("<H", crc16_ccitt(data))
         with self.assertRaisesRegex(ProtocolError, "MSG_STATUS"):
@@ -309,7 +322,9 @@ class ProtocolTests(unittest.TestCase):
             decode_frame(cobs_encode(packet))
 
     def test_status_is_not_a_stream_error(self) -> None:
-        """Un MSG_STATUS entre dos bloques no es una trama corrupta."""
+        """ESP: Un MSG_STATUS entre dos bloques no es una trama corrupta.
+        ENG: A MSG_STATUS between two blocks is not a corrupt frame.
+        """
         decoder = StreamDecoder()
         sample = SampleFrame(6, 0, 10000, 1, 1, 12, (1,))
         after = SampleFrame(8, 100, 10000, 1, 1, 12, (2,))

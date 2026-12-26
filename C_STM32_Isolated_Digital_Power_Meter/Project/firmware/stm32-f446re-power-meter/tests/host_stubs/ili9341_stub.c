@@ -1,5 +1,5 @@
 /*! @file ili9341_stub.c
- *  @brief Sustituto del driver ILI9341 que registra lo que se dibuja.
+ *  @brief ESP: Sustituto del driver ILI9341 que registra lo que se dibuja.
  *
  *  Reemplaza las primitivas gráficas por contadores, un registro de celdas
  *  y un framebuffer de 240x320, de modo que las pruebas de host puedan
@@ -7,15 +7,22 @@
  *  panel, que ningún campo pise a otro ni a un rótulo, que el redibujado
  *  parcial no transmita celdas que no cambiaron, y que las barras de la
  *  página 3 queden píxel por píxel como tienen que quedar.
+ * ENG: Replacement of the ILI9341 driver that records what is drawn.
+ * It replaces the graphic primitives with counters, a record of cells and a 240x320 framebuffer, so
+ * the host tests can check the page geometry without hardware: everything fits in the panel, no
+ * field overlaps another, the partial redraw sends no unchanged cells, and the bars of page 3 are
+ * right pixel by pixel.
  */
 #include "ili9341_stub.h"
 
 #include <string.h>
 
-/*! @brief Fuentes reales del proyecto, con sus dimensiones verdaderas.
+/*! @brief ESP: Fuentes reales del proyecto, con sus dimensiones verdaderas.
  *
  *  Sólo interesan `width` y `height`; el arreglo flexible de glifos queda
  *  vacío, porque el sustituto no dibuja nada.
+ * ENG: Real fonts of the project with their true dimensions. The glyph array is empty because the
+ * stub draws nothing.
  */
 ili9341_font_t const ili9341_font_7x10 = {7U, 10U};
 ili9341_font_t const ili9341_font_11x18 = {11U, 18U};
@@ -49,10 +56,12 @@ static StubRect last_fill_rect;
 static size_t pixel_count;
 static size_t diagonal_line_count;
 
-/*! @brief El panel simulado. Sobrevive a stub_reset(), como el verdadero. */
+/*! @brief ESP: El panel simulado. Sobrevive a stub_reset(), como el verdadero.
+ * ENG: The simulated panel. It survives stub_reset(), like the real one. */
 static ili9341_color_t panel[STUB_SCREEN_HEIGHT][STUB_SCREEN_WIDTH];
 
-/*! @brief Pinta un rectángulo en el panel simulado, recortado al panel. */
+/*! @brief ESP: Pinta un rectángulo en el panel simulado, recortado al panel.
+ * ENG: Paints a rectangle on the simulated panel, clipped to it. */
 static void pintar(int32_t x, int32_t y, int32_t w, int32_t h,
                    ili9341_color_t color)
 {
@@ -137,7 +146,8 @@ StubRect stub_last_fill_rect(void)
   return last_fill_rect;
 }
 
-/*! @brief Registra una celda dibujada, con su rectángulo y su carácter. */
+/*! @brief ESP: Registra una celda dibujada, con su rectángulo y su carácter.
+ * ENG: Records a drawn cell, with its rectangle and character. */
 void ili9341_draw_char(ili9341_t *lcd, ili9341_text_attr_t attr, char ch)
 {
   (void)lcd;
@@ -155,9 +165,11 @@ void ili9341_draw_char(ili9341_t *lcd, ili9341_text_attr_t attr, char ch)
   }
   if (attr.font != NULL)
   {
-    /* draw_char pinta la celda completa, frente y fondo. En el panel
+    /* ESP: draw_char pinta la celda completa, frente y fondo. En el panel
        simulado, entera de un color: sin glifos, alcanza para saber qué
-       celda tapó qué. */
+       celda tapó qué.
+       ENG: draw_char paints the whole cell. On the simulated panel it has a single color: enough to
+       know which cell covered which. */
     pixel_count += (size_t)attr.font->width * attr.font->height;
     pintar(attr.origin_x, attr.origin_y, attr.font->width, attr.font->height,
            (' ' == ch) ? attr.bg_color : attr.fg_color);
@@ -198,11 +210,13 @@ void ili9341_fill_screen(ili9341_t *lcd, ili9341_color_t color)
   ili9341_fill_rect(lcd, color, 0, 0, STUB_SCREEN_WIDTH, STUB_SCREEN_HEIGHT);
 }
 
-/*! @brief Suma los píxeles de una línea, como los contaría el driver.
+/*! @brief ESP: Suma los píxeles de una línea, como los contaría el driver.
  *
  *  Las líneas y los marcos sólo suman píxeles: a propósito no entran en el
  *  registro de rectángulos, que las pruebas usan para verificar las franjas
  *  de limpieza del área de contenido.
+ * ENG: Adds the pixels of a line, as the driver would count them. Lines and frames are not recorded
+ * as rectangles, which the tests use to check the clearing strips.
  */
 void ili9341_draw_line(ili9341_t *lcd, ili9341_color_t color, int16_t x0,
                        int16_t y0, int16_t x1, int16_t y1)
@@ -214,7 +228,8 @@ void ili9341_draw_line(ili9341_t *lcd, ili9341_color_t color, int16_t x0,
 
   if (0 == dx)
   {
-    /* Vertical: el driver la dibuja con un solo fill_rect de 1 x |dy|. */
+    /* ESP: Vertical: el driver la dibuja con un solo fill_rect de 1 x |dy|.
+     * ENG: Vertical: the driver draws it with a single fill_rect of 1 x |dy|. */
     pixel_count += (size_t)((dy < 0) ? -dy : dy);
     pintar(x0, (dy < 0) ? y1 : y0, 1, (dy < 0) ? -dy : dy, color);
   }
@@ -236,7 +251,8 @@ void ili9341_draw_line(ili9341_t *lcd, ili9341_color_t color, int16_t x0,
 void ili9341_draw_rect(ili9341_t *lcd, ili9341_color_t color, int16_t x,
                        int16_t y, uint16_t w, uint16_t h)
 {
-  /* El driver lo dibuja con cuatro líneas: dos de ancho w y dos de alto h. */
+  /* ESP: El driver lo dibuja con cuatro líneas: dos de ancho w y dos de alto h.
+   * ENG: The driver draws it with four lines: two of width w and two of height h. */
   ili9341_draw_line(lcd, color, x, y, (int16_t)(x + w), y);
   ili9341_draw_line(lcd, color, x, (int16_t)(y + h - 1), (int16_t)(x + w),
                     (int16_t)(y + h - 1));

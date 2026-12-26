@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Generador de señales ADC para validar el visor sin hardware."""
+"""ESP: Generador de señales ADC para validar el visor sin hardware.
+ENG: ADC signal generator to test the viewer without hardware.
+"""
 
 import argparse
 import math
@@ -38,7 +40,9 @@ CHANNEL_COUNT = 3
 
 
 def create_output(port: str | None):
-    """Abre un puerto indicado o crea un pseudoterminal Unix."""
+    """ESP: Abre un puerto indicado o crea un pseudoterminal Unix.
+    ENG: Opens the given port or creates a Unix pseudoterminal.
+    """
     if port:
         return serial.Serial(port, 921600), port
     master, slave = pty.openpty()
@@ -46,7 +50,9 @@ def create_output(port: str | None):
 
 
 def main() -> None:
-    """Transmite tres senoidales en tiempo aproximadamente real."""
+    """ESP: Transmite tres senoidales en tiempo aproximadamente real.
+    ENG: Sends three sine waves in approximately real time.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", help="puerto transmisor; se omite para crear un PTY")
     arguments = parser.parse_args()
@@ -78,7 +84,8 @@ def main() -> None:
                 measurement = PowerMeasurementFrame(
                     sequence, measurement_timestamp, 230.0, 5.0, 230.0, 5.0, 0.0, 0.0,
                     50.0, 1000.0, 1150.0, 0.8695652, 0.05, 0.12, 0,
-                    # Q1, N y D coherentes con P y S: N² = S² - P² = Q1² + D².
+                    # ESP: Q1, N y D coherentes con P y S: N² = S² - P² = Q1² + D².
+                    # ENG: Q1, N and D consistent with P and S: N² = S² - P² = Q1² + D².
                     500.0, 567.8908, 269.2582,
                 )
                 output.write(encode_power_measurement(measurement))

@@ -38,11 +38,14 @@
 
 // -------------------------------------------------------- private variables --
 
-// Instancia unica del controlador. El repositorio power-meter prohibe la
+//ESP: Instancia unica del controlador. El repositorio power-meter prohibe la
 // asignacion dinamica de memoria (AGENTS.md: "Avoid dynamic memory allocation
 // in embedded code"), por lo que ili9341_new() entrega esta instancia estatica
 // en lugar de pedirla al heap. Un segundo pedido devuelve NULL, igual que lo
 // hacia malloc() al agotarse la memoria, asi que el contrato no cambia.
+//ENG: Single instance of the driver. The repository forbids dynamic memory allocation, so
+// ili9341_new() returns this static instance instead of asking the heap. A second request returns
+// NULL, like malloc() without memory.
 static ili9341_t ili9341_instance;
 static ili9341_bool_t ili9341_instance_used = ibFalse;
 
@@ -89,8 +92,9 @@ ili9341_t *ili9341_new(
          (NULL != data_command_port) && IS_GPIO_PIN(data_command_pin)  &&
          (orientation > isoNONE)     && (orientation < isoCOUNT)       ) {
 
-      // we must either NOT support the touch interface, OR we must have valid
+      //ENG: we must either NOT support the touch interface, OR we must have valid
       // touch interface parameters
+      //ESP: o no se usa la interfaz táctil, o sus parámetros tienen que ser válidos
       if ( itsSupported != touch_support ||
            ( (NULL != touch_select_port) && IS_GPIO_PIN(touch_select_pin) &&
              (NULL != touch_irq_port)    && IS_GPIO_PIN(touch_irq_pin)    )) {
@@ -160,20 +164,25 @@ void ili9341_touch_interrupt(ili9341_t *lcd)
   uint16_t x_pos;
   uint16_t y_pos;
 
-  // read the new/incoming state of the touch screen
+  //ESP: lee el estado nuevo de la pantalla táctil
+  //ENG: read the new/incoming state of the touch screen
   ili9341_touch_pressed_t pressed =
       ili9341_touch_coordinate(lcd, &x_pos, &y_pos);
 
-  // switch path based on existing/prior state of the touch screen. note this
+  //ENG: switch path based on existing/prior state of the touch screen. note this
   // requires the touch interrupt GPIO EXTI be set to detect both falling and
   // rising edges.
+  //ESP: elige el camino según el estado anterior de la pantalla táctil. La interrupción EXTI del
+  // táctil tiene que detectar los dos flancos.
   switch (lcd->touch_pressed) {
     case itpNONE:
     case itpNotPressed:
       if (itpPressed == pressed) {
-        // state change, start of press
+        //ESP: cambio de estado: empieza la pulsación
+        //ENG: state change, start of press
         if (NULL != lcd->touch_pressed_begin) {
-          // use the current, normalized touch coordinate
+          //ESP: usa la coordenada táctil actual, normalizada
+          //ENG: use the current, normalized touch coordinate
           lcd->touch_pressed_begin(lcd, x_pos, y_pos);
         }
       }
@@ -181,10 +190,12 @@ void ili9341_touch_interrupt(ili9341_t *lcd)
 
     case itpPressed:
       if ((itpNONE == pressed) || (itpNotPressed == pressed)) {
-        // state change, end of press
+        //ESP: cambio de estado: termina la pulsación
+        //ENG: state change, end of press
         if (NULL != lcd->touch_pressed_end) {
-          // use the last-known valid touch coordinate, since the current
+          //ENG: use the last-known valid touch coordinate, since the current
           // state does not have a valid touch.
+          //ESP: usa la última coordenada válida, porque el estado actual no tiene ninguna.
           lcd->touch_pressed_end(lcd,
               lcd->touch_coordinate.x, lcd->touch_coordinate.y);
         }
@@ -195,7 +206,8 @@ void ili9341_touch_interrupt(ili9341_t *lcd)
       break;
   }
 
-  // update the internal state with current state of touch screen
+  //ESP: actualiza el estado interno con el de la pantalla táctil
+  //ENG: update the internal state with current state of touch screen
   if (pressed != lcd->touch_pressed) {
     lcd->touch_pressed = pressed;
   }
@@ -248,7 +260,8 @@ ili9341_touch_pressed_t ili9341_touch_coordinate(ili9341_t *lcd,
       break;
   }
 
-  // XPT2046 8-bit command patterns
+  //ESP: comandos de 8 bits del XPT2046
+  //ENG: XPT2046 8-bit command patterns
   static uint8_t x_cmd[]  = { 0xD3 };
   static uint8_t y_cmd[]  = { 0x93 };
   static uint8_t sleep[]  = { 0x00 };
@@ -259,8 +272,10 @@ ili9341_touch_pressed_t ili9341_touch_coordinate(ili9341_t *lcd,
   uint16_t sample = req_samples;
   uint16_t num_samples = 0U;
 
-  // change SPI clock to 2MHz, max rate supported by XPT2046
+  //ENG: change SPI clock to 2MHz, max rate supported by XPT2046
   // TODO: based on STM32G4, which is clocked at 170MHz. support other chips.
+  //ESP: baja el reloj del SPI a 2 MHz, el máximo del XPT2046. Pendiente: está calculado para un
+  // STM32G4 a 170 MHz.
   MODIFY_REG(lcd->spi_hal->Instance->CR1, SPI_CR1_BR, SPI_BAUDRATEPRESCALER_128);
 
   ili9341_spi_touch_select(lcd);
@@ -285,8 +300,10 @@ ili9341_touch_pressed_t ili9341_touch_coordinate(ili9341_t *lcd,
 
   ili9341_spi_touch_release(lcd);
 
-  // restore SPI clock to maximum for TFT
+  //ENG: restore SPI clock to maximum for TFT
   // TODO: based on STM32G4, which is clocked at 170MHz. support other chips.
+  //ESP: devuelve el reloj del SPI al máximo para el TFT. Pendiente: está calculado para un STM32G4
+  // a 170 MHz.
   MODIFY_REG(lcd->spi_hal->Instance->CR1, SPI_CR1_BR, SPI_BAUDRATEPRESCALER_8);
 
   if (num_samples < req_samples)
@@ -388,25 +405,29 @@ void ili9341_calibrate_3point(ili9341_t *lcd,
 
 void ili9341_spi_tft_select(ili9341_t *lcd)
 {
-  // clear bit indicates the TFT is -active- slave SPI device
+  //ESP: bit en 0: el TFT es el esclavo SPI activo
+  //ENG: clear bit indicates the TFT is -active- slave SPI device
   HAL_GPIO_WritePin(lcd->tft_select_port, lcd->tft_select_pin, __GPIO_PIN_CLR__);
 }
 
 void ili9341_spi_tft_release(ili9341_t *lcd)
 {
-  // set bit indicates the TFT is -inactive- slave SPI device
+  //ESP: bit en 1: el TFT es el esclavo SPI inactivo
+  //ENG: set bit indicates the TFT is -inactive- slave SPI device
   HAL_GPIO_WritePin(lcd->tft_select_port, lcd->tft_select_pin, __GPIO_PIN_SET__);
 }
 
 void ili9341_spi_touch_select(ili9341_t *lcd)
 {
-  // clear bit indicates the touch screen is -active- slave SPI device
+  //ESP: bit en 0: la pantalla táctil es el esclavo SPI activo
+  //ENG: clear bit indicates the touch screen is -active- slave SPI device
   HAL_GPIO_WritePin(lcd->touch_select_port, lcd->touch_select_pin, __GPIO_PIN_CLR__);
 }
 
 void ili9341_spi_touch_release(ili9341_t *lcd)
 {
-  // set bit indicates the touch screen is -inactive- slave SPI device
+  //ESP: bit en 1: la pantalla táctil es el esclavo SPI inactivo
+  //ENG: set bit indicates the touch screen is -inactive- slave SPI device
   HAL_GPIO_WritePin(lcd->touch_select_port, lcd->touch_select_pin, __GPIO_PIN_SET__);
 }
 
@@ -478,7 +499,8 @@ void ili9341_spi_write_command_data(ili9341_t *lcd,
 
 // -------------------------------------------------------- private functions --
 
-// Reserva la instancia estatica unica, o NULL si ya estaba entregada.
+//ESP: Reserva la instancia estatica unica, o NULL si ya estaba entregada.
+//ENG: Takes the single static instance, or NULL if it was already given.
 static ili9341_t *ili9341_instance_acquire(void)
 {
   ili9341_t *lcd = NULL;
@@ -494,13 +516,16 @@ static ili9341_t *ili9341_instance_acquire(void)
 
 static void ili9341_reset(ili9341_t *lcd)
 {
-  // the reset pin on ILI9341 is active low, so driving low temporarily will
+  //ENG: the reset pin on ILI9341 is active low, so driving low temporarily will
   // reset the device (also resets the touch screen peripheral)
+  //ESP: el reset del ILI9341 es activo en bajo: ponerlo en bajo un momento reinicia el dispositivo
+  // (y también el táctil)
   HAL_GPIO_WritePin(lcd->reset_port, lcd->reset_pin, __GPIO_PIN_CLR__);
   HAL_Delay(200);
   HAL_GPIO_WritePin(lcd->reset_port, lcd->reset_pin, __GPIO_PIN_SET__);
 
-  // ensure both slave lines are open
+  //ESP: deja libres las dos líneas de selección
+  //ENG: ensure both slave lines are open
   ili9341_spi_tft_release(lcd);
   ili9341_spi_touch_release(lcd);
 }
@@ -510,91 +535,113 @@ static void ili9341_initialize(ili9341_t *lcd)
   ili9341_reset(lcd);
   ili9341_spi_tft_select(lcd);
 
-  // command list is based on https://github.com/martnak/STM32-ILI9341
+  //ESP: la lista de comandos se basa en https://github.com/martnak/STM32-ILI9341
+  //ENG: command list is based on https://github.com/martnak/STM32-ILI9341
 
-  // SOFTWARE RESET
+  //ESP: reinicio por software
+  //ENG: SOFTWARE RESET
   ili9341_spi_write_command(lcd, issNONE, 0x01);
   HAL_Delay(1000);
 
-  // POWER CONTROL A
+  //ESP: control de alimentación A
+  //ENG: POWER CONTROL A
   ili9341_spi_write_command_data(lcd, issNONE,
       0xCB, 5, (uint8_t[]){ 0x39, 0x2C, 0x00, 0x34, 0x02 });
 
-  // POWER CONTROL B
+  //ESP: control de alimentación B
+  //ENG: POWER CONTROL B
   ili9341_spi_write_command_data(lcd, issNONE,
       0xCF, 3, (uint8_t[]){ 0x00, 0xC1, 0x30 });
 
-  // DRIVER TIMING CONTROL A
+  //ESP: control de tiempos del driver A
+  //ENG: DRIVER TIMING CONTROL A
   ili9341_spi_write_command_data(lcd, issNONE,
       0xE8, 3, (uint8_t[]){ 0x85, 0x00, 0x78 });
 
-  // DRIVER TIMING CONTROL B
+  //ESP: control de tiempos del driver B
+  //ENG: DRIVER TIMING CONTROL B
   ili9341_spi_write_command_data(lcd, issNONE,
       0xEA, 2, (uint8_t[]){ 0x00, 0x00 });
 
-  // POWER ON SEQUENCE CONTROL
+  //ESP: secuencia de encendido
+  //ENG: POWER ON SEQUENCE CONTROL
   ili9341_spi_write_command_data(lcd, issNONE,
       0xED, 4, (uint8_t[]){ 0x64, 0x03, 0x12, 0x81 });
 
-  // PUMP RATIO CONTROL
+  //ESP: relación de la bomba de carga
+  //ENG: PUMP RATIO CONTROL
   ili9341_spi_write_command_data(lcd, issNONE,
       0xF7, 1, (uint8_t[]){ 0x20 });
 
-  // POWER CONTROL,VRH[5:0]
+  //ESP: control de alimentación, VRH[5:0]
+  //ENG: POWER CONTROL,VRH[5:0]
   ili9341_spi_write_command_data(lcd, issNONE,
       0xC0, 1, (uint8_t[]){ 0x23 });
 
-  // POWER CONTROL,SAP[2:0];BT[3:0]
+  //ESP: control de alimentación, SAP[2:0];BT[3:0]
+  //ENG: POWER CONTROL,SAP[2:0];BT[3:0]
   ili9341_spi_write_command_data(lcd, issNONE,
       0xC1, 1, (uint8_t[]){ 0x10 });
 
-  // VCM CONTROL
+  //ESP: control de VCM
+  //ENG: VCM CONTROL
   ili9341_spi_write_command_data(lcd, issNONE,
       0xC5, 2, (uint8_t[]){ 0x3E, 0x28 });
 
-  // VCM CONTROL 2
+  //ESP: control de VCM 2
+  //ENG: VCM CONTROL 2
   ili9341_spi_write_command_data(lcd, issNONE,
       0xC7, 1, (uint8_t[]){ 0x86 });
 
-  // MEMORY ACCESS CONTROL
+  //ESP: control de acceso a memoria
+  //ENG: MEMORY ACCESS CONTROL
   ili9341_spi_write_command_data(lcd, issNONE,
       0x36, 1, (uint8_t[]){ 0x48 });
 
-  // PIXEL FORMAT
+  //ESP: formato de píxel
+  //ENG: PIXEL FORMAT
   ili9341_spi_write_command_data(lcd, issNONE,
       0x3A, 1, (uint8_t[]){ 0x55 });
 
-  // FRAME RATIO CONTROL, STANDARD RGB COLOR
+  //ESP: frecuencia de cuadro, color RGB estándar
+  //ENG: FRAME RATIO CONTROL, STANDARD RGB COLOR
   ili9341_spi_write_command_data(lcd, issNONE,
       0xB1, 2, (uint8_t[]){ 0x00, 0x18 });
 
-  // DISPLAY FUNCTION CONTROL
+  //ESP: control de funciones del display
+  //ENG: DISPLAY FUNCTION CONTROL
   ili9341_spi_write_command_data(lcd, issNONE,
       0xB6, 3, (uint8_t[]){ 0x08, 0x82, 0x27 });
 
-  // 3GAMMA FUNCTION DISABLE
+  //ESP: función 3GAMMA deshabilitada
+  //ENG: 3GAMMA FUNCTION DISABLE
   ili9341_spi_write_command_data(lcd, issNONE,
       0xF2, 1, (uint8_t[]){ 0x00 });
 
-  // GAMMA CURVE SELECTED
+  //ESP: curva gamma elegida
+  //ENG: GAMMA CURVE SELECTED
   ili9341_spi_write_command_data(lcd, issNONE,
       0x26, 1, (uint8_t[]){ 0x01 });
 
-  // POSITIVE GAMMA CORRECTION
+  //ESP: corrección gamma positiva
+  //ENG: POSITIVE GAMMA CORRECTION
   ili9341_spi_write_command_data(lcd, issNONE,
       0xE0, 15, (uint8_t[]){ 0x0F, 0x31, 0x2B, 0x0C, 0x0E, 0x08, 0x4E, 0xF1,
                              0x37, 0x07, 0x10, 0x03, 0x0E, 0x09, 0x00 });
 
-  // NEGATIVE GAMMA CORRECTION
+  //ESP: corrección gamma negativa
+  //ENG: NEGATIVE GAMMA CORRECTION
   ili9341_spi_write_command_data(lcd, issNONE,
       0xE1, 15, (uint8_t[]){ 0x00, 0x0E, 0x14, 0x03, 0x11, 0x07, 0x31, 0xC1,
                              0x48, 0x08, 0x0F, 0x0C, 0x31, 0x36, 0x0F });
 
-  // EXIT SLEEP
+  //ESP: sale del modo de reposo
+  //ENG: EXIT SLEEP
   ili9341_spi_write_command(lcd, issNONE, 0x11);
   HAL_Delay(120);
 
-  // TURN ON DISPLAY
+  //ESP: enciende el display
+  //ENG: TURN ON DISPLAY
   ili9341_spi_write_command(lcd, issNONE, 0x29);
 
   // MADCTL
@@ -639,7 +686,7 @@ static uint8_t ili9341_screen_rotation(
 static int32_t interp(int32_t x, int32_t x0, int32_t x1, int32_t y0, int32_t y1)
 {
   if (x1 == x0)
-    { return 0; } // return 0 on divide-by-zero
+    { return 0; } //ESP: devuelve 0 si se divide por cero //ENG: return 0 on divide-by-zero
 
   return (x - x0) * (y1 - y0) / (x1 - x0) + y0;
 }

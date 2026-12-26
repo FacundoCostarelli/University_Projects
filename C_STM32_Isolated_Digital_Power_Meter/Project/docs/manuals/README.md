@@ -10,6 +10,14 @@ Documentación en LaTeX y PDF generada para la entrega del prototipo (Medidas El
 | **Manual comercial** | `1.0` (dic. 2026, 11 págs.) | `1.0` (dic. 2026) | Presentación del producto, segmentos de mercado, benchmarking competitivo (con `Yokogawa WT310E` y analizadores comerciales), FODA, marco normativo y análisis económico actualizado (costeo variable, VAN, TIR, punto de equilibrio y sensibilidad). | [`.tex`](manual_comercial_vatimetro.tex) / [`.pdf`](manual_comercial_vatimetro.pdf) |
 | **Manual reservado interno** | `1.0` (dic. 2026, 17 págs.) | `1.0` (dic. 2026) | Diseño *as-built*, hardware AFE R01/R02, cadena de ganancia y resolución, firmware, calibración del 30/11/2026, presupuesto de incertidumbre expandida (JCGM 100 / GUM y Monte Carlo), gabinete PETG, mantenimiento y pendientes. | [`.tex`](manual_reservado_interno_vatimetro.tex) / [`.pdf`](manual_reservado_interno_vatimetro.pdf) |
 
+## English versions
+
+| Document | Source / PDF |
+|---|---|
+| **User manual** (12 pages) | [`.tex`](ENG_user_manual_power_meter.tex) / [`.pdf`](ENG_user_manual_power_meter.pdf) |
+| **Commercial manual** (11 pages) | [`.tex`](ENG_commercial_manual_power_meter.tex) / [`.pdf`](ENG_commercial_manual_power_meter.pdf) |
+| **Internal technical manual** (17 pages) | [`.tex`](ENG_internal_technical_manual_power_meter.tex) / [`.pdf`](ENG_internal_technical_manual_power_meter.pdf) |
+
 > **Nota de sincronización (13/12/2026):** los tres `.pdf` y sus fuentes `.tex` locales están sincronizados en versión `1.0` (diciembre de 2026).
 
 ## Compilación

@@ -1,0 +1,49 @@
+1
+00:00:00,000 --> 00:00:05,000
+[Wave-energy generator with no load,
+connected to the power meter]
+
+2
+00:00:05,100 --> 00:00:11,100
+[The voltage follows the arm movement]
+
+3
+00:00:11,300 --> 00:00:14,200
+There, forty... twenty-seven.
+
+4
+00:00:14,600 --> 00:00:17,100
+They do not want it to exceed
+the maximum voltage.
+
+5
+00:00:17,200 --> 00:00:20,100
+The cut-off is disabled now,
+you see?  - Right.
+
+6
+00:00:20,200 --> 00:00:22,900
+The electronics protect it,
+but we removed them.
+
+7
+00:00:25,100 --> 00:00:27,800
+Yes, it reaches 40 or 50,
+more or less.
+
+8
+00:00:27,900 --> 00:00:30,000
+There, as a peak. Let us do it like this:
+
+9
+00:00:30,100 --> 00:00:35,800
+to give you a reference, I take it
+to a fixed position, more or less,
+
+10
+00:00:36,000 --> 00:00:38,800
+and then we see how far it goes.
+
+11
+00:00:40,000 --> 00:00:41,900
+Seventy. Seventy. Done.

@@ -1,21 +1,24 @@
 /*! @file page_button.c
- *  @brief Pulsador externo de cambio de página con contacto conmutado
+ *  @brief ESP: Pulsador externo de cambio de página con contacto conmutado
  *         (issue #33). Ver page_button.h.
+ * ENG: External page button with a changeover contact. See page_button.h.
  */
 #include "page_button.h"
 
 #include <stddef.h>
 
-/*! @brief Combinación leída de los dos contactos. */
+/*! @brief ESP: Combinación leída de los dos contactos.
+ * ENG: Combination read from both contacts. */
 typedef enum
 {
-  CONTACTS_REST = 0,   /*!< NA alto, NC bajo */
-  CONTACTS_PRESSED,    /*!< NA bajo, NC alto */
-  CONTACTS_OPEN,       /*!< los dos altos */
-  CONTACTS_SHORT       /*!< los dos bajos */
+  CONTACTS_REST = 0,   /*!< ESP: NA alto, NC bajo | ENG: NA high, NC low */
+  CONTACTS_PRESSED,    /*!< ESP: NA bajo, NC alto | ENG: NA low, NC high */
+  CONTACTS_OPEN,       /*!< ESP: los dos altos | ENG: both high */
+  CONTACTS_SHORT       /*!< ESP: los dos bajos | ENG: both low */
 } ContactState;
 
-/*! @brief Clasifica una lectura de los dos contactos. */
+/*! @brief ESP: Clasifica una lectura de los dos contactos.
+ * ENG: Classifies a reading of both contacts. */
 static ContactState classify(bool na_high, bool nc_high)
 {
   if (na_high && !nc_high)
@@ -29,8 +32,9 @@ static ContactState classify(bool na_high, bool nc_high)
   return na_high ? CONTACTS_OPEN : CONTACTS_SHORT;
 }
 
-/*! @brief Falla que corresponde a una combinación imposible, o
- *         PAGE_BUTTON_OK para el reposo y el apretado. */
+/*! @brief ESP: Falla que corresponde a una combinación imposible, o
+ *         PAGE_BUTTON_OK para el reposo y el apretado.
+ * ENG: Fault of an impossible combination, or PAGE_BUTTON_OK for rest and pressed. */
 static PageButtonStatus anomaly_of(ContactState contacts)
 {
   if (contacts == CONTACTS_OPEN)
@@ -44,8 +48,10 @@ static PageButtonStatus anomaly_of(ContactState contacts)
   return PAGE_BUTTON_OK;
 }
 
-/*! @brief Sigue cuánto dura una combinación imposible y declara la falla
- *         cuando pasa de PAGE_BUTTON_FAULT_MS. */
+/*! @brief ESP: Sigue cuánto dura una combinación imposible y declara la falla
+ *         cuando pasa de PAGE_BUTTON_FAULT_MS.
+ * ENG: Follows how long an impossible combination lasts and declares the fault after
+ * PAGE_BUTTON_FAULT_MS. */
 static void track_anomaly(PageButton *button, ContactState contacts,
                           uint32_t now_ms)
 {
@@ -66,8 +72,9 @@ static void track_anomaly(PageButton *button, ContactState contacts,
   button->resting = false;
 }
 
-/*! @brief En falla, sale de ella con PAGE_BUTTON_RECOVERY_MS seguidos de
- *         reposo, y deja el pulsador armado. */
+/*! @brief ESP: En falla, sale de ella con PAGE_BUTTON_RECOVERY_MS seguidos de
+ *         reposo, y deja el pulsador armado.
+ * ENG: In fault, leaves it after PAGE_BUTTON_RECOVERY_MS of continuous rest, with the button armed. */
 static void track_recovery(PageButton *button, ContactState contacts,
                            uint32_t now_ms)
 {
@@ -88,8 +95,10 @@ static void track_recovery(PageButton *button, ContactState contacts,
   }
 }
 
-/*! @brief Sin falla, rearma en reposo y acepta la pulsación si pasó el
- *         intervalo mínimo desde la anterior. */
+/*! @brief ESP: Sin falla, rearma en reposo y acepta la pulsación si pasó el
+ *         intervalo mínimo desde la anterior.
+ * ENG: Without fault, re-arms at rest and accepts the press if the minimum interval since the
+ * previous one has passed. */
 static bool track_press(PageButton *button, ContactState contacts,
                         uint32_t now_ms)
 {

@@ -1,0 +1,42 @@
+1
+00:00:00,200 --> 00:00:05,000
+Bueno, ahora estamos probando
+el canal de corriente.
+
+2
+00:00:05,100 --> 00:00:11,500
+Estamos viendo la tensión de salida
+y la corriente que está circulando.
+
+3
+00:00:11,600 --> 00:00:18,800
+Se ve mucho ruido.
+
+4
+00:00:18,900 --> 00:00:21,500
+[Autotransformador: 49 V, 0,32 A]
+
+5
+00:00:21,600 --> 00:00:26,500
+Acá se ve la forma de onda. Está recortando
+porque estoy mandando mucha tensión.
+
+6
+00:00:26,600 --> 00:00:34,500
+La azul es la forma de onda
+de la corriente.
+
+7
+00:00:34,600 --> 00:00:45,000
+La roja es la tensión de salida,
+después del canal aislado,
+
+8
+00:00:45,100 --> 00:00:48,200
+o sea, de este lado,
+donde están estos cables,
+
+9
+00:00:48,300 --> 00:00:52,400
+y la azul es la corriente de salida,
+donde también están estos cables.

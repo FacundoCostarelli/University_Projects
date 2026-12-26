@@ -1,0 +1,21 @@
+1
+00:00:00,000 --> 00:00:03,000
+With the table there, right? Yes.
+
+2
+00:00:04,500 --> 00:00:10,300
+It is hard to lift. We will do the same
+test as before, letting it fall.
+
+3
+00:00:10,400 --> 00:00:17,200
+[With load, the multimeter shows 38.36 V
+and drops to almost zero]
+
+4
+00:00:17,400 --> 00:00:20,300
+Yes, it measured up to 150 milliamperes.
+
+5
+00:00:20,400 --> 00:00:21,700
+[End of the test]

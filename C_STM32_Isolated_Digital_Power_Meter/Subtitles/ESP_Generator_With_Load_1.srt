@@ -1,0 +1,21 @@
+1
+00:00:00,000 --> 00:00:03,000
+Con la mesa ahí, ¿eh? Sí.
+
+2
+00:00:04,500 --> 00:00:10,300
+Cuesta subirlo. Vamos a hacer el mismo
+ensayo de antes, dejándolo caer.
+
+3
+00:00:10,400 --> 00:00:17,200
+[Con carga, el multímetro marca 38,36 V
+y baja hasta casi cero]
+
+4
+00:00:17,400 --> 00:00:20,300
+Sí, llegó a medir 150 miliamperes.
+
+5
+00:00:20,400 --> 00:00:21,700
+[Fin del ensayo]

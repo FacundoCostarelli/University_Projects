@@ -1,8 +1,10 @@
 /*
- * tft_ui.c
+ * ESP: tft_ui.c
  *
  * Implementacion de los campos con redibujado parcial.
  * Ver tft_ui.h para el diseño y las reglas de uso.
+ * ENG: Implementation of the fields with partial redraw. See tft_ui.h for the design and the rules
+ * of use.
  */
 
 #include "tft_ui.h"
@@ -35,8 +37,9 @@ void ui_field_init(ui_field_t *f, uint16_t x, uint16_t y, uint8_t len,
   f->shown[len]  = '\0';
   f->wanted[len] = '\0';
 
-  /* El primer render pinta las len celdas: deja el area del campo
-   * establecida (rectangulo del color de fondo). */
+  /* ESP: El primer render pinta las len celdas: deja el area del campo
+   * establecida (rectangulo del color de fondo).
+   * ENG: The first render paints all len cells: it sets the area of the field. */
   f->force = true;
 }
 
@@ -54,13 +57,17 @@ void ui_field_printf(ui_field_t *f, const char *fmt, ...)
   va_end(ap);
 
   if ((n < 0) || ((unsigned)n > (unsigned)f->len)) {
-    /* Error de formato o texto que no entra: nunca mostrar un numero
-     * recortado. Campo lleno de '#' = error evidente. */
+    /* ESP: Error de formato o texto que no entra: nunca mostrar un numero
+     * recortado. Campo lleno de '#' = error evidente.
+     * ENG: Format error or text that does not fit: never show a truncated number. A field full of
+     * '#' is an evident error. */
     memset(f->wanted, '#', f->len);
   } else {
     memcpy(f->wanted, tmp, (size_t)n);
-    /* Relleno con espacios a la derecha hasta el ancho fijo: pisa
-     * cualquier resto de un valor anterior mas largo. */
+    /* ESP: Relleno con espacios a la derecha hasta el ancho fijo: pisa
+     * cualquier resto de un valor anterior mas largo.
+     * ENG: Padding with spaces on the right up to the fixed width: it overwrites the rest of a
+     * longer previous value. */
     memset(&f->wanted[n], ' ', (size_t)(f->len - (uint8_t)n));
   }
   f->wanted[f->len] = '\0';

@@ -1,5 +1,5 @@
 /*! @file tft_platform.h
- *  @brief Inicializacion del SPI1, GPIO y DMA del display ILI9341.
+ *  @brief ESP: Inicializacion del SPI1, GPIO y DMA del display ILI9341.
  *
  *  Concentra en un archivo propio todo el hardware que necesita la pantalla,
  *  de modo que una regeneracion desde el .ioc no pueda borrarlo. El .ioc del
@@ -26,6 +26,18 @@
  *  sondeo en el lazo principal, sin interrupciones (ver page_button.h).
  *  PB8 y PB9 son D15 y D14, los pines I2C del conector Arduino: si el .ioc
  *  llegara a habilitar el I2C, la compilacion se detiene en tft_platform.c.
+ * ENG: Initialization of the SPI1, GPIO and DMA of the ILI9341 display.
+ * It keeps all the hardware of the display in its own file, so that a regeneration from the .ioc
+ * cannot delete it. The .ioc does not declare SPI1, the TFT GPIO or DMA2_Stream3.
+ * Wiring on the NUCLEO-F446RE (see docs/hardware/tft-ili9341-cableado.md): table above. TFT_CS,
+ * TFT_DC and TFT_RST are push-pull outputs (RST with pull-up); BOTON_NA and BOTON_NC are inputs
+ * with pull-up for the NO and NC contacts of the button.
+ * PA5 is assigned by CubeMX to LD2; this module uses it as SPI1_SCK, so the board LED cannot be
+ * used.
+ * The page button is external, with the common to GND (CN5 pin 7), because B1 (PC13) is not
+ * accessible inside the enclosure. It is polled in the main loop (see page_button.h). PB8 and PB9
+ * are the I2C pins of the Arduino connector: if the .ioc enables the I2C, the build stops in
+ * tft_platform.c.
  */
 #ifndef POWERMETER_CORE_INC_TFT_PLATFORM_H_
 #define POWERMETER_CORE_INC_TFT_PLATFORM_H_
@@ -34,7 +46,8 @@
 
 #include <stdbool.h>
 
-/*! @brief Reloj del SPI1 a APB2 / 2 = 42 MHz con SYSCLK de 84 MHz. */
+/*! @brief ESP: Reloj del SPI1 a APB2 / 2 = 42 MHz con SYSCLK de 84 MHz.
+ * ENG: SPI1 clock at APB2 / 2 = 42 MHz with an 84 MHz SYSCLK. */
 #define TFT_PLATFORM_SPI_PRESCALER   SPI_BAUDRATEPRESCALER_2
 
 #define TFT_PLATFORM_SCK_PIN         GPIO_PIN_5
@@ -51,39 +64,50 @@
 #define TFT_PLATFORM_RST_PIN         GPIO_PIN_9
 #define TFT_PLATFORM_RST_PORT        GPIOA
 
-/*! @brief Contactos del pulsador de cambio de pagina (issue #33). Los dos
- *  en el mismo puerto, para leerlos con un solo acceso a IDR. */
+/*! @brief ESP: Contactos del pulsador de cambio de pagina (issue #33). Los dos
+ *  en el mismo puerto, para leerlos con un solo acceso a IDR.
+ * ENG: Contacts of the page button. Both on the same port, to read them with a single access to
+ * IDR. */
 #define TFT_PLATFORM_BUTTON_PORT     GPIOB
 #define TFT_PLATFORM_BUTTON_NA_PIN   GPIO_PIN_8
 #define TFT_PLATFORM_BUTTON_NC_PIN   GPIO_PIN_9
 
-/*! @brief Prioridades de interrupcion bajo NVIC_PRIORITYGROUP_4.
+/*! @brief ESP: Prioridades de interrupcion bajo NVIC_PRIORITYGROUP_4.
  *
  *  La adquisicion (DMA2_Stream0) conserva la prioridad 0 y la telemetria
  *  (USART2 y DMA1_Stream6) la 1, ambas asignadas por el codigo de medicion.
  *  El display queda por debajo para no desplazar nunca una muestra.
+ * ENG: Interrupt priorities under NVIC_PRIORITYGROUP_4.
+ * The acquisition (DMA2_Stream0) keeps priority 0 and the telemetry (USART2 and DMA1_Stream6)
+ * priority 1. The display is below, so that it never delays a sample.
  */
 #define TFT_PLATFORM_SPI_IRQ_PRIORITY      2U
 #define TFT_PLATFORM_DMA_IRQ_PRIORITY      2U
 
-/*! @brief Configura relojes, GPIO, SPI1 y DMA2_Stream3 para el display.
+/*! @brief ESP: Configura relojes, GPIO, SPI1 y DMA2_Stream3 para el display.
  *  @return HAL_OK si toda la secuencia se completo correctamente.
+ * ENG: Configures clocks, GPIO, SPI1 and DMA2_Stream3 for the display. Returns HAL_OK if the whole
+ * sequence completed.
  */
 HAL_StatusTypeDef tft_platform_init(void);
 
-/*! @brief Devuelve el manejador del SPI1 que usa el display.
+/*! @brief ESP: Devuelve el manejador del SPI1 que usa el display.
  *  @return Puntero al manejador, valido incluso antes de tft_platform_init().
+ * ENG: Returns the handle of the SPI1 used by the display, valid even before tft_platform_init().
  */
 SPI_HandleTypeDef *tft_platform_spi(void);
 
-/*! @brief Devuelve el manejador del DMA de transmision del SPI1.
+/*! @brief ESP: Devuelve el manejador del DMA de transmision del SPI1.
  *  @return Puntero al manejador, usado por DMA2_Stream3_IRQHandler().
+ * ENG: Returns the handle of the SPI1 transmission DMA, used by DMA2_Stream3_IRQHandler().
  */
 DMA_HandleTypeDef *tft_platform_spi_dma_tx(void);
 
-/*! @brief Lee los dos contactos del pulsador en el mismo instante.
+/*! @brief ESP: Lee los dos contactos del pulsador en el mismo instante.
  *  @param na_high Recibe true si el contacto NA lee alto.
  *  @param nc_high Recibe true si el contacto NC lee alto.
+ * ENG: Reads both button contacts at the same instant.
+ * na_high, nc_high: true if the contact reads high.
  */
 void tft_platform_read_button(bool *na_high, bool *nc_high);
 

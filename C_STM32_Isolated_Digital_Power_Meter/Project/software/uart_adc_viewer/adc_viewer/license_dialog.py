@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Diálogo con la licencia del proyecto y los avisos de terceros."""
+"""ESP: Diálogo con la licencia del proyecto y los avisos de terceros.
+ENG: Dialog with the project license and the third-party notices.
+"""
 
 from pathlib import Path
 import sys
@@ -61,7 +63,9 @@ DOCUMENT_CSS = (
 
 
 def resolve_notice_path(filename: str) -> Path | None:
-    """Busca un archivo de aviso en bundle PyInstaller, binario, módulo, repo o cwd."""
+    """ESP: Busca un archivo de aviso en bundle PyInstaller, binario, módulo, repo o cwd.
+    ENG: Looks for a notice file in the PyInstaller bundle, binary, module, repo or cwd.
+    """
     candidates: list[Path] = []
     meipass = getattr(sys, "_MEIPASS", None)
     if meipass:
@@ -77,7 +81,9 @@ def resolve_notice_path(filename: str) -> Path | None:
 
 
 def load_notice_text(filename: str, fallback: str) -> str:
-    """Lee un aviso UTF-8 desde disco o devuelve un respaldo informativo."""
+    """ESP: Lee un aviso UTF-8 desde disco o devuelve un respaldo informativo.
+    ENG: Reads a UTF-8 notice from disk or returns a fallback text.
+    """
     path = resolve_notice_path(filename)
     if path is None:
         return fallback
@@ -88,7 +94,9 @@ def load_notice_text(filename: str, fallback: str) -> str:
 
 
 class LicenseDialog(QDialog):
-    """Muestra la licencia del proyecto y los avisos de software de terceros."""
+    """ESP: Muestra la licencia del proyecto y los avisos de software de terceros.
+    ENG: Shows the project license and the third-party software notices.
+    """
 
     def __init__(self, parent=None):
         super().__init__(parent)

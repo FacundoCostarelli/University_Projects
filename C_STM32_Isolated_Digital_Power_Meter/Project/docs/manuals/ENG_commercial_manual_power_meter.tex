@@ -1,0 +1,477 @@
+% ============================================================================
+%  COMMERCIAL MANUAL - SINGLE-PHASE POWER METER WITH GALVANIC ISOLATION
+%  Electronic Measurements I (R4053) - Group 5 - UTN.BA - 2026
+%  Build with pdflatex twice (table of contents). img/logo_utnba.png is optional
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric,calc}
+% hyperref is only loaded if the LaTeX kernel is recent (2020-10 or later).
+% Older installations use the url package and the document still builds,
+% only without clickable links.
+\makeatletter
+\@ifundefined{AddToHook}%
+  {\usepackage{url}}%
+  {\usepackage[hidelinks]{hyperref}}
+\makeatother
+% Lets long web addresses also break at hyphens and symbols
+\makeatletter\@ifundefined{UrlBreaks}{}{\g@addto@macro\UrlBreaks{\do\-\do\_\do\=\do\&\do\%}}\makeatother
+
+% ---------------------------------------------------------------------------
+% Markers for pending items
+% ---------------------------------------------------------------------------
+% The elastic skip lets the box move to the next line without overflowing.
+\newcommand{\dato}[1]{\ifhmode\hskip0pt plus 12em\penalty0\hskip0pt plus -12em\relax\fi\colorbox{yellow!55}{\textsf{\footnotesize\bfseries INSERT DATA: #1}}}
+\newcommand{\datocorto}{\colorbox{yellow!55}{\textsf{\scriptsize\bfseries INSERT DATA}}}
+\newcommand{\espacioimagen}[2][5cm]{%
+  \fbox{\parbox[c][#1][c]{0.9\linewidth}{\centering
+    \textsf{\bfseries INSERT IMAGE}\\[4pt]\textsf{\small #2}}}}
+\newcommand{\figurarepo}[3][\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\espacioimagen[6.5cm]{#3}}}
+% Estimated value to be confirmed (printed in italics with an asterisk)
+\newcommand{\est}[1]{\textit{#1}\textsuperscript{*}}
+
+% ---------------------------------------------------------------------------
+% Boxes (without tcolorbox, compatible with older installations)
+% ---------------------------------------------------------------------------
+\newsavebox{\cajaaviso}
+\newenvironment{aviso}[3]{% #1 frame color, #2 background color, #3 title
+  \par\medskip\noindent
+  \def\avisomarco{#1}\def\avisofondo{#2}%
+  \setlength{\fboxsep}{7pt}\setlength{\fboxrule}{1pt}%
+  \begin{lrbox}{\cajaaviso}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \setlength{\parskip}{3pt}%
+  {\sffamily\bfseries\color{#1}#3}\par\smallskip}
+ {\end{minipage}\end{lrbox}%
+  \fcolorbox{\avisomarco}{\avisofondo}{\usebox{\cajaaviso}}\par\medskip}
+\newenvironment{peligro}{\begin{aviso}{red!70!black}{red!6}{DANGER}}{\end{aviso}}
+\newenvironment{advertencia}{\begin{aviso}{orange!80!black}{orange!8}{WARNING}}{\end{aviso}}
+\newenvironment{nota}{\begin{aviso}{blue!55!black}{blue!4}{NOTE}}{\end{aviso}}
+\newenvironment{destacado}{\begin{aviso}{green!40!black}{green!6}{IN SHORT}}{\end{aviso}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\boton}[1]{\textsf{\bfseries #1}}
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\casilla}{$\square$}
+% Visual symbols for the user manual
+\newcommand{\paso}[1]{\tikz[baseline=(n.base)]\node[circle,fill=blue!55!black,text=white,font=\sffamily\bfseries\small,inner sep=1.5pt,minimum size=5mm](n){#1};}
+\newcommand{\simarca}{\tikz[baseline=-0.6ex]\node[circle,fill=green!50!black,text=white,font=\sffamily\bfseries\scriptsize,inner sep=0pt,minimum size=4.5mm]{DO};}
+\newcommand{\nomarca}{\tikz[baseline=-0.6ex]\node[circle,fill=red!70!black,text=white,font=\sffamily\bfseries\scriptsize,inner sep=0pt,minimum size=4.5mm]{NO};}
+\newcommand{\tecla}[1]{\tikz[baseline=(t.base)]\node[draw,rounded corners=2pt,fill=black!5,font=\sffamily\footnotesize\bfseries,inner sep=2pt](t){#1};}
+
+% Perspective sketch of the equipment (enclosure, screen, selector, button, terminals)
+% #1 scale
+\newcommand{\dibujoequipo}[1]{%
+\begin{tikzpicture}[scale=#1,line join=round,font=\sffamily\scriptsize]
+  % oblique projection: x to the right, depth (y) up and to the right
+  \def\W{7.0}\def\D{4.2}\def\H{2.0}\def\dx{0.55}\def\dy{0.45}
+  % front face
+  \fill[black!12] (0,0) rectangle (\W,\H);
+  \draw[line width=0.9pt] (0,0) rectangle (\W,\H);
+  % top face (lid)
+  \fill[black!5] (0,\H) -- (\W,\H) -- ++(\D*\dx,\D*\dy) -- ++(-\W,0) -- cycle;
+  \draw[line width=0.9pt] (0,\H) -- (\W,\H) -- ++(\D*\dx,\D*\dy) -- ++(-\W,0) -- cycle;
+  % right side face
+  \fill[black!20] (\W,0) -- ++(\D*\dx,\D*\dy) -- ++(0,\H) -- (\W,\H) -- cycle;
+  \draw[line width=0.9pt] (\W,0) -- ++(\D*\dx,\D*\dy) -- ++(0,\H) -- (\W,\H) -- cycle;
+  % screen on the lid
+  \fill[blue!30,draw=black] ($(0.6,\H)+(0.6*\dx,0.6*\dy)$) -- ++(2.6,0) -- ++(3.0*\dx,3.0*\dy) -- ++(-2.6,0) -- cycle;
+  \node[font=\sffamily\tiny,text=blue!40!black] at ($(1.9,\H)+(2.1*\dx,2.1*\dy)$) {V\,=\,56.57\,V};
+  % selector
+  \fill[black!75] ($(4.9,\H)+(2.6*\dx,2.6*\dy)$) ellipse (0.55 and 0.32);
+  \draw[white,line width=1pt] ($(4.9,\H)+(2.6*\dx,2.6*\dy)$) -- ++(0.35,0.18);
+  % button
+  \fill[black!45,draw=black] ($(4.9,\H)+(0.9*\dx,0.9*\dy)$) ellipse (0.3 and 0.17);
+  % terminals on the front
+  \fill[red!75!black] (3.0,\H/2) circle (0.2);
+  \fill[black] (4.0,\H/2) circle (0.2);
+  \node[below=1pt] at (3.0,\H/2-0.2) {V};
+  \node[below=1pt] at (4.0,\H/2-0.2) {COM};
+  % clamp jack on the right side
+  \fill[black!70] ($(\W,\H/2)+(1.8*\dx,1.8*\dy)$) circle (0.12);
+\end{tikzpicture}}
+
+% Data shared by the three documents
+\newcommand{\titulomanual}{Single-phase power meter with galvanic isolation}
+\newcommand{\fechamanual}{December 2026}
+
+% Shared cover: #1 document type, #2 subtitle, #3 version, #4 extra line
+\newcommand{\caratula}[4]{%
+\begin{titlepage}
+  \centering
+  \IfFileExists{img/logo_utnba.png}%
+    {\includegraphics[width=0.62\linewidth]{img/logo_utnba.png}}%
+    {{\Huge\bfseries UTN.BA}}
+
+  \vspace{0.6cm}
+  {\large Department of Electronic Engineering\par}
+  {\large Electronic Measurements I (R4053)\par}
+
+  \vspace{1.0cm}
+  \rule{\linewidth}{1.2pt}\par\vspace{0.5cm}
+  {\Huge\bfseries #1\par}
+  \vspace{0.5cm}
+  {\LARGE\bfseries \titulomanual\par}
+  \vspace{0.3cm}
+  {\large #2\par}
+  \vspace{0.5cm}\rule{\linewidth}{1.2pt}\par
+  #4
+
+  \vspace{0.6cm}
+  \dibujoequipo{0.85}
+
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Group:}       & 5 \\
+    \textbf{Members:}     & Enzo Nicolás Belmonte \\
+                          & Facundo Lautaro Costarelli \\
+                          & Francisco Javier Germaniez \\
+                          & Diego Nicolás González \\
+    \textbf{Professor:}   & Federico Javier Pérez Gunella \\
+    \textbf{Head of practical work:} & Miguel Rodolfo Hammer \\
+    \textbf{Class:}       & R4053 -- Monday, evening \\
+    \textbf{Version:}     & #3 \\
+    \textbf{Date:}        & \fechamanual \\
+  \end{tabular}
+\end{titlepage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Commercial manual -- Single-phase power meter}
+\rhead{\small ME1 (R4053) -- Group 5 -- UTN.BA}
+\cfoot{\thepage}
+
+\begin{document}
+
+\caratula{Commercial manual}{Product presentation, market and economic analysis}{1.0}{}
+
+% ============================================================================
+
+\vspace{0.5cm}
+\begin{nota}
+Amounts are in \textbf{Argentine pesos of December 2026} (constant currency) and, for reference, in dollars at the official exchange rate of \textbf{\$1650 per dollar} (Banco Nación, 10 December 2026). Values with an asterisk (\est{value}) are \textbf{estimates} made by the group; the rest comes from filed invoices and quotations from authorized distributors.
+\end{nota}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+\section{Executive summary}
+% ============================================================================
+\begin{destacado}
+\textbf{Product:} single-phase power meter with a galvanically isolated voltage input, designed to test generators of low power and variable frequency (30 to 100~Hz), such as the wave-energy generator of UTN.BA. It measures voltage, current, powers according to IEEE Std~1459, power factor and harmonics; it has its own screen and logs data on a PC.
+
+\textbf{Status:} prototype calibrated on 30 November 2026, validated with real loads (3 December), with 30 minutes of continuous acquisition without losses (1 December), and used on the wave-energy generator of the laboratory (10 December).
+\end{destacado}
+
+% ============================================================================
+\section{The product}
+% ============================================================================
+\subsection{The need it meets}
+A wave-energy generator turns the movement of the waves into electrical energy. Its voltage and frequency \textbf{vary with the waves}; the one in the UTN.BA laboratory is three-phase, with permanent magnets and a rectifier at the output, so the current is pulsed and has harmonics. To evaluate it, power must be measured under those conditions, with an isolated input so that the grounds of the generator, the instrument and the PC are not joined. Power quality analyzers solve the problem, but they are designed for 50/60~Hz networks and cost thousands of dollars; a multimeter with a clamp calculates neither power nor harmonics; an oscilloscope does not isolate the input without differential probes.
+
+\subsection{Features and benefits}
+\noindent\begin{tabularx}{\linewidth}{L{5.6cm}Y}
+\toprule
+\textbf{Feature} & \textbf{Benefit for the customer} \\
+\midrule
+Isolated voltage input (IL300 linear optocouplers and two isolated supplies) & It can be
+  connected to the PC without joining the ground of the generator \\
+Four ranges: 0.1 / 1 / 10 / 100~V, up to 80~V RMS & Measures from test signals to
+  the output of the generator \\
+Fundamental frequency from 30 to 100~Hz & Suitable for variable-speed generators \\
+Powers according to IEEE Std 1459 (P, S, Q$_1$, N, D, PF, PF1) & Results comparable with the
+  literature and with commercial instruments \\
+THD up to harmonic 40 and bars for harmonics 2 to 15 & Evaluates the pulsed current of
+  rectifiers \\
+Its own screen with 3 pages, and logging on a PC & Stand-alone use on the bench or continuous logging \\
+9 to 36~V DC input, with a 220~V to 12~V plug-in supply included & It plugs into the mains without extra accessories; it also works with a laboratory supply or a battery \\
+Firmware, viewer and documentation open to the laboratory & The user can adapt and
+  maintain it; replacement components are documented \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Measured specifications}
+\noindent\begin{tabularx}{\linewidth}{L{5.0cm}Y}
+\toprule
+Voltage ranges & 0.1 -- 1 -- 10 -- 100~V (real ceiling 119.5~V peak, 84.5~V RMS) \\
+Current & SCT-013-100 clamp, AC only, up to 8~A RMS (more with turns) \\
+Sampling & 10~kS/s per channel, simultaneous (29~ns between channels), 12 bits \\
+Voltage accuracy ($k=2$) & $\pm$1.1\,\% at the full scale of 100~V; $\pm$1.7 to 2.0\,\% on the other
+  ranges \\
+Calibration (30 November 2026) & Linearity $R^2 \ge 0.99993$ in voltage and $0.99961$ in current \\
+Comparison with real loads & $|E_n| \le 0.06$ in power and $\le 0.39$ in PF against the
+  Fluke 435-II \\
+Acquisition stability & 30~min continuous: 140\,622 blocks without losses or errors \\
+Power supply & 9--36~V DC; delivered with a 220~V to 12~V plug-in supply \\
+Enclosure & 3D-printed PETG, 212$\times$127$\times$61~mm \\
+\bottomrule
+\end{tabularx}
+
+\begin{center}
+\dibujoequipo{1.0}\\[2pt]
+{\small Sketch of the equipment: screen, range selector and button on the lid; V and COM terminals
+at the front; clamp jack on the side.}
+\end{center}
+
+% ============================================================================
+\section{Market}
+% ============================================================================
+\subsection{Method}
+There are no published studies of the market for this type of instrument in Argentina, so the usual procedure for market studies in project formulation was applied: segment the possible customers, estimate the demand of the target segment with explicit assumptions, and compare the price with the existing offer (section~\ref{sec:competencia}). The resulting demand is a \textbf{hypothesis to be validated} with surveys or letters of intent.
+
+\subsection{Customer segments}
+\noindent\begin{tabularx}{\linewidth}{L{4.6cm}YL{2.2cm}}
+\toprule
+\textbf{Segment} & \textbf{Need} & \textbf{Priority} \\
+\midrule
+Renewable energy laboratories of universities (UTN, UNLP, UBA, etc.) and public agencies
+  (INTI, CONICET) & Testing of low-power generators and converters; the wave-energy literature
+  in the repository covers groups from UTN (FRBA, FRCH, FRT, FRBB) and UNLP & High \\
+Courses on measurements, machines and power electronics & Isolated and open teaching
+  instrument & High \\
+Technical schools & Practical work on power and harmonics with low risk & Medium \\
+Developers of microgeneration (wind, hydro, wave) & Bench measurement with
+  variable frequency & Medium \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Estimated demand}
+UTN has more than 30 regional faculties, and there are \est{60} academic units in the country with degrees in electrical or electronic engineering. Assuming that \est{25\,\%} of them buy \est{2} units on average over three years, plus \est{10} units per year from technical schools and developers, the demand of the target segment is about \textbf{20 to 40 units per year}. The base case of the economic analysis uses \textbf{30 units per year}, and the sensitivity analysis covers 20 and 40.
+
+% ============================================================================
+\section{Competition}\label{sec:competencia}
+% ============================================================================
+\begin{longtable}{L{3.1cm}L{2.0cm}L{2.9cm}L{2.0cm}L{2.6cm}}
+\caption{Alternatives surveyed (list prices abroad, without import taxes).}\label{tab:competencia}\\
+\toprule
+\textbf{Equipment} & \textbf{Type} & \textbf{Strengths} & \textbf{Price} & \textbf{Against this equipment} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Equipment} & \textbf{Type} & \textbf{Strengths} & \textbf{Price} & \textbf{Against this equipment} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Fluke 435-II & Three-phase quality analyzer & Class A (IEC 61000-4-30), logging,
+  certified & USD 9643 & 18 times the price; aimed at the grid \\
+Yokogawa WT310E & Bench power meter & 0.1\,\% accuracy, AC and DC up to 600~V
+  & GBP 2230 + VAT (\est{USD 2830}) & 5 times the price \\
+B\&K Precision 5335C & Bench power meter & AC/DC, harmonics & USD 3050 & 6 times the price \\
+GW Instek GPM-8213 & Bench power meter & AC/DC, 600~V, 20~A & USD 959 & 1.8 times the price; no isolation from the PC and no focus on 30--100~Hz \\
+Hioki PW3335 & Bench power meter & 0.1\,\% basic & To be quoted &
+  Similar to the WT310E \\
+Multimeter + clamp & Two separate instruments & Cheap, available & \est{USD 200} & Does not calculate P,
+  PF or harmonics \\
+\textbf{This power meter} & Dedicated, isolated meter & Variable frequency, open, local
+  support & \textbf{USD 539} & --- \\
+\end{longtable}
+
+In Argentina, freight, import duties, the statistics fee, VAT and tax withholdings are added to those prices, so the local price can exceed the list price by \est{50 to 100\,\%}. The product does not compete in accuracy or certification with bench meters: it competes in \textbf{price, isolation, suitability for variable frequency and pulsed current, and local availability}.
+
+\subsection{SWOT analysis}
+\noindent\begin{tabularx}{\linewidth}{YY}
+\toprule
+\textbf{Strengths} & \textbf{Weaknesses} \\
+\midrule
+Low price; isolated input; calibrated with an uncertainty budget; validated with real
+  loads and on the wave-energy generator; 30~min of acquisition without losses; documented design and
+  code; local support & No accredited traceability (laboratory references from 2013 and
+  2016); no input protection; manual range; the clamp does not measure DC; 8~A limit;
+  PETG enclosure without a fire rating \\
+\midrule
+\textbf{Opportunities} & \textbf{Threats} \\
+\midrule
+Growth of renewable energy and of university laboratories; high import
+  costs; link with the wave-energy project of UTN.BA; RoHS 3 replacement BOM
+  available from authorized distributors & Lower import tariffs; low-cost Asian
+  instruments; exchange-rate changes on imported components;
+  obsolescence of components (OP77, already replaced by OP07 in the BOM) \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Regulatory framework}
+% ============================================================================
+The instrument \textbf{was designed taking as a reference} the standards in the table; none of them is declared as met or certified. The last column says what a commercial product would need.
+
+\begin{longtable}{L{3.0cm}L{6.2cm}L{4.4cm}}
+\toprule
+\textbf{Standard or law} & \textbf{What it covers and how it applies} & \textbf{Status / gap} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Standard or law} & \textbf{What it covers and how it applies} & \textbf{Status / gap} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+IEEE Std 1459-2010 & Definitions of power with non-sinusoidal signals. The firmware calculates
+  P, S, Q$_1$, N, D, PF and PF1 according to this standard & High alignment (D derived from N and Q$_1$) \\
+IEC 61000-4-7 & Harmonic measurement & Not compliant: diagnostic estimator (2048-point FFT
+  with a Hann window, without PLL) \\
+IEC 61000-4-30 & Power quality methods (classes A and S) & Not met: no UTC synchronization,
+  no 3~s/10~min aggregation and no event flagging; the voltage uncertainty exceeds that of
+  class S \\
+IEC 61010-1, -2-030, -2-032 & Safety of measuring instruments, CAT categories and clamps &
+  No dielectric test; used on isolated low-voltage circuits (similar to CAT I, without a declared
+  category) \\
+JCGM 100 (GUM) and IRAM-ISO/IEC 17025 & Uncertainty and traceability of the calibration &
+  GUM budget applied; no OAA accreditation and no current traceability to INTI \\
+RoHS 3, EN IEC 63000, REACH, WEEE & Restricted substances and waste & Replacement BOM
+  38/38 from authorized distributors, with manufacturer declarations on file; the EN IEC 63000
+  technical file is missing \\
+Resolution 16/2025 SIC & Electrical safety for sale in Argentina & Does not apply to the
+  prototype (below 50~V); for a product from 50 to 1000~V~AC: sworn declaration and QR code \\
+Law 24,240, art.~11 & Minimum legal warranty of \textbf{6 months} for new movable goods &
+  6 months adopted \\
+Law 24,051 & Hazardous waste (disposal of electronics with heavy metals) & Final
+  disposal by an authorized operator \\
+Law 19,511 & Legal metrology in commercial transactions & Does not apply: laboratory equipment \\
+\end{longtable}
+
+\subsection{Sustainable Development Goals}
+The project is linked, with technical evidence, to \textbf{SDG 7} (affordable and clean energy: support for wave generation and measurement from 30 to 100~Hz), \textbf{SDG 9} (industry and innovation: low-cost local instrumentation), \textbf{SDG 12} (responsible production: RoHS 3 BOM, modular design, no disposable batteries) and \textbf{SDG 4} (quality education: documentation and test guides for teaching). The contribution to SDG 13 (climate action) is indirect.
+
+% ============================================================================
+\section{Economic analysis}\label{sec:economico}
+% ============================================================================
+\subsection{Assumptions}
+\noindent\begin{tabularx}{\linewidth}{L{5.2cm}Y}
+\toprule
+\textbf{Assumption} & \textbf{Value and basis} \\
+\midrule
+Currency & Constant pesos of December 2026 (no inflation in the cash flow) \\
+Reference exchange rate & \$1650 per dollar, official, Banco Nación, 10 December 2026 \\
+Horizon & 3 years (reasonable commercial life of an electronic design before a redesign) \\
+Real discount rate & \est{15\,\%} per year: risk-free rate in dollars plus market premium
+  and country risk, CAPM criterion; sensitivity at 10 and 25\,\% \\
+Volume & 30 units per year (market section); sensitivity 20 and 40 \\
+Price & \$890,000 + VAT per unit \\
+Income tax & Not modeled (pre-tax analysis, academic prototype) \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Costs}
+According to the filed receipts, the group paid \textbf{\$267,915.82 + USD 136.26} (about \textbf{\$492,745} in total) for a batch of 5 manufactured boards, 3 of them populated, and \textbf{one complete working unit}, including spare parts and shipping.
+
+\begin{table}[H]
+\centering
+\caption{Purchases for the prototype (receipts in the repository).}\label{tab:compras}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.2cm}YR{3.9cm}@{}}
+\toprule
+\textbf{Supplier} & \textbf{Item} & \textbf{Total} \\
+\midrule
+Mouser Electronics & NUCLEO-F446RE, passives and terminal blocks + taxes & USD 31.53 + \$13,500.00 \\
+Duaitek (Todomicro) & 2.4" ILI9341 TFT screen & \$16,443.00 \\
+G.M. Electrónica & 5 OP77FP and 3 IL300 & \$95,507.36 \\
+Electrónica Elemon & 2 MCP6002, material for the test board and shipping & \$30,080.39 \\
+International purchase & 2 URA2415YMD-10WR3 isolated converters + taxes & \$54,767.06 \\
+JLCPCB & 5 printed circuit boards + shipping & USD 104.73 \\
+Microelectrónica & SMD passives, 3296W trimmers, 3.5~mm jack & \$17,816.26 \\
+SYC & 16~mm metal push button & \$5,811.75 \\
+HobbyTronica & SCT-013-100 clamp & \$18,990.00 \\
+3D printing & Enclosure (body and lid) & \$15,000.00 \\
+\midrule
+\textbf{Total} & & \textbf{\$267,915.82 + USD 136.26} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cost per unit}
+For a series, the \textbf{replacement BOM} quoted on 11 December 2026 from authorized distributors is used:
+
+\begin{table}[H]
+\centering
+\caption{Materials per unit.}\label{tab:materiales}
+\small
+\begin{tabular}{@{}L{9.4cm}R{3.0cm}@{}}
+\toprule
+\textbf{Component} & \textbf{[\$ per unit]} \\
+\midrule
+Components of the board and the system (DigiKey quotation, USD 133.89) & 220,918 \\
+Printed circuit board (1/5 of the real JLCPCB batch, USD 20.95) & 34,561 \\
+International freight and import taxes (\est{35\,\%} of the above) & 89,418 \\
+SCT-013-100 clamp (real price) & 18,990 \\
+3D-printed enclosure (real price) & 15,000 \\
+220~V to 12~V plug-in supply included with the equipment & \est{10,000} \\
+SR25 selector, banana terminals, jacks, wires and screws & \est{15,000} \\
+\midrule
+\textbf{Total materials} & \textbf{403,887} \\
+ & (USD 244.78) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Variable cost per unit, price and margin}
+\begin{table}[H]
+\centering
+\caption{Variable cost per unit and contribution margin.}\label{tab:cvu}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Item} & \textbf{[\$ per unit]} \\
+\midrule
+Materials (table~\ref{tab:materiales}) & 403,887 \\
+Labor: assembly and testing 5~h + calibration 2~h at \est{\$10,000/h} & 70,000 \\
+Packaging, printed manual and label & \est{12,000} \\
+\textbf{Variable manufacturing cost} & \textbf{485,887} \\
+Warranty (provision of 3\,\% of the price) & 26,700 \\
+Turnover tax (\est{3.5\,\%} of the price) & 31,150 \\
+Sales commission (\est{5\,\%} of the price) & 44,500 \\
+\textbf{Variable cost per unit (VC)} & \textbf{588,237} \\
+\midrule
+\textbf{Selling price without VAT (p)} & \textbf{890,000} \\
+Price with 21\,\% VAT & 1,076,900 \\
+\textbf{Contribution margin per unit (p -- VC)} & \textbf{301,763} \\
+Contribution margin, percentage & 33.9\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The price was set by \textbf{reference to the competition}: it is 56\,\% of the cheapest bench meter surveyed (USD~959 = \$1,582,350, without import taxes) and leaves a contribution margin above 30\,\%, usual in small-series instruments. The hourly rate is an estimate of the company cost of an electronics technician; it must be updated with the wage scale in force of the applicable labor agreement.
+
+\subsection{Conclusion of the economic analysis}
+\begin{destacado}
+As a small-series product for laboratories, the power meter is \textbf{viable if the development is considered already paid} (scenario A) and at least 14 units per year are sold to cover fixed costs; the base case of 30 units gives a positive result and pays back in less than one year. To \textbf{also recover the development hours} (scenario B), 36 units per year must be sold or the price must be raised, which first requires a traceable calibration by an accredited laboratory and input protection to justify the value. The actions that most improve the result are lowering the import cost, integrating the microcontroller on the board (without the NUCLEO) and validating the demand with letters of intent.
+\end{destacado}
+
+% ============================================================================
+\section{Warranty, support and service}
+% ============================================================================
+\begin{itemize}
+  \item \textbf{Warranty:} 6 months from delivery (legal minimum of art.~11 of Law 24,240), for manufacturing defects. It excludes damage from overvoltage at the input, supply voltages outside 9--36~V and opening of the enclosure.
+  \item \textbf{What the purchase includes:} the power meter in its enclosure, the SCT-013-100 clamp and the plug-in power supply (220~V to 12~V adapter).
+  \item \textbf{Calibration:} the initial one is included, with a report and an uncertainty budget; recalibration is recommended every 12 months.
+  \item \textbf{Support:} through the development group; firmware and viewer updates from the repository.
+  \item \textbf{Repairability:} all the components have a documented replacement from authorized distributors; the analog board and the NUCLEO are replaced separately.
+  \item \textbf{Planned improvements:} input protection, 220~V range with high-voltage resistors, automatic range selection, and a Hall-effect current sensor to measure DC and currents above 8~A.
+\end{itemize}
+
+
+\end{document}

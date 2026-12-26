@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:03,000
+[Amoladora conectada al autotransformador]
+
+2
+00:00:03,100 --> 00:00:06,600
+Amoladora: 60 V y 4,2 A.
+
+3
+00:00:06,700 --> 00:00:10,600
+La potencia en el nuestro es 255 W,
+
+4
+00:00:10,700 --> 00:00:14,900
+y acá, en el Fluke, 250 W, más o menos.
+
+5
+00:00:15,000 --> 00:00:17,800
+[Fluke: 250 W, 250 VA, FP 1,00]

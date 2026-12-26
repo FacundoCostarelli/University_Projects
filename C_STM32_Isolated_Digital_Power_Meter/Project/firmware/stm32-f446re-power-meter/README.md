@@ -1,5 +1,7 @@
 # STM32F446RE: adquisición ADC por DMA y streaming UART
 
+[English](README_ENG.md) | **Español**
+
 Firmware para adquirir dos canales analógicos V/I a 10 kpares/s en una
 NUCLEO-F446RE y enviar bloques de muestras mediante USART2. Cada bloque se serializa de forma
 explícita, se protege con CRC-16/CCITT-FALSE, se codifica con COBS y termina en

@@ -1,0 +1,21 @@
+1
+00:00:00,000 --> 00:00:03,000
+[Generador en vacío: multímetro y vatímetro]
+
+2
+00:00:03,200 --> 00:00:05,500
+Sube. Está a 180.
+
+3
+00:00:05,600 --> 00:00:08,800
+[El brazo cae desde arriba]
+
+4
+00:00:08,900 --> 00:00:14,300
+Llegó a 89 en el multímetro, y en la
+pantalla tiró como un sobrepaso.
+
+5
+00:00:14,400 --> 00:00:16,900
+Sí, lo que pasa es que es
+cosa de medidas también.

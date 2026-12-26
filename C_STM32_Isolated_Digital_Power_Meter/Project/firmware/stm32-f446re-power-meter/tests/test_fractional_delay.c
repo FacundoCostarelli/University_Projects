@@ -1,10 +1,14 @@
 /*! @file test_fractional_delay.c
- *  @brief Pruebas en host del filtro de retardo fraccionario (D4 del plan de
+ *  @brief ESP: Pruebas en host del filtro de retardo fraccionario (D4 del plan de
  *         calibración por rango).
  *
  *  Magnitud y fase se miden con un ajuste de tres parámetros a frecuencia
  *  conocida (A·cos + B·sin + C, en double) sobre la salida en régimen, contra
  *  el seno ideal retrasado FRACTIONAL_DELAY_CENTER − d·fs muestras.
+ * ENG: Host tests of the fractional delay filter.
+ * Magnitude and phase are measured with a three-parameter fit at a known frequency (A·cos + B·sin +
+ * C, in double) on the steady output, against the ideal sine delayed FRACTIONAL_DELAY_CENTER − d·fs
+ * samples.
  */
 #include "fractional_delay.h"
 
@@ -18,15 +22,15 @@
 #define TEST_SAMPLES          4000U
 #define TEST_SETTLE_SAMPLES   200U
 #define TEST_AMPLITUDE        1.0
-#define TEST_MAX_MAG_ERROR    1.0e-4  /*!< 0,01 %. */
+#define TEST_MAX_MAG_ERROR    1.0e-4  /*!< ESP: 0,01 %. | ENG: 0.01 %. */
 #define TEST_MAX_PHASE_DEG    0.005
 #define TEST_MAX_PHASE_50_DEG 0.002
 #define TEST_SUM_TOLERANCE    1.0e-6f
 #define TEST_US_PER_S         1.0e6
 #define TEST_DELAY_COUNT      7U
 #define TEST_FREQUENCY_COUNT  6U
-#define TEST_OVER_SHIFT       6.0f    /*!< 600 µs a 10 kS/s. */
-#define TEST_EDGE_SHIFT       5.0f    /*!< 500 µs a 10 kS/s: el límite. */
+#define TEST_OVER_SHIFT       6.0f    /*!< ESP: 600 µs a 10 kS/s. | ENG: 600 µs at 10 kS/s. */
+#define TEST_EDGE_SHIFT       5.0f    /*!< ESP: 500 µs a 10 kS/s: el límite. | ENG: 500 µs at 10 kS/s: the limit. */
 #define TEST_FIFTY_HZ         50.0
 
 static const double test_delays_us[TEST_DELAY_COUNT] = {
@@ -34,14 +38,15 @@ static const double test_delays_us[TEST_DELAY_COUNT] = {
 static const double test_frequencies_hz[TEST_FREQUENCY_COUNT] = {
     50.0, 150.0, 500.0, 1000.0, 2000.0, 2500.0};
 
-/*! @brief Resultado del ajuste: amplitud y fase de A·cos + B·sin. */
+/*! @brief ESP: Resultado del ajuste: amplitud y fase de A·cos + B·sin.
+ * ENG: Result of the fit: amplitude and phase of A·cos + B·sin. */
 typedef struct
 {
   double amplitude;
   double phase_rad;
 } SineFit;
 
-/*! @brief Resuelve un sistema 3×3 por Cramer. */
+/*! @brief ESP: Resuelve un sistema 3×3 por Cramer. | ENG: Solves a 3×3 system by Cramer's rule. */
 static void solve3(const double m[3][3], const double b[3], double x[3])
 {
   double det;
@@ -69,7 +74,8 @@ static void solve3(const double m[3][3], const double b[3], double x[3])
   }
 }
 
-/*! @brief Ajusta y[n] ≈ A·cos(ωn) + B·sin(ωn) + C por mínimos cuadrados. */
+/*! @brief ESP: Ajusta y[n] ≈ A·cos(ωn) + B·sin(ωn) + C por mínimos cuadrados.
+ * ENG: Fits y[n] ≈ A·cos(ωn) + B·sin(ωn) + C by least squares. */
 static SineFit fit_sine(const float *y, unsigned first, unsigned count,
                         double omega)
 {
@@ -102,7 +108,8 @@ static SineFit fit_sine(const float *y, unsigned first, unsigned count,
   return fit;
 }
 
-/*! @brief Diferencia de fase reducida a (−π, π]. */
+/*! @brief ESP: Diferencia de fase reducida a (−π, π].
+ * ENG: Phase difference reduced to (−π, π]. */
 static double wrap(double angle)
 {
   while (angle > TEST_PI)
@@ -116,7 +123,8 @@ static double wrap(double angle)
   return angle;
 }
 
-/*! @brief Pasa un seno por la línea y mide errores contra el ideal. */
+/*! @brief ESP: Pasa un seno por la línea y mide errores contra el ideal.
+ * ENG: Passes a sine through the line and measures errors against the ideal one. */
 static void measure(FractionalDelay *line, double frequency_hz,
                     double total_delay_samples, double *mag_error,
                     double *phase_error_deg)
@@ -135,14 +143,16 @@ static void measure(FractionalDelay *line, double frequency_hz,
   }
   fit = fit_sine(output, TEST_SETTLE_SAMPLES,
                  TEST_SAMPLES - TEST_SETTLE_SAMPLES, omega);
-  /* El ideal es cos(ω(n − D)), cuya fase en esta convención es −ω·D. */
+  /* ESP: El ideal es cos(ω(n − D)), cuya fase en esta convención es −ω·D.
+   * ENG: The ideal one is cos(ω(n − D)), whose phase in this convention is −ω·D. */
   *mag_error = fabs((fit.amplitude / TEST_AMPLITUDE) - 1.0);
   *phase_error_deg =
       fabs(wrap(fit.phase_rad + (omega * total_delay_samples))) *
       TEST_DEGREES_PER_RAD;
 }
 
-/*! @brief Magnitud y fase dentro de lo prometido en D4, de 50 Hz a 2,5 kHz. */
+/*! @brief ESP: Magnitud y fase dentro de lo prometido en D4, de 50 Hz a 2,5 kHz.
+ * ENG: Magnitude and phase within the specification, from 50 Hz to 2.5 kHz. */
 static void test_accuracy(void)
 {
   FractionalDelay line;
@@ -172,7 +182,8 @@ static void test_accuracy(void)
   }
 }
 
-/*! @brief Coeficientes con ganancia 1 en continua; límites del retardo. */
+/*! @brief ESP: Coeficientes con ganancia 1 en continua; límites del retardo.
+ * ENG: Coefficients with unity DC gain; limits of the delay. */
 static void test_design(void)
 {
   FractionalDelay line;
@@ -199,8 +210,9 @@ static void test_design(void)
   assert(!fractional_delay_init(NULL, (float)FRACTIONAL_DELAY_CENTER));
 }
 
-/*! @brief El retardo entero es exacto: la salida es la entrada 31 muestras
- *         antes, bit a bit. */
+/*! @brief ESP: El retardo entero es exacto: la salida es la entrada 31 muestras
+ *         antes, bit a bit.
+ * ENG: The integer delay is exact: the output is the input 31 samples earlier, bit by bit. */
 static void test_integer_delay(void)
 {
   FractionalDelay line;
@@ -220,7 +232,8 @@ static void test_integer_delay(void)
   }
 }
 
-/*! @brief Cebado: 62 salidas falsas, después verdaderas; reset vuelve a cebar. */
+/*! @brief ESP: Cebado: 62 salidas falsas, después verdaderas; reset vuelve a cebar.
+ * ENG: Priming: 62 false outputs, then true ones; reset primes again. */
 static void test_priming(void)
 {
   FractionalDelay line;
@@ -244,7 +257,8 @@ static void test_priming(void)
   assert(!fractional_delay_process(NULL, 1.0f, &output));
 }
 
-/*! @brief Después de un reset no queda nada de la historia anterior. */
+/*! @brief ESP: Después de un reset no queda nada de la historia anterior.
+ * ENG: After a reset nothing remains of the previous history. */
 static void test_reset_clears_history(void)
 {
   FractionalDelay used;

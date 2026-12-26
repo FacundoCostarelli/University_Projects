@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:05,000
+Now the vacuum pump.
+Go again, keep scrolling up.
+
+2
+00:00:05,100 --> 00:00:14,000
+[Fluke: 44.78 V; 6.0 A; 200 W;
+270 VA; 170 var; PF 0.76]
+
+3
+00:00:14,100 --> 00:00:23,000
+Good, keep going, keep going.
+
+4
+00:00:23,100 --> 00:00:26,000
+Good, and now our little screen.
+
+5
+00:00:26,100 --> 00:00:29,000
+Page 1.  [44.661 V; 5.972 A;
+207.06 W; PF 0.776 inductive]
+
+6
+00:00:29,100 --> 00:00:30,800
+Page 2.
+
+7
+00:00:30,900 --> 00:00:34,700
+And page 3, done.  [Voltage THD 2.8 %;
+current THD 10.8 %]

@@ -1,4 +1,4 @@
-# Power Meter — Visor de adquisición ADC por UART
+# Power Meter — Visor de adquisición ADC por UART / UART ADC acquisition viewer
 # Copyright (C) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA
 #
 # This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Pruebas de opciones visibles del diálogo de configuración."""
+"""ESP: Pruebas de opciones visibles del diálogo de configuración.
+ENG: Tests of the visible options of the settings dialog.
+"""
 
 import os
 import tempfile
@@ -30,7 +32,9 @@ from adc_viewer.settings_dialog import SettingsDialog
 
 
 class SettingsDialogTests(unittest.TestCase):
-    """Evita volver a exponer controles sin backend operativo."""
+    """ESP: Evita volver a exponer controles sin backend operativo.
+    ENG: Avoids showing again controls without a working backend.
+    """
 
     @classmethod
     def setUpClass(cls):

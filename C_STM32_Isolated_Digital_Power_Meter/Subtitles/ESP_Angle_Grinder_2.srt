@@ -1,0 +1,52 @@
+1
+00:00:00,000 --> 00:00:03,000
+[Pantalla del Fluke 435-II]
+
+2
+00:00:03,100 --> 00:00:09,000
+Bueno, acá estamos con la carga
+de la amoladora, a 60 V.
+
+3
+00:00:09,100 --> 00:00:14,000
+[Fluke: potencias y factor de potencia]
+
+4
+00:00:14,100 --> 00:00:19,300
+Acá está el motor, y acá el Fluke.
+
+5
+00:00:19,400 --> 00:00:23,000
+Bien, y hasta abajo de todo,
+así tenemos toda la tabla.
+
+6
+00:00:23,100 --> 00:00:28,500
+[Fluke: potencia fundamental y tensión]
+
+7
+00:00:28,600 --> 00:00:35,200
+[Fluke: energías]
+
+8
+00:00:35,400 --> 00:00:37,600
+Bien, y acá el nuestro.
+
+9
+00:00:37,700 --> 00:00:42,000
+[Página 2: P 264,6 W; Q -53,05 var;
+S 269,98 VA; FP 0,980]
+
+10
+00:00:42,100 --> 00:00:46,500
+[Página 1: 57,591 V; 4,629 A;
+263,83 W; FP 0,990]
+
+11
+00:00:46,600 --> 00:00:50,500
+[Página 3: THD de tensión 2,6 %;
+THD de corriente 5,2 %]
+
+12
+00:00:50,600 --> 00:00:54,300
+[Fluke: 260 W, 270 VA, FP 0,97]

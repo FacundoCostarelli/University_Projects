@@ -1,4 +1,4 @@
-"""Genera el registro de calibración compilado dentro del firmware.
+"""ESP: Genera el registro de calibración compilado dentro del firmware.
 
 Uso:
     python tools/generate_calibration_data.py <coeficientes.json> --salida <archivo.c|archivo.h>
@@ -26,6 +26,17 @@ JSON:
 Los coeficientes se aplican por muestra sobre la tensión del pin:
 x = gain · v_pin + offset (tensión en V/V y V; corriente en A/V y A). Los
 slots ausentes van con la nominal y sin validar.
+ENG: Generates the calibration record compiled into the firmware.
+Usage: python tools/generate_calibration_data.py <coefficients.json> --salida <file.c|file.h>
+With `.c` it writes `Core/Src/calibration_data.c`, loaded by `calibration_table_init()`; with `.h`,
+a test fixture with the byte array. The format is the v2 record of `calibration_record.c` (144
+bytes, little-endian, CRC-32 IEEE) and the limits are those of `calibration_table.c`: a JSON that
+the firmware would reject is rejected here.
+JSON keys: origen = origin (optional), informe = report path or list of paths, fecha = date, tension
+= voltage ranges, corriente = current sensors, validado = validated, fase_validada = phase
+validated.
+The coefficients are applied per sample to the pin voltage: x = gain · v_pin + offset (voltage in
+V/V and V; current in A/V and A). Missing slots use the nominal values, not validated.
 """
 
 import argparse
@@ -44,7 +55,8 @@ PAYLOAD_SIZE = 132
 RECORD_SIZE = 144
 PAYLOAD_FORMAT = "<12f10f6ff4I"
 
-# Mismos valores que calibration_table.c; FirmwareConstantsTests lo verifica.
+# ESP: Mismos valores que calibration_table.c; FirmwareConstantsTests lo verifica.
+# ENG: Same values as calibration_table.c; FirmwareConstantsTests checks it.
 VOLTAGE_GAIN_TOLERANCE = 0.40
 CURRENT_GAIN_TOLERANCE = 0.10
 REST_NOMINAL_V = 1.65
@@ -56,8 +68,9 @@ AFE_GAIN_X1_HIGH = 1.0
 MAX_PHASE_DELAY_US = 500.0
 REFERENCE_MIN_V = 3.0
 REFERENCE_MAX_V = 3.6
-# Margen relativo para que lo que se acepta acá no quede en el borde de
+# ESP: Margen relativo para que lo que se acepta acá no quede en el borde de
 # float32 del firmware.
+# ENG: Relative margin so that what is accepted here is not at the float32 limit of the firmware.
 EDGE_MARGIN = 1.0e-6
 
 VREF_HALF_V = 1.65
@@ -73,28 +86,37 @@ VOLTAGE_KEYS = {"gain", "offset", "validado", "phase_delay_us", "fase_validada"}
 CURRENT_KEYS = {"gain", "offset", "validado"}
 TOP_LEVEL_KEYS = {"origen", "informe", "fecha", "current_range_id",
                   "reference_voltage", "tension", "corriente"}
-# Mayor float32 finito: un valor mayor no se puede serializar.
+# ESP: Mayor float32 finito: un valor mayor no se puede serializar.
+# ENG: Largest finite float32: a larger value cannot be serialized.
 FLOAT32_MAX = 3.4028234663852886e38
 
 BYTES_PER_LINE = 10
 
 
 class CalibrationDataError(ValueError):
-    """El JSON no cumple el formato o los límites del registro."""
+    """ESP: El JSON no cumple el formato o los límites del registro.
+    ENG: The JSON does not meet the format or the limits of the record.
+    """
 
 
 def crc32(data: bytes) -> int:
-    """CRC-32 IEEE 802.3 reflejado, el mismo de calibration_record.c."""
+    """ESP: CRC-32 IEEE 802.3 reflejado, el mismo de calibration_record.c.
+    ENG: Reflected CRC-32 IEEE 802.3, the same as calibration_record.c.
+    """
     return zlib.crc32(data) & 0xFFFFFFFF
 
 
 def nominal_voltage_gain(name: str) -> float:
-    """Ganancia nominal V_FS/1,65 de una escala de tensión."""
+    """ESP: Ganancia nominal V_FS/1,65 de una escala de tensión.
+    ENG: Nominal gain V_FS/1.65 of a voltage range.
+    """
     return VOLTAGE_FULL_SCALE_V[VOLTAGE_SLOTS[name]] / VREF_HALF_V
 
 
 def current_windows(slot: int) -> list:
-    """Ventanas de ganancia de un sensor: hipótesis ×13,5 y ×1 de U11A."""
+    """ESP: Ventanas de ganancia de un sensor: hipótesis ×13,5 y ×1 de U11A.
+    ENG: Gain windows of a sensor: ×13.5 and ×1 hypotheses of U11A.
+    """
     per_volt = SENSOR_NOMINAL_A[slot]
     return [
         (per_volt / AFE_GAIN_X13_HIGH * (1 - CURRENT_GAIN_TOLERANCE),
@@ -105,13 +127,17 @@ def current_windows(slot: int) -> list:
 
 
 def inside(value: float, low: float, high: float) -> bool:
-    """Indica si value cae en [low, high] con margen de borde."""
+    """ESP: Indica si value cae en [low, high] con margen de borde.
+    ENG: Tells whether value is in [low, high] with an edge margin.
+    """
     span = max(abs(low), abs(high)) * EDGE_MARGIN
     return (low + span) <= value <= (high - span)
 
 
 def finite_number(value, where: str) -> float:
-    """Convierte a float y exige que sea finito y representable en float32."""
+    """ESP: Convierte a float y exige que sea finito y representable en float32.
+    ENG: Converts to float and requires it to be finite and representable in float32.
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise CalibrationDataError(f"{where}: se esperaba un número")
     try:
@@ -126,7 +152,9 @@ def finite_number(value, where: str) -> float:
 
 
 def flag(slot_data: dict, key: str, where: str) -> bool:
-    """Lee validado o fase_validada; sólo se admiten true y false."""
+    """ESP: Lee validado o fase_validada; sólo se admiten true y false.
+    ENG: Reads validado or fase_validada; only true and false are accepted.
+    """
     value = slot_data.get(key, False)
     if not isinstance(value, bool):
         raise CalibrationDataError(f"{where}.{key}: se esperaba true o false")
@@ -134,14 +162,18 @@ def flag(slot_data: dict, key: str, where: str) -> bool:
 
 
 def measured(slot_data: dict, key: str, where: str) -> float:
-    """Lee un valor que el slot validado tiene que traer medido."""
+    """ESP: Lee un valor que el slot validado tiene que traer medido.
+    ENG: Reads a value that the validated slot must bring measured.
+    """
     if key not in slot_data:
         raise CalibrationDataError(f"{where}: validado exige '{key}' medido")
     return finite_number(slot_data[key], f"{where}.{key}")
 
 
 def section(data: dict, key: str, allowed_keys: set) -> dict:
-    """Devuelve tension o corriente como diccionario de slots verificados."""
+    """ESP: Devuelve tension o corriente como diccionario de slots verificados.
+    ENG: Returns tension or corriente as a dictionary of checked slots.
+    """
     slots = data.get(key, {})
     if not isinstance(slots, dict):
         raise CalibrationDataError(f"{key}: se esperaba un objeto")
@@ -155,7 +187,9 @@ def section(data: dict, key: str, allowed_keys: set) -> dict:
 
 
 def check_slot(gain: float, offset: float, windows: list, where: str) -> None:
-    """Verifica ganancia y reposo implícito −offset/gain de un slot validado."""
+    """ESP: Verifica ganancia y reposo implícito −offset/gain de un slot validado.
+    ENG: Checks the gain and implicit rest level −offset/gain of a validated slot.
+    """
     if not any(inside(gain, low, high) for low, high in windows):
         allowed = " o ".join(f"[{low:.6g}, {high:.6g}]" for low, high in windows)
         raise CalibrationDataError(f"{where}: ganancia {gain:.6g} fuera de {allowed}")
@@ -169,7 +203,9 @@ def check_slot(gain: float, offset: float, windows: list, where: str) -> None:
 
 
 def parse_sensor(value) -> int:
-    """Lee current_range_id como número o como nombre de sensor."""
+    """ESP: Lee current_range_id como número o como nombre de sensor.
+    ENG: Reads current_range_id as a number or as a sensor name.
+    """
     if isinstance(value, str) and value in CURRENT_SLOTS:
         return CURRENT_SLOTS[value]
     if isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= 4:
@@ -178,7 +214,9 @@ def parse_sensor(value) -> int:
 
 
 def parse_voltage(data: dict, record: dict) -> None:
-    """Carga las escalas de tensión, con su fase."""
+    """ESP: Carga las escalas de tensión, con su fase.
+    ENG: Loads the voltage ranges, with their phase.
+    """
     for name, slot_data in section(data, "tension", VOLTAGE_KEYS).items():
         if name not in VOLTAGE_SLOTS:
             raise CalibrationDataError(f"tension.{name}: escala desconocida")
@@ -203,7 +241,9 @@ def parse_voltage(data: dict, record: dict) -> None:
 
 
 def parse_phase(name: str, slot: int, slot_data: dict, record: dict) -> None:
-    """Verifica una fase validada: escala, tensión validada y retardo medido."""
+    """ESP: Verifica una fase validada: escala, tensión validada y retardo medido.
+    ENG: Checks a validated phase: range, validated voltage and measured delay.
+    """
     where = f"tension.{name}.fase_validada"
     if name not in PHASE_SLOTS:
         raise CalibrationDataError(f"{where}: la fase sólo se valida en 100V y 220V")
@@ -219,7 +259,9 @@ def parse_phase(name: str, slot: int, slot_data: dict, record: dict) -> None:
 
 
 def parse_current(data: dict, record: dict) -> None:
-    """Carga los sensores de corriente."""
+    """ESP: Carga los sensores de corriente.
+    ENG: Loads the current sensors.
+    """
     for name, slot_data in section(data, "corriente", CURRENT_KEYS).items():
         if name not in CURRENT_SLOTS:
             raise CalibrationDataError(f"corriente.{name}: sensor desconocido")
@@ -239,7 +281,9 @@ def parse_current(data: dict, record: dict) -> None:
 
 
 def report_paths(data: dict, repo_root: pathlib.Path) -> list:
-    """Lee informe como una ruta o como lista de rutas, una por informe."""
+    """ESP: Lee informe como una ruta o como lista de rutas, una por informe.
+    ENG: Reads informe as a path or as a list of paths, one per report.
+    """
     reports = data.get("informe")
     if isinstance(reports, str):
         reports = [reports]
@@ -250,7 +294,9 @@ def report_paths(data: dict, repo_root: pathlib.Path) -> list:
 
 
 def parse_header(data: dict, repo_root: pathlib.Path) -> dict:
-    """Lee informe, sensor y referencia, y arma el registro nominal."""
+    """ESP: Lee informe, sensor y referencia, y arma el registro nominal.
+    ENG: Reads report, sensor and reference, and builds the nominal record.
+    """
     if not isinstance(data, dict):
         raise CalibrationDataError("el JSON tiene que ser un objeto")
     unknown = set(data) - TOP_LEVEL_KEYS
@@ -275,7 +321,9 @@ def parse_header(data: dict, repo_root: pathlib.Path) -> dict:
 
 
 def build_record(data: dict, repo_root: pathlib.Path = REPO_ROOT) -> bytes:
-    """Valida el JSON y devuelve los 144 bytes del registro."""
+    """ESP: Valida el JSON y devuelve los 144 bytes del registro.
+    ENG: Validates the JSON and returns the 144 bytes of the record.
+    """
     record = parse_header(data, repo_root)
     parse_voltage(data, record)
     parse_current(data, record)
@@ -303,7 +351,9 @@ def build_record(data: dict, repo_root: pathlib.Path = REPO_ROOT) -> bytes:
 
 
 def byte_lines(record: bytes) -> str:
-    """Formatea los bytes como inicializador C."""
+    """ESP: Formatea los bytes como inicializador C.
+    ENG: Formats the bytes as a C initializer.
+    """
     lines = []
     for start in range(0, len(record), BYTES_PER_LINE):
         chunk = record[start:start + BYTES_PER_LINE]
@@ -313,26 +363,33 @@ def byte_lines(record: bytes) -> str:
 
 
 def provenance(source_name: str, data: dict) -> str:
-    """Comentario de trazabilidad: fuente, informe, fecha y origen."""
+    """ESP: Comentario de trazabilidad: fuente, informe, fecha y origen.
+    ENG: Traceability comment: source, report, date and origin.
+    """
     reports = data["informe"] if isinstance(data["informe"], list) else [data["informe"]]
     lines = [
-        f" *  Fuente: {source_name}",
-        *[f" *  Informe: {report}" for report in reports],
-        f" *  Fecha: {data.get('fecha', 'sin fecha')}",
+        f" *  Fuente / Source: {source_name}",
+        *[f" *  Informe / Report: {report}" for report in reports],
+        f" *  Fecha / Date: {data.get('fecha', 'sin fecha')}",
     ]
     if "origen" in data:
-        lines.append(f" *  Origen: {data['origen']}")
-    # Un */ en el texto cerraría el comentario C generado.
+        lines.append(f" *  Origen / Origin: {data['origen']}")
+    # ESP: Un */ en el texto cerraría el comentario C generado.
+    # ENG: A */ in the text would close the generated C comment.
     return "\n".join(line.replace("*/", "* /") for line in lines)
 
 
 def render_c(record: bytes, source_name: str, data: dict) -> str:
-    """Genera calibration_data.c con el registro."""
+    """ESP: Genera calibration_data.c con el registro.
+    ENG: Generates calibration_data.c with the record.
+    """
     return (
         "/*! @file calibration_data.c\n"
-        " *  @brief Registro de calibración compilado.\n"
+        " *  @brief ESP: Registro de calibración compilado.\n"
+        " *         ENG: Compiled calibration record.\n"
         " *\n"
-        " *  Generado por tools/generate_calibration_data.py; no se edita a mano.\n"
+        " *  ESP: Generado por tools/generate_calibration_data.py; no se edita a mano.\n"
+        " *  ENG: Generated by tools/generate_calibration_data.py; do not edit by hand.\n"
         f"{provenance(source_name, data)}\n"
         " */\n"
         '#include "calibration_data.h"\n'
@@ -357,12 +414,16 @@ def render_c(record: bytes, source_name: str, data: dict) -> str:
 
 
 def render_header(record: bytes, source_name: str, data: dict) -> str:
-    """Genera un fixture de prueba con el arreglo de bytes."""
+    """ESP: Genera un fixture de prueba con el arreglo de bytes.
+    ENG: Generates a test fixture with the byte array.
+    """
     return (
         "/*! @file calibration_record_ejemplo.h\n"
-        " *  @brief Registro de calibración de ejemplo para pruebas de host.\n"
+        " *  @brief ESP: Registro de calibración de ejemplo para pruebas de host.\n"
+        " *         ENG: Example calibration record for host tests.\n"
         " *\n"
-        " *  Generado por tools/generate_calibration_data.py; no se edita a mano.\n"
+        " *  ESP: Generado por tools/generate_calibration_data.py; no se edita a mano.\n"
+        " *  ENG: Generated by tools/generate_calibration_data.py; do not edit by hand.\n"
         f"{provenance(source_name, data)}\n"
         " */\n"
         "#ifndef POWERMETER_TESTS_FIXTURES_CALIBRATION_RECORD_EJEMPLO_H_\n"
@@ -381,7 +442,9 @@ def render_header(record: bytes, source_name: str, data: dict) -> str:
 
 
 def main(argv=None) -> int:
-    """Punto de entrada de la línea de comandos."""
+    """ESP: Punto de entrada de la línea de comandos.
+    ENG: Command line entry point.
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("coeficientes", type=pathlib.Path)
     parser.add_argument("--salida", type=pathlib.Path, required=True)

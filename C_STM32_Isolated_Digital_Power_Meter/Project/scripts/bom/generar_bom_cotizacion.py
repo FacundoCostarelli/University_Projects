@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Genera la BOM cotizable (CSV para Mouser/DigiKey y planilla Excel) de AFE R01 as-built y sistema completo."""
+"""ESP: Genera la BOM cotizable (CSV para Mouser/DigiKey y planilla Excel) de AFE R01 as-built y sistema completo.
+ENG: Generates the BOM for quotation (CSV for Mouser/DigiKey and Excel workbook) of the as-built AFE
+R01 and the complete system.
+"""
 
 from __future__ import annotations
 
@@ -44,7 +47,9 @@ CELL_BORDER = Border(left=THIN_SIDE, right=THIN_SIDE, top=THIN_SIDE, bottom=THIN
 
 @dataclass(frozen=True)
 class BomItem:
-    """Representa una línea consolidada de la BOM cotizable."""
+    """ESP: Representa una línea consolidada de la BOM cotizable.
+    ENG: A consolidated line of the BOM.
+    """
 
     designators: tuple[str, ...]
     manufacturer: str
@@ -63,17 +68,22 @@ class BomItem:
 
     @property
     def designator_str(self) -> str:
-        """Devuelve los designadores unidos por coma."""
+        """ESP: Devuelve los designadores unidos por coma.
+        ENG: Returns the designators joined by commas.
+        """
         return ", ".join(self.designators)
 
     @property
     def quantity(self) -> int:
-        """Cantidad total de componentes en la línea."""
+        """ESP: Cantidad total de componentes en la línea.
+        ENG: Total number of components in the line.
+        """
         return len(self.designators)
 
 
 PCB_R01_ITEMS: tuple[BomItem, ...] = (
-    # Resistencias SMD 0805 (±1 % en toda la cadena de medición)
+    # ESP: Resistencias SMD 0805 (±1 % en toda la cadena de medición)
+    # ENG: 0805 SMD resistors (±1 % in the whole measurement chain)
     BomItem(
         ("R1",),
         "YAGEO",
@@ -300,7 +310,8 @@ PCB_R01_ITEMS: tuple[BomItem, ...] = (
         dnp=True,
         distributor_ready=False,
     ),
-    # Trimmers y protección
+    # ESP: Trimmers y protección
+    # ENG: Trimmers and protection
     BomItem(
         ("R8", "R10"),
         "Bourns",
@@ -329,7 +340,8 @@ PCB_R01_ITEMS: tuple[BomItem, ...] = (
         "Protección entrada de red (J18)",
         "Varistor con fusible térmico integrado en entrada de tensión.",
     ),
-    # Capacitores SMD 0805 (KEMET C0G/NP0 en compensación y filtros; X7R en desacople)
+    # ESP: Capacitores SMD 0805 (KEMET C0G/NP0 en compensación y filtros; X7R en desacople)
+    # ENG: 0805 SMD capacitors (KEMET C0G/NP0 in compensation and filters; X7R in decoupling)
     BomItem(
         ("C1",),
         "KEMET",
@@ -414,7 +426,8 @@ PCB_R01_ITEMS: tuple[BomItem, ...] = (
         "Filtro Sallen-Key (U7B, U11B)",
         "C0G/NP0 ±5% para factor Q ≈ 0,73.",
     ),
-    # Semiconductores y fuentes aisladas (supply chain seguro)
+    # ESP: Semiconductores y fuentes aisladas (supply chain seguro)
+    # ENG: Semiconductors and isolated supplies (safe supply chain)
     BomItem(
         ("U1", "U2", "U4", "U6"),
         "Texas Instruments",
@@ -499,7 +512,8 @@ PCB_R01_ITEMS: tuple[BomItem, ...] = (
         "Fuentes aisladas GND1 (PS1) y GND2 (PS2)",
         "Reemplazo pin-a-pin en Mouser/DigiKey de Mornsun/PHiNK URA2415YMD-10WR3 (mayor aislación).",
     ),
-    # Conectores y puntos de prueba
+    # ESP: Conectores y puntos de prueba
+    # ENG: Connectors and test points
     BomItem(
         ("J7", "J8"),
         "Würth Elektronik",
@@ -712,7 +726,9 @@ EXTERNAL_SYSTEM_ITEMS: tuple[BomItem, ...] = (
 
 
 def verify_r01_bom_coverage() -> None:
-    """Verifica que los 70 designadores de IL300_Isolated_AFE_R01_BOM.csv estén cubiertos 1:1."""
+    """ESP: Verifica que los 70 designadores de IL300_Isolated_AFE_R01_BOM.csv estén cubiertos 1:1.
+    ENG: Checks that the 70 designators of IL300_Isolated_AFE_R01_BOM.csv are covered 1:1.
+    """
     with R01_BOM_CSV.open("r", encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     expected_refs = [row["Reference"].strip() for row in rows]
@@ -727,7 +743,9 @@ def verify_r01_bom_coverage() -> None:
 
 
 def export_mouser_digikey_csv(items: list[BomItem]) -> int:
-    """Exporta las líneas ordenables en Mouser/DigiKey al archivo CSV de importación."""
+    """ESP: Exporta las líneas ordenables en Mouser/DigiKey al archivo CSV de importación.
+    ENG: Exports the lines that can be ordered from Mouser/DigiKey to the import CSV.
+    """
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     exportable = [item for item in items if not item.dnp and item.distributor_ready]
     with OUT_CSV.open("w", encoding="utf-8", newline="") as fh:
@@ -761,7 +779,9 @@ def _style_bom_sheet(
     subtitle: str,
     items: tuple[BomItem, ...],
 ) -> tuple[int, int]:
-    """Llena y da formato a una hoja de BOM con fórmulas de precio y total."""
+    """ESP: Llena y da formato a una hoja de BOM con fórmulas de precio y total.
+    ENG: Fills and formats a BOM sheet with price and total formulas.
+    """
     headers = CSV_HEADERS + ["Precio Unit. (USD)", "Subtotal (USD)"]
     ws["A1"] = title
     ws["A1"].font = Font(name="Calibri", size=14, bold=True, color="12344D")
@@ -833,7 +853,9 @@ def _style_bom_sheet(
 
 
 def export_excel_workbook() -> None:
-    """Genera el libro Excel con 3 hojas (PCB, Sistema externo y Supply chain)."""
+    """ESP: Genera el libro Excel con 3 hojas (PCB, Sistema externo y Supply chain).
+    ENG: Generates the Excel workbook with 3 sheets (PCB, external system and supply chain).
+    """
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     wb = openpyxl.Workbook()
 
@@ -854,7 +876,8 @@ def export_excel_workbook() -> None:
         EXTERNAL_SYSTEM_ITEMS,
     )
 
-    # Resumen total del instrumento en Sistema_Externo
+    # ESP: Resumen total del instrumento en Sistema_Externo
+    # ENG: Total summary of the instrument in Sistema_Externo
     summary_start = ext_total_row + 2
     summary_rows = [
         ("Subtotal PCB AFE R01 (USD)", f"=PCB_AFE_R01!P{pcb_total_row}"),
@@ -941,7 +964,9 @@ def export_excel_workbook() -> None:
 
 
 def main() -> int:
-    """Ejecuta validación de cobertura y exporta los archivos de BOM cotizable."""
+    """ESP: Ejecuta validación de cobertura y exporta los archivos de BOM cotizable.
+    ENG: Checks the coverage and exports the BOM files.
+    """
     verify_r01_bom_coverage()
     all_items = list(PCB_R01_ITEMS) + list(EXTERNAL_SYSTEM_ITEMS)
     csv_count = export_mouser_digikey_csv(all_items)

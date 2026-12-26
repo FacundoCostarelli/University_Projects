@@ -1,11 +1,15 @@
 /*! @file calibration_table.c
- *  @brief Tabla de calibración por rango con la nominal como respaldo.
+ *  @brief ESP: Tabla de calibración por rango con la nominal como respaldo.
  *
  *  La nominal de tensión es la de range_selector_get_calibration(). La de
  *  corriente sigue en identidad (1 A/V, −1,65 A) hasta que la medición M1
  *  determine la ganancia de U11A: TODO(M1). Mientras tanto, un sensor
  *  validado se acepta si su ganancia cae en alguna de las dos ventanas de
  *  las hipótesis ×13,5 y ×1 (plan de calibración por rango, D3).
+ * ENG: Calibration table per range, with the nominal values as a backup.
+ * The nominal voltage values come from range_selector_get_calibration(). The current ones stay as
+ * identity (1 A/V, −1.65 A) until measurement M1 gives the gain of U11A: TODO(M1). Meanwhile a
+ * validated sensor is accepted if its gain falls in one of the two windows (×13.5 or ×1).
  */
 #include "calibration_table.h"
 
@@ -14,25 +18,34 @@
 #include <stddef.h>
 #include <string.h>
 
-/*! Nominal de corriente: identidad, sin escala a amperes. TODO(M1). */
+/*! ESP: Nominal de corriente: identidad, sin escala a amperes. TODO(M1).
+ * ENG: Nominal current: identity, no scale to amperes. TODO(M1). */
 #define CURRENT_NOMINAL_GAIN          1.0f
 #define CURRENT_NOMINAL_OFFSET        (-1.65f)
-/*! Referencia del ADC que supone la nominal, en V. */
+/*! ESP: Referencia del ADC que supone la nominal, en V.
+ * ENG: ADC reference assumed by the nominal values, in V. */
 #define NOMINAL_REFERENCE_V           3.3f
-/*! Tolerancia de ganancia de tensión alrededor de la nominal (±40 % para cubrir
- *  el hardware R01 as-built con R9 = 8,2 kΩ y divisores 1/11, 1/111, 1/1111). */
+/*! ESP: Tolerancia de ganancia de tensión alrededor de la nominal (±40 % para cubrir
+ *  el hardware R01 as-built con R9 = 8,2 kΩ y divisores 1/11, 1/111, 1/1111).
+ * ENG: Tolerance of the voltage gain around the nominal one (±40 %, to cover the R01 board as built
+ * with R9 = 8.2 kΩ and dividers 1/11, 1/111, 1/1111). */
 #define VOLTAGE_GAIN_TOLERANCE        0.40f
-/*! Tolerancia de ganancia de corriente alrededor de cada hipótesis. */
+/*! ESP: Tolerancia de ganancia de corriente alrededor de cada hipótesis.
+ * ENG: Tolerance of the current gain around each possible value. */
 #define CURRENT_GAIN_TOLERANCE        0.10f
-/*! Reposo implícito admitido: 1,65 V ± 15 % de la semiexcursión. */
+/*! ESP: Reposo implícito admitido: 1,65 V ± 15 % de la semiexcursión.
+ * ENG: Accepted implicit rest level: 1.65 V ± 15 % of the half swing. */
 #define REST_NOMINAL_V                1.65f
 #define REST_TOLERANCE                0.15f
-/*! Sensibilidad de los sensores SCT-013: 1 V RMS a corriente nominal. */
+/*! ESP: Sensibilidad de los sensores SCT-013: 1 V RMS a corriente nominal.
+ * ENG: Sensitivity of the SCT-013 sensors: 1 V RMS at rated current. */
 #define SENSOR_OUTPUT_V               1.0f
-/*! Ganancia AC neta de U11A sin rework: 13,5 · 26/27 = 13,0 a 13,5. */
+/*! ESP: Ganancia AC neta de U11A sin rework: 13,5 · 26/27 = 13,0 a 13,5.
+ * ENG: Net AC gain of U11A without rework: 13.5 · 26/27 = 13.0 to 13.5. */
 #define AFE_GAIN_X13_LOW              13.0f
 #define AFE_GAIN_X13_HIGH             13.5f
-/*! Ganancia AC neta de U11A con rework unitario: 26/27 = 0,963 a 1,0. */
+/*! ESP: Ganancia AC neta de U11A con rework unitario: 26/27 = 0,963 a 1,0.
+ * ENG: Net AC gain of U11A with unity rework: 26/27 = 0.963 to 1.0. */
 #define AFE_GAIN_X1_LOW               (26.0f / 27.0f)
 #define AFE_GAIN_X1_HIGH              1.0f
 
@@ -51,20 +64,23 @@ _Static_assert(CALIBRATION_VOLTAGE_SLOT_220V ==
                    (uint32_t)VOLTAGE_RANGE_220VRMS,
                "slot de tension distinto de VoltageRangeId");
 
-/*! Corriente nominal de cada CurrentRangeId para 1 V RMS, en A. */
+/*! ESP: Corriente nominal de cada CurrentRangeId para 1 V RMS, en A.
+ * ENG: Rated current of each CurrentRangeId for 1 V RMS, in A. */
 static const float sensor_nominal_a[CALIBRATION_CURRENT_RANGE_COUNT] = {
     0.0f, 100.0f, 60.0f, 50.0f, 30.0f};
 
-/*! @brief Indica si el bit k de una máscara está encendido.
+/*! @brief ESP: Indica si el bit k de una máscara está encendido.
  *
  *  Quien llama acota k al número de slots, que es menor que 32.
+ * ENG: Tells whether bit k of a mask is set. The caller limits k to the number of slots, below 32.
  */
 static bool mask_has(uint32_t mask, uint32_t index)
 {
   return (mask & (1UL << index)) != 0UL;
 }
 
-/*! @brief Nominal de corriente vigente. */
+/*! @brief ESP: Nominal de corriente vigente.
+ * ENG: Current nominal calibration of the current channel. */
 static void current_nominal(Calibration *calibration)
 {
   calibration->gain = CURRENT_NOMINAL_GAIN;
@@ -93,7 +109,8 @@ void calibration_table_nominal(CalibrationRecord *record)
   record->current_range_id = (uint32_t)CURRENT_RANGE_100A_1V;
 }
 
-/*! @brief Ventana de ±tolerance alrededor de [low, high]. */
+/*! @brief ESP: Ventana de ±tolerance alrededor de [low, high].
+ * ENG: Window of ±tolerance around [low, high]. */
 static void set_window(CalibrationGainWindow *window, float low, float high,
                        float tolerance)
 {
@@ -157,7 +174,8 @@ void calibration_table_init(CalibrationTable *table, const uint8_t *data,
   }
 }
 
-/*! @brief Indica si la tensión de un rango está validada en la tabla. */
+/*! @brief ESP: Indica si la tensión de un rango está validada en la tabla.
+ * ENG: Tells whether the voltage of a range is validated in the table. */
 static bool voltage_validated(const CalibrationTable *table,
                               VoltageRangeId range)
 {
@@ -165,7 +183,8 @@ static bool voltage_validated(const CalibrationTable *table,
          mask_has(table->record.voltage_validated_mask, (uint32_t)range);
 }
 
-/*! @brief Indica si el sensor instalado está validado en la tabla. */
+/*! @brief ESP: Indica si el sensor instalado está validado en la tabla.
+ * ENG: Tells whether the installed sensor is validated in the table. */
 static bool current_validated(const CalibrationTable *table)
 {
   return (table != NULL) &&
@@ -174,7 +193,8 @@ static bool current_validated(const CalibrationTable *table)
                   table->record.current_range_id);
 }
 
-/*! @brief Indica si la fase de un rango está validada en la tabla. */
+/*! @brief ESP: Indica si la fase de un rango está validada en la tabla.
+ * ENG: Tells whether the phase of a range is validated in the table. */
 static bool phase_validated(const CalibrationTable *table,
                             VoltageRangeId range)
 {

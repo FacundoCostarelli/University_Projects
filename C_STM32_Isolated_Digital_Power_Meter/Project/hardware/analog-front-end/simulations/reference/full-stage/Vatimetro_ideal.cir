@@ -1,9 +1,20 @@
 * ============================================================
 *  VATIMETRO - Cadena completa (Fig. 24) - op-amps ideales
-*  IL300.lib debe estar en la misma carpeta.
+*  POWER METER - Complete chain (Fig. 24) - ideal op-amps
+*
+*  ESP: IL300.lib debe estar en la misma carpeta. Abrir en LTspice, dejar
+*  activa una sola directiva de analisis (al final) y pulsar Run.
+*  Entrada: V(Vsig). Salida: V(Vout_ADC). Los valores de .four y .meas se
+*  leen en View > SPICE Output Log.
+*
+*  ENG: IL300.lib must be in the same folder. Open it in LTspice, leave a
+*  single analysis directive active (at the end) and press Run.
+*  Input: V(Vsig). Output: V(Vout_ADC). Read the .four and .meas values in
+*  View > SPICE Output Log.
 * ============================================================
 
-* ---- Op-amp ideal: gan 1e6, GBW 1MHz, recorte a rieles ----
+* ---- ESP: Op-amp ideal: gan 1e6, GBW 1MHz, recorte a rieles ----
+* ---- ENG: Ideal op-amp: gain 1e6, GBW 1MHz, clipped at the rails ----
 .subckt OAIDEAL np nn vp vn out
 Gm 0 a np nn 1m
 Rp a 0 1e9
@@ -13,13 +24,15 @@ Bo out 0 V=max(min(V(a),V(vp)-0.2),V(vn)+0.2)
 
 .lib IL300.lib
 
-* ---- Atenuador multirango (10 MOhm) ----
+* ---- ESP: Atenuador multirango (10 MOhm) ----
+* ---- ENG: Multirange attenuator (10 MOhm) ----
 R3 10 Vsig 9Meg
 R2 1 10 900k
 R1 0.1 1 90k
 R4 0.1 0 10k
 
-* ---- Aislamiento: canal señal (U3+U1+U5) ----
+* ---- ESP: Aislamiento: canal señal (U3+U1+U5) ----
+* ---- ENG: Isolation: signal channel (U3+U1+U5) ----
 XU3 0.1 N007 Vcc_1 -Vcc_1 N005 OAIDEAL
 R5 N006 N005 470
 C1 N005 N007 20p
@@ -29,7 +42,8 @@ XU5 +Vref2 N001 Vcc_2 -Vcc_2 Vout_1 OAIDEAL
 R9 N002 N001 7.5k
 R10 Vout_1 N002 5k
 
-* ---- Referencia tracking (U6+U2+U4) ----
+* ---- ESP: Referencia tracking (U6+U2+U4) ----
+* ---- ENG: Tracking reference (U6+U2+U4) ----
 XU6 N013 +Vref2 Vcc_2 -Vcc_2 N012 OAIDEAL
 R11 N012 N011 470
 C2 +Vref2 N012 220p
@@ -41,14 +55,16 @@ XU4 N010 +Vref1 Vcc_1 -Vcc_1 +Vref1 OAIDEAL
 R7 N010 N014 4.7k
 R8 N014 0 3.3k
 
-* ---- Level shifter a 0-3.3V (U7) ----
+* ---- ESP: Level shifter a 0-3.3V (U7) ----
+* ---- ENG: Level shifter to 0-3.3V (U7) ----
 XU7 N009 N003 Vcc_3 0 Vout_2 OAIDEAL
 R_IN N009 Vout_1 1k
 R_REF Vcc_3 N009 26k
 R_G 0 N003 2k
 R_F Vout_2 N003 25k
 
-* ---- Filtro antialiasing + RC final (U8) ----
+* ---- ESP: Filtro antialiasing + RC final (U8) ----
+* ---- ENG: Anti-aliasing filter + final RC (U8) ----
 XU8 N008 Vout_3 Vcc_3 0 Vout_3 OAIDEAL
 R_A N004 Vout_2 10k
 R_B N008 N004 10k
@@ -57,7 +73,8 @@ C_B 0 N008 2.2n
 R_S Vout_ADC Vout_3 100
 C_F Vout_ADC 0 1n
 
-* ---- Alimentaciones y señal ----
+* ---- ESP: Alimentaciones y señal ----
+* ---- ENG: Supplies and signal ----
 V1 Vcc_1 0 15
 V2 -Vcc_1 0 -15
 V3 Vcc_2 0 15
@@ -65,11 +82,24 @@ V4 -Vcc_2 0 -15
 V5 Vcc_3 0 3.3
 V6 Vsig 0 SINE(0 80 50) AC 1
 
-* ---- Analisis: descomentar UNO ----
+* ---- ESP: Analisis: descomentar UNO ----
+* ---- ENG: Analysis: uncomment ONE ----
+* ESP: Punto de operacion. Resultado: V(Vout_ADC) = 1.650 V, V(Vout_1) = 0 V.
+* ENG: Operating point. Result: V(Vout_ADC) = 1.650 V, V(Vout_1) = 0 V.
 .op
+* ESP: Transitorio. Graficar V(Vout_ADC). Resultado: de 0.350 a 2.950 V.
+* ENG: Transient. Plot V(Vout_ADC). Result: 0.350 to 2.950 V.
 ;.tran 0 100m 0 10u
+* ESP: Barrido DC. Graficar V(Vout_ADC). Resultado: recta de 16.25 mV/V.
+* ENG: DC sweep. Plot V(Vout_ADC). Result: straight line of 16.25 mV/V.
 ;.dc V6 -100 100 0.5
+* ESP: Frecuencia. Graficar V(Vout_ADC) en dB. Resultado: -35.8 dB a 50 Hz
+*      y caida de 3 dB en 5.09 kHz.
+* ENG: Frequency. Plot V(Vout_ADC) in dB. Result: -35.8 dB at 50 Hz and
+*      3 dB drop at 5.09 kHz.
 ;.ac dec 100 1 1Meg
+* ESP: THD, junto con el .tran. Resultado: 0.03 %.
+* ENG: THD, together with the .tran. Result: 0.03 %.
 ;.four 50 20 -1 V(Vout_ADC)
 
 .end

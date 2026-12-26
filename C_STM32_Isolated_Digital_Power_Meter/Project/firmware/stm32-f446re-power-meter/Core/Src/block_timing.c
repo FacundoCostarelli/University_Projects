@@ -1,5 +1,6 @@
 /*! @file block_timing.c
- *  @brief Timestamp y detección de huecos de los bloques del ADC (issue #12).
+ *  @brief ESP: Timestamp y detección de huecos de los bloques del ADC (issue #12).
+ * ENG: Timestamp and gap detection of the ADC blocks.
  */
 #include "block_timing.h"
 
@@ -21,8 +22,9 @@ void block_timing_init(BlockTiming *timing, uint32_t block_period_us,
   timing->time_gap_count = 0U;
 }
 
-/*! @brief Indica si el tiempo entre dos mitades se aparta del período en
- *         más de la tolerancia. */
+/*! @brief ESP: Indica si el tiempo entre dos mitades se aparta del período en
+ *         más de la tolerancia.
+ * ENG: Tells whether the time between two halves deviates from the period more than the tolerance. */
 static bool is_time_gap(const BlockTiming *timing, uint32_t elapsed_us)
 {
   uint32_t deviation_us;
@@ -47,13 +49,16 @@ uint32_t block_timing_on_half(BlockTiming *timing, uint32_t capture_us,
   timestamp_us = timing->next_timestamp_us;
   if (timing->started)
   {
-    /* Resta módulo 2^32: vale a través del desborde del contador. */
+    /* ESP: Resta módulo 2^32: vale a través del desborde del contador.
+     * ENG: Subtraction modulo 2^32: valid through the counter overflow. */
     elapsed_us = capture_us - timing->last_capture_us;
     time_gap = is_time_gap(timing, elapsed_us);
     if (time_gap)
     {
-      /* Desde la primera muestra del bloque anterior, que es la del
-         timestamp previsto menos un período. */
+      /* ESP: Desde la primera muestra del bloque anterior, que es la del
+         timestamp previsto menos un período.
+         ENG: From the first sample of the previous block, which is the expected timestamp minus one
+         period. */
       timestamp_us = (timing->next_timestamp_us - timing->block_period_us) +
                      elapsed_us;
       timing->time_gap_count++;
