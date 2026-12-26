@@ -1,5 +1,7 @@
 # Shield de interconexión v1
 
+[English](README_ENG.md) | **Español**
+
 | Archivo | Contenido |
 |---|---|
 | `ECG_Shield_v1.kicad_sch` | Esquemático (KiCad 10), tal como se diseñó. |

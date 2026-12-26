@@ -1,5 +1,4 @@
-"""
-detector_ref.py — Detector de QRS + índice de calidad (SQI) en Python.
+"""ESP: detector_ref.py — Detector de QRS + índice de calidad (SQI) en Python.
 ======================================================================
 
 Es una copia, muestra a muestra, de la lógica de Core/Src/ecg_qrs.c del
@@ -20,29 +19,42 @@ Uso:
 
 También se puede correr solo para ver un resumen:
     python detector_ref.py
+ENG: QRS detector + signal quality index (SQI) in Python.
+Sample-by-sample copy of the logic of Core/Src/ecg_qrs.c, written in Python to plot its internal
+signals (integrator, threshold) and to try parameter changes without programming the board. With the
+real recording it matches the C code in more than 99.8 % of the samples (checked by validacion.py).
+It also includes the PREVIOUS detector (without quality index) for comparison.
+Usage:
+    from detector_ref import detectar, detector_anterior
+    res = detectar(det, ecg)      # det = 5–15 Hz band-pass, ecg = filtered ECG
+    res["bpm"]: published heart rate (0 = "---"); res["ok"]: 1 if the signal is reliable
+    res["latidos"]: list of beats {r, valido, searchback, cc}
+    res["integ"], res["umbral"]: internal signals (to plot)
+To see only a summary: python detector_ref.py
 """
 import math
 import numpy as np
 from ecg_comun import FS
 
-# ---- Parámetros (mismos valores que ecg_qrs.c) ----
-WIN = 37            # integrador: 150 ms
-REFRACT = 50        # período refractario: 200 ms
-LEARN = 500         # aprendizaje: 2 s
-TWAVE = 90          # ventana de onda T: 360 ms
-TH = 0.3125         # Hamilton: ruido + 0,3125 (QRS - ruido)
-SB_K = 1.5          # searchback a 1,5 R-R
-ARTIF_K = 2.5       # artefacto: pico > 2,5 x mediana de QRS
-ART_RELEARN = 2     # 2 artefactos seguidos: re-aprender
-LVL_N = 8           # picos para las medianas de nivel
-SQI_N = 5           # latidos en la ventana del SQI
+# ESP: ---- Parámetros (mismos valores que ecg_qrs.c) ----
+# ENG: Parameters (same values as ecg_qrs.c)
+WIN = 37            # ESP: integrador: 150 ms # ENG: integrator: 150 ms
+REFRACT = 50        # ESP: período refractario: 200 ms # ENG: refractory period: 200 ms
+LEARN = 500         # ESP: aprendizaje: 2 s # ENG: learning: 2 s
+TWAVE = 90          # ESP: ventana de onda T: 360 ms # ENG: T-wave window: 360 ms
+TH = 0.3125         # ESP: Hamilton: ruido + 0,3125 (QRS - ruido) # ENG: Hamilton: noise + 0.3125 (QRS - noise)
+SB_K = 1.5          # ESP: searchback a 1,5 R-R # ENG: searchback at 1.5 R-R
+ARTIF_K = 2.5       # ESP: artefacto: pico > 2,5 x mediana de QRS # ENG: artefact: peak > 2.5 x QRS median
+ART_RELEARN = 2     # ESP: 2 artefactos seguidos: re-aprender # ENG: 2 artefacts in a row: learn again
+LVL_N = 8           # ESP: picos para las medianas de nivel # ENG: peaks for the level medians
+SQI_N = 5           # ESP: latidos en la ventana del SQI # ENG: beats in the SQI window
 SQI_MIN = 4
-CC_MIN = 0.66       # Orphanidou: correlación mínima
-PRE, POST = 25, 15  # plantilla: 100 ms antes y 60 ms después de la R
-HL = 512            # historia: 2 s
-SAT_COUNTS = 2500.0 # |ECG| > 1,8 mV = fuera de rango
-SAT_HOLD = 250      # 1 s sin aceptar tras saturar
-TIMEOUT = 750       # 3 s sin latido válido: FC inválida
+CC_MIN = 0.66       # ESP: Orphanidou: correlación mínima # ENG: Orphanidou: minimum correlation
+PRE, POST = 25, 15  # ESP: plantilla: 100 ms antes y 60 ms después de la R # ENG: template: 100 ms before and 60 ms after the R
+HL = 512            # ESP: historia: 2 s # ENG: history: 2 s
+SAT_COUNTS = 2500.0 # ESP: |ECG| > 1,8 mV = fuera de rango # ENG: |ECG| > 1.8 mV = out of range
+SAT_HOLD = 250      # ESP: 1 s sin aceptar tras saturar # ENG: 1 s without accepting after saturation
+TIMEOUT = 750       # ESP: 3 s sin latido válido: FC inválida # ENG: 3 s without a valid beat: heart rate not valid
 
 
 def _mediana(v):
@@ -53,13 +65,18 @@ def _mediana(v):
 
 
 def detectar(det, ecg, adc_sat=None, vencimiento=True):
-    """Corre el detector sobre toda la señal.
+    """ESP: Corre el detector sobre toda la señal.
 
     det         : señal de detección (pasa-banda 5–15 Hz), counts.
     ecg         : ECG filtrado de pantalla, counts (para ubicar la R y la plantilla).
     adc_sat     : opcional, arreglo de 0/1 con saturación del ADC por muestra.
     vencimiento : True = como el firmware (la FC vence a los 3 s sin latido
                   válido o con saturación). False = prototipo original.
+    ENG: Runs the detector on the whole signal.
+    det: detection signal (5–15 Hz band-pass), counts. ecg: filtered display ECG, counts (to place
+    the R and the template). adc_sat: optional, 0/1 array with the ADC saturation per sample.
+    vencimiento: True = like the firmware (the heart rate expires after 3 s without a valid beat or
+    with saturation); False = original prototype.
     """
     N = len(det)
     bpm_out = np.zeros(N); ok_out = np.zeros(N, dtype=int)
@@ -77,7 +94,7 @@ def detectar(det, ecg, adc_sat=None, vencimiento=True):
     snips = []; cc_win = 0.0
     st = {"bpm": 0, "ok": 0}
 
-    def H(b):                                  # b = 0 es la muestra más reciente
+    def H(b):                                  # ESP: b = 0 es la muestra más reciente # ENG: b = 0 is the most recent sample
         return hist[(hi + HL - 1 - b) % HL]
 
     def ubicar_r(lag):
@@ -117,7 +134,8 @@ def detectar(det, ecg, adc_sat=None, vencimiento=True):
         hist[hi] = ecg[i]; hi = (hi + 1) % HL
         if abs(ecg[i]) > SAT_COUNTS or (adc_sat is not None and adc_sat[i]):
             sat_until = n + SAT_HOLD
-        # derivada de 5 puntos, cuadrado entero, ventana de 150 ms, raíz
+        # ESP: derivada de 5 puntos, cuadrado entero, ventana de 150 ms, raíz
+        # ENG: 5-point derivative, integer square, 150 ms window, square root
         x = [det[i]] + x[:4]
         d = (2 * x[0] + x[1] - x[3] - 2 * x[4]) * 0.125; ad = abs(d)
         q16 = int(min(d * d * 16.0, 1e8) + 0.5)
@@ -129,7 +147,7 @@ def detectar(det, ecg, adc_sat=None, vencimiento=True):
         is_peak = (i1 > i2) and (integ <= i1); pk_prev = i1
         i2 = i1; i1 = integ
 
-        while True:                            # "bloque" de decisión (break = continue del C)
+        while True:                            # ESP: "bloque" de decisión (break = continue del C) # ENG: decision "block" (break = continue in C)
             if n < LEARN:
                 lpk = max(lpk, integ); break
             q = _mediana(qpk) if qpk else lpk
@@ -175,12 +193,17 @@ def detectar(det, ecg, adc_sat=None, vencimiento=True):
 
 
 def detector_anterior(det, ecg):
-    """Detector de la versión anterior del firmware (sin índice de calidad).
+    """ESP: Detector de la versión anterior del firmware (sin índice de calidad).
 
     Pan-Tompkins con niveles por promedio exponencial, umbral al 25 %,
     searchback a 1,66 R-R y FC = mediana de 8 R-R. Siempre publica una FC,
     aunque la señal sea ruido: es lo que se corrigió con el SQI.
     Devuelve la FC mostrada en cada muestra.
+    ENG: Detector of the previous firmware version (without quality index).
+    Pan-Tompkins with exponentially averaged levels, 25 % threshold, searchback at 1.66 R-R and
+    heart rate = median of 8 R-R. It always publishes a heart rate, even with noise: this is what
+    the SQI corrected.
+    Returns the heart rate shown at each sample.
     """
     x = [0.0] * 5; win = [0] * WIN; wi = 0; ws = 0; spk = npk = 0.0; n = 0; last = 0
     rr = []; med = 0.0; bpm = 0

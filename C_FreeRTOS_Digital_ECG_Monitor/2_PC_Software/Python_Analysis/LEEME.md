@@ -1,5 +1,7 @@
 # Análisis en Python del Monitor de ECG (TD II – UTN FRBA)
 
+[English](README_ENG.md) | **Español**
+
 Scripts que generan las gráficas de ECG, filtros y validación del informe
 (`Informe_Monitor_ECG_TD2.docx`) a partir del registro real grabado por el
 equipo en la microSD. Sirven también para analizar registros nuevos y para

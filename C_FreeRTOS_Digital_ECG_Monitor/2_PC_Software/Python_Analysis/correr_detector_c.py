@@ -1,5 +1,4 @@
-"""
-correr_detector_c.py — Compila y corre en la PC el detector C del firmware.
+"""ESP: correr_detector_c.py — Compila y corre en la PC el detector C del firmware.
 ===========================================================================
 
 Toma Core/Src/ecg_qrs.c (el MISMO archivo que se graba en la placa), lo
@@ -18,6 +17,16 @@ con pip (no hace falta instalar nada más):
 Uso:
     python correr_detector_c.py
     python correr_detector_c.py --csv D:/ECG_0003.CSV     (otro registro de la SD)
+ENG: Builds and runs the C detector of the firmware on the PC.
+It takes Core/Src/ecg_qrs.c (the SAME file that runs on the board), builds it with
+validacion_c/harness.c and runs it on the real recording (datos/ECG_LOG.CSV or the one given with
+--csv) and on the 8 synthetic ECG cases of the validation.
+Output in resultados/: detector_c_registro.csv (one row per sample: bpm,sqi_ok,sqi_cc,r_abs,qrs_ms)
+and detector_c_sintetico_N.csv (the same for each synthetic case).
+Requirements: Python with numpy/scipy and the "zig" C compiler: pip install ziglang
+Usage:
+    python correr_detector_c.py
+    python correr_detector_c.py --csv D:/ECG_0003.CSV     (another SD recording)
 """
 import argparse, os, shutil, subprocess, sys
 import numpy as np
@@ -26,13 +35,17 @@ from ecg_comun import (AQUI, DIR_RESULTADOS, CASOS_SINTETICOS, asegurar_carpetas
 
 DIR_C = os.path.join(AQUI, "validacion_c")
 EXE = os.path.join(DIR_C, "detector.exe" if sys.platform.startswith("win") else "detector")
-# Carpeta del firmware (este paquete vive en <proyecto>/docs/analisis_python)
+# ESP: Carpeta del firmware (este paquete vive en <proyecto>/docs/analisis_python)
+# ENG: Firmware folder (this package lives in <project>/docs/analisis_python)
 PROYECTO = os.path.abspath(os.path.join(AQUI, "..", ".."))
 
 
 def copiar_fuentes_del_firmware():
-    """Trae la versión actual de ecg_qrs.c/.h y ecg_config.h desde el proyecto.
-    Si el paquete se copió a otra PC sin el proyecto, usa las copias incluidas."""
+    """ESP: Trae la versión actual de ecg_qrs.c/.h y ecg_config.h desde el proyecto.
+    Si el paquete se copió a otra PC sin el proyecto, usa las copias incluidas.
+    ENG: Brings the current version of ecg_qrs.c/.h and ecg_config.h from the project.
+    If the package was copied to another PC without the project, it uses the included copies.
+    """
     for sub, f in [("Core/Src", "ecg_qrs.c"), ("Core/Inc", "ecg_qrs.h"), ("Core/Inc", "ecg_config.h")]:
         src = os.path.join(PROYECTO, sub, f)
         if os.path.exists(src):
@@ -51,7 +64,9 @@ def compilar():
 
 
 def correr(ecg, nombre):
-    """Ejecuta el detector C sobre un vector de ECG filtrado y devuelve su salida."""
+    """ESP: Ejecuta el detector C sobre un vector de ECG filtrado y devuelve su salida.
+    ENG: Runs the C detector on a filtered ECG vector and returns its output.
+    """
     entrada = os.path.join(DIR_RESULTADOS, "_entrada.txt")
     salida = os.path.join(DIR_RESULTADOS, nombre)
     np.savetxt(entrada, ecg, fmt="%.3f")

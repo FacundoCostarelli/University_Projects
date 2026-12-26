@@ -1,0 +1,426 @@
+1
+00:00:00,300 --> 00:00:04,500
+Hello! I'm Facundo.
+
+2
+00:00:04,500 --> 00:00:14,500
+This short video is the complete demo
+of the digital electrocardiogram.
+
+3
+00:00:14,500 --> 00:00:20,000
+I have all the electrodes
+connected to my body.
+
+4
+00:00:20,000 --> 00:00:25,000
+Now I will plug
+the connector into the sensor.
+
+5
+00:00:25,000 --> 00:00:32,000
+This demo only includes the prototype
+connected with wires.
+
+6
+00:00:32,000 --> 00:00:37,000
+It does not include the final enclosure;
+there will be another video for that.
+
+7
+00:00:37,000 --> 00:00:44,000
+With the sensor connected, a keypad
+to use the menu and a USB connector,
+
+8
+00:00:44,000 --> 00:00:51,000
+let's explain what it is and what it does.
+
+9
+00:00:51,000 --> 00:00:59,000
+We have an STM32 (the white board),
+the TFT display,
+
+10
+00:00:59,000 --> 00:01:06,000
+the AD8232 sensor,
+a small membrane keypad
+
+11
+00:01:06,000 --> 00:01:18,000
+and a USB connector to send the data
+to the computer.
+
+12
+00:01:19,000 --> 00:01:27,500
+The device is powered by this USB cable,
+the same one used to load the code.
+
+13
+00:01:28,000 --> 00:01:31,500
+Let's start the demo,
+as short as possible.
+
+14
+00:01:32,000 --> 00:01:39,500
+What you are seeing is the ECG signal,
+refreshed every second.
+
+15
+00:01:40,000 --> 00:01:48,000
+A bit more zoom. The beat always stays
+more or less in the same place.
+
+16
+00:01:48,000 --> 00:01:54,000
+It shows some values related
+to the fiducial points.
+
+17
+00:01:54,000 --> 00:02:02,000
+VAR, R, QRS and RR are values that change
+as the signal is acquired.
+
+18
+00:02:02,000 --> 00:02:10,000
+The references are in green. If VAR is
+below 20 %, it says REGULAR.
+
+19
+00:02:10,000 --> 00:02:16,000
+If not, it says IRREG., as before.
+Now I am moving a little
+
+20
+00:02:16,000 --> 00:02:20,500
+and adjusting the electrodes.
+
+21
+00:02:20,500 --> 00:02:27,000
+If I start touching them and making noise,
+disturbances appear.
+
+22
+00:02:27,000 --> 00:02:35,500
+Now I am tapping them a little
+and the signal is disturbed.
+
+23
+00:02:35,500 --> 00:02:41,600
+If we do not move and the electrode stays
+still, the signal is good.
+
+24
+00:02:41,600 --> 00:02:48,600
+Clean the skin with alcohol and apply
+some gel of the kind used in medical tests.
+
+25
+00:02:48,600 --> 00:02:59,600
+The parameters are on this side (R, QRS...)
+with their references.
+
+26
+00:02:59,600 --> 00:03:09,800
+FC is the heart rate.
+Here it says the range it should be in.
+
+27
+00:03:09,800 --> 00:03:17,800
+This is the gain, the filter in use
+(FIR or not) and whether USB is connected.
+
+28
+00:03:17,800 --> 00:03:22,800
+On the keypad: 1 is off, 2 is pause,
+3 is play and 4 is menu.
+
+29
+00:03:22,800 --> 00:03:28,800
+There I turn it off. Key 1 turns it on
+and key 4 goes to the menu.
+
+30
+00:03:28,800 --> 00:03:40,100
+When it is off I can remove the SD card,
+where the data is saved. I turn it on.
+
+31
+00:03:40,100 --> 00:03:49,400
+I let it calibrate for a moment.
+Now I pause it.
+
+32
+00:03:49,400 --> 00:03:56,400
+The image is frozen.
+I press play, it goes on; now the menu.
+
+33
+00:03:56,400 --> 00:04:04,300
+Keys 2 and 3 move up and down;
+key 1 goes back.
+
+34
+00:04:04,300 --> 00:04:14,200
+Let's go to the gain. It is on automatic,
+which is now 0.5.
+
+35
+00:04:14,200 --> 00:04:25,200
+If I change it, for example, to 1,
+I press OK with key 4.
+
+36
+00:04:25,200 --> 00:04:29,600
+The asterisk shows
+that it is selected.
+
+37
+00:04:29,600 --> 00:04:35,400
+I go back and we look at the signal:
+it already goes a bit off the screen.
+
+38
+00:04:35,600 --> 00:04:43,000
+We do the same with 4,
+to exaggerate a little.
+
+39
+00:04:43,600 --> 00:04:50,000
+The signal went off the screen,
+but not on the USB, which I'll show soon.
+
+40
+00:04:50,600 --> 00:04:58,600
+I return to the automatic gain.
+It had not been set; now it is.
+
+41
+00:04:58,600 --> 00:05:08,600
+Filter: we normally use the linear-phase
+FIR; there is also a notch + IIR.
+
+42
+00:05:08,600 --> 00:05:18,000
+Now the signal settles a little.
+
+43
+00:05:18,000 --> 00:05:31,100
+The change is less visible in the graph
+than in the values obtained.
+
+44
+00:05:31,100 --> 00:05:44,200
+We return to the menu
+and leave it as it was before.
+
+45
+00:05:44,200 --> 00:05:53,200
+The filter is hardly noticeable, but if you
+try it several times, the values change.
+
+46
+00:05:53,200 --> 00:05:58,200
+Now the recording:
+the device has a microSD card.
+
+47
+00:05:58,200 --> 00:06:04,200
+It is not recording at the moment,
+so we turn it on.
+
+48
+00:06:04,200 --> 00:06:13,200
+There you see the name of the file
+and the elapsed time, which moves on.
+
+49
+00:06:13,200 --> 00:06:17,400
+If you want to mark
+a specific event,
+
+50
+00:06:17,400 --> 00:06:25,200
+for example this ALTO (high) value,
+I use MARCAR EVENTO (mark event).
+
+51
+00:06:25,200 --> 00:06:31,500
+It is used to point out
+an irregularity.
+
+52
+00:06:31,500 --> 00:06:36,000
+The data is saved
+in a file for Excel.
+
+53
+00:06:36,000 --> 00:06:40,000
+We let it reach 35 seconds
+and turn it off.
+
+54
+00:06:40,000 --> 00:06:46,000
+It is no longer recording and the file
+is saved. We will extract it later.
+
+55
+00:06:46,000 --> 00:06:52,000
+Let's see the alarms.
+I always leave them enabled.
+
+56
+00:06:52,000 --> 00:07:02,000
+They warn, for example, about the heart
+rate. Let's exaggerate it.
+
+57
+00:07:02,000 --> 00:07:09,300
+The minimum rate accepted is 50.
+Let's raise it.
+
+58
+00:07:09,300 --> 00:07:17,100
+It goes up in steps of 5.
+We take it to 80.
+
+59
+00:07:17,100 --> 00:07:25,100
+The heart rate is 68 or 64, which is fine,
+but there it warns FC BAJA (low).
+
+60
+00:07:25,100 --> 00:07:38,100
+Let's leave it as it was before.
+
+61
+00:07:38,100 --> 00:07:46,000
+My phone is about to fall.
+
+62
+00:07:50,500 --> 00:07:58,600
+It was on 50. This is in case
+a very bad value appears.
+
+63
+00:07:58,600 --> 00:08:12,000
+Now I lower the maximum
+so that it warns that the rate is too high.
+
+64
+00:08:12,000 --> 00:08:18,900
+It warns FC ALTA (high).
+I leave it as it was before.
+
+65
+00:08:18,900 --> 00:08:28,500
+It was on 120.
+That is how the warnings work.
+
+66
+00:08:28,500 --> 00:08:34,500
+Finally, the diagnostics menu shows
+what the circuit is doing in real time.
+
+67
+00:08:34,500 --> 00:08:44,100
+There you see the CPU usage
+and the quality of the measurement.
+
+68
+00:08:44,100 --> 00:08:49,100
+Now it detects a disconnected electrode,
+which is not true.
+
+69
+00:08:49,100 --> 00:08:57,000
+There it is. There was a bit of noise.
+
+70
+00:08:57,500 --> 00:09:11,000
+It also says which clock it uses:
+the HSE instead of the HSI.
+
+71
+00:09:11,000 --> 00:09:16,000
+That the USB is connected
+and that the SD card is not recording.
+
+72
+00:09:16,000 --> 00:09:19,500
+And the free heap
+and the lost blocks.
+
+73
+00:09:19,500 --> 00:09:33,600
+Finally we leave the menu
+and keep it as it is.
+
+74
+00:09:33,600 --> 00:09:40,300
+I am connecting it to a hub.
+
+75
+00:09:40,300 --> 00:09:59,300
+If we look at the computer screen,
+the USB data arrives all the time.
+
+76
+00:09:59,300 --> 00:10:06,300
+Let's disconnect it and see what happens:
+it stops receiving data and freezes.
+
+77
+00:10:06,300 --> 00:10:17,600
+We can restart it: we choose the COM port,
+press Conectar and it starts again.
+
+78
+00:10:17,600 --> 00:10:30,200
+It takes a while, because the device
+did not have a good signal either. There.
+
+79
+00:10:30,200 --> 00:10:42,200
+It looks noisier: now it comes by USB and
+is not the arranged graph of the device.
+
+80
+00:10:42,200 --> 00:10:49,000
+There is a demo for those
+who do not have the board.
+
+81
+00:10:49,000 --> 00:10:55,200
+It uses one of the many recordings I made;
+the name is shown up here.
+
+82
+00:10:55,200 --> 00:11:04,700
+With that recording it shows
+how the signal would look.
+
+83
+00:11:04,700 --> 00:11:12,300
+The first part is quite bad,
+because it is full of noise.
+
+84
+00:11:12,300 --> 00:11:21,300
+Then it starts more or less well
+and begins to plot.
+
+85
+00:11:21,300 --> 00:11:33,300
+Now suppose I want to connect mine
+and record what I see on the computer.
+
+86
+00:11:33,300 --> 00:11:48,500
+I press Grabar CSV (record). Here is the
+file name; it is recording. I stop it.
+
+87
+00:11:48,500 --> 00:11:55,500
+I can also invert it, if you want to see
+something specific. And that's it.

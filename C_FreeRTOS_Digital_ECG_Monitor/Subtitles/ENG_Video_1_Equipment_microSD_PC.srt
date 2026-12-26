@@ -1,0 +1,156 @@
+1
+00:00:00,300 --> 00:00:04,500
+A short video.
+This is the same screen as before.
+
+2
+00:00:04,500 --> 00:00:11,000
+Key 4 opens the menu;
+keys 2 and 3 move up and down.
+
+3
+00:00:11,000 --> 00:00:17,000
+It is already more or less set up.
+Key 4 enters.
+
+4
+00:00:17,000 --> 00:00:26,000
+On the screen, 1 stops the measurement,
+2 pauses it and 3 resumes it.
+
+5
+00:00:26,000 --> 00:00:34,000
+Key 1 is also used
+before removing the card.
+
+6
+00:00:34,000 --> 00:00:42,000
+Off, pause, play and menu.
+
+7
+00:00:42,000 --> 00:00:49,000
+Now everything is connected,
+including the USB cable.
+
+8
+00:00:49,000 --> 00:00:54,000
+It goes with this small cable
+to my USB hub.
+
+9
+00:00:54,000 --> 00:01:01,000
+The two data pins
+are the grey and the violet wires.
+
+10
+00:01:01,000 --> 00:01:05,000
+I'm not sure it can be seen well.
+
+11
+00:01:05,000 --> 00:01:12,500
+Orange is VCC. It is not connected,
+because the board is already powered here.
+
+12
+00:01:12,500 --> 00:01:20,700
+To avoid problems: VCC left open,
+GND to GND and the data to PA11 and PA12.
+
+13
+00:01:20,700 --> 00:01:27,000
+And this is the application
+running now.
+
+14
+00:01:27,000 --> 00:01:32,300
+Sorry if this area looks grey:
+it is the light from the balcony.
+
+15
+00:01:32,300 --> 00:01:41,000
+It is connected. If I pause the device,
+its screen stops, but here it goes on.
+
+16
+00:01:41,000 --> 00:01:48,000
+Here everything is plotted continuously,
+unlike the screen of the device,
+
+17
+00:01:48,000 --> 00:01:56,500
+which refreshes the image every second.
+
+18
+00:01:56,500 --> 00:02:05,000
+There is a demo in case
+you do not have the board.
+
+19
+00:02:05,000 --> 00:02:12,000
+It starts with some noise
+and then begins to show the signal.
+
+20
+00:02:12,000 --> 00:02:26,200
+It can be stopped: when you press Conectar
+(connect), the board has priority.
+
+21
+00:02:26,200 --> 00:02:36,000
+You can also record a CSV,
+an Excel table, with what is shown here.
+
+22
+00:02:36,000 --> 00:02:47,000
+It is independent of the memory card:
+this records what is on the PC.
+
+23
+00:02:47,000 --> 00:02:58,600
+Now I stop this.
+If you remember, the device had a menu.
+
+24
+00:02:58,600 --> 00:03:08,000
+One option is GRABACIÓN SD (SD recording).
+It is recording now; I leave it on SÍ (yes).
+
+25
+00:03:08,000 --> 00:03:14,000
+It records whenever it is turned on.
+There you see how long it has been
+
+26
+00:03:14,000 --> 00:03:21,000
+recording and the file. On the card they are
+named like this: ECG_0042, ECG_0043...
+
+27
+00:03:21,000 --> 00:03:30,000
+The card and the PC record separately,
+although the information is the same.
+
+28
+00:03:30,000 --> 00:03:37,500
+They are two different places.
+The Invertir button flips the signal.
+
+29
+00:03:37,500 --> 00:03:45,000
+It is made with Python,
+Matplotlib and Tkinter.
+
+30
+00:03:45,000 --> 00:03:55,200
+To connect, always choose
+the port that says ECG TD2.
+
+31
+00:03:55,200 --> 00:04:00,000
+With that, the USB part is finished.
+The project is almost ready.
+
+32
+00:04:00,000 --> 00:04:03,600
+It only has to be assembled.
+I will go on with the report.

@@ -1,5 +1,4 @@
-"""
-analizar_registro.py — Análisis de una sesión nueva grabada en la microSD.
+"""ESP: analizar_registro.py — Análisis de una sesión nueva grabada en la microSD.
 ==========================================================================
 
 Pensado para después de cada prueba con la placa: toma un ECG_nnnn.CSV de la
@@ -34,6 +33,25 @@ de coincidencia (±2 lpm) indica que el firmware hace lo mismo que el modelo.
 Pueden aparecer diferencias de fracciones de segundo durante tramos con ruido:
 la placa usa además datos que no quedan en el CSV (la saturación del ADC en la
 señal sin filtrar y los valores sin redondear).
+ENG: Analysis of a new session recorded on the microSD.
+For use after each test with the board. It takes an ECG_nnnn.CSV and answers three questions:
+1. How was the signal? % of the time with an electrode off, with noise and with a clean signal (sqi
+column).
+2. What did the equipment measure? Heart rate, R-R, QRS and R wave (median, minimum and maximum),
+only with a clean signal.
+3. Did the board calculate well? It runs the same detector (detector_ref.py) on the PC and compares
+its heart rate with the bpm column.
+Output: figuras/sesion_<name>.png (full ECG, heart rate and quality) and
+resultados/sesion_<name>.txt (summary).
+Usage:
+    python analizar_registro.py D:/ECG_0001.CSV
+    python analizar_registro.py D:/ECG_0001.CSV --mostrar                 (opens the figure)
+    python analizar_registro.py D:/ECG_0001.CSV --desde 30 --hasta 40     (zoom, from / to in s)
+It needs the new CSV format (muestra,ecg,bpm,rr_ms,qrs_ms,r_mv,sqi). If there is an evento column,
+the events marked with the keypad are drawn.
+The comparison is made second by second: more than 90 % agreement (±2 bpm) means that the firmware
+does the same as the model. Short differences may appear with noise, because the board also uses
+data that are not in the CSV (ADC saturation and unrounded values).
 """
 import argparse, os
 import numpy as np
@@ -54,7 +72,9 @@ def leer(ruta):
 
 
 def tramos_cero(ecg, minimo=FS):
-    """Muestras con electrodo suelto: el equipo graba 0 exacto durante LEAD OFF."""
+    """ESP: Muestras con electrodo suelto: el equipo graba 0 exacto durante LEAD OFF.
+    ENG: Samples with an electrode off: the equipment records exactly 0 during LEAD OFF.
+    """
     cero = ecg == 0
     suelto = np.zeros_like(cero)
     i = 0
@@ -63,7 +83,7 @@ def tramos_cero(ecg, minimo=FS):
             j = i
             while j < len(cero) and cero[j]:
                 j += 1
-            if j - i >= minimo / 10:          # al menos 100 ms seguidos en 0
+            if j - i >= minimo / 10:          # ESP: al menos 100 ms seguidos en 0 # ENG: at least 100 ms in a row at 0
                 suelto[i:j] = True
             i = j
         else:
@@ -72,11 +92,15 @@ def tramos_cero(ecg, minimo=FS):
 
 
 def detectar_como_la_placa(ecg, suelto):
-    """Corre el detector reiniciándolo después de cada LEAD OFF, como el firmware.
+    """ESP: Corre el detector reiniciándolo después de cada LEAD OFF, como el firmware.
 
     Con un electrodo suelto la placa pone los filtros y el detector a cero
     (ECG_DSP_ResetFilters) y vuelve a aprender durante 2 s al reconectar. Para
     imitarlo, se procesa por separado cada tramo con los electrodos conectados.
+    ENG: Runs the detector and restarts it after each LEAD OFF, like the firmware.
+    With an electrode off the board clears the filters and the detector (ECG_DSP_ResetFilters) and
+    learns again for 2 s on reconnection. To imitate it, each connected section is processed
+    separately.
     """
     n = len(ecg)
     bpm = np.zeros(n); ok = np.zeros(n, dtype=int); latidos = []
@@ -122,8 +146,10 @@ def main():
         print(s); L.append(s)
 
     p(f"Sesión {nombre}: {n / FS:.1f} s ({n / FS / 60:.1f} min)")
-    # Eventos marcados con el teclado (MENU > GRABACION SD > MARCAR EVENTO);
+    # ESP: Eventos marcados con el teclado (MENU > GRABACION SD > MARCAR EVENTO);
     # la columna existe desde la versión del firmware con menú.
+    # ENG: Events marked with the keypad (MENU > GRABACION SD > MARCAR EVENTO); the column exists
+    # since the firmware version with menu.
     eventos = np.where(d["evento"] > 0)[0] / FS if "evento" in d else np.array([])
     if len(eventos):
         p("Eventos marcados: " + ", ".join(f"{e:.1f} s" for e in eventos))
@@ -155,7 +181,8 @@ def main():
         p(f"   cuando ambos muestran FC, difieren ≤ 2 lpm el {100 * np.mean(np.abs(eq[ambos] - pcs[ambos]) <= 2):5.1f} %")
     p("   (más de 90 % = el firmware hace lo mismo que el modelo; ver la explicación al principio del script)")
 
-    # ---- figura ----
+    # ESP: ---- figura ----
+    # ENG: figure
     zoom = args.desde is not None and args.hasta is not None
     fig, ax = plt.subplots(4 if zoom else 3, 1, figsize=(7.6, 8.2 if zoom else 6.4),
                            gridspec_kw={"height_ratios": ([1.2, 1.2, 1, 0.5] if zoom else [1.2, 1, 0.5])})
@@ -175,7 +202,7 @@ def main():
     ax[a + 1].plot(t, v2, color="#ea580c", lw=0.9, label="PC (detector_ref.py)")
     ax[a + 1].set_ylabel("FC [lpm]"); ax[a + 1].legend(fontsize=7, loc="upper right")
     ax[a + 1].set_title("Frecuencia cardíaca mostrada (vacío = la pantalla muestra ---)", fontsize=9, fontweight="bold")
-    for e in eventos:                                   # eventos: líneas violetas
+    for e in eventos:                                   # ESP: eventos: líneas violetas # ENG: events: violet lines
         for k in (a, a + 1):
             ax[k].axvline(e, color="#7c3aed", ls="--", lw=1)
         ax[a].text(e, 2.7, " evento", color="#7c3aed", fontsize=7, va="top")

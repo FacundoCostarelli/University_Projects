@@ -1,5 +1,4 @@
-"""
-graficos_filtros.py — Gráficas de los filtros digitales del equipo.
+"""ESP: graficos_filtros.py — Gráficas de los filtros digitales del equipo.
 ===================================================================
 
 Genera en figuras/ (entre paréntesis, la figura equivalente del informe):
@@ -21,6 +20,17 @@ Uso:
 
 Para probar otro diseño, cambiar los coeficientes en ecg_comun.py (por ejemplo
 FIR_TAPS o la frecuencia de corte de firwin) y volver a correr este script.
+ENG: Plots of the digital filters of the equipment.
+Output in figuras/: fig08_respuesta_filtros.png (frequency response of the 8-sample average, the 0.5
+Hz high-pass, the 83-tap FIR against the previous IIR and the 5–15 Hz band-pass);
+fig09_coeficientes_fir.png (FIR taps: symmetry = linear phase); fig10_efecto_filtros.png (synthetic
+signal with 50 Hz, wander and noise, before and after each filter).
+The coefficients are the same as in the firmware (see ecg_comun.py).
+Usage:
+    python graficos_filtros.py
+    python graficos_filtros.py --mostrar      (also opens the matplotlib windows)
+To try another design, change the coefficients in ecg_comun.py (for example FIR_TAPS or the firwin
+cutoff) and run it again.
 """
 import argparse, os
 import numpy as np
@@ -39,18 +49,21 @@ def db(h):
 
 def respuesta_filtros():
     fig, ax = plt.subplots(2, 2, figsize=(7.4, 5.6))
-    # a) promedio de 8 muestras = FIR de 8 coeficientes iguales a 1/8, a 2000 Hz
+    # ESP: a) promedio de 8 muestras = FIR de 8 coeficientes iguales a 1/8, a 2000 Hz
+    # ENG: a) average of 8 samples = FIR with 8 taps equal to 1/8, at 2000 Hz
     f, h = signal.freqz(np.ones(8) / 8, 1, worN=4096, fs=FS_ADC)
     ax[0, 0].plot(f, db(h), color="#1d4ed8"); ax[0, 0].axvline(FS / 2, color="k", ls="--", lw=0.8)
     ax[0, 0].text(FS / 2 + 5, -8, "nueva Nyquist\n125 Hz", fontsize=7); ax[0, 0].set_xlim(0, 1000); ax[0, 0].set_ylim(-50, 3)
     ax[0, 0].set_title("a) Decimación: promedio de 8 a 2 kHz", fontsize=9, fontweight="bold")
     ax[0, 0].set_xlabel("Hz"); ax[0, 0].set_ylabel("dB")
-    # b) pasa-altos (eje logarítmico: interesa lo que pasa cerca de 0,5 Hz)
+    # ESP: b) pasa-altos (eje logarítmico: interesa lo que pasa cerca de 0,5 Hz)
+    # ENG: b) high-pass (logarithmic axis: the interest is near 0.5 Hz)
     f, h = signal.freqz(HP_B, HP_A, worN=np.logspace(-2, 1.5, 800), fs=FS)
     ax[0, 1].semilogx(f, db(h), color="#1d4ed8"); ax[0, 1].axvline(0.5, color="k", ls="--", lw=0.8)
     ax[0, 1].text(0.55, -30, "fc = 0,5 Hz\n(−3 dB)", fontsize=7); ax[0, 1].set_ylim(-60, 3)
     ax[0, 1].set_title("b) Pasa-altos Butterworth 2º orden", fontsize=9, fontweight="bold"); ax[0, 1].set_xlabel("Hz (escala log)")
-    # c) FIR actual vs. notch + Butterworth anterior
+    # ESP: c) FIR actual vs. notch + Butterworth anterior
+    # ENG: c) current FIR against the previous notch + Butterworth
     f, h = signal.freqz(FIR_B, 1, worN=4096, fs=FS)
     _, hn = signal.freqz(NOTCH_B, NOTCH_A, worN=4096, fs=FS)
     _, h1 = signal.freqz(LP1_B, LP1_A, worN=4096, fs=FS)
@@ -61,7 +74,8 @@ def respuesta_filtros():
     ax[1, 0].set_ylim(-110, 5); ax[1, 0].set_xlim(0, 125); ax[1, 0].legend(fontsize=7, loc="lower left")
     ax[1, 0].set_title("c) Pasa-bajos: FIR de fase lineal vs. IIR", fontsize=9, fontweight="bold")
     ax[1, 0].set_xlabel("Hz"); ax[1, 0].set_ylabel("dB")
-    # d) pasa-banda de detección (escala lineal)
+    # ESP: d) pasa-banda de detección (escala lineal)
+    # ENG: d) detection band-pass (linear scale)
     f, h = signal.freqz(BP_B, BP_A, worN=4096, fs=FS)
     ax[1, 1].plot(f, np.abs(h), color="#7c3aed"); ax[1, 1].axvspan(5, 15, color="#ddd6fe", alpha=0.6)
     ax[1, 1].text(10, 0.3, "QRS", ha="center", fontsize=8); ax[1, 1].text(2.5, 0.85, "T, P\ny deriva", fontsize=7, ha="center")

@@ -32,10 +32,13 @@
 
 /* USER CODE BEGIN DECL */
 /*
- * Capa de disco de FatFs para la microSD por SPI (ver sd_spi.c).
+ * ESP: Capa de disco de FatFs para la microSD por SPI (ver sd_spi.c).
  * FatFs llama a USER_initialize / USER_read / USER_write / USER_ioctl por
  * medio de la tabla USER_Driver; aca solo se traducen esas llamadas a
  * lecturas y escrituras de sectores de 512 bytes.
+ * ENG: FatFs disk layer for the microSD by SPI (see sd_spi.c). FatFs calls USER_initialize /
+ * USER_read / USER_write / USER_ioctl through the USER_Driver table; here those calls only become
+ * reads and writes of 512-byte sectors.
  */
 
 /* Includes ------------------------------------------------------------------*/
@@ -103,7 +106,8 @@ DSTATUS USER_status (
 )
 {
   /* USER CODE BEGIN STATUS */
-    /* El template reseteaba Stat aca: FatFs veia la tarjeta siempre "no lista". */
+    /* ESP: El template reseteaba Stat aca: FatFs veia la tarjeta siempre "no lista".
+     * ENG: The template reset Stat here: FatFs always saw the card as "not ready". */
     return Stat;
   /* USER CODE END STATUS */
 }

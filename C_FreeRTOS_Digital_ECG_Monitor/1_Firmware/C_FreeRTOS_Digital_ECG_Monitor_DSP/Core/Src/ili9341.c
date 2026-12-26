@@ -12,21 +12,27 @@
 #include <math.h>
 #include <stdio.h>
 
-/* Banda del grafico donde se dibuja la grilla de papel de ECG. */
-#define ECG_GRID_TOP    172u   /* zona del grafico: filas 172..319 (= GRAPH_Y de ecg_display.c) */
+/* ESP: Banda del grafico donde se dibuja la grilla de papel de ECG.
+ * ENG: Band of the graph where the ECG paper grid is drawn. */
+#define ECG_GRID_TOP    172u   /* ESP: zona del grafico: filas 172..319 (= GRAPH_Y de ecg_display.c) | ENG: graph area: rows 172..319 (= GRAPH_Y in ecg_display.c) */
 #define ECG_GRID_BOTTOM 320u
-#define ECG_GRID_PHASE   26u   /* la fila central (74) cae sobre un cuadro grande: 74 + 26 = 100 */
-#define ECG_GRID_FINE   0x6000   /* rojo medio: cuadrito chico */
+#define ECG_GRID_PHASE   26u   /* ESP: la fila central (74) cae sobre un cuadro grande: 74 + 26 = 100 | ENG: the central row (74) falls on a large square: 74 + 26 = 100 */
+#define ECG_GRID_FINE   0x6000   /* ESP: rojo medio: cuadrito chico | ENG: medium red: small square */
 
 uint16_t ILI9341_WIDTH  = ILI9341_TFTWIDTH;
 uint16_t ILI9341_HEIGHT = ILI9341_TFTHEIGHT;
 
-/* ---- Bus paralelo rapido ----
-   El bus de datos del shield esta repartido entre GPIOA, GPIOB y GPIOC. Se
+/* ---- Bus paralelo rapido / Fast parallel bus ----
+   ESP: El bus de datos del shield esta repartido entre GPIOA, GPIOB y GPIOC. Se
    precalcula, para cada uno de los 256 valores posibles, el valor de BSRR de
    cada puerto (mitad baja = poner en 1, mitad alta = poner en 0). Escribir un
    byte pasa de 10 llamadas a HAL_GPIO_WritePin a 3 stores + el pulso de WR,
-   unas 10 veces mas rapido. Con 0 se vuelve a la version original con HAL. */
+   unas 10 veces mas rapido. Con 0 se vuelve a la version original con HAL.
+   ENG: The data bus of the shield is spread over GPIOA, GPIOB and GPIOC. For
+   each of the 256 possible values, the BSRR value of each port is precomputed
+   (low half = set to 1, high half = set to 0). Writing a byte goes from 10
+   calls to HAL_GPIO_WritePin to 3 stores + the WR pulse, about 10 times
+   faster. With 0 the original HAL version is used. */
 #define ILI9341_FAST_BUS 1
 
 #if ILI9341_FAST_BUS
@@ -34,9 +40,11 @@ static uint32_t lcd_bsrr_a[256];
 static uint32_t lcd_bsrr_b[256];
 static uint32_t lcd_bsrr_c[256];
 
-/* Arma las tablas a partir de los pines definidos en main.h (CubeMX), asi
+/* ESP: Arma las tablas a partir de los pines definidos en main.h (CubeMX), asi
    no depende de un mapeo escrito a mano. Todos los D0..D7 deben estar en
-   GPIOA, GPIOB o GPIOC. */
+   GPIOA, GPIOB o GPIOC.
+   ENG: Builds the tables from the pins defined in main.h (CubeMX), so it does not depend on a
+   hand-written map. D0..D7 must be on GPIOA, GPIOB or GPIOC. */
 static void LCD_BuildBusTables(void)
 {
     GPIO_TypeDef *const port[8] = { LCD_D0_GPIO_Port, LCD_D1_GPIO_Port,
@@ -69,8 +77,10 @@ static void LCD_Write8(uint8_t data)
     GPIOB->BSRR = lcd_bsrr_b[data];
     GPIOC->BSRR = lcd_bsrr_c[data];
 
-    /* Pulso de escritura: el ILI9341 toma el dato en el flanco de subida.
-       Un store en bajo dura >= 24 ns a 84 MHz (minimo del ILI9341: 15 ns). */
+    /* ESP: Pulso de escritura: el ILI9341 toma el dato en el flanco de subida.
+       Un store en bajo dura >= 24 ns a 84 MHz (minimo del ILI9341: 15 ns).
+       ENG: Write pulse: the ILI9341 takes the data on the rising edge. A low store lasts >= 24 ns
+       at 84 MHz (ILI9341 minimum: 15 ns). */
     LCD_WR_GPIO_Port->BSRR = (uint32_t)LCD_WR_Pin << 16;
     LCD_WR_GPIO_Port->BSRR = (uint32_t)LCD_WR_Pin;
 #else
@@ -98,7 +108,8 @@ static void LCD_Write8(uint8_t data)
     HAL_GPIO_WritePin(LCD_D7_GPIO_Port, LCD_D7_Pin,
                       (data & 0x80) ? GPIO_PIN_SET : GPIO_PIN_RESET);
 
-    // Pulso de escritura
+    //ESP: Pulso de escritura
+    //ENG: Write pulse
     HAL_GPIO_WritePin(LCD_WR_GPIO_Port, LCD_WR_Pin, GPIO_PIN_RESET);
     HAL_GPIO_WritePin(LCD_WR_GPIO_Port, LCD_WR_Pin, GPIO_PIN_SET);
 #endif
@@ -106,10 +117,12 @@ static void LCD_Write8(uint8_t data)
 
 static void LCD_WriteCommand(uint8_t cmd)
 {
-    // RS = 0 -> comando
+    //ESP: RS = 0 -> comando
+    //ENG: RS = 0 -> command
     HAL_GPIO_WritePin(LCD_RS_GPIO_Port, LCD_RS_Pin, GPIO_PIN_RESET);
 
-    // CS = 0 -> seleccionar LCD
+    //ESP: CS = 0 -> seleccionar LCD
+    //ENG: CS = 0 -> select the LCD
     HAL_GPIO_WritePin(LCD_CS_GPIO_Port, LCD_CS_Pin, GPIO_PIN_RESET);
 
     LCD_Write8(cmd);
@@ -119,10 +132,12 @@ static void LCD_WriteCommand(uint8_t cmd)
 
 static void LCD_WriteData(uint8_t data)
 {
-    // RS = 1 -> dato
+    //ESP: RS = 1 -> dato
+    //ENG: RS = 1 -> data
     HAL_GPIO_WritePin(LCD_RS_GPIO_Port, LCD_RS_Pin, GPIO_PIN_SET);
 
-    // CS = 0 -> seleccionar LCD
+    //ESP: CS = 0 -> seleccionar LCD
+    //ENG: CS = 0 -> select the LCD
     HAL_GPIO_WritePin(LCD_CS_GPIO_Port, LCD_CS_Pin, GPIO_PIN_RESET);
 
     LCD_Write8(data);
@@ -132,12 +147,14 @@ static void LCD_WriteData(uint8_t data)
 
 static void LCD_Reset(void)
 {
-    // Dejamos las señales de control inicialmente inactivas
+    //ESP: Dejamos las señales de control inicialmente inactivas
+    //ENG: The control signals start inactive
     HAL_GPIO_WritePin(LCD_CS_GPIO_Port, LCD_CS_Pin, GPIO_PIN_SET);
     HAL_GPIO_WritePin(LCD_WR_GPIO_Port, LCD_WR_Pin, GPIO_PIN_SET);
     HAL_GPIO_WritePin(LCD_RD_GPIO_Port, LCD_RD_Pin, GPIO_PIN_SET);
 
-    // Reset físico del ILI9341
+    //ESP: Reset físico del ILI9341
+    //ENG: Hardware reset of the ILI9341
     HAL_GPIO_WritePin(LCD_RST_GPIO_Port, LCD_RST_Pin, GPIO_PIN_SET);
     HAL_Delay(5);
 
@@ -154,11 +171,13 @@ static void LCD_WriteCommandData(uint8_t cmd,
 {
     HAL_GPIO_WritePin(LCD_CS_GPIO_Port, LCD_CS_Pin, GPIO_PIN_RESET);
 
-    // RS = 0 -> comando
+    //ESP: RS = 0 -> comando
+    //ENG: RS = 0 -> command
     HAL_GPIO_WritePin(LCD_RS_GPIO_Port, LCD_RS_Pin, GPIO_PIN_RESET);
     LCD_Write8(cmd);
 
-    // RS = 1 -> datos
+    //ESP: RS = 1 -> datos
+    //ENG: RS = 1 -> data
     HAL_GPIO_WritePin(LCD_RS_GPIO_Port, LCD_RS_Pin, GPIO_PIN_SET);
 
     for (uint8_t i = 0; i < length; i++)
@@ -299,7 +318,8 @@ void ILI9341_FillScreen(uint16_t color)
                              ILI9341_WIDTH - 1,
                              ILI9341_HEIGHT - 1);
 
-    // Seleccionamos el LCD
+    //ESP: Seleccionamos el LCD
+    //ENG: Select the LCD
     HAL_GPIO_WritePin(LCD_CS_GPIO_Port,
                       LCD_CS_Pin,
                       GPIO_PIN_RESET);
@@ -311,7 +331,8 @@ void ILI9341_FillScreen(uint16_t color)
 
     LCD_Write8(0x2C);
 
-    // A partir de ahora enviamos datos de píxeles
+    //ESP: A partir de ahora enviamos datos de píxeles
+    //ENG: From here on, pixel data are sent
     HAL_GPIO_WritePin(LCD_RS_GPIO_Port,
                       LCD_RS_Pin,
                       GPIO_PIN_SET);
@@ -327,7 +348,8 @@ void ILI9341_FillScreen(uint16_t color)
         LCD_Write8(lowByte);
     }
 
-    // Deseleccionamos LCD
+    //ESP: Deseleccionamos LCD
+    //ENG: Deselect the LCD
     HAL_GPIO_WritePin(LCD_CS_GPIO_Port,
                       LCD_CS_Pin,
                       GPIO_PIN_SET);
@@ -346,7 +368,8 @@ void ILI9341_DrawPixel(uint16_t x, uint16_t y, uint16_t color)
     HAL_GPIO_WritePin(LCD_RS_GPIO_Port, LCD_RS_Pin, GPIO_PIN_RESET);
     LCD_Write8(0x2C);
 
-    // Datos
+    //ESP: Datos
+    //ENG: Data
     HAL_GPIO_WritePin(LCD_RS_GPIO_Port, LCD_RS_Pin, GPIO_PIN_SET);
 
     LCD_Write8((color >> 8) & 0xFF);
@@ -462,7 +485,8 @@ void ILI9341_FillRectangle(uint16_t x, uint16_t y,
 
     LCD_Write8(0x2C);
 
-    // Datos de píxeles
+    //ESP: Datos de píxeles
+    //ENG: Pixel data
     HAL_GPIO_WritePin(LCD_RS_GPIO_Port,
                       LCD_RS_Pin,
                       GPIO_PIN_SET);
@@ -523,7 +547,8 @@ void ILI9341_DrawChar(uint16_t x, uint16_t y,
         }
     }
 
-    // Columna de separación entre caracteres
+    //ESP: Columna de separación entre caracteres
+    //ENG: Separation column between characters
     for (uint8_t row = 0; row < 7; row++)
     {
         if (size == 1)
@@ -668,7 +693,8 @@ void ILI9341_DrawSignalBuffer(const int16_t *buffer,
                               uint16_t signalColor,
                               uint16_t gridColor)
 {
-    // Limpiamos interior
+    //ESP: Limpiamos interior
+    //ENG: Clear the inside
     ILI9341_FillRectangle(
         graphX + 1,
         graphY + 1,
@@ -677,7 +703,8 @@ void ILI9341_DrawSignalBuffer(const int16_t *buffer,
         ILI9341_BLACK
     );
 
-    // Grilla vertical
+    //ESP: Grilla vertical
+    //ENG: Vertical grid
     for (uint16_t xg = graphX + 40;
          xg < graphX + graphW;
          xg += 40)
@@ -691,7 +718,8 @@ void ILI9341_DrawSignalBuffer(const int16_t *buffer,
         );
     }
 
-    // Grilla horizontal
+    //ESP: Grilla horizontal
+    //ENG: Horizontal grid
     for (uint16_t yg = graphY + 30;
          yg < graphY + graphH;
          yg += 30)
@@ -713,8 +741,10 @@ void ILI9341_DrawSignalBuffer(const int16_t *buffer,
     if (samplesToDraw > bufferSize)
         samplesToDraw = bufferSize;
 
-    // Si el buffer todavía no está lleno, arrancamos desde 0.
+    //ESP: Si el buffer todavía no está lleno, arrancamos desde 0.
     // Si está lleno, startIndex apunta a la muestra más antigua.
+    //ENG: If the buffer is not full yet, start from 0. If it is full, startIndex points to the
+    // oldest sample.
     uint16_t index;
 
     if (samplesStored < bufferSize)
@@ -783,8 +813,10 @@ void ILI9341_DrawGraphColumn(uint16_t x,
 {
     if (x >= ILI9341_WIDTH) return;
 
-    /* Solo se escribe la banda del grafico: el panel de datos no se toca
-       y cada columna cuesta la mitad de pixeles que la pantalla entera. */
+    /* ESP: Solo se escribe la banda del grafico: el panel de datos no se toca
+       y cada columna cuesta la mitad de pixeles que la pantalla entera.
+       ENG: Only the graph band is written: the data panel is not touched and each column takes half
+       the pixels of the full screen. */
     const int16_t top = (int16_t)ECG_GRID_TOP;
     const int16_t bot = (int16_t)ECG_GRID_BOTTOM - 1;
 
@@ -808,8 +840,10 @@ void ILI9341_DrawGraphColumn(uint16_t x,
         uint16_t color = backgroundColor;
         uint16_t ry = (uint16_t)(y - ECG_GRID_TOP + ECG_GRID_PHASE);
 
-        /* Papel de ECG: cuadrito chico cada 10 px, cuadro grande cada 50 px.
-           El orden importa: lo grueso siempre pisa lo fino. */
+        /* ESP: Papel de ECG: cuadrito chico cada 10 px, cuadro grande cada 50 px.
+           El orden importa: lo grueso siempre pisa lo fino.
+           ENG: ECG paper: small square every 10 px, large square every 50 px. The order matters:
+           thick lines always cover thin ones. */
         if (verticalGrid == 1u)  { color = ECG_GRID_FINE; }
         if ((ry % 10u) == 0u)    { color = ECG_GRID_FINE; }
         if (verticalGrid >= 2u)  { color = gridColor; }
@@ -850,7 +884,8 @@ void ILI9341_DrawHLine(uint16_t x,
         GPIO_PIN_RESET
     );
 
-    // Comando Memory Write
+    //ESP: Comando Memory Write
+    //ENG: Memory Write command
     HAL_GPIO_WritePin(
         LCD_RS_GPIO_Port,
         LCD_RS_Pin,
@@ -859,7 +894,8 @@ void ILI9341_DrawHLine(uint16_t x,
 
     LCD_Write8(0x2C);
 
-    // A partir de ahora enviamos datos
+    //ESP: A partir de ahora enviamos datos
+    //ENG: From here on, data are sent
     HAL_GPIO_WritePin(
         LCD_RS_GPIO_Port,
         LCD_RS_Pin,
@@ -887,17 +923,20 @@ void ILI9341_DrawVLine(uint16_t x,
                        uint16_t height,
                        uint16_t color)
 {
-    // Verificar límites
+    //ESP: Verificar límites
+    //ENG: Check the limits
     if (x >= ILI9341_WIDTH || y >= ILI9341_HEIGHT)
         return;
 
-    // Recortar si la línea supera la pantalla
+    //ESP: Recortar si la línea supera la pantalla
+    //ENG: Clip the line if it goes beyond the screen
     if ((y + height) > ILI9341_HEIGHT)
     {
         height = ILI9341_HEIGHT - y;
     }
 
-    // Configurar una ventana de 1 píxel de ancho
+    //ESP: Configurar una ventana de 1 píxel de ancho
+    //ENG: Set a 1-pixel-wide window
     ILI9341_SetAddressWindow(
         x,
         y,
@@ -911,7 +950,8 @@ void ILI9341_DrawVLine(uint16_t x,
         GPIO_PIN_RESET
     );
 
-    // Comando Memory Write
+    //ESP: Comando Memory Write
+    //ENG: Memory Write command
     HAL_GPIO_WritePin(
         LCD_RS_GPIO_Port,
         LCD_RS_Pin,
@@ -920,7 +960,8 @@ void ILI9341_DrawVLine(uint16_t x,
 
     LCD_Write8(0x2C);
 
-    // Modo datos
+    //ESP: Modo datos
+    //ENG: Data mode
     HAL_GPIO_WritePin(
         LCD_RS_GPIO_Port,
         LCD_RS_Pin,
@@ -930,7 +971,8 @@ void ILI9341_DrawVLine(uint16_t x,
     uint8_t high = (color >> 8) & 0xFF;
     uint8_t low  = color & 0xFF;
 
-    // Enviar todos los píxeles consecutivamente
+    //ESP: Enviar todos los píxeles consecutivamente
+    //ENG: Send all the pixels in a row
     for (uint16_t i = 0; i < height; i++)
     {
         LCD_Write8(high);
@@ -949,13 +991,16 @@ void ILI9341_DrawTriangle(int16_t x0, int16_t y0,
                           int16_t x2, int16_t y2,
                           uint16_t color)
 {
-    // Lado 1
+    //ESP: Lado 1
+    //ENG: Side 1
     ILI9341_DrawLine(x0, y0, x1, y1, color);
 
-    // Lado 2
+    //ESP: Lado 2
+    //ENG: Side 2
     ILI9341_DrawLine(x1, y1, x2, y2, color);
 
-    // Lado 3
+    //ESP: Lado 3
+    //ENG: Side 3
     ILI9341_DrawLine(x2, y2, x0, y0, color);
 }
 
@@ -964,7 +1009,8 @@ void ILI9341_FillTriangle(int16_t x0, int16_t y0,
                           int16_t x2, int16_t y2,
                           uint16_t color)
 {
-    // Ordenar los vértices de arriba hacia abajo según Y
+    //ESP: Ordenar los vértices de arriba hacia abajo según Y
+    //ENG: Sort the vertices from top to bottom by Y
     if (y0 > y1)
     {
         int16_t temp;
@@ -990,7 +1036,8 @@ void ILI9341_FillTriangle(int16_t x0, int16_t y0,
     }
 
 
-    // Caso especial: los tres puntos están en la misma línea horizontal
+    //ESP: Caso especial: los tres puntos están en la misma línea horizontal
+    //ENG: Special case: the three points are on the same horizontal line
     if (y0 == y2)
     {
         int16_t xmin = x0;
@@ -1029,14 +1076,16 @@ void ILI9341_FillTriangle(int16_t x0, int16_t y0,
     int16_t last;
 
 
-    // Si y1 == y2, la parte inferior no existe
+    //ESP: Si y1 == y2, la parte inferior no existe
+    //ENG: If y1 == y2, there is no lower part
     if (y1 == y2)
         last = y1;
     else
         last = y1 - 1;
 
 
-    // Parte superior del triángulo
+    //ESP: Parte superior del triángulo
+    //ENG: Upper part of the triangle
     for (y = y0; y <= last; y++)
     {
         int16_t a = x0 + sa / dy01;
@@ -1061,7 +1110,8 @@ void ILI9341_FillTriangle(int16_t x0, int16_t y0,
     }
 
 
-    // Parte inferior del triángulo
+    //ESP: Parte inferior del triángulo
+    //ENG: Lower part of the triangle
     sa = dx12 * (y - y1);
     sb = dx02 * (y - y0);
 
@@ -1105,7 +1155,8 @@ void ILI9341_DrawRoundRect(uint16_t x,
     if (radius * 2 > height)
         radius = height / 2;
 
-    // Líneas horizontales
+    //ESP: Líneas horizontales
+    //ENG: Horizontal lines
     ILI9341_DrawHLine(
         x + radius,
         y,
@@ -1120,7 +1171,8 @@ void ILI9341_DrawRoundRect(uint16_t x,
         color
     );
 
-    // Líneas verticales
+    //ESP: Líneas verticales
+    //ENG: Vertical lines
     ILI9341_DrawVLine(
         x,
         y + radius,
@@ -1135,33 +1187,39 @@ void ILI9341_DrawRoundRect(uint16_t x,
         color
     );
 
-    // Centros de las cuatro esquinas
+    //ESP: Centros de las cuatro esquinas
+    //ENG: Centres of the four corners
     int16_t cx1 = x + radius;
     int16_t cx2 = x + width - radius - 1;
 
     int16_t cy1 = y + radius;
     int16_t cy2 = y + height - radius - 1;
 
-    // Dibujamos solo los cuartos de círculo necesarios
+    //ESP: Dibujamos solo los cuartos de círculo necesarios
+    //ENG: Draw only the quarter circles needed
     int16_t px = radius;
     int16_t py = 0;
     int16_t err = 0;
 
     while (px >= py)
     {
-        // Superior izquierda
+        //ESP: Superior izquierda
+        //ENG: Top left
         ILI9341_DrawPixel(cx1 - px, cy1 - py, color);
         ILI9341_DrawPixel(cx1 - py, cy1 - px, color);
 
-        // Superior derecha
+        //ESP: Superior derecha
+        //ENG: Top right
         ILI9341_DrawPixel(cx2 + px, cy1 - py, color);
         ILI9341_DrawPixel(cx2 + py, cy1 - px, color);
 
-        // Inferior izquierda
+        //ESP: Inferior izquierda
+        //ENG: Bottom left
         ILI9341_DrawPixel(cx1 - px, cy2 + py, color);
         ILI9341_DrawPixel(cx1 - py, cy2 + px, color);
 
-        // Inferior derecha
+        //ESP: Inferior derecha
+        //ENG: Bottom right
         ILI9341_DrawPixel(cx2 + px, cy2 + py, color);
         ILI9341_DrawPixel(cx2 + py, cy2 + px, color);
 
@@ -1196,7 +1254,8 @@ void ILI9341_FillRoundRect(uint16_t x,
     if (radius * 2 > height)
         radius = height / 2;
 
-    // Rectángulo central
+    //ESP: Rectángulo central
+    //ENG: Central rectangle
     ILI9341_FillRectangle(
         x + radius,
         y,
@@ -1205,7 +1264,8 @@ void ILI9341_FillRoundRect(uint16_t x,
         color
     );
 
-    // Rectángulo lateral izquierdo
+    //ESP: Rectángulo lateral izquierdo
+    //ENG: Left side rectangle
     ILI9341_FillRectangle(
         x,
         y + radius,
@@ -1214,7 +1274,8 @@ void ILI9341_FillRoundRect(uint16_t x,
         color
     );
 
-    // Rectángulo lateral derecho
+    //ESP: Rectángulo lateral derecho
+    //ENG: Right side rectangle
     ILI9341_FillRectangle(
         x + width - radius,
         y + radius,
@@ -1223,7 +1284,8 @@ void ILI9341_FillRoundRect(uint16_t x,
         color
     );
 
-    // Relleno de las cuatro esquinas redondeadas
+    //ESP: Relleno de las cuatro esquinas redondeadas
+    //ENG: Fill of the four rounded corners
     for (int16_t yy = 0; yy < radius; yy++)
     {
         for (int16_t xx = 0; xx < radius; xx++)
@@ -1233,28 +1295,32 @@ void ILI9341_FillRoundRect(uint16_t x,
 
             if ((dx * dx + dy * dy) <= (radius * radius))
             {
-                // Superior izquierda
+                //ESP: Superior izquierda
+                //ENG: Top left
                 ILI9341_DrawPixel(
                     x + xx,
                     y + yy,
                     color
                 );
 
-                // Superior derecha
+                //ESP: Superior derecha
+                //ENG: Top right
                 ILI9341_DrawPixel(
                     x + width - 1 - xx,
                     y + yy,
                     color
                 );
 
-                // Inferior izquierda
+                //ESP: Inferior izquierda
+                //ENG: Bottom left
                 ILI9341_DrawPixel(
                     x + xx,
                     y + height - 1 - yy,
                     color
                 );
 
-                // Inferior derecha
+                //ESP: Inferior derecha
+                //ENG: Bottom right
                 ILI9341_DrawPixel(
                     x + width - 1 - xx,
                     y + height - 1 - yy,
@@ -1284,7 +1350,8 @@ void ILI9341_DrawProgressBar(uint16_t x,
     if (value > maxValue)
         value = maxValue;
 
-    // Dibujar borde
+    //ESP: Dibujar borde
+    //ENG: Draw the border
     ILI9341_DrawRectangle(
         x,
         y,
@@ -1293,15 +1360,18 @@ void ILI9341_DrawProgressBar(uint16_t x,
         borderColor
     );
 
-    // Área interior
+    //ESP: Área interior
+    //ENG: Inner area
     uint16_t innerWidth  = width - 2;
     uint16_t innerHeight = height - 2;
 
-    // Calcular ancho correspondiente al progreso
+    //ESP: Calcular ancho correspondiente al progreso
+    //ENG: Calculate the width for the progress
     uint32_t filledWidth =
         ((uint32_t)value * innerWidth) / maxValue;
 
-    // Fondo
+    //ESP: Fondo
+    //ENG: Background
     ILI9341_FillRectangle(
         x + 1,
         y + 1,
@@ -1310,7 +1380,8 @@ void ILI9341_DrawProgressBar(uint16_t x,
         bgColor
     );
 
-    // Parte completada
+    //ESP: Parte completada
+    //ENG: Completed part
     if (filledWidth > 0)
     {
         ILI9341_FillRectangle(
@@ -1344,7 +1415,8 @@ void ILI9341_DrawRoundProgressBar(uint16_t x,
 
     uint16_t radius = height / 2;
 
-    // Fondo completo
+    //ESP: Fondo completo
+    //ENG: Full background
     ILI9341_FillRoundRect(
         x,
         y,
@@ -1354,7 +1426,8 @@ void ILI9341_DrawRoundProgressBar(uint16_t x,
         bgColor
     );
 
-    // Borde
+    //ESP: Borde
+    //ENG: Border
     ILI9341_DrawRoundRect(
         x,
         y,
@@ -1398,10 +1471,12 @@ void ILI9341_DrawButton(uint16_t x,
     if (width == 0 || height == 0 || text == NULL)
         return;
 
-    // Radio de las esquinas
+    //ESP: Radio de las esquinas
+    //ENG: Corner radius
     uint16_t radius = height / 5;
 
-    // Fondo del botón
+    //ESP: Fondo del botón
+    //ENG: Button background
     ILI9341_FillRoundRect(
         x,
         y,
@@ -1411,7 +1486,8 @@ void ILI9341_DrawButton(uint16_t x,
         fillColor
     );
 
-    // Borde
+    //ESP: Borde
+    //ENG: Border
     ILI9341_DrawRoundRect(
         x,
         y,
@@ -1422,7 +1498,8 @@ void ILI9341_DrawButton(uint16_t x,
     );
 
 
-    // Calcular longitud del texto
+    //ESP: Calcular longitud del texto
+    //ENG: Calculate the text length
     uint16_t textLength = 0;
 
     const char *ptr = text;
@@ -1435,7 +1512,7 @@ void ILI9341_DrawButton(uint16_t x,
 
 
     /*
-     * Nuestra fuente ocupa:
+     * ESP: Nuestra fuente ocupa:
      *
      * 5 píxeles de carácter
      * + 1 píxel de separación
@@ -1445,6 +1522,8 @@ void ILI9341_DrawButton(uint16_t x,
      * ancho = 6 * textSize
      *
      * alto = 7 * textSize
+     * ENG: Each character takes 5 pixels + 1 of separation, so width = 6 * textSize and height = 7
+     * * textSize.
      */
 
     uint16_t textWidth =
@@ -1454,16 +1533,19 @@ void ILI9341_DrawButton(uint16_t x,
         7 * textSize;
 
 
-    // Centrado horizontal
+    //ESP: Centrado horizontal
+    //ENG: Horizontal centring
     int16_t textX =
         x + ((int32_t)width - textWidth) / 2;
 
-    // Centrado vertical
+    //ESP: Centrado vertical
+    //ENG: Vertical centring
     int16_t textY =
         y + ((int32_t)height - textHeight) / 2;
 
 
-    // Evitar coordenadas negativas
+    //ESP: Evitar coordenadas negativas
+    //ENG: Avoid negative coordinates
     if (textX < x)
         textX = x;
 
@@ -1471,7 +1553,8 @@ void ILI9341_DrawButton(uint16_t x,
         textY = y;
 
 
-    // Dibujar texto
+    //ESP: Dibujar texto
+    //ENG: Draw the text
     ILI9341_WriteString(
         textX,
         textY,
@@ -1550,7 +1633,8 @@ void ILI9341_WriteValueUnit(uint16_t x,
                             uint16_t bg,
                             uint8_t size)
 {
-    // Primero escribimos el valor
+    //ESP: Primero escribimos el valor
+    //ENG: First write the value
     ILI9341_WriteFloat(
         x,
         y,
@@ -1561,14 +1645,15 @@ void ILI9341_WriteValueUnit(uint16_t x,
         size
     );
 
-    // Calculamos aproximadamente cuánto ocupa el número
-    uint16_t chars = 1;   // al menos un dígito
+    //ESP: Calculamos aproximadamente cuánto ocupa el número
+    //ENG: Estimate how much space the number takes
+    uint16_t chars = 1;   //ESP: al menos un dígito //ENG: at least one digit
 
     float temp = value;
 
     if (temp < 0.0f)
     {
-        chars++;      // signo '-'
+        chars++;      //ESP: signo '-' //ENG: '-' sign
         temp = -temp;
     }
 
@@ -1580,16 +1665,19 @@ void ILI9341_WriteValueUnit(uint16_t x,
         chars++;
     }
 
-    // Punto decimal + decimales
+    //ESP: Punto decimal + decimales
+    //ENG: Decimal point + decimals
     if (decimals > 0)
     {
         chars += 1 + decimals;
     }
 
-    // Cada carácter ocupa aproximadamente 6 * size píxeles
+    //ESP: Cada carácter ocupa aproximadamente 6 * size píxeles
+    //ENG: Each character takes about 6 * size pixels
     uint16_t unitX = x + chars * 6 * size;
 
-    // Dejamos un pequeño espacio
+    //ESP: Dejamos un pequeño espacio
+    //ENG: Leave a small space
     unitX += 3 * size;
 
     ILI9341_WriteString(
@@ -1613,11 +1701,13 @@ void ILI9341_UpdateValueUnit(uint16_t x,
                              uint16_t bg,
                              uint8_t size)
 {
-    // width y height quedan disponibles para futuras mejoras.
+    //ESP: width y height quedan disponibles para futuras mejoras.
+    //ENG: width and height are kept for future improvements.
     (void)width;
     (void)height;
 
-    // Sobrescribimos directamente el valor anterior.
+    //ESP: Sobrescribimos directamente el valor anterior.
+    //ENG: Write directly over the previous value.
     ILI9341_WriteValueUnit(
         x,
         y,
@@ -1649,8 +1739,9 @@ void ILI9341_UpdateValueFixed(uint16_t x,
         decimals = 6;
 
     /*
-     * Convertimos el float manualmente,
+     * ESP: Convertimos el float manualmente,
      * igual que en ILI9341_WriteFloat().
+     * ENG: The float is converted by hand, as in ILI9341_WriteFloat().
      */
 
     if (value < 0.0f)
@@ -1706,10 +1797,12 @@ void ILI9341_UpdateValueFixed(uint16_t x,
         }
     }
 
-    // Espacio entre valor y unidad
+    //ESP: Espacio entre valor y unidad
+    //ENG: Space between value and unit
     numberBuffer[index++] = ' ';
 
-    // Agregar unidad
+    //ESP: Agregar unidad
+    //ENG: Add the unit
     if (unit != NULL)
     {
         while (*unit != '\0' &&
@@ -1723,7 +1816,8 @@ void ILI9341_UpdateValueFixed(uint16_t x,
 
 
     /*
-     * Construir campo fijo.
+     * ESP: Construir campo fijo.
+     * ENG: Build the fixed field.
      */
 
     uint8_t textLength = index;
@@ -1738,13 +1832,15 @@ void ILI9341_UpdateValueFixed(uint16_t x,
 
     uint8_t fieldIndex = 0;
 
-    // Espacios iniciales
+    //ESP: Espacios iniciales
+    //ENG: Leading spaces
     for (uint8_t i = 0; i < padding; i++)
     {
         fieldBuffer[fieldIndex++] = ' ';
     }
 
-    // Copiar valor + unidad
+    //ESP: Copiar valor + unidad
+    //ENG: Copy value + unit
     for (uint8_t i = 0;
          i < textLength &&
          fieldIndex < fieldWidth;
@@ -1754,7 +1850,8 @@ void ILI9341_UpdateValueFixed(uint16_t x,
             numberBuffer[i];
     }
 
-    // Completar espacios sobrantes
+    //ESP: Completar espacios sobrantes
+    //ENG: Fill the remaining spaces
     while (fieldIndex < fieldWidth)
     {
         fieldBuffer[fieldIndex++] = ' ';
@@ -1763,7 +1860,8 @@ void ILI9341_UpdateValueFixed(uint16_t x,
     fieldBuffer[fieldIndex] = '\0';
 
 
-    // Sobrescribir directamente el campo anterior
+    //ESP: Sobrescribir directamente el campo anterior
+    //ENG: Write directly over the previous field
     ILI9341_WriteString(
         x,
         y,
@@ -1946,7 +2044,8 @@ void ILI9341_DrawReferenceLine(uint16_t x,
     if (x >= ILI9341_WIDTH || y >= ILI9341_HEIGHT)
         return;
 
-    // Línea horizontal discontinua
+    //ESP: Línea horizontal discontinua
+    //ENG: Horizontal dashed line
     ILI9341_DrawDashedHLine(
         x,
         y,
@@ -1956,7 +2055,8 @@ void ILI9341_DrawReferenceLine(uint16_t x,
         4
     );
 
-    // Etiqueta unos píxeles por encima de la línea
+    //ESP: Etiqueta unos píxeles por encima de la línea
+    //ENG: Label a few pixels above the line
     int16_t labelY = y - (8 * textSize);
 
     if (labelY < 0)
@@ -1996,13 +2096,16 @@ void ILI9341_DrawVerticalScale(uint16_t x,
     uint16_t pixelStep =
         height / divisions;
 
-    // Espacio reservado para los valores de la escala
+    //ESP: Espacio reservado para los valores de la escala
+    //ENG: Space reserved for the scale values
     uint16_t labelWidth = 45 * textSize;
 
-    // Inicio real de las líneas de grilla
+    //ESP: Inicio real de las líneas de grilla
+    //ENG: Real start of the grid lines
     uint16_t gridX = x + labelWidth;
 
-    // Ancho disponible para las líneas
+    //ESP: Ancho disponible para las líneas
+    //ENG: Width available for the lines
     uint16_t gridWidth;
 
     if (width > labelWidth)
@@ -2018,7 +2121,8 @@ void ILI9341_DrawVerticalScale(uint16_t x,
         float value =
             minValue + (i * valueStep);
 
-        // Dibujar línea de referencia
+        //ESP: Dibujar línea de referencia
+        //ENG: Draw the reference line
         ILI9341_DrawDashedHLine(
             gridX,
             lineY,
@@ -2028,14 +2132,16 @@ void ILI9341_DrawVerticalScale(uint16_t x,
             4
         );
 
-        // Posición vertical del texto
+        //ESP: Posición vertical del texto
+        //ENG: Vertical position of the text
         int16_t textY =
             lineY - (3 * textSize);
 
         if (textY < 0)
             textY = 0;
 
-        // Escribir valor + unidad a la izquierda
+        //ESP: Escribir valor + unidad a la izquierda
+        //ENG: Write value + unit on the left
         ILI9341_WriteValueUnit(
             x,
             textY,
@@ -2071,8 +2177,10 @@ void ILI9341_DrawTimeScale(uint16_t x,
     for (uint8_t i = 0; i <= divisions; i++)
     {
         /*
-         * Calculamos la posición utilizando primero una operación
+         * ESP: Calculamos la posición utilizando primero una operación
          * de mayor precisión para evitar acumular errores.
+         * ENG: The position is calculated first with a higher-precision operation, to avoid
+         * accumulating errors.
          */
         uint16_t markX =
             x + (uint16_t)(((uint32_t)width * i) / divisions);
@@ -2081,7 +2189,8 @@ void ILI9341_DrawTimeScale(uint16_t x,
             timeStep * i;
 
         /*
-         * Pequeña marca vertical sobre el eje.
+         * ESP: Pequeña marca vertical sobre el eje.
+         * ENG: Small vertical mark on the axis.
          */
         ILI9341_DrawVLine(
             markX,
@@ -2091,17 +2200,20 @@ void ILI9341_DrawTimeScale(uint16_t x,
         );
 
         /*
-         * Posición aproximada del texto.
+         * ESP: Posición aproximada del texto.
          *
          * Cada carácter de font5x7 ocupa aproximadamente
          * 6 píxeles de ancho multiplicados por textSize.
+         * ENG: Approximate position of the text: each font5x7 character is about 6 pixels wide
+         * times textSize.
          */
         int16_t textX =
             (int16_t)markX - (6 * textSize);
 
         if (i == 0)
         {
-            // Primera etiqueta alineada al comienzo.
+            //ESP: Primera etiqueta alineada al comienzo.
+            //ENG: First label aligned to the start.
             textX = x;
         }
 
@@ -2111,13 +2223,14 @@ void ILI9341_DrawTimeScale(uint16_t x,
         }
 
         /*
-         * Escribir tiempo.
+         * ESP: Escribir tiempo.
          *
          * Usamos un decimal para que también permita escalas como:
          *
          * 0.0 s
          * 0.5 s
          * 1.0 s
+         * ENG: Write the time with one decimal, so scales such as 0.0 s, 0.5 s, 1.0 s also work.
          */
         ILI9341_WriteValueUnit(
             (uint16_t)textX,
@@ -2147,7 +2260,8 @@ void ILI9341_DrawGraphAxes(uint16_t x,
     if (x >= ILI9341_WIDTH || y >= ILI9341_HEIGHT)
         return;
 
-    // Eje X: abajo físicamente
+    //ESP: Eje X: abajo físicamente
+    //ENG: X axis: physically at the bottom
     ILI9341_DrawHLine(
         x,
         y,
@@ -2155,7 +2269,8 @@ void ILI9341_DrawGraphAxes(uint16_t x,
         axisColor
     );
 
-    // Eje Y: izquierda
+    //ESP: Eje Y: izquierda
+    //ENG: Y axis: left
     ILI9341_DrawVLine(
         x,
         y,
@@ -2163,7 +2278,8 @@ void ILI9341_DrawGraphAxes(uint16_t x,
         axisColor
     );
 
-    // Divisiones verticales
+    //ESP: Divisiones verticales
+    //ENG: Vertical divisions
     if (xDivisions > 0)
     {
         for (uint8_t i = 1; i < xDivisions; i++)
@@ -2182,7 +2298,8 @@ void ILI9341_DrawGraphAxes(uint16_t x,
         }
     }
 
-    // Divisiones horizontales
+    //ESP: Divisiones horizontales
+    //ENG: Horizontal divisions
     if (yDivisions > 0)
     {
         for (uint8_t i = 1; i < yDivisions; i++)
@@ -2217,7 +2334,8 @@ void ILI9341_DrawGraphFrame(uint16_t x,
     if (x >= ILI9341_WIDTH || y >= ILI9341_HEIGHT)
         return;
 
-    // Borde inferior
+    //ESP: Borde inferior
+    //ENG: Bottom border
     ILI9341_DrawHLine(
         x,
         y,
@@ -2225,7 +2343,8 @@ void ILI9341_DrawGraphFrame(uint16_t x,
         borderColor
     );
 
-    // Borde superior
+    //ESP: Borde superior
+    //ENG: Top border
     ILI9341_DrawHLine(
         x,
         y + height - 1,
@@ -2233,7 +2352,8 @@ void ILI9341_DrawGraphFrame(uint16_t x,
         borderColor
     );
 
-    // Borde izquierdo
+    //ESP: Borde izquierdo
+    //ENG: Left border
     ILI9341_DrawVLine(
         x,
         y,
@@ -2241,7 +2361,8 @@ void ILI9341_DrawGraphFrame(uint16_t x,
         borderColor
     );
 
-    // Borde derecho
+    //ESP: Borde derecho
+    //ENG: Right border
     ILI9341_DrawVLine(
         x + width - 1,
         y,
@@ -2249,7 +2370,8 @@ void ILI9341_DrawGraphFrame(uint16_t x,
         borderColor
     );
 
-    // Divisiones verticales
+    //ESP: Divisiones verticales
+    //ENG: Vertical divisions
     if (xDivisions > 0)
     {
         for (uint8_t i = 1; i < xDivisions; i++)
@@ -2268,7 +2390,8 @@ void ILI9341_DrawGraphFrame(uint16_t x,
         }
     }
 
-    // Divisiones horizontales
+    //ESP: Divisiones horizontales
+    //ENG: Horizontal divisions
     if (yDivisions > 0)
     {
         for (uint8_t i = 1; i < yDivisions; i++)
@@ -2311,8 +2434,9 @@ void ILI9341_DrawGraphTemplate(uint16_t x,
         return;
 
     /*
-     * Espacio reservado para las etiquetas
+     * ESP: Espacio reservado para las etiquetas
      * de la escala vertical.
+     * ENG: Space reserved for the labels of the vertical scale.
      */
     uint16_t labelWidth = 45 * textSize;
 
@@ -2323,7 +2447,8 @@ void ILI9341_DrawGraphTemplate(uint16_t x,
     uint16_t graphWidth = width - labelWidth;
 
     /*
-     * Dibujar marco y grilla.
+     * ESP: Dibujar marco y grilla.
+     * ENG: Draw the frame and the grid.
      */
     ILI9341_DrawGraphFrame(
         graphX,
@@ -2337,10 +2462,11 @@ void ILI9341_DrawGraphTemplate(uint16_t x,
     );
 
     /*
-     * Dibujar escala vertical.
+     * ESP: Dibujar escala vertical.
      *
      * La función ya reserva espacio para
      * los valores a la izquierda.
+     * ENG: Draw the vertical scale. The function already reserves space for the values on the left.
      */
     ILI9341_DrawVerticalScale(
         x,
@@ -2358,11 +2484,13 @@ void ILI9341_DrawGraphTemplate(uint16_t x,
     );
 
     /*
-     * Escala temporal.
+     * ESP: Escala temporal.
      *
      * En nuestra orientación física actual,
      * las etiquetas inferiores funcionan bien
      * utilizando una coordenada Y pequeña.
+     * ENG: Time scale. In the current physical orientation, the lower labels work well with a small
+     * Y coordinate.
      */
     uint16_t timeY;
 
@@ -2396,19 +2524,22 @@ int16_t ILI9341_GraphValueToY(float value,
     if (maxValue <= minValue)
         return graphY;
 
-    // Limitar el valor al rango de la escala
+    //ESP: Limitar el valor al rango de la escala
+    //ENG: Limit the value to the range of the scale
     if (value < minValue)
         value = minValue;
 
     if (value > maxValue)
         value = maxValue;
 
-    // Normalizar entre 0.0 y 1.0
+    //ESP: Normalizar entre 0.0 y 1.0
+    //ENG: Normalize between 0.0 and 1.0
     float normalized =
         (value - minValue) /
         (maxValue - minValue);
 
-    // Convertir a posición dentro del gráfico
+    //ESP: Convertir a posición dentro del gráfico
+    //ENG: Convert to a position inside the graph
     int16_t y =
         graphY +
         (int16_t)(normalized * (graphHeight - 1));
@@ -2440,7 +2571,8 @@ void ILI9341_DrawGraphColumnWithTimeAxis(
         graphEnd = ILI9341_HEIGHT - 1;
 
 
-    // Limitar la señal al área del gráfico
+    //ESP: Limitar la señal al área del gráfico
+    //ENG: Limit the signal to the graph area
     if (yPrevious < graphY)
         yPrevious = graphY;
 
@@ -2461,7 +2593,8 @@ void ILI9341_DrawGraphColumnWithTimeAxis(
         (yPrevious > yNew) ? yPrevious : yNew;
 
 
-    // Solo modificamos la zona del gráfico
+    //ESP: Solo modificamos la zona del gráfico
+    //ENG: Only the graph area is changed
     ILI9341_SetAddressWindow(
         x,
         graphY,
@@ -2487,7 +2620,8 @@ void ILI9341_DrawGraphColumnWithTimeAxis(
     LCD_Write8(0x2C);
 
 
-    // Modo datos
+    //ESP: Modo datos
+    //ENG: Data mode
     HAL_GPIO_WritePin(
         LCD_RS_GPIO_Port,
         LCD_RS_Pin,
@@ -2502,14 +2636,16 @@ void ILI9341_DrawGraphColumnWithTimeAxis(
         uint16_t color = backgroundColor;
 
 
-        // Línea vertical de grilla
+        //ESP: Línea vertical de grilla
+        //ENG: Vertical grid line
         if (verticalGrid)
         {
             color = gridColor;
         }
 
 
-        // Líneas horizontales de grilla
+        //ESP: Líneas horizontales de grilla
+        //ENG: Horizontal grid lines
         if ((y == 60) ||
             (y == 120) ||
             (y == 180))
@@ -2518,7 +2654,8 @@ void ILI9341_DrawGraphColumnWithTimeAxis(
         }
 
 
-        // La señal queda por encima de la grilla
+        //ESP: La señal queda por encima de la grilla
+        //ENG: The signal stays on top of the grid
         if ((y >= yMin) &&
             (y <= yMax))
         {

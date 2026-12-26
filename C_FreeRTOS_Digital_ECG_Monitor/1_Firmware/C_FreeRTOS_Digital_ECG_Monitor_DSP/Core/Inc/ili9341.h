@@ -1,7 +1,7 @@
 /**
  ******************************************************************************
  * @file    ili9341.h
- * @brief   Driver para display TFT ILI9341 con interfaz paralela de 8 bits.
+ * @brief   ESP: Driver para display TFT ILI9341 con interfaz paralela de 8 bits.
  *
  * Este archivo contiene las definiciones, colores y prototipos de las
  * funciones utilizadas para controlar un display TFT basado en el
@@ -19,6 +19,10 @@
  * - Actualización de gráficos en tiempo real.
  *
  * @author  Maximiliano Montenegro <maximontenegro@frba.utn.edu.ar>
+ * ENG: Driver for the ILI9341 TFT display with 8-bit parallel interface.
+ * It contains the definitions, colours and function prototypes: initialization, orientation, RGB565
+ * colours, pixels, lines, rectangles, circles, text, signal graphs, hardware scroll and real-time
+ * graph update.
  ******************************************************************************
  */
 
@@ -30,32 +34,38 @@
 #include <stdint.h>
 
 // ============================================================================
-// habilito el uso de la libreria:
+//ESP: habilito el uso de la libreria:
 // con '0' deshabilitas, con '1' lo habilitas
+//ENG: Enables the library: '0' disables it, '1' enables it.
 // ============================================================================
 #define ILI9341_ENABLED 1
 
 // ============================================================================
-// DIMENSIONES FISICAS DEL DISPLAY
+//ESP: DIMENSIONES FISICAS DEL DISPLAY
+//ENG: PHYSICAL SIZE OF THE DISPLAY
 // ============================================================================
 
 /**
- * @brief Ancho nativo del display ILI9341 en píxeles.
+ * @brief ESP: Ancho nativo del display ILI9341 en píxeles.
+ * ENG: Native width of the ILI9341 in pixels.
  */
 #define ILI9341_TFTWIDTH   240
 
 /**
- * @brief Alto nativo del display ILI9341 en píxeles.
+ * @brief ESP: Alto nativo del display ILI9341 en píxeles.
+ * ENG: Native height of the ILI9341 in pixels.
  */
 #define ILI9341_TFTHEIGHT  320
 
 
 // ============================================================================
-// COLORES RGB565
+//ESP: COLORES RGB565
+//ENG: RGB565 COLOURS
 // ============================================================================
 
 /**
- * @brief Colores predefinidos en formato RGB565.
+ * @brief ESP: Colores predefinidos en formato RGB565.
+ * ENG: Predefined colours in RGB565 format.
  */
 #define ILI9341_BLACK   0x0000
 #define ILI9341_BLUE    0x001F
@@ -68,64 +78,75 @@
 
 
 // ============================================================================
-// DIMENSIONES ACTUALES DEL DISPLAY
+//ESP: DIMENSIONES ACTUALES DEL DISPLAY
+//ENG: CURRENT SIZE OF THE DISPLAY
 // ============================================================================
 
 /**
- * @brief Ancho actual de la pantalla en píxeles.
+ * @brief ESP: Ancho actual de la pantalla en píxeles.
  *
  * Su valor depende de la orientación configurada mediante
  * ILI9341_SetRotation().
  *
  * Puede tomar los valores 240 o 320.
+ * ENG: Current screen width in pixels (240 or 320). It depends on the orientation set with
+ * ILI9341_SetRotation().
  */
 extern uint16_t ILI9341_WIDTH;
 
 
 /**
- * @brief Alto actual de la pantalla en píxeles.
+ * @brief ESP: Alto actual de la pantalla en píxeles.
  *
  * Su valor depende de la orientación configurada mediante
  * ILI9341_SetRotation().
  *
  * Puede tomar los valores 320 o 240.
+ * ENG: Current screen height in pixels (320 or 240). It depends on the orientation set with
+ * ILI9341_SetRotation().
  */
 extern uint16_t ILI9341_HEIGHT;
 
 
 // ============================================================================
-// INICIALIZACION
+//ESP: INICIALIZACION
+//ENG: INITIALIZATION
 // ============================================================================
 
 /**
- * @brief Inicializa el display TFT ILI9341.
+ * @brief ESP: Inicializa el display TFT ILI9341.
  *
  * Realiza la secuencia de inicialización necesaria para configurar
  * el controlador ILI9341 y dejar la pantalla lista para ser utilizada.
  *
  * Debe llamarse antes de utilizar cualquier otra función gráfica.
+ * ENG: Initializes the display and leaves it ready to use.
+ * Call it before any other graphic function.
  */
 void ILI9341_Init(void);
 
 
 // ============================================================================
-// FUNCIONES BASICAS DE DIBUJO
+//ESP: FUNCIONES BASICAS DE DIBUJO
+//ENG: BASIC DRAWING FUNCTIONS
 // ============================================================================
 
 /**
- * @brief Rellena toda la pantalla con un color.
+ * @brief ESP: Rellena toda la pantalla con un color.
  *
  * @param color Color de relleno en formato RGB565.
+ * ENG: Fills the whole screen with a colour (color, RGB565).
  */
 void ILI9341_FillScreen(uint16_t color);
 
 
 /**
- * @brief Dibuja un píxel en la pantalla.
+ * @brief ESP: Dibuja un píxel en la pantalla.
  *
  * @param x Coordenada X del píxel.
  * @param y Coordenada Y del píxel.
  * @param color Color del píxel en formato RGB565.
+ * ENG: Draws a pixel at (x, y) with the given RGB565 colour.
  */
 void ILI9341_DrawPixel(uint16_t x,
                        uint16_t y,
@@ -133,13 +154,14 @@ void ILI9341_DrawPixel(uint16_t x,
 
 
 /**
- * @brief Dibuja una línea entre dos puntos.
+ * @brief ESP: Dibuja una línea entre dos puntos.
  *
  * @param x0 Coordenada X del punto inicial.
  * @param y0 Coordenada Y del punto inicial.
  * @param x1 Coordenada X del punto final.
  * @param y1 Coordenada Y del punto final.
  * @param color Color de la línea en formato RGB565.
+ * ENG: Draws a line from (x0, y0) to (x1, y1) with the given RGB565 colour.
  */
 void ILI9341_DrawLine(int16_t x0,
                       int16_t y0,
@@ -149,7 +171,7 @@ void ILI9341_DrawLine(int16_t x0,
 
 
 /**
- * @brief Dibuja el contorno de un rectángulo.
+ * @brief ESP: Dibuja el contorno de un rectángulo.
  *
  * El interior del rectángulo no es modificado.
  *
@@ -158,6 +180,8 @@ void ILI9341_DrawLine(int16_t x0,
  * @param width Ancho del rectángulo en píxeles.
  * @param height Alto del rectángulo en píxeles.
  * @param color Color del contorno en formato RGB565.
+ * ENG: Draws the outline of a rectangle; the inside is not changed.
+ * x, y: top left corner. width, height: size in pixels. color: outline, RGB565.
  */
 void ILI9341_DrawRectangle(uint16_t x,
                            uint16_t y,
@@ -167,13 +191,15 @@ void ILI9341_DrawRectangle(uint16_t x,
 
 
 /**
- * @brief Dibuja un rectángulo completamente relleno.
+ * @brief ESP: Dibuja un rectángulo completamente relleno.
  *
  * @param x Coordenada X de la esquina superior izquierda.
  * @param y Coordenada Y de la esquina superior izquierda.
  * @param width Ancho del rectángulo en píxeles.
  * @param height Alto del rectángulo en píxeles.
  * @param color Color de relleno en formato RGB565.
+ * ENG: Draws a filled rectangle.
+ * x, y: top left corner. width, height: size in pixels. color: fill, RGB565.
  */
 void ILI9341_FillRectangle(uint16_t x,
                            uint16_t y,
@@ -183,11 +209,12 @@ void ILI9341_FillRectangle(uint16_t x,
 
 
 // ============================================================================
-// TEXTO
+//ESP: TEXTO
+//ENG: TEXT
 // ============================================================================
 
 /**
- * @brief Dibuja un carácter en la pantalla.
+ * @brief ESP: Dibuja un carácter en la pantalla.
  *
  * Utiliza la fuente incluida en el driver para representar un único
  * carácter en las coordenadas especificadas.
@@ -201,6 +228,9 @@ void ILI9341_FillRectangle(uint16_t x,
  *             1 = tamaño normal,
  *             2 = doble,
  *             3 = triple, etc.
+ * ENG: Draws one character with the font of the driver.
+ * x, y: start position. c: character. color, bg: text and background, RGB565. size: scale factor (1
+ * = normal, 2 = double, 3 = triple, etc.).
  */
 void ILI9341_DrawChar(uint16_t x,
                       uint16_t y,
@@ -211,7 +241,7 @@ void ILI9341_DrawChar(uint16_t x,
 
 
 /**
- * @brief Escribe una cadena de texto en la pantalla.
+ * @brief ESP: Escribe una cadena de texto en la pantalla.
  *
  * @param x Coordenada X inicial.
  * @param y Coordenada Y inicial.
@@ -219,6 +249,8 @@ void ILI9341_DrawChar(uint16_t x,
  * @param color Color del texto.
  * @param bg Color de fondo.
  * @param size Tamaño del texto.
+ * ENG: Writes a text string.
+ * x, y: start position. str: text. color, bg: text and background. size: text size.
  */
 void ILI9341_WriteString(uint16_t x,
                          uint16_t y,
@@ -229,11 +261,12 @@ void ILI9341_WriteString(uint16_t x,
 
 
 // ============================================================================
-// ROTACION DEL DISPLAY
+//ESP: ROTACION DEL DISPLAY
+//ENG: DISPLAY ROTATION
 // ============================================================================
 
 /**
- * @brief Configura la orientación de la pantalla.
+ * @brief ESP: Configura la orientación de la pantalla.
  *
  * Modifica la orientación del display y actualiza automáticamente
  * las variables ILI9341_WIDTH e ILI9341_HEIGHT.
@@ -243,21 +276,26 @@ void ILI9341_WriteString(uint16_t x,
  *        - 1: Horizontal.
  *        - 2: Vertical invertida.
  *        - 3: Horizontal invertida.
+ * ENG: Sets the screen orientation and updates ILI9341_WIDTH and ILI9341_HEIGHT.
+ * rotation: 0 = portrait, 1 = landscape, 2 = inverted portrait, 3 = inverted landscape.
  */
 void ILI9341_SetRotation(uint8_t rotation);
 
 
 // ============================================================================
-// CIRCULOS
+//ESP: CIRCULOS
+//ENG: CIRCLES
 // ============================================================================
 
 /**
- * @brief Dibuja el contorno de un círculo.
+ * @brief ESP: Dibuja el contorno de un círculo.
  *
  * @param x0 Coordenada X del centro del círculo.
  * @param y0 Coordenada Y del centro del círculo.
  * @param r Radio del círculo en píxeles.
  * @param color Color del contorno en formato RGB565.
+ * ENG: Draws the outline of a circle.
+ * x0, y0: centre. r: radius in pixels. color: outline, RGB565.
  */
 void ILI9341_DrawCircle(int16_t x0,
                         int16_t y0,
@@ -266,12 +304,14 @@ void ILI9341_DrawCircle(int16_t x0,
 
 
 /**
- * @brief Dibuja un círculo completamente relleno.
+ * @brief ESP: Dibuja un círculo completamente relleno.
  *
  * @param x0 Coordenada X del centro del círculo.
  * @param y0 Coordenada Y del centro del círculo.
  * @param r Radio del círculo en píxeles.
  * @param color Color de relleno en formato RGB565.
+ * ENG: Draws a filled circle.
+ * x0, y0: centre. r: radius in pixels. color: fill, RGB565.
  */
 void ILI9341_FillCircle(int16_t x0,
                         int16_t y0,
@@ -280,11 +320,12 @@ void ILI9341_FillCircle(int16_t x0,
 
 
 // ============================================================================
-// GRAFICOS MEDIANTE BUFFER
+//ESP: GRAFICOS MEDIANTE BUFFER
+//ENG: BUFFER GRAPHS
 // ============================================================================
 
 /**
- * @brief Dibuja una señal almacenada en un buffer.
+ * @brief ESP: Dibuja una señal almacenada en un buffer.
  *
  * Representa gráficamente las muestras almacenadas dentro de una región
  * determinada de la pantalla.
@@ -305,6 +346,10 @@ void ILI9341_FillCircle(int16_t x0,
  * @param graphH Alto del gráfico en píxeles.
  * @param signalColor Color de la señal en formato RGB565.
  * @param gridColor Color de la grilla en formato RGB565.
+ * ENG: Draws a signal stored in a buffer, redrawing it by software. It supports circular buffers.
+ * buffer, bufferSize: samples and total size. startIndex: first sample to draw. samplesStored:
+ * valid samples. graphX, graphY, graphW, graphH: position and size of the graph. signalColor,
+ * gridColor: signal and grid, RGB565.
  */
 void ILI9341_DrawSignalBuffer(const int16_t *buffer,
                               uint16_t bufferSize,
@@ -319,11 +364,12 @@ void ILI9341_DrawSignalBuffer(const int16_t *buffer,
 
 
 // ============================================================================
-// SCROLL POR HARDWARE
+//ESP: SCROLL POR HARDWARE
+//ENG: HARDWARE SCROLL
 // ============================================================================
 
 /**
- * @brief Configura las regiones utilizadas por el scroll por hardware.
+ * @brief ESP: Configura las regiones utilizadas por el scroll por hardware.
  *
  * Divide la memoria visible del display en tres regiones:
  *
@@ -338,6 +384,9 @@ void ILI9341_DrawSignalBuffer(const int16_t *buffer,
  * @param top Tamaño de la primera región fija en píxeles.
  * @param scroll Tamaño de la región desplazable en píxeles.
  * @param bottom Tamaño de la última región fija en píxeles.
+ * ENG: Sets the regions used by the hardware scroll: fixed start, scrolling area and fixed end.
+ * In landscape it moves the signal horizontally without redrawing the whole screen.
+ * top, scroll, bottom: size of each region in pixels.
  */
 void ILI9341_SetScrollArea(uint16_t top,
                            uint16_t scroll,
@@ -345,7 +394,7 @@ void ILI9341_SetScrollArea(uint16_t top,
 
 
 /**
- * @brief Establece la posición actual del scroll por hardware.
+ * @brief ESP: Establece la posición actual del scroll por hardware.
  *
  * Modifica el punto desde el cual el controlador ILI9341 comienza
  * a mostrar la región desplazable de la memoria gráfica.
@@ -354,16 +403,19 @@ void ILI9341_SetScrollArea(uint16_t top,
  * los píxeles de la pantalla.
  *
  * @param offset Posición de desplazamiento dentro del área de scroll.
+ * ENG: Sets the current position of the hardware scroll, without redrawing the pixels.
+ * offset: position inside the scrolling area.
  */
 void ILI9341_SetScroll(uint16_t offset);
 
 
 // ============================================================================
-// GRAFICO EN TIEMPO REAL
+//ESP: GRAFICO EN TIEMPO REAL
+//ENG: REAL-TIME GRAPH
 // ============================================================================
 
 /**
- * @brief Dibuja una nueva columna del gráfico en tiempo real.
+ * @brief ESP: Dibuja una nueva columna del gráfico en tiempo real.
  *
  * Construye una columna completa del gráfico incluyendo:
  *
@@ -388,6 +440,11 @@ void ILI9341_SetScroll(uint16_t offset);
  * @param signalColor Color de la señal en formato RGB565.
  * @param gridColor Color de la grilla en formato RGB565.
  * @param backgroundColor Color de fondo en formato RGB565.
+ * ENG: Draws a new column of the real-time graph: background, horizontal grid, vertical grid if
+ * needed, and signal.
+ * It works together with the hardware scroll: only the new column is updated, not the whole graph.
+ * x: memory column. yPrevious, yNew: Y of the previous and new samples. verticalGrid: 1 = draw a
+ * vertical grid line, 0 = do not. signalColor, gridColor, backgroundColor: RGB565.
  */
 void ILI9341_DrawGraphColumn(uint16_t x,
                              int16_t yPrevious,
@@ -398,12 +455,14 @@ void ILI9341_DrawGraphColumn(uint16_t x,
                              uint16_t backgroundColor);
 
 /**
- * @brief Dibuja una línea horizontal.
+ * @brief ESP: Dibuja una línea horizontal.
  *
  * @param x Coordenada X inicial.
  * @param y Coordenada Y de la línea.
  * @param width Longitud de la línea en píxeles.
  * @param color Color de la línea en formato RGB565.
+ * ENG: Draws a horizontal line.
+ * x, y: start. width: length in pixels. color: RGB565.
  */
 void ILI9341_DrawHLine(uint16_t x,
                        uint16_t y,
@@ -411,7 +470,7 @@ void ILI9341_DrawHLine(uint16_t x,
                        uint16_t color);
 
 /**
- * @brief Dibuja una línea vertical.
+ * @brief ESP: Dibuja una línea vertical.
  *
  * Utiliza una ventana de escritura para enviar los píxeles
  * consecutivamente y reducir las operaciones necesarias.
@@ -420,6 +479,9 @@ void ILI9341_DrawHLine(uint16_t x,
  * @param y Coordenada Y inicial.
  * @param height Longitud de la línea en píxeles.
  * @param color Color de la línea en formato RGB565.
+ * ENG: Draws a vertical line. It uses a write window to send the pixels in a row and reduce
+ * operations.
+ * x, y: start. height: length in pixels. color: RGB565.
  */
 void ILI9341_DrawVLine(uint16_t x,
                        uint16_t y,
@@ -427,7 +489,7 @@ void ILI9341_DrawVLine(uint16_t x,
                        uint16_t color);
 
 /**
- * @brief Dibuja el contorno de un triángulo.
+ * @brief ESP: Dibuja el contorno de un triángulo.
  *
  * El triángulo se define mediante tres puntos.
  *
@@ -438,6 +500,8 @@ void ILI9341_DrawVLine(uint16_t x,
  * @param x2 Coordenada X del tercer vértice.
  * @param y2 Coordenada Y del tercer vértice.
  * @param color Color del triángulo en formato RGB565.
+ * ENG: Draws the outline of a triangle.
+ * (x0, y0), (x1, y1), (x2, y2): vertices. color: RGB565.
  */
 void ILI9341_DrawTriangle(int16_t x0, int16_t y0,
                           int16_t x1, int16_t y1,
@@ -445,7 +509,7 @@ void ILI9341_DrawTriangle(int16_t x0, int16_t y0,
                           uint16_t color);
 
 /**
- * @brief Dibuja un triángulo completamente relleno.
+ * @brief ESP: Dibuja un triángulo completamente relleno.
  *
  * El triángulo se define mediante tres vértices.
  *
@@ -456,6 +520,8 @@ void ILI9341_DrawTriangle(int16_t x0, int16_t y0,
  * @param x2 Coordenada X del tercer vértice.
  * @param y2 Coordenada Y del tercer vértice.
  * @param color Color de relleno en formato RGB565.
+ * ENG: Draws a filled triangle.
+ * (x0, y0), (x1, y1), (x2, y2): vertices. color: fill, RGB565.
  */
 void ILI9341_FillTriangle(int16_t x0, int16_t y0,
                           int16_t x1, int16_t y1,
@@ -463,7 +529,7 @@ void ILI9341_FillTriangle(int16_t x0, int16_t y0,
                           uint16_t color);
 
 /**
- * @brief Dibuja el contorno de un rectángulo con esquinas redondeadas.
+ * @brief ESP: Dibuja el contorno de un rectángulo con esquinas redondeadas.
  *
  * @param x Coordenada X de la esquina superior izquierda.
  * @param y Coordenada Y de la esquina superior izquierda.
@@ -471,6 +537,8 @@ void ILI9341_FillTriangle(int16_t x0, int16_t y0,
  * @param height Alto del rectángulo en píxeles.
  * @param radius Radio de las esquinas.
  * @param color Color del contorno en formato RGB565.
+ * ENG: Draws the outline of a rectangle with rounded corners.
+ * x, y: top left corner. width, height: size. radius: corner radius. color: outline, RGB565.
  */
 void ILI9341_DrawRoundRect(uint16_t x,
                            uint16_t y,
@@ -480,7 +548,7 @@ void ILI9341_DrawRoundRect(uint16_t x,
                            uint16_t color);
 
 /**
- * @brief Dibuja un rectángulo relleno con esquinas redondeadas.
+ * @brief ESP: Dibuja un rectángulo relleno con esquinas redondeadas.
  *
  * @param x Coordenada X de la esquina superior izquierda.
  * @param y Coordenada Y de la esquina superior izquierda.
@@ -488,6 +556,8 @@ void ILI9341_DrawRoundRect(uint16_t x,
  * @param height Alto del rectángulo en píxeles.
  * @param radius Radio de las esquinas.
  * @param color Color de relleno en formato RGB565.
+ * ENG: Draws a filled rectangle with rounded corners.
+ * x, y: top left corner. width, height: size. radius: corner radius. color: fill, RGB565.
  */
 void ILI9341_FillRoundRect(uint16_t x,
                            uint16_t y,
@@ -497,7 +567,7 @@ void ILI9341_FillRoundRect(uint16_t x,
                            uint16_t color);
 
 /**
- * @brief Dibuja una barra de progreso.
+ * @brief ESP: Dibuja una barra de progreso.
  *
  * @param x Coordenada X de la esquina superior izquierda.
  * @param y Coordenada Y de la esquina superior izquierda.
@@ -508,6 +578,9 @@ void ILI9341_FillRoundRect(uint16_t x,
  * @param fgColor Color de la parte completada.
  * @param bgColor Color de la parte no completada.
  * @param borderColor Color del borde.
+ * ENG: Draws a progress bar.
+ * x, y: top left corner. width, height: total size. value, maxValue: current value and maximum.
+ * fgColor, bgColor, borderColor: completed part, rest and border.
  */
 void ILI9341_DrawProgressBar(uint16_t x,
                              uint16_t y,
@@ -520,7 +593,7 @@ void ILI9341_DrawProgressBar(uint16_t x,
                              uint16_t borderColor);
 
 /**
- * @brief Dibuja una barra de progreso con esquinas redondeadas.
+ * @brief ESP: Dibuja una barra de progreso con esquinas redondeadas.
  *
  * @param x Coordenada X de la esquina superior izquierda.
  * @param y Coordenada Y de la esquina superior izquierda.
@@ -531,6 +604,9 @@ void ILI9341_DrawProgressBar(uint16_t x,
  * @param fgColor Color de la parte completada.
  * @param bgColor Color de la parte no completada.
  * @param borderColor Color del borde.
+ * ENG: Draws a progress bar with rounded corners.
+ * x, y: top left corner. width, height: total size. value, maxValue: current value and maximum.
+ * fgColor, bgColor, borderColor: completed part, rest and border.
  */
 void ILI9341_DrawRoundProgressBar(uint16_t x,
                                   uint16_t y,
@@ -543,7 +619,7 @@ void ILI9341_DrawRoundProgressBar(uint16_t x,
                                   uint16_t borderColor);
 
 /**
- * @brief Dibuja un botón rectangular con esquinas redondeadas y texto centrado.
+ * @brief ESP: Dibuja un botón rectangular con esquinas redondeadas y texto centrado.
  *
  * @param x Coordenada X de la esquina superior izquierda.
  * @param y Coordenada Y de la esquina superior izquierda.
@@ -554,6 +630,9 @@ void ILI9341_DrawRoundProgressBar(uint16_t x,
  * @param fillColor Color de relleno del botón.
  * @param borderColor Color del borde del botón.
  * @param textSize Tamaño de la fuente.
+ * ENG: Draws a button with rounded corners and centred text.
+ * x, y: top left corner. width, height: size. text: text of the button. textColor, fillColor,
+ * borderColor: text, fill and border. textSize: font size.
  */
 void ILI9341_DrawButton(uint16_t x,
                         uint16_t y,
@@ -566,7 +645,7 @@ void ILI9341_DrawButton(uint16_t x,
                         uint8_t textSize);
 
 /**
- * @brief Escribe un número entero en la pantalla.
+ * @brief ESP: Escribe un número entero en la pantalla.
  *
  * Convierte automáticamente el valor entero a texto y lo muestra
  * utilizando la fuente del driver.
@@ -577,6 +656,8 @@ void ILI9341_DrawButton(uint16_t x,
  * @param color Color del texto en formato RGB565.
  * @param bg Color de fondo en formato RGB565.
  * @param size Factor de escala del texto.
+ * ENG: Writes an integer, converted to text with the font of the driver.
+ * x, y: start position. value: integer. color, bg: text and background, RGB565. size: scale factor.
  */
 void ILI9341_WriteInt(uint16_t x,
                       uint16_t y,
@@ -586,7 +667,7 @@ void ILI9341_WriteInt(uint16_t x,
                       uint8_t size);
 
 /**
- * @brief Escribe un número decimal en la pantalla.
+ * @brief ESP: Escribe un número decimal en la pantalla.
  *
  * Convierte automáticamente un valor de tipo float a texto y lo muestra
  * utilizando la fuente del driver.
@@ -598,6 +679,9 @@ void ILI9341_WriteInt(uint16_t x,
  * @param color Color del texto en formato RGB565.
  * @param bg Color de fondo en formato RGB565.
  * @param size Factor de escala del texto.
+ * ENG: Writes a decimal number (float), converted to text with the font of the driver.
+ * x, y: start position. value: number. decimals: decimal places. color, bg: text and background,
+ * RGB565. size: scale factor.
  */
 void ILI9341_WriteFloat(uint16_t x,
                         uint16_t y,
@@ -608,7 +692,7 @@ void ILI9341_WriteFloat(uint16_t x,
                         uint8_t size);
 
 /**
- * @brief Escribe un valor decimal seguido de una unidad.
+ * @brief ESP: Escribe un valor decimal seguido de una unidad.
  *
  * Ejemplo:
  * 2.73 V
@@ -621,6 +705,9 @@ void ILI9341_WriteFloat(uint16_t x,
  * @param color Color del texto.
  * @param bg Color de fondo.
  * @param size Tamaño del texto.
+ * ENG: Writes a decimal value followed by a unit. Example: 2.73 V
+ * x, y: start position. value: number. decimals: decimal places. unit: "V", "Hz", "%"... color, bg:
+ * text and background. size: text size.
  */
 void ILI9341_WriteValueUnit(uint16_t x,
                             uint16_t y,
@@ -632,7 +719,7 @@ void ILI9341_WriteValueUnit(uint16_t x,
                             uint8_t size);
 
 /**
- * @brief Actualiza un valor decimal con unidad dentro de un área fija.
+ * @brief ESP: Actualiza un valor decimal con unidad dentro de un área fija.
  *
  * Primero limpia el área indicada y luego escribe el nuevo valor,
  * evitando que queden restos del valor anterior.
@@ -647,6 +734,10 @@ void ILI9341_WriteValueUnit(uint16_t x,
  * @param color Color del texto.
  * @param bg Color de fondo.
  * @param size Tamaño del texto.
+ * ENG: Updates a decimal value with unit inside a fixed area: it clears the area first, so nothing
+ * of the old value remains.
+ * x, y, width, height: area to clear. value, decimals, unit: what to show. color, bg: text and
+ * background. size: text size.
  */
 void ILI9341_UpdateValueUnit(uint16_t x,
                              uint16_t y,
@@ -660,7 +751,7 @@ void ILI9341_UpdateValueUnit(uint16_t x,
                              uint8_t size);
 
 /**
- * @brief Actualiza un valor decimal con unidad utilizando un campo de ancho fijo.
+ * @brief ESP: Actualiza un valor decimal con unidad utilizando un campo de ancho fijo.
  *
  * El valor se alinea dentro de una cantidad fija de caracteres para evitar
  * restos del contenido anterior cuando cambia la cantidad de dígitos.
@@ -674,6 +765,10 @@ void ILI9341_UpdateValueUnit(uint16_t x,
  * @param color Color del texto.
  * @param bg Color de fondo.
  * @param size Tamaño del texto.
+ * ENG: Updates a decimal value with unit using a fixed-width field, so nothing remains when the
+ * number of digits changes.
+ * x, y: start position. value, decimals, unit: what to show. fieldWidth: characters reserved for
+ * the field. color, bg: text and background. size: text size.
  */
 void ILI9341_UpdateValueFixed(uint16_t x,
                               uint16_t y,
@@ -686,7 +781,7 @@ void ILI9341_UpdateValueFixed(uint16_t x,
                               uint8_t size);
 
 /**
- * @brief Dibuja una línea discontinua entre dos puntos.
+ * @brief ESP: Dibuja una línea discontinua entre dos puntos.
  *
  * @param x0 Coordenada X inicial.
  * @param y0 Coordenada Y inicial.
@@ -695,6 +790,8 @@ void ILI9341_UpdateValueFixed(uint16_t x,
  * @param color Color de la línea.
  * @param dashLength Longitud de cada tramo visible.
  * @param gapLength Longitud de cada espacio.
+ * ENG: Draws a dashed line from (x0, y0) to (x1, y1).
+ * color: line. dashLength, gapLength: length of each dash and gap.
  */
 void ILI9341_DrawDashedLine(int16_t x0,
                             int16_t y0,
@@ -705,7 +802,7 @@ void ILI9341_DrawDashedLine(int16_t x0,
                             uint8_t gapLength);
 
 /**
- * @brief Dibuja una línea horizontal discontinua.
+ * @brief ESP: Dibuja una línea horizontal discontinua.
  *
  * @param x Coordenada X inicial.
  * @param y Coordenada Y de la línea.
@@ -713,6 +810,9 @@ void ILI9341_DrawDashedLine(int16_t x0,
  * @param color Color de la línea.
  * @param dashLength Longitud de cada tramo visible.
  * @param gapLength Longitud de cada espacio.
+ * ENG: Draws a horizontal dashed line.
+ * x, y: start. width: total length. color: line. dashLength, gapLength: length of each dash and
+ * gap.
  */
 void ILI9341_DrawDashedHLine(uint16_t x,
                              uint16_t y,
@@ -722,7 +822,7 @@ void ILI9341_DrawDashedHLine(uint16_t x,
                              uint16_t gapLength);
 
 /**
- * @brief Dibuja una línea vertical discontinua.
+ * @brief ESP: Dibuja una línea vertical discontinua.
  *
  * @param x Coordenada X de la línea.
  * @param y Coordenada Y inicial.
@@ -730,6 +830,9 @@ void ILI9341_DrawDashedHLine(uint16_t x,
  * @param color Color de la línea.
  * @param dashLength Longitud de cada tramo visible.
  * @param gapLength Longitud de cada espacio.
+ * ENG: Draws a vertical dashed line.
+ * x, y: start. height: total length. color: line. dashLength, gapLength: length of each dash and
+ * gap.
  */
 void ILI9341_DrawDashedVLine(uint16_t x,
                              uint16_t y,
@@ -739,7 +842,7 @@ void ILI9341_DrawDashedVLine(uint16_t x,
                              uint16_t gapLength);
 
 /**
- * @brief Dibuja una línea horizontal de referencia con una etiqueta.
+ * @brief ESP: Dibuja una línea horizontal de referencia con una etiqueta.
  *
  * @param x Coordenada X inicial de la línea.
  * @param y Coordenada Y de la referencia.
@@ -749,6 +852,9 @@ void ILI9341_DrawDashedVLine(uint16_t x,
  * @param textColor Color del texto.
  * @param bgColor Color de fondo.
  * @param textSize Tamaño del texto.
+ * ENG: Draws a horizontal reference line with a label.
+ * x, y: start. width: length. label: text, for example "1.0 V". lineColor, textColor, bgColor:
+ * line, text and background. textSize: text size.
  */
 void ILI9341_DrawReferenceLine(uint16_t x,
                                uint16_t y,
@@ -760,7 +866,7 @@ void ILI9341_DrawReferenceLine(uint16_t x,
                                uint8_t textSize);
 
 /**
- * @brief Dibuja una escala vertical con líneas de referencia y valores.
+ * @brief ESP: Dibuja una escala vertical con líneas de referencia y valores.
  *
  * @param x Coordenada X inicial de las líneas.
  * @param y Coordenada Y superior del gráfico.
@@ -774,6 +880,10 @@ void ILI9341_DrawReferenceLine(uint16_t x,
  * @param textColor Color de los valores.
  * @param bgColor Color de fondo.
  * @param textSize Tamaño del texto.
+ * ENG: Draws a vertical scale with reference lines and values.
+ * x, y: start of the lines and top of the graph. width, height: length of the lines and height of
+ * the graph. minValue, maxValue: range. divisions: vertical divisions. unit: unit to show.
+ * lineColor, textColor, bgColor: lines, values and background. textSize: text size.
  */
 void ILI9341_DrawVerticalScale(uint16_t x,
                                uint16_t y,
@@ -789,7 +899,7 @@ void ILI9341_DrawVerticalScale(uint16_t x,
                                uint8_t textSize);
 
 /**
- * @brief Dibuja una escala horizontal de tiempo debajo de un gráfico.
+ * @brief ESP: Dibuja una escala horizontal de tiempo debajo de un gráfico.
  *
  * Distribuye automáticamente las marcas de tiempo a lo largo del ancho
  * especificado y muestra el tiempo correspondiente en segundos.
@@ -803,6 +913,11 @@ void ILI9341_DrawVerticalScale(uint16_t x,
  * @param textColor Color del texto.
  * @param bgColor Color de fondo del texto.
  * @param textSize Tamaño del texto.
+ * ENG: Draws a time scale below a graph, with the marks spread along the width and labelled in
+ * seconds.
+ * x, y: start of the graph and position of the marks. width: total width. totalTime: total time in
+ * seconds. divisions: number of divisions. lineColor, textColor, bgColor: marks, text and
+ * background. textSize: text size.
  */
 void ILI9341_DrawTimeScale(uint16_t x,
                            uint16_t y,
@@ -815,7 +930,7 @@ void ILI9341_DrawTimeScale(uint16_t x,
                            uint8_t textSize);
 
 /**
- * @brief Dibuja los ejes principales de un gráfico con divisiones.
+ * @brief ESP: Dibuja los ejes principales de un gráfico con divisiones.
  *
  * @param x Coordenada X inicial del gráfico.
  * @param y Coordenada Y inicial del gráfico.
@@ -825,6 +940,9 @@ void ILI9341_DrawTimeScale(uint16_t x,
  * @param yDivisions Cantidad de divisiones sobre el eje Y.
  * @param axisColor Color de los ejes.
  * @param gridColor Color de las divisiones internas.
+ * ENG: Draws the main axes of a graph with divisions.
+ * x, y, width, height: position and size. xDivisions, yDivisions: divisions on each axis.
+ * axisColor, gridColor: axes and inner divisions.
  */
 void ILI9341_DrawGraphAxes(uint16_t x,
                            uint16_t y,
@@ -836,7 +954,7 @@ void ILI9341_DrawGraphAxes(uint16_t x,
                            uint16_t gridColor);
 
 /**
- * @brief Dibuja el marco completo de un gráfico con grilla interna.
+ * @brief ESP: Dibuja el marco completo de un gráfico con grilla interna.
  *
  * @param x Coordenada X inicial.
  * @param y Coordenada Y inferior del gráfico.
@@ -846,6 +964,9 @@ void ILI9341_DrawGraphAxes(uint16_t x,
  * @param yDivisions Cantidad de divisiones horizontales.
  * @param borderColor Color del borde.
  * @param gridColor Color de la grilla.
+ * ENG: Draws the full frame of a graph with an inner grid.
+ * x, y: start and bottom of the graph. width, height: size. xDivisions, yDivisions: vertical and
+ * horizontal divisions. borderColor, gridColor: border and grid.
  */
 void ILI9341_DrawGraphFrame(uint16_t x,
                             uint16_t y,
@@ -857,7 +978,7 @@ void ILI9341_DrawGraphFrame(uint16_t x,
                             uint16_t gridColor);
 
 /**
- * @brief Dibuja una plantilla completa de gráfico.
+ * @brief ESP: Dibuja una plantilla completa de gráfico.
  *
  * Combina marco, grilla, escala vertical y escala horizontal de tiempo.
  *
@@ -876,6 +997,10 @@ void ILI9341_DrawGraphFrame(uint16_t x,
  * @param textColor Color de las etiquetas.
  * @param bgColor Color de fondo.
  * @param textSize Tamaño del texto.
+ * ENG: Draws a complete graph template: frame, grid, vertical scale and time scale.
+ * x, y, width, height: position (bottom) and size. minValue, maxValue, yDivisions, unit: vertical
+ * scale. totalTime, xDivisions: time axis. borderColor, gridColor, textColor, bgColor: frame, grid,
+ * labels and background. textSize: text size.
  */
 void ILI9341_DrawGraphTemplate(uint16_t x,
                                uint16_t y,
@@ -894,7 +1019,7 @@ void ILI9341_DrawGraphTemplate(uint16_t x,
                                uint8_t textSize);
 
 /**
- * @brief Convierte un valor físico en una coordenada Y dentro de un gráfico.
+ * @brief ESP: Convierte un valor físico en una coordenada Y dentro de un gráfico.
  *
  * @param value Valor que se desea representar.
  * @param minValue Valor mínimo de la escala.
@@ -903,6 +1028,9 @@ void ILI9341_DrawGraphTemplate(uint16_t x,
  * @param graphHeight Alto del gráfico en píxeles.
  *
  * @return Coordenada Y correspondiente dentro del gráfico.
+ * ENG: Converts a physical value into a Y coordinate inside a graph.
+ * value: value to plot. minValue, maxValue: range of the scale. graphY, graphHeight: bottom and
+ * height of the graph. Returns the Y coordinate.
  */
 int16_t ILI9341_GraphValueToY(float value,
                               float minValue,
@@ -911,7 +1039,7 @@ int16_t ILI9341_GraphValueToY(float value,
                               uint16_t graphHeight);
 
 /**
- * @brief Dibuja una columna de gráfico dejando una zona inferior
+ * @brief ESP: Dibuja una columna de gráfico dejando una zona inferior
  *        reservada para la escala temporal.
  *
  * @param x Columna de memoria a actualizar.
@@ -923,6 +1051,10 @@ int16_t ILI9341_GraphValueToY(float value,
  * @param signalColor Color de la señal.
  * @param gridColor Color de la grilla.
  * @param backgroundColor Color de fondo.
+ * ENG: Draws a graph column and leaves an area at the bottom for the time scale.
+ * x: memory column. graphY, graphHeight: bottom and height of the signal area. yPrevious, yNew: Y
+ * of the previous and new samples. verticalGrid: 1 = draw a vertical line. signalColor, gridColor,
+ * backgroundColor: colours.
  */
 void ILI9341_DrawGraphColumnWithTimeAxis(
     uint16_t x,

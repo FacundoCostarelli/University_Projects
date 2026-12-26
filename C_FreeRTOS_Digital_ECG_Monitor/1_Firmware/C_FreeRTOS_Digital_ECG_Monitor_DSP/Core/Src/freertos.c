@@ -58,8 +58,10 @@ void vApplicationStackOverflowHook(xTaskHandle xTask, signed char *pcTaskName);
 /* USER CODE BEGIN 4 */
 void vApplicationStackOverflowHook(xTaskHandle xTask, signed char *pcTaskName)
 {
-/* Poner un breakpoint aca: pcTaskName trae el nombre de la tarea culpable.
-	 Se frena en seco en vez de seguir corriendo con memoria corrupta. */
+/* ESP: Poner un breakpoint aca: pcTaskName trae el nombre de la tarea culpable.
+	 Se frena en seco en vez de seguir corriendo con memoria corrupta.
+	 ENG: Set a breakpoint here: pcTaskName has the name of the faulty task. It stops at once
+	 instead of running on with corrupted memory. */
   (void)xTask;
   (void)pcTaskName;
   taskDISABLE_INTERRUPTS();

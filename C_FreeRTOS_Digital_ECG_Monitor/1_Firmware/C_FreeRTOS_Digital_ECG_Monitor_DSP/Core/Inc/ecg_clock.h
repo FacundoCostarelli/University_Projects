@@ -26,6 +26,16 @@
  *          USER CODE Error_Handler_Debug: if (ECG_Clock_HandleError() != 0u) { return; }
  *          @endcode
  *
+ * ENG: System clock with automatic HSE -> HSI fallback.
+ *      Full-speed USB needs 48 MHz within +-0.25 % and the internal HSI is only
+ *      +-1 %, so CubeMX requires the external HSE: the 8 MHz that the ST-LINK
+ *      gives on its MCO output (pin PH0, "bypass" mode). If that signal does not
+ *      arrive (SB50 open, clone board...), the generated code would hang in
+ *      Error_Handler(). This module builds the same tree from the HSI and lets
+ *      the start-up go on; only the USB is out of tolerance and may fail
+ *      depending on the PC. The DIAGNOSTICO menu shows the clock in use.
+ *      Use in main.c: the three USER CODE calls listed above.
+ *
  * @author  Grupo TD II - UTN FRBA
  ******************************************************************************
  */
@@ -34,21 +44,28 @@
 
 #include <stdint.h>
 
-/** @brief Marca el inicio de SystemClock_Config(). */
+/** @brief ESP: Marca el inicio de SystemClock_Config().
+ * ENG: Marks the start of SystemClock_Config(). */
 void ECG_Clock_BeginConfig(void);
 
-/** @brief Marca el fin de SystemClock_Config() y registra la fuente usada. */
+/** @brief ESP: Marca el fin de SystemClock_Config() y registra la fuente usada.
+ * ENG: Marks the end of SystemClock_Config() and records the source used. */
 void ECG_Clock_EndConfig(void);
 
 /**
- * @brief  Llamar desde Error_Handler().
+ * @brief  ESP: Llamar desde Error_Handler().
  * @return 1 si el error era del reloj y ya se paso al HSI (Error_Handler
  *         debe retornar); 0 si es otro error (Error_Handler sigue como siempre).
+ * ENG: Call it from Error_Handler().
+ * Returns 1 if the error came from the clock and the system already switched to the HSI
+ * (Error_Handler must return); 0 if it is another error (Error_Handler continues as usual).
  */
 uint8_t ECG_Clock_HandleError(void);
 
-/** 1 = el sistema corre con el HSE del ST-LINK (USB dentro de norma);
-    0 = corre con el HSI interno (respaldo). */
+/** ESP: 1 = el sistema corre con el HSE del ST-LINK (USB dentro de norma);
+    0 = corre con el HSI interno (respaldo).
+    ENG: 1 = the system runs from the ST-LINK HSE (USB within specification); 0 = it runs from the
+    internal HSI (backup). */
 extern volatile uint8_t clk_hse_ok;
 
 #endif /* ECG_CLOCK_H */

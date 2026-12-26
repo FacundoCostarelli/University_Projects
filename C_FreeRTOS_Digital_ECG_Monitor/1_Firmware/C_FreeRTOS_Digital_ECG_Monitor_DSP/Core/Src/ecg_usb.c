@@ -1,7 +1,7 @@
 /**
  ******************************************************************************
  * @file    ecg_usb.c
- * @brief   Tarea de transmision a la PC por USB CDC (ver ecg_usb.h).
+ * @brief   ESP: Tarea de transmision a la PC por USB CDC (ver ecg_usb.h).
  *
  * @details Doble buffer: CDC_Transmit_FS() no copia los datos, los envia
  *          desde el buffer recibido mientras la PC los va leyendo de a
@@ -12,6 +12,12 @@
  *          de registro): los numeros se convierten a texto a mano.
  *
  * @author  Grupo TD II - UTN FRBA
+ * ENG: Transmission task to the PC by USB CDC (see ecg_usb.h).
+ * Double buffer: CDC_Transmit_FS() does not copy the data, it sends them from the given buffer
+ * while the PC reads them in 64-byte packets. So the next message is built in the OTHER buffer, and
+ * they only swap when a transmission is accepted.
+ * It does not use sprintf (not reentrant in newlib and already used by the logging task): the
+ * numbers are converted to text by hand.
  ******************************************************************************
  */
 #include "ecg_usb.h"
@@ -25,13 +31,14 @@
 #include "task.h"
 
 /* ---------------------------------------------------------------------------
- * Configuracion
+ * ESP: Configuracion
+ * ENG: Configuration
  * ------------------------------------------------------------------------- */
-#define USB_QUEUE_MSGS      8u     /**< Capacidad de la cola en bloques (800 ms). */
-#define USB_BUF_LEN       400u     /**< Peor caso de un mensaje: ~330 caracteres. */
-#define USB_TX_TIMEOUT_MS  20u     /**< Espera maxima a que la PC lea el anterior. */
-#define USB_ID_EVERY       20u     /**< Linea I cada 20 bloques = 2 s.            */
-#define USB_WAIT_MS       500u     /**< Espera maxima de un bloque.               */
+#define USB_QUEUE_MSGS      8u     /**< ESP: Capacidad de la cola en bloques (800 ms). | ENG: Queue capacity in blocks (800 ms). */
+#define USB_BUF_LEN       400u     /**< ESP: Peor caso de un mensaje: ~330 caracteres. | ENG: Worst case of a message: ~330 characters. */
+#define USB_TX_TIMEOUT_MS  20u     /**< ESP: Espera maxima a que la PC lea el anterior. | ENG: Maximum wait for the PC to read the previous one. */
+#define USB_ID_EVERY       20u     /**< ESP: Linea I cada 20 bloques = 2 s. | ENG: Line I every 20 blocks = 2 s. */
+#define USB_WAIT_MS       500u     /**< ESP: Espera maxima de un bloque. | ENG: Maximum wait for a block. */
 
 /* ---------------------------------------------------------------------------
  * Variables
@@ -39,14 +46,16 @@
 volatile uint32_t usb_tx_blocks  = 0u;
 volatile uint32_t usb_drop_count = 0u;
 
-extern USBD_HandleTypeDef hUsbDeviceFS;        /* definido en usb_device.c (CubeMX) */
+extern USBD_HandleTypeDef hUsbDeviceFS;        /* ESP: definido en usb_device.c (CubeMX) | ENG: defined in usb_device.c (CubeMX) */
 static StreamBufferHandle_t s_stream = NULL;    /**< DSP -> USB. */
 
 /* ---------------------------------------------------------------------------
- * Texto sin printf
+ * ESP: Texto sin printf
+ * ENG: Text without printf
  * ------------------------------------------------------------------------- */
 
-/** @brief Agrega un entero con signo en decimal; devuelve el nuevo final. */
+/** @brief ESP: Agrega un entero con signo en decimal; devuelve el nuevo final.
+ * ENG: Appends a signed integer in decimal; returns the new end. */
 static char *put_int(char *w, int32_t v)
 {
     char    t[11];
@@ -58,21 +67,21 @@ static char *put_int(char *w, int32_t v)
     return w;
 }
 
-/** @brief Agrega ",<v>". */
+/** @brief ESP: Agrega ",<v>". | ENG: Appends ",<v>". */
 static char *put_field(char *w, int32_t v)
 {
     *w++ = ',';
     return put_int(w, v);
 }
 
-/** @brief Agrega una cadena constante. */
+/** @brief ESP: Agrega una cadena constante. | ENG: Appends a constant string. */
 static char *put_str(char *w, const char *s)
 {
     while (*s != '\0') { *w++ = *s++; }
     return w;
 }
 
-/** @brief Cierra la linea con CR LF. */
+/** @brief ESP: Cierra la linea con CR LF. | ENG: Ends the line with CR LF. */
 static char *put_eol(char *w)
 {
     *w++ = '\r';
@@ -81,13 +90,17 @@ static char *put_eol(char *w)
 }
 
 /**
- * @brief  Arma el mensaje de un bloque: [I], E, [B] y P.
+ * @brief  ESP: Arma el mensaje de un bloque: [I], E, [B] y P.
  * @param  w        Destino (USB_BUF_LEN bytes).
  * @param  m        Bloque de muestras.
  * @param  with_id  1 = agregar la linea de identificacion.
  * @param  beat     1 = hay un latido valido nuevo en r_abs.
  * @param  r_abs    Indice absoluto de la onda R.
  * @return Cantidad de bytes escritos.
+ * ENG: Builds the message of one block: [I], E, [B] and P.
+ * w: destination (USB_BUF_LEN bytes). m: block of samples. with_id: 1 = add the identification
+ * line. beat: 1 = there is a new valid beat in r_abs. r_abs: absolute index of the R wave.
+ * Returns the number of bytes written.
  */
 static uint16_t ECG_USB_Format(char *w, const ecg_msg_t *m, uint8_t with_id,
                                uint8_t beat, uint32_t r_abs)
@@ -103,13 +116,13 @@ static uint16_t ECG_USB_Format(char *w, const ecg_msg_t *m, uint8_t with_id,
         p = put_eol(p);
     }
 
-    /* E: muestras */
+    /* ESP: E: muestras | ENG: E: samples */
     *p++ = 'E';
     p = put_field(p, (int32_t)m->base);
     for (uint16_t i = 0u; i < ECG_BLOCK_LEN; i++) { p = put_field(p, m->s[i]); }
     p = put_eol(p);
 
-    /* B: latido */
+    /* ESP: B: latido | ENG: B: beat */
     if (beat != 0u)
     {
         *p++ = 'B';
@@ -117,7 +130,8 @@ static uint16_t ECG_USB_Format(char *w, const ecg_msg_t *m, uint8_t with_id,
         p = put_eol(p);
     }
 
-    /* P: parametros (los mismos que muestra la pantalla) */
+    /* ESP: P: parametros (los mismos que muestra la pantalla)
+     * ENG: P: parameters (the same ones shown on the screen) */
     *p++ = 'P';
     p = put_field(p, ecg_bpm);
     p = put_field(p, ecg_rr_ms);
@@ -139,14 +153,16 @@ static uint16_t ECG_USB_Format(char *w, const ecg_msg_t *m, uint8_t with_id,
 }
 
 /**
- * @brief  Cuerpo de la tarea USB (no retorna).
+ * @brief  ESP: Cuerpo de la tarea USB (no retorna).
  * @param  argument  No usado.
+ * ENG: Body of the USB task (it does not return).
+ * argument: not used.
  */
 static void ECG_USB_Task(void *argument)
 {
     static char      buf[2][USB_BUF_LEN];
     static ecg_msg_t msg;
-    uint8_t  cur = 0u;                 /* buffer libre para armar el proximo mensaje */
+    uint8_t  cur = 0u;                 /* ESP: buffer libre para armar el proximo mensaje | ENG: free buffer to build the next message */
     uint32_t nblk = 0u;
     uint32_t seen_seq = ecg_beat_seq;
     (void)argument;
@@ -158,26 +174,29 @@ static void ECG_USB_Task(void *argument)
             continue;
         }
 
-        /* Latido valido nuevo (mismo mecanismo que la pantalla). */
+        /* ESP: Latido valido nuevo (mismo mecanismo que la pantalla).
+         * ENG: New valid beat (same mechanism as the display). */
         uint8_t  beat = 0u;
         uint32_t r_abs = 0u;
         uint32_t seq = ecg_beat_seq;
         if (seq != seen_seq)
         {
             seen_seq = seq;
-            __DMB();                      /* leer la posicion despues del contador */
+            __DMB();                      /* ESP: leer la posicion despues del contador | ENG: read the position after the counter */
             r_abs = ecg_beat_r_abs;
             beat  = 1u;
         }
 
-        if (ECG_USB_Connected() == 0u) { nblk = 0u; continue; }   /* sin PC: nada que hacer */
+        if (ECG_USB_Connected() == 0u) { nblk = 0u; continue; }   /* ESP: sin PC: nada que hacer | ENG: no PC: nothing to do */
 
         uint16_t len = ECG_USB_Format(buf[cur], &msg, (uint8_t)((nblk % USB_ID_EVERY) == 0u),
                                       beat, r_abs);
         nblk++;
 
-        /* Envio: si el anterior todavia se esta transmitiendo, se reintenta
-           cada 1 ms hasta USB_TX_TIMEOUT_MS. */
+        /* ESP: Envio: si el anterior todavia se esta transmitiendo, se reintenta
+           cada 1 ms hasta USB_TX_TIMEOUT_MS.
+           ENG: Send: if the previous one is still being transmitted, retry every 1 ms up to
+           USB_TX_TIMEOUT_MS. */
         TickType_t t0 = xTaskGetTickCount();
         uint8_t    r  = USBD_BUSY;
         while ((ECG_USB_Connected() != 0u) &&
@@ -190,18 +209,19 @@ static void ECG_USB_Task(void *argument)
 
         if (r == USBD_OK)
         {
-            cur ^= 1u;                    /* el enviado queda "en vuelo"; se usa el otro */
+            cur ^= 1u;                    /* ESP: el enviado queda "en vuelo"; se usa el otro | ENG: the one sent is "in flight"; the other is used */
             usb_tx_blocks++;
         }
         else
         {
-            usb_drop_count++;             /* PC sin leer: se descarta este bloque */
+            usb_drop_count++;             /* ESP: PC sin leer: se descarta este bloque | ENG: PC not reading: this block is dropped */
         }
     }
 }
 
 /* ---------------------------------------------------------------------------
- * Funciones publicas
+ * ESP: Funciones publicas
+ * ENG: Public functions
  * ------------------------------------------------------------------------- */
 void ECG_USB_CreateQueue(void)
 {
@@ -226,8 +246,10 @@ void ECG_USB_Push(const ecg_msg_t *msg)
 
 uint8_t ECG_USB_Connected(void)
 {
-    /* CONFIGURED = la PC termino de enumerar el dispositivo. pClassData se
-       crea en ese momento: sin el, CDC_Transmit_FS() no se puede llamar. */
+    /* ESP: CONFIGURED = la PC termino de enumerar el dispositivo. pClassData se
+       crea en ese momento: sin el, CDC_Transmit_FS() no se puede llamar.
+       ENG: CONFIGURED = the PC finished enumerating the device. pClassData is created at that
+       moment: without it, CDC_Transmit_FS() cannot be called. */
     return ((hUsbDeviceFS.dev_state == USBD_STATE_CONFIGURED) &&
             (hUsbDeviceFS.pClassData != NULL)) ? 1u : 0u;
 }

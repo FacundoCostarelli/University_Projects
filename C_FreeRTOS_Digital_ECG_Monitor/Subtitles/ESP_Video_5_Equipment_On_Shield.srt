@@ -1,0 +1,27 @@
+1
+00:00:00,500 --> 00:00:06,200
+Equipo montado sobre el shield
+de interconexión.
+
+2
+00:00:06,500 --> 00:00:15,000
+Me falta pegar un poquito con silicona,
+porque quedó medio flotando.
+
+3
+00:00:15,000 --> 00:00:20,000
+Van dos cables: el de alimentación
+y el de datos.
+
+4
+00:00:20,000 --> 00:00:26,000
+El teclado anda: con la 4 se abre el menú
+y con la 1 se vuelve atrás.
+
+5
+00:00:26,000 --> 00:00:30,000
+Con la 1 también se apaga y se enciende.
+
+6
+00:00:30,000 --> 00:00:34,000
+Y acá está transmitiendo en tiempo real.

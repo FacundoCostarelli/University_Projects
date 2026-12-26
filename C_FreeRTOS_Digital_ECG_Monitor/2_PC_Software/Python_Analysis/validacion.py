@@ -1,5 +1,4 @@
-"""
-validacion.py — Tabla de validación del detector (Tabla 7 del informe).
+"""ESP: validacion.py — Tabla de validación del detector (Tabla 7 del informe).
 =======================================================================
 
 Para cada tipo de tramo del registro real (limpio / sin ECG / artefacto)
@@ -20,6 +19,18 @@ Uso:
     python validacion.py
 
 Resultado en pantalla y en resultados/validacion.txt.
+ENG: Validation table of the detector (Table 7 of the report).
+For each type of section of the real recording (clean / no ECG / artefact) it calculates, in % of
+the time: "shown" = the equipment shows a heart rate instead of "---"; "wrong" = it shows one
+outside 55–85 bpm (the real one is ≈ 68).
+It compares 1. the previous detector (without quality index), 2. the Python reference detector
+(detector_ref.py) and 3. the C code of the firmware, if correr_detector_c.py was run before.
+It also measures the accuracy with the 8 synthetic ECG (known heart rate) and how well the Python
+reference and the C code agree, sample by sample.
+Usage:
+    python correr_detector_c.py      (optional, to include the C code)
+    python validacion.py
+Output on the screen and in resultados/validacion.txt.
 """
 import os
 import numpy as np
@@ -29,7 +40,9 @@ from detector_ref import detectar, detector_anterior
 
 
 def puntaje(bpm):
-    """% del tiempo con FC mostrada y con FC errónea, por tipo de tramo."""
+    """ESP: % del tiempo con FC mostrada y con FC errónea, por tipo de tramo.
+    ENG: % of the time with a heart rate shown and with a wrong one, by type of section.
+    """
     t = np.arange(len(bpm)) / FS
     acum = {}
     for lo, hi, tipo in TRAMOS:

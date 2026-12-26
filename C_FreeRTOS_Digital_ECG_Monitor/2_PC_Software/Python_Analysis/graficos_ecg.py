@@ -1,5 +1,4 @@
-"""
-graficos_ecg.py — Gráficas del ECG real, del detector y del índice de calidad.
+"""ESP: graficos_ecg.py — Gráficas del ECG real, del detector y del índice de calidad.
 ==============================================================================
 
 Usa el registro grabado por el equipo en la microSD (datos/ECG_LOG.CSV) y el
@@ -23,6 +22,22 @@ Uso:
   --ruido     tramo [s] con ruido para la figura 13 (derecha)
   Con un registro distinto del original no se sombrean los tramos en la
   figura 14 (la clasificación TRAMOS de ecg_comun.py es solo del registro original).
+ENG: Plots of the real ECG, the detector and the quality index.
+It uses the recording made by the equipment on the microSD (datos/ECG_LOG.CSV) and the Python
+reference detector (detector_ref.py, same as the firmware).
+Output in figuras/: fig01_ecg_ondas.png (4 s of clean signal with the detected R and the average
+beat with waves P, Q, R, S and T); fig11_etapas_pan_tompkins.png (ECG, band-pass, squared
+derivative, integrator and threshold); fig13_plantilla_sqi.png (template and correlation, clean
+against noise); fig14_registro_completo.png (full recording and heart rate of the previous and
+current detectors).
+Usage:
+    python graficos_ecg.py
+    python graficos_ecg.py --mostrar          (also opens the windows)
+    python graficos_ecg.py --csv D:/ECG_0002.CSV --limpio 30 45 --ruido 60 70
+--csv: another SD recording (the format is detected). --limpio: section [s] with a good signal for
+figures 1, 11 and 13. --ruido: section [s] with noise for figure 13.
+With another recording, figure 14 has no shaded sections (TRAMOS in ecg_comun.py only describes the
+original one).
 """
 import argparse, os
 import numpy as np
@@ -37,7 +52,9 @@ COLOR_TRAMO = {"limpio": "#bbf7d0", "sin_ecg": "#e5e7eb", "artefacto": "#fecaca"
 
 
 def ecg_con_ondas(ym, t, r_val, ini):
-    """Figura 1: tira de 4 s + latido promedio con las ondas marcadas."""
+    """ESP: Figura 1: tira de 4 s + latido promedio con las ondas marcadas.
+    ENG: Figure 1: 4 s strip + average beat with the waves marked.
+    """
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(7.2, 5.6), gridspec_kw={"height_ratios": [1, 1.25]})
     m = (t >= ini) & (t < ini + 4)
     a1.plot(t[m], ym[m], color="#15803d", lw=1)
@@ -74,7 +91,9 @@ def ecg_con_ondas(ym, t, r_val, ini):
 
 
 def etapas_pan_tompkins(ym, det, res, r_val, ini):
-    """Figura 11: las 4 etapas del detector sobre 5 s de señal."""
+    """ESP: Figura 11: las 4 etapas del detector sobre 5 s de señal.
+    ENG: Figure 11: the 4 stages of the detector on 5 s of signal.
+    """
     a0, a1 = int(ini * FS), int((ini + 5) * FS); idx = np.arange(a0, a1); tt = idx / FS
     d = np.zeros(len(det)); d[4:] = (2 * det[4:] + det[3:-1] - det[1:-3] - 2 * det[:-4]) / 8.0
     fig, ax = plt.subplots(4, 1, figsize=(7.2, 7.0), sharex=True)
@@ -97,7 +116,9 @@ def etapas_pan_tompkins(ym, det, res, r_val, ini):
 
 
 def plantilla_sqi(ym, r_todos, limpio, ruido):
-    """Figura 13: 5 'latidos' superpuestos, su plantilla y la correlación media."""
+    """ESP: Figura 13: 5 'latidos' superpuestos, su plantilla y la correlación media.
+    ENG: Figure 13: 5 superimposed 'beats', their template and the mean correlation.
+    """
     def recortes(rs):
         S = []
         for r in rs:
@@ -128,7 +149,9 @@ def plantilla_sqi(ym, r_todos, limpio, ruido):
 
 
 def registro_completo(t, ym, bpm_ant, bpm_nuevo, sombrear):
-    """Figura 14: registro completo y FC mostrada por cada detector."""
+    """ESP: Figura 14: registro completo y FC mostrada por cada detector.
+    ENG: Figure 14: full recording and heart rate shown by each detector.
+    """
     fig, ax = plt.subplots(3, 1, figsize=(7.4, 6.4), sharex=True, gridspec_kw={"height_ratios": [1.3, 1, 1]})
     if sombrear:
         for a in ax:
@@ -169,7 +192,8 @@ def main():
     r_limpio = r_val[(r_val > lo * FS) & (r_val < hi * FS)]
     if len(r_limpio) < 3:
         raise SystemExit(f"No hay latidos válidos entre {lo} y {hi} s: elegir otro tramo con --limpio")
-    # Polaridad: la R debe apuntar hacia arriba, como en la pantalla.
+    # ESP: Polaridad: la R debe apuntar hacia arriba, como en la pantalla.
+    # ENG: Polarity: the R must point up, as on the screen.
     signo = -1.0 if np.median(ecg[r_limpio]) < 0 else 1.0
     ym = signo * ecg / COUNTS_PER_MV
 

@@ -1,5 +1,5 @@
 /*
- * harness.c — Banco de prueba en PC del detector del firmware (ecg_qrs.c).
+ * ESP: harness.c — Banco de prueba en PC del detector del firmware (ecg_qrs.c).
  *
  * Lee un archivo de texto con una muestra de ECG filtrado por línea (counts,
  * 250 Hz), le aplica el MISMO pasa-banda 5-15 Hz que el firmware y corre
@@ -17,6 +17,14 @@
  * A mano (con el compilador zig instalado por pip):
  *     python -m ziglang cc -O2 -I. harness.c ecg_qrs.c -o detector.exe
  *     detector.exe entrada.txt salida.csv
+ * ENG: PC test bench for the firmware detector (ecg_qrs.c).
+ * It reads a text file with one filtered ECG sample per line (counts, 250 Hz), applies the SAME
+ * 5-15 Hz band-pass as the firmware and runs ECG_QRS_Process() sample by sample. It writes one line
+ * per sample: bpm (published heart rate, 0 = the screen shows "---"), sqi_ok (1 = reliable signal),
+ * sqi_cc (mean correlation with the template x 100), r_abs (index of the R wave when a new valid
+ * beat is published, -1 if not), qrs_ms (QRS duration).
+ * There is no need to build it by hand: correr_detector_c.py does it. By hand (zig compiler
+ * installed with pip): the two commands above.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,8 +48,10 @@ int main(int argc, char **argv)
         if (fin != linea) { ecg[n++] = v; }
     }
 
-    /* Pasa-banda 5-15 Hz en forma directa II transpuesta, igual que
-       arm_biquad_cascade_df2T_f32 en el firmware. */
+    /* ESP: Pasa-banda 5-15 Hz en forma directa II transpuesta, igual que
+       arm_biquad_cascade_df2T_f32 en el firmware.
+       ENG: 5-15 Hz band-pass in transposed direct form II, same as arm_biquad_cascade_df2T_f32 in
+       the firmware. */
     const float b0 = 0.110874f, b1 = 0.0f, b2 = -0.110874f, a1 = 1.736345f, a2 = -0.778251f;
     float d1 = 0.0f, d2 = 0.0f;
     for (int i = 0; i < n; i++) {

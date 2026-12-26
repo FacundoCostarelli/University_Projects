@@ -1,0 +1,425 @@
+1
+00:00:00,300 --> 00:00:04,500
+Hola, ¿qué tal? Soy Facundo.
+
+2
+00:00:04,500 --> 00:00:14,500
+En este breve video vamos a hacer la demo
+completa del electrocardiograma digital.
+
+3
+00:00:14,500 --> 00:00:20,000
+Tengo todos los electrodos
+conectados al cuerpo.
+
+4
+00:00:20,000 --> 00:00:25,000
+Ahora voy a conectar
+la ficha al sensor.
+
+5
+00:00:25,000 --> 00:00:32,000
+Esta demo incluye solo el prototipo
+conectado con cables.
+
+6
+00:00:32,000 --> 00:00:37,000
+No incluye la carcasa final;
+para eso habrá otro video.
+
+7
+00:00:37,000 --> 00:00:44,000
+Con el sensor conectado, un teclado
+para usar el menú y una ficha USB,
+
+8
+00:00:44,000 --> 00:00:51,000
+vamos a explicar qué es y qué hace.
+
+9
+00:00:51,000 --> 00:00:59,000
+Tenemos un STM32 (la placa blanca),
+la pantalla TFT,
+
+10
+00:00:59,000 --> 00:01:06,000
+el sensor AD8232,
+un teclado matricial chiquito
+
+11
+00:01:06,000 --> 00:01:18,000
+y una ficha USB para enviar los datos
+a la computadora.
+
+12
+00:01:19,000 --> 00:01:27,500
+El equipo se alimenta con este cable USB,
+el mismo con el que cargamos el código.
+
+13
+00:01:28,000 --> 00:01:31,500
+Arrancamos con la demo,
+lo más breve posible.
+
+14
+00:01:32,000 --> 00:01:39,500
+Lo que están viendo es la señal de ECG,
+refrescada cada un segundo.
+
+15
+00:01:40,000 --> 00:01:48,000
+Un poquito más de zoom. El latido queda
+siempre más o menos en el mismo lugar.
+
+16
+00:01:48,000 --> 00:01:54,000
+Muestra algunos datos relacionados
+con los puntos fiduciales.
+
+17
+00:01:54,000 --> 00:02:02,000
+VAR, R, QRS y RR son valores que cambian
+a medida que toma la señal.
+
+18
+00:02:02,000 --> 00:02:10,000
+En verde están las referencias. Si VAR es
+menor a 20 %, dice REGULAR.
+
+19
+00:02:10,000 --> 00:02:16,000
+Si no, dice IRREG., como recién.
+Ahora me estoy moviendo un poco
+
+20
+00:02:16,000 --> 00:02:20,500
+y ajustando los electrodos.
+
+21
+00:02:20,500 --> 00:02:27,000
+Si empiezo a tocarlos y a hacer ruido,
+aparecen alteraciones.
+
+22
+00:02:27,000 --> 00:02:35,500
+Ahora los estoy golpeando un poquito
+y la señal se altera.
+
+23
+00:02:35,500 --> 00:02:41,600
+Si no nos movemos y el electrodo queda
+quieto, la señal es buena.
+
+24
+00:02:41,600 --> 00:02:48,600
+Hay que limpiar la piel con alcohol y poner
+un poco de gel de estudios médicos.
+
+25
+00:02:48,600 --> 00:02:59,600
+De este lado están los parámetros (R, QRS...)
+con sus respectivas referencias.
+
+26
+00:02:59,600 --> 00:03:09,800
+FC es la frecuencia cardíaca.
+Acá dice en qué rango debería estar.
+
+27
+00:03:09,800 --> 00:03:17,800
+Esta es la ganancia, el filtro en uso
+(FIR o no) y si el USB está conectado.
+
+28
+00:03:17,800 --> 00:03:22,800
+En el teclado: 1 es apagar, 2 es pausa,
+3 es play y 4 es menú.
+
+29
+00:03:22,800 --> 00:03:28,800
+Ahí lo apago. Con la 1 lo enciendo
+y con la 4 paso al menú.
+
+30
+00:03:28,800 --> 00:03:40,100
+Si está apagado puedo sacar la tarjeta SD,
+donde guardamos los datos. Lo enciendo.
+
+31
+00:03:40,100 --> 00:03:49,400
+Dejo que se calibre un poquito.
+Ahora le pongo pausa.
+
+32
+00:03:49,400 --> 00:03:56,400
+La imagen queda congelada.
+Le doy play, continúa, y vamos al menú.
+
+33
+00:03:56,400 --> 00:04:04,300
+Con la 2 y la 3 subís y bajás;
+con la 1 vas hacia atrás.
+
+34
+00:04:04,300 --> 00:04:14,200
+Vamos a la ganancia. Está en automático,
+que ahora es 0,5.
+
+35
+00:04:14,200 --> 00:04:25,200
+Si la paso, por ejemplo, a 1,
+le doy OK con la 4.
+
+36
+00:04:25,200 --> 00:04:29,600
+El asterisco indica
+que quedó seleccionada.
+
+37
+00:04:29,600 --> 00:04:35,400
+Voy atrás y miramos la señal:
+ya se sale un poco de la pantalla.
+
+38
+00:04:35,600 --> 00:04:43,000
+Hacemos lo mismo con 4,
+para exagerar un poco.
+
+39
+00:04:43,600 --> 00:04:50,000
+La señal se fue de la pantalla,
+pero no en el USB, que ahora muestro.
+
+40
+00:04:50,600 --> 00:04:58,600
+Vuelvo a la ganancia automática.
+No había quedado; ahora sí.
+
+41
+00:04:58,600 --> 00:05:08,600
+Filtro: normalmente usamos el FIR
+de fase lineal; también hay un notch + IIR.
+
+42
+00:05:08,600 --> 00:05:18,000
+Ahora la señal se estabiliza un poquito.
+
+43
+00:05:18,000 --> 00:05:31,100
+El cambio no se nota tanto en la gráfica
+como en los datos obtenidos.
+
+44
+00:05:31,100 --> 00:05:44,200
+Volvemos al menú
+y lo dejamos como estaba antes.
+
+45
+00:05:44,200 --> 00:05:53,200
+Lo del filtro casi no se nota, pero si lo
+prueban varias veces, los datos cambian.
+
+46
+00:05:53,200 --> 00:05:58,200
+Vamos a la grabación:
+el equipo tiene una memoria microSD.
+
+47
+00:05:58,200 --> 00:06:04,200
+En este momento no está grabando,
+así que la encendemos.
+
+48
+00:06:04,200 --> 00:06:13,200
+Ahí dice el nombre del archivo
+y el tiempo transcurrido, que va avanzando.
+
+49
+00:06:13,200 --> 00:06:17,400
+Si te interesa marcar
+algún evento específico,
+
+50
+00:06:17,400 --> 00:06:25,200
+por ejemplo este valor ALTO,
+uso MARCAR EVENTO.
+
+51
+00:06:25,200 --> 00:06:31,500
+Sirve para señalar
+alguna irregularidad.
+
+52
+00:06:31,500 --> 00:06:36,000
+Los datos se van guardando
+en un archivo para Excel.
+
+53
+00:06:36,000 --> 00:06:40,000
+Dejamos que llegue a 35 segundos
+y lo apagamos.
+
+54
+00:06:40,000 --> 00:06:46,000
+Ya no está grabando y el archivo
+quedó guardado. Después lo extraemos.
+
+55
+00:06:46,000 --> 00:06:52,000
+Vamos a ver las alarmas.
+Yo las dejo siempre activas.
+
+56
+00:06:52,000 --> 00:07:02,000
+Avisan, por ejemplo, según la frecuencia.
+Vamos a exagerarlo.
+
+57
+00:07:02,000 --> 00:07:09,300
+La frecuencia mínima aceptada es 50.
+Vamos a subirla.
+
+58
+00:07:09,300 --> 00:07:17,100
+Sube de 5 en 5.
+La llevamos a 80.
+
+59
+00:07:17,100 --> 00:07:25,100
+La frecuencia está en 68 o 64, que está
+bien, pero ahí avisa FC BAJA.
+
+60
+00:07:25,100 --> 00:07:38,100
+Vamos a dejarlo como estaba antes.
+
+61
+00:07:38,100 --> 00:07:46,000
+Ya se me cae el teléfono.
+
+62
+00:07:50,500 --> 00:07:58,600
+Estaba en 50. Esto es por si
+aparece un dato muy malo.
+
+63
+00:07:58,600 --> 00:08:12,000
+Ahora bajo la máxima
+para que avise que está muy alta.
+
+64
+00:08:12,000 --> 00:08:18,900
+Avisa FC ALTA.
+La dejo como estaba antes.
+
+65
+00:08:18,900 --> 00:08:28,500
+Estaba en 120.
+Así son los avisos.
+
+66
+00:08:28,500 --> 00:08:34,500
+Por último, el menú de diagnóstico dice
+qué pasa con el circuito en tiempo real.
+
+67
+00:08:34,500 --> 00:08:44,100
+Ahí se ve la CPU que se está usando
+y la calidad de la medición.
+
+68
+00:08:44,100 --> 00:08:49,100
+Ahora detecta un electrodo desconectado,
+lo cual no es cierto.
+
+69
+00:08:49,100 --> 00:08:57,000
+Ahí está. Había un poquito de ruido.
+
+70
+00:08:57,500 --> 00:09:11,000
+También dice qué reloj usa:
+el HSE en lugar del HSI.
+
+71
+00:09:11,000 --> 00:09:16,000
+Que el USB está conectado
+y que la SD no está grabando.
+
+72
+00:09:16,000 --> 00:09:19,500
+Y cuánto heap queda
+y los bloques perdidos.
+
+73
+00:09:19,500 --> 00:09:33,600
+Finalmente salimos del menú
+y lo dejamos como está.
+
+74
+00:09:33,600 --> 00:09:40,300
+Yo lo estoy conectando a un hub.
+
+75
+00:09:40,300 --> 00:09:59,300
+Si miramos la pantalla de la computadora,
+los datos del USB llegan todo el tiempo.
+
+76
+00:09:59,300 --> 00:10:06,300
+Vamos a desconectarlo, a ver qué pasa:
+deja de recibir datos y queda congelado.
+
+77
+00:10:06,300 --> 00:10:17,600
+Podemos reiniciarlo: elegimos el puerto COM,
+tocamos Conectar y vuelve a arrancar.
+
+78
+00:10:17,600 --> 00:10:30,200
+Tarda un poquito, porque el equipo
+tampoco tenía buena señal. Ahí va.
+
+79
+00:10:30,200 --> 00:10:42,200
+Se ve más ruido: ahora va por USB
+y no es la gráfica acomodada del equipo.
+
+80
+00:10:42,200 --> 00:10:49,000
+Hay una demo para quien no tenga la placa.
+
+81
+00:10:49,000 --> 00:10:55,200
+Usa una de las tantas grabaciones que hice;
+acá arriba dice cuál.
+
+82
+00:10:55,200 --> 00:11:04,700
+Con esa grabación muestra
+cómo quedaría la señal.
+
+83
+00:11:04,700 --> 00:11:12,300
+La primera parte es bastante mala,
+porque está llena de ruido.
+
+84
+00:11:12,300 --> 00:11:21,300
+Después arranca más o menos bien
+y empieza a graficar.
+
+85
+00:11:21,300 --> 00:11:33,300
+Ahora supongamos que quiero conectar la mía
+y grabar lo que veo en la computadora.
+
+86
+00:11:33,300 --> 00:11:48,500
+Toco Grabar CSV. Acá dice el nombre
+del archivo; está grabando. Lo detengo.
+
+87
+00:11:48,500 --> 00:11:55,500
+También lo puedo invertir, si quieren ver
+algo puntual. Y ahí queda.

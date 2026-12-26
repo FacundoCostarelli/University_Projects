@@ -1,7 +1,7 @@
 /**
  ******************************************************************************
  * @file    ecg_menu.c
- * @brief   Maquina de estados del menu de usuario (ver ecg_menu.h).
+ * @brief   ESP: Maquina de estados del menu de usuario (ver ecg_menu.h).
  *
  * @details Estados y transiciones:
  *          @verbatim
@@ -16,6 +16,11 @@
  *          printf de newlib no es reentrante y ya lo usa la tarea de registro.
  *
  * @author  Grupo TD II - UTN FRBA
+ * ENG: State machine of the user menu (see ecg_menu.h).
+ * States: MONITOR <-> DETENIDO (stopped) with key 1 (OFF / ON); from both, key 4 opens MENU; key 4
+ * (OK) on an item opens its SUBMENU; key 1 (BACK) returns one level.
+ * It does not use printf: the numbers are converted to text by hand, because newlib printf is not
+ * reentrant and the logging task already uses it.
  ******************************************************************************
  */
 #include "ecg_menu.h"
@@ -31,13 +36,14 @@
 #include <string.h>
 
 /* ---------------------------------------------------------------------------
- * Configuracion
+ * ESP: Configuracion
+ * ENG: Configuration
  * ------------------------------------------------------------------------- */
-#define KV_W             18u    /**< Ancho de un renglon "etiqueta  valor".    */
-#define FC_MIN_LO        30u    /**< Limites de los umbrales de alarma [lpm].  */
+#define KV_W             18u    /**< ESP: Ancho de un renglon "etiqueta  valor". | ENG: Width of a "label  value" row. */
+#define FC_MIN_LO        30u    /**< ESP: Limites de los umbrales de alarma [lpm]. | ENG: Limits of the alarm thresholds [bpm]. */
 #define FC_MAX_HI       220u
 #define FC_STEP           5u
-#define FC_GAP           10u    /**< Separacion minima entre minimo y maximo.  */
+#define FC_GAP           10u    /**< ESP: Separacion minima entre minimo y maximo. | ENG: Minimum gap between minimum and maximum. */
 
 typedef enum { S_MON = 0, S_STOP, S_MENU, S_GAIN, S_FILTER, S_REC, S_ALARM, S_DIAG } state_t;
 
@@ -49,29 +55,33 @@ static const char *const K_EDIT[4] = { "ATRAS", "+5", "-5", "OK" };
 static const char *const MENU_ITEMS[] = { "GANANCIA", "FILTRO", "GRABACION SD",
                                           "ALARMAS FC", "DIAGNOSTICO", "VOLVER" };
 static const char *const GAIN_TXT[]   = { "AUTO", "X0.5", "X1", "X2", "X4" };
-static const uint8_t     GAIN_IDX[]   = { 0xFFu, 0u, 1u, 3u, 5u };  /* indices de la tabla de ecg_display.c */
+static const uint8_t     GAIN_IDX[]   = { 0xFFu, 0u, 1u, 3u, 5u };  /* ESP: indices de la tabla de ecg_display.c | ENG: indexes of the table in ecg_display.c */
 #define N_MENU   ((uint8_t)(sizeof(MENU_ITEMS) / sizeof(MENU_ITEMS[0])))
 #define N_GAIN   ((uint8_t)(sizeof(GAIN_TXT) / sizeof(GAIN_TXT[0])))
 
 /* ---------------------------------------------------------------------------
- * Estado
+ * ESP: Estado
+ * ENG: State
  * ------------------------------------------------------------------------- */
 static state_t s_st = S_MON;
-static int8_t  s_sel = 0;           /* renglon elegido en el submenu actual  */
-static int8_t  s_menu_sel = 0;      /* renglon elegido en el menu principal  */
-static uint8_t s_edit = 0u;         /* alarma: 0 = nada, 1 = FC min, 2 = max */
+static int8_t  s_sel = 0;           /* ESP: renglon elegido en el submenu actual | ENG: row selected in the current submenu */
+static int8_t  s_menu_sel = 0;      /* ESP: renglon elegido en el menu principal | ENG: row selected in the main menu */
+static uint8_t s_edit = 0u;         /* ESP: alarma: 0 = nada, 1 = FC min, 2 = max | ENG: alarm: 0 = none, 1 = minimum, 2 = maximum */
 static menu_view_t s_v;
 
-/* Configuracion: la leen otras tareas (8 o 32 bits: lectura atomica). */
+/* ESP: Configuracion: la leen otras tareas (8 o 32 bits: lectura atomica).
+ * ENG: Settings: read by other tasks (8 or 32 bits: atomic read). */
 static volatile uint8_t  s_meas = 1u, s_pause = 0u, s_gain = 0xFFu, s_iir = 0u, s_rec = 1u;
 static volatile uint8_t  s_alarm_on = 0u, s_fc_min = 50u, s_fc_max = 120u;
 static volatile uint32_t s_marks = 0u;
 
 /* ---------------------------------------------------------------------------
- * Texto sin printf
+ * ESP: Texto sin printf
+ * ENG: Text without printf
  * ------------------------------------------------------------------------- */
 
-/** @brief Escribe v en decimal en p; devuelve el puntero al '\0' final. */
+/** @brief ESP: Escribe v en decimal en p; devuelve el puntero al '\0' final.
+ * ENG: Writes v in decimal at p; returns the pointer to the final '\0'. */
 static char *u2s(char *p, uint32_t v)
 {
     char t[10];
@@ -82,7 +92,8 @@ static char *u2s(char *p, uint32_t v)
     return p;
 }
 
-/** @brief Renglon "ETIQUETA      valor" de KV_W caracteres. */
+/** @brief ESP: Renglon "ETIQUETA      valor" de KV_W caracteres.
+ * ENG: Row "LABEL         value" of KV_W characters. */
 static void kv(char *dst, const char *k, const char *val)
 {
     size_t lk = strlen(k), lv = strlen(val);
@@ -92,7 +103,8 @@ static void kv(char *dst, const char *k, const char *val)
     if (lv <= KV_W) { memcpy(&dst[KV_W - lv], val, lv); }
 }
 
-/** @brief Igual que kv() con un numero y una unidad opcional. */
+/** @brief ESP: Igual que kv() con un numero y una unidad opcional.
+ * ENG: Same as kv() with a number and an optional unit. */
 static void kvn(char *dst, const char *k, uint32_t v, const char *unit)
 {
     char b[16];
@@ -101,7 +113,8 @@ static void kvn(char *dst, const char *k, uint32_t v, const char *unit)
     kv(dst, k, b);
 }
 
-/** @brief Nombre del archivo actual: "ECG 0004" (la fuente no tiene '_'). */
+/** @brief ESP: Nombre del archivo actual: "ECG 0004" (la fuente no tiene '_').
+ * ENG: Name of the current file: "ECG 0004" (the font has no '_'). */
 static void file_name(char *b)
 {
     uint32_t n = sd_file_num;
@@ -112,7 +125,8 @@ static void file_name(char *b)
 }
 
 /* ---------------------------------------------------------------------------
- * Armado de la vista
+ * ESP: Armado de la vista
+ * ENG: Building the view
  * ------------------------------------------------------------------------- */
 static void set_list(const char *title, const char *const *keys, int8_t sel)
 {
@@ -144,7 +158,7 @@ static void build_view(void)
     case S_MON:
         s_v.scr = MENU_SCR_MONITOR;
         for (uint8_t i = 0u; i < 4u; i++) { s_v.keys[i] = K_MON[i]; }
-        s_v.keys_hl = (s_pause != 0u) ? 0x02u : 0u;        /* PAUSA resaltada */
+        s_v.keys_hl = (s_pause != 0u) ? 0x02u : 0u;        /* ESP: PAUSA resaltada | ENG: PAUSA highlighted */
         s_v.n_lines = 0u; s_v.sel = -1; s_v.title[0] = '\0';
         break;
 
@@ -204,8 +218,10 @@ static void build_view(void)
     default:
         set_list("DIAGNOSTICO", K_LIST, -1);
         {
-            /* CPU: ciclos del peor bloque / ciclos disponibles en 100 ms, en
-               decimas de %. Un bloque son SystemCoreClock / 10 ciclos. */
+            /* ESP: CPU: ciclos del peor bloque / ciclos disponibles en 100 ms, en
+               decimas de %. Un bloque son SystemCoreClock / 10 ciclos.
+               ENG: CPU: cycles of the worst block / cycles available in 100 ms, in tenths of %. One
+               block is SystemCoreClock / 10 cycles. */
             uint32_t pm = dsp_cycles_max / (SystemCoreClock / 10000u);
             char v[12], *p = u2s(v, pm / 10u);
             *p++ = '.'; p = u2s(p, pm % 10u); strcpy(p, " %");
@@ -225,13 +241,14 @@ static void build_view(void)
 }
 
 /* ---------------------------------------------------------------------------
- * Acciones
+ * ESP: Acciones
+ * ENG: Actions
  * ------------------------------------------------------------------------- */
 static void set_measuring(uint8_t on)
 {
     s_meas  = on;
     s_pause = 0u;
-    AD8232_SetShutdown((uint8_t)((on != 0u) ? 0u : 1u));   /* apagado: < 1 uA */
+    AD8232_SetShutdown((uint8_t)((on != 0u) ? 0u : 1u));   /* ESP: apagado: < 1 uA | ENG: off: < 1 uA */
     s_st = (on != 0u) ? S_MON : S_STOP;
 }
 
@@ -287,12 +304,12 @@ static void ok_pressed(void)
     case S_FILTER: s_iir = (uint8_t)s_sel;   break;
     case S_REC:
         if (s_sel == 0)                      { s_rec ^= 1u; }
-        else if (sd_logging_ok != 0u)        { s_marks++; }       /* lo escribe la tarea de registro */
+        else if (sd_logging_ok != 0u)        { s_marks++; }       /* ESP: lo escribe la tarea de registro | ENG: written by the logging task */
         break;
     case S_ALARM:
         if (s_edit != 0u)    { s_edit = 0u; }
         else if (s_sel == 0) { s_alarm_on ^= 1u; }
-        else                 { s_edit = (uint8_t)s_sel; }          /* 1 = minima, 2 = maxima */
+        else                 { s_edit = (uint8_t)s_sel; }          /* ESP: 1 = minima, 2 = maxima | ENG: 1 = minimum, 2 = maximum */
         break;
     default: break;
     }
@@ -313,14 +330,15 @@ static void adjust(int8_t dir)
 }
 
 /* ---------------------------------------------------------------------------
- * Funciones publicas
+ * ESP: Funciones publicas
+ * ENG: Public functions
  * ------------------------------------------------------------------------- */
 void ECG_Menu_HandleKey(uint8_t ev)
 {
     uint8_t k   = KEY_EV_KEY(ev);
     uint8_t rep = (KEY_EV_TYPE(ev) == KEY_EV_REPEAT) ? 1u : 0u;
 
-    if ((rep != 0u) && (k != 2u) && (k != 3u)) { return; }   /* solo SUBIR/BAJAR repiten */
+    if ((rep != 0u) && (k != 2u) && (k != 3u)) { return; }   /* ESP: solo SUBIR/BAJAR repiten | ENG: only UP/DOWN repeat */
 
     if (s_st == S_MON)
     {
@@ -348,7 +366,7 @@ void ECG_Menu_HandleKey(uint8_t ev)
         }
         else if ((k == 2u) || (k == 3u))
         {
-            int8_t dir = (k == 2u) ? -1 : 1;                   /* SUBIR = renglon anterior */
+            int8_t dir = (k == 2u) ? -1 : 1;                   /* ESP: SUBIR = renglon anterior | ENG: UP = previous row */
             if (s_edit != 0u)  { adjust((int8_t)-dir); }      /* +5 / -5 */
             else if (n != 0u)  { s_sel = (int8_t)((s_sel + dir + (int8_t)n) % (int8_t)n); }
             else               { return; }
@@ -368,7 +386,7 @@ void ECG_Menu_Tick1s(void)
 
 const menu_view_t *ECG_Menu_View(void)
 {
-    if (s_v.version == 0u) { build_view(); }   /* primera llamada */
+    if (s_v.version == 0u) { build_view(); }   /* ESP: primera llamada | ENG: first call */
     return &s_v;
 }
 

@@ -1,0 +1,72 @@
+1
+00:00:00,300 --> 00:00:11,000
+I still had to show
+the supplies that we are going to use.
+
+2
+00:00:11,000 --> 00:00:23,000
+This is the gel I use. It is a neutral gel;
+the brand does not matter, the type does.
+
+3
+00:00:23,000 --> 00:00:36,300
+The gel is applied to the area
+where the electrode will go.
+
+4
+00:00:36,300 --> 00:00:47,000
+I also show
+the type of electrodes I use.
+
+5
+00:00:47,000 --> 00:00:56,700
+I bought these, which come like this.
+
+6
+00:00:56,700 --> 00:01:03,000
+All these electrodes are disposable.
+They can be used again,
+
+7
+00:01:03,000 --> 00:01:08,700
+but, in my experience,
+after three or four uses
+
+8
+00:01:08,700 --> 00:01:13,800
+they have to be thrown away,
+because they add a lot of noise.
+
+9
+00:01:13,800 --> 00:01:21,500
+Part of what happens with the measurements
+in the previous video is due to that:
+
+10
+00:01:21,500 --> 00:01:24,600
+that electrode is on its third use.
+
+11
+00:01:24,600 --> 00:01:31,400
+A new one has no traces
+of grease or dirt.
+
+12
+00:01:31,400 --> 00:01:37,500
+I clean the area where I place it,
+but when the electrode is worn out
+
+13
+00:01:37,500 --> 00:01:45,500
+it does not stick well, does not make good
+contact or does not pass the signal well.
+
+14
+00:01:45,500 --> 00:01:58,000
+It is important to use ethyl alcohol
+before placing the electrode.
+
+15
+00:01:58,000 --> 00:02:06,500
+And now I will show you
+how everything is connected.

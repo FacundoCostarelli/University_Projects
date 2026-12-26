@@ -7,12 +7,14 @@
 #include "font5x7.h"
 
 /*
- * Fuente 5x7
+ * ESP: Fuente 5x7
  *
  * Cada carácter ocupa 5 columnas.
  * Cada byte representa una columna de 7 píxeles.
  *
  * La tabla comienza en ASCII 32 (' ') y termina en ASCII 90 ('Z').
+ * ENG: 5x7 font. Each character takes 5 columns and each byte is a column of 7 pixels. The table
+ * starts at ASCII 32 (' ') and ends at ASCII 90 ('Z').
  */
 
 const uint8_t Font5x7[][5] =

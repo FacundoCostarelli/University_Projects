@@ -25,6 +25,16 @@
   *
   * @warning CubeMX borra todo lo que este FUERA de los bloques USER CODE al
   *          regenerar el codigo. No escribir codigo fuera de ellos.
+  *
+  * ENG: Digital ECG monitor. NUCLEO-F446RE (84 MHz) + AD8232 module + ILI9341
+  *      TFT shield with microSD reader, on FreeRTOS (CMSIS-RTOS v2).
+  *      STM32CubeMX generates this file: it only initializes the peripherals
+  *      and creates the tasks. The application is in separate modules:
+  *      SCAN     ad8232.c (TIM3 + ADC1 + DMA, electrodes), ecg_keys.c (keypad)
+  *      PROCESS  ecg_dsp.c (filters), ecg_qrs.c (QRS and quality), ecg_menu.c
+  *      ACT      ecg_display.c (display), ecg_logger.c (microSD), ecg_usb.c (PC)
+  *      Warning: CubeMX deletes everything OUTSIDE the USER CODE blocks when it
+  *      regenerates the code. Do not write code outside them.
   ******************************************************************************
   * @attention
   *
@@ -128,8 +138,10 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-  /* Si el HSE (8 MHz del ST-LINK) no arranca, SystemClock_Config() termina
-     en Error_Handler(): ecg_clock.c arma el reloj con el HSI y sigue. */
+  /* ESP: Si el HSE (8 MHz del ST-LINK) no arranca, SystemClock_Config() termina
+     en Error_Handler(): ecg_clock.c arma el reloj con el HSI y sigue.
+     ENG: If the HSE (8 MHz from the ST-LINK) does not start, SystemClock_Config() ends in
+     Error_Handler(): ecg_clock.c builds the clock from the HSI and goes on. */
   ECG_Clock_BeginConfig();
   /* USER CODE END Init */
 
@@ -137,7 +149,7 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-  ECG_Clock_EndConfig();         /* registra la fuente de reloj (HSE o HSI) */
+  ECG_Clock_EndConfig();         /* ESP: registra la fuente de reloj (HSE o HSI) | ENG: records the clock source (HSE or HSI) */
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -149,11 +161,13 @@ int main(void)
   MX_SPI1_Init();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
-  /* Antes de osKernelInitialize(): la pantalla usa HAL_Delay() y, una vez
+  /* ESP: Antes de osKernelInitialize(): la pantalla usa HAL_Delay() y, una vez
      llamada cualquier funcion de FreeRTOS, las interrupciones quedan
-     enmascaradas hasta que arranca el planificador. */
-  AD8232_Init(&hadc1, &htim3);   /* front-end: guarda ADC/timer y enciende el AD8232 */
-  ECG_Display_Init();            /* ILI9341 + parte fija del panel                   */
+     enmascaradas hasta que arranca el planificador.
+     ENG: Before osKernelInitialize(): the display uses HAL_Delay() and, after any FreeRTOS call,
+     the interrupts stay masked until the scheduler starts. */
+  AD8232_Init(&hadc1, &htim3);   /* ESP: front-end: guarda ADC/timer y enciende el AD8232 | ENG: front end: stores ADC/timer and turns the AD8232 on */
+  ECG_Display_Init();            /* ESP: ILI9341 + parte fija del panel | ENG: ILI9341 + fixed part of the panel */
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -172,11 +186,13 @@ int main(void)
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
-  /* Colas de datos entre tareas (StreamBuffers). Se crean antes que las
-     tareas que las usan. */
-  ECG_Display_CreateQueue();     /* DSP -> pantalla: bloques con indice absoluto */
-  ECG_Logger_CreateQueue();      /* DSP -> SD: bloques de muestras               */
-  ECG_USB_CreateQueue();         /* DSP -> PC por USB: bloques con indice        */
+  /* ESP: Colas de datos entre tareas (StreamBuffers). Se crean antes que las
+     tareas que las usan.
+     ENG: Data queues between tasks (StreamBuffers). They are created before the tasks that use
+     them. */
+  ECG_Display_CreateQueue();     /* ESP: DSP -> pantalla: bloques con indice absoluto | ENG: DSP -> display: blocks with absolute index */
+  ECG_Logger_CreateQueue();      /* ESP: DSP -> SD: bloques de muestras | ENG: DSP -> SD: blocks of samples */
+  ECG_USB_CreateQueue();         /* ESP: DSP -> PC por USB: bloques con indice | ENG: DSP -> PC by USB: blocks with index */
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -184,14 +200,18 @@ int main(void)
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
-  /* La tarea de pantalla es la defaultTask de arriba (prioridad 24).
+  /* ESP: La tarea de pantalla es la defaultTask de arriba (prioridad 24).
      DSP (40) > pantalla (24) > registro SD (16): la adquisicion nunca espera
-     a la pantalla ni a la tarjeta. */
-  ECG_DSP_Start(&huart2);        /* tarea DSP; ECG por UART para el Serial Plotter */
-  ECG_Logger_Start();            /* tarea de registro en microSD                  */
-  ECG_Keys_Start();              /* teclado 1x4: pines, cola de eventos y tarea   */
-  ECG_USB_Start();               /* envio a la PC por USB CDC (el USB lo inicia
-                                    MX_USB_DEVICE_Init() en la defaultTask)       */
+     a la pantalla ni a la tarjeta.
+     ENG: The display task is the defaultTask above (priority 24). DSP (40) > display (24) > SD
+     logging (16): the acquisition never waits for the display or the card. */
+  ECG_DSP_Start(&huart2);        /* ESP: tarea DSP; ECG por UART para el Serial Plotter | ENG: DSP task; ECG by UART for the Serial Plotter */
+  ECG_Logger_Start();            /* ESP: tarea de registro en microSD | ENG: microSD logging task */
+  ECG_Keys_Start();              /* ESP: teclado 1x4: pines, cola de eventos y tarea | ENG: 1x4 keypad: pins, event queue and task */
+  ECG_USB_Start();               /* ESP: envio a la PC por USB CDC (el USB lo inicia
+                                    MX_USB_DEVICE_Init() en la defaultTask)
+                                    ENG: transmission to the PC by USB CDC (MX_USB_DEVICE_Init()
+                                    starts the USB in the defaultTask) */
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -536,8 +556,10 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
-  /* Bus 8080 en reposo. CubeMX deja RD y CS en bajo, y RD bajo pone al
-     panel a manejar el bus contra las salidas del micro. */
+  /* ESP: Bus 8080 en reposo. CubeMX deja RD y CS en bajo, y RD bajo pone al
+     panel a manejar el bus contra las salidas del micro.
+     ENG: 8080 bus at rest. CubeMX leaves RD and CS low, and a low RD makes the panel drive the bus
+     against the outputs of the microcontroller. */
   HAL_GPIO_WritePin(GPIOA, LCD_RD_Pin | LCD_WR_Pin, GPIO_PIN_SET);
   HAL_GPIO_WritePin(LCD_CS_GPIO_Port, LCD_CS_Pin, GPIO_PIN_SET);
 
@@ -560,7 +582,8 @@ void StartDefaultTask(void *argument)
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
-  /* Tarea de pantalla: ver ecg_display.c. No retorna. */
+  /* ESP: Tarea de pantalla: ver ecg_display.c. No retorna.
+   * ENG: Display task: see ecg_display.c. It does not return. */
   ECG_Display_Task(argument);
   /* USER CODE END 5 */
 }
@@ -594,7 +617,8 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-  /* Falla del HSE durante SystemClock_Config(): se sigue con el HSI. */
+  /* ESP: Falla del HSE durante SystemClock_Config(): se sigue con el HSI.
+   * ENG: HSE failure during SystemClock_Config(): it goes on with the HSI. */
   if (ECG_Clock_HandleError() != 0u) { return; }
   /* User can add his own implementation to report the HAL error return state */
   __disable_irq();

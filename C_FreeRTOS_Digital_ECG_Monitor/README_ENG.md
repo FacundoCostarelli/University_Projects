@@ -45,7 +45,7 @@ The heart produces a signal of about one thousandth of a volt, mixed with mains 
 ---
 
 ## Demo videos
-Click on an image to open the video on YouTube. The audio is in Spanish.
+Click on an image to open the video on YouTube. The audio is in Spanish; English subtitles for the five videos are in this repository.
 
 | Equipment, microSD and PC interface (4:04) | Keypad, menus and PC interface (11:58) |
 | :---: | :---: |
@@ -55,7 +55,9 @@ Click on an image to open the video on YouTube. The audio is in Spanish.
 | **Equipment on the shield (0:38)** | |
 | [![Equipment on the shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=kSacya3A-mw) | |
 
-**English versions** (in the group's repository):
+**English subtitles:** [equipment and PC](Subtitles/ENG_Video_1_Equipment_microSD_PC.srt) · [keypad and menus](Subtitles/ENG_Video_2_Keypad_Menus_PC.srt) · [supplies](Subtitles/ENG_Video_3_Supplies.srt) · [electrode placement](Subtitles/ENG_Video_4_Electrode_Placement.srt) · [equipment on the shield](Subtitles/ENG_Video_5_Equipment_On_Shield.srt)
+
+**Versions narrated in English** (in the group's repository):
 - [Electrode placement and supplies](https://github.com/MaximilianoMontenegro/TD2/blob/main/ECG_Digital_TD2_Grupo2/06_Videos/ENG/01_electrode_placement_and_supplies_EN.mp4)
 - [Keypad, menus and PC interface](https://github.com/MaximilianoMontenegro/TD2/blob/main/ECG_Digital_TD2_Grupo2/06_Videos/ENG/02_keypad_menus_and_PC_interface_EN.mp4)
 
@@ -177,9 +179,14 @@ The signal has the highest priority: a slow card or a menu never interrupts the 
 | [2_PC_Software/USB_Interface](2_PC_Software/USB_Interface) | PC application, with example recordings |
 | [2_PC_Software/Python_Analysis](2_PC_Software/Python_Analysis) | Filters, detector and validation in Python, with the data used |
 | [3_Hardware](3_Hardware) | KiCad shield, FreeCAD enclosure and wiring diagrams |
-| [Documents](Documents) | Reports and manuals, in Spanish |
+| [Documents](Documents) | Report and manuals, in English and Spanish |
+| [Subtitles](Subtitles) | Subtitles of the videos, in English and Spanish |
 
-**Reports (Spanish):** [final report](Documents/01_Informe_final_ECG_TD2_Grupo2.pdf) · [code annex](Documents/02_Anexo_codigo_ECG_TD2_Grupo2.pdf) · [engineering manual](Documents/03_Manual_de_ingenieria_ECG_TD2_Grupo2.pdf) · [repair manual](Documents/04_Manual_de_reparaciones_ECG_TD2_Grupo2.pdf) · [user manual](Documents/05_Manual_de_usuario_ECG_TD2_Grupo2.pdf) · [summary](Documents/06_Resumen_informe_y_manuales_ECG_TD2_Grupo2.pdf)
+**Documents:** [final report](Documents/ENG_01_Final_Report_ECG.pdf) · [code annex](Documents/ENG_02_Code_Annex_ECG.pdf) · [engineering manual](Documents/ENG_03_Engineering_Manual_ECG.pdf) · [repair manual](Documents/ENG_04_Repair_Manual_ECG.pdf) · [user manual](Documents/ENG_05_User_Manual_ECG.pdf) · [summary](Documents/ENG_06_Summary_ECG.pdf)
+
+**In Spanish:** [final report](Documents/01_Informe_final_ECG_TD2_Grupo2.pdf) · [code annex](Documents/02_Anexo_codigo_ECG_TD2_Grupo2.pdf) · [engineering manual](Documents/03_Manual_de_ingenieria_ECG_TD2_Grupo2.pdf) · [repair manual](Documents/04_Manual_de_reparaciones_ECG_TD2_Grupo2.pdf) · [user manual](Documents/05_Manual_de_usuario_ECG_TD2_Grupo2.pdf) · [summary](Documents/06_Resumen_informe_y_manuales_ECG_TD2_Grupo2.pdf)
+
+The texts on the screen of the device and in the PC application are in Spanish. The [user manual](Documents/ENG_05_User_Manual_ECG.pdf) has a table with their meaning.
 
 | Prototype with modules | Shield with the NUCLEO board | Enclosure in FreeCAD |
 | :---: | :---: | :---: |
@@ -206,6 +213,8 @@ pip install -r requirements.txt
 python ecg_monitor_usb.py --demo
 ```
 
+More detail in the notes of the [PC application](2_PC_Software/USB_Interface/README_ENG.md) and of the [Python analysis](2_PC_Software/Python_Analysis/README_ENG.md).
+
 3. To load the firmware, open STM32CubeIDE, choose *File > Import > Existing Projects into Workspace*, select `1_Firmware/C_FreeRTOS_Digital_ECG_Monitor_DSP`, build and press *Run*.
 4. Connect the modules as in the [wiring diagram](3_Hardware/Wiring/esquema_conexionado.png) and place the electrodes:
 
@@ -219,7 +228,7 @@ python ecg_monitor_usb.py --demo
 1. **The screen shows LEAD OFF:** an electrode is loose. Clean the skin with alcohol and replace the electrode.
 2. **The screen shows RUIDO (noise):** stay still, move away from chargers and unplug the notebook from the mains.
 3. **Path too long when cloning on Windows:** run `git config --global core.longpaths true`.
-4. **The shield does not work with USB:** version 1 has a footprint error. See its [notes](3_Hardware/PCB_Shield/LEEME.md) before manufacturing it.
+4. **The shield does not work with USB:** version 1 has a footprint error. See its [notes](3_Hardware/PCB_Shield/README_ENG.md) before manufacturing it.
 
 ---
 

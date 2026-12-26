@@ -45,7 +45,7 @@ El corazón genera una señal de alrededor de una milésima de volt, mezclada co
 ---
 
 ## Videos de demostración
-Hacé clic en una imagen para abrir el video en YouTube.
+Hacé clic en una imagen para abrir el video en YouTube. Los subtítulos de los cinco videos, en español e inglés, están en este repositorio.
 
 | Equipo, microSD e interfaz de PC (4:04) | Teclado, menús e interfaz de PC (11:58) |
 | :---: | :---: |
@@ -54,6 +54,8 @@ Hacé clic en una imagen para abrir el video en YouTube.
 | [![Insumos y preparación](Images/Video_3_Supplies.jpg)](https://www.youtube.com/watch?v=3hZmCh_mFsk) | [![Colocación de electrodos](Images/Video_4_Electrode_Placement.jpg)](https://www.youtube.com/watch?v=VBcKKKHl7Q0) |
 | **Equipo sobre el shield (0:38)** | |
 | [![Equipo sobre el shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=kSacya3A-mw) | |
+
+**Subtítulos en español:** [equipo y PC](Subtitles/ESP_Video_1_Equipment_microSD_PC.srt) · [teclado y menús](Subtitles/ESP_Video_2_Keypad_Menus_PC.srt) · [insumos](Subtitles/ESP_Video_3_Supplies.srt) · [colocación de electrodos](Subtitles/ESP_Video_4_Electrode_Placement.srt) · [equipo sobre el shield](Subtitles/ESP_Video_5_Equipment_On_Shield.srt)
 
 ---
 
@@ -173,9 +175,12 @@ La señal tiene la prioridad más alta: ni una tarjeta lenta ni un menú interru
 | [2_PC_Software/USB_Interface](2_PC_Software/USB_Interface) | Aplicación de PC, con registros de ejemplo |
 | [2_PC_Software/Python_Analysis](2_PC_Software/Python_Analysis) | Filtros, detector y validación en Python, con los datos usados |
 | [3_Hardware](3_Hardware) | Shield en KiCad, gabinete en FreeCAD y diagramas de conexión |
-| [Documents](Documents) | Informe y manuales |
+| [Documents](Documents) | Informe y manuales, en español e inglés |
+| [Subtitles](Subtitles) | Subtítulos de los videos, en español e inglés |
 
 **Documentos:** [informe final](Documents/01_Informe_final_ECG_TD2_Grupo2.pdf) · [anexo de código](Documents/02_Anexo_codigo_ECG_TD2_Grupo2.pdf) · [manual de ingeniería](Documents/03_Manual_de_ingenieria_ECG_TD2_Grupo2.pdf) · [manual de reparaciones](Documents/04_Manual_de_reparaciones_ECG_TD2_Grupo2.pdf) · [manual de usuario](Documents/05_Manual_de_usuario_ECG_TD2_Grupo2.pdf) · [resumen](Documents/06_Resumen_informe_y_manuales_ECG_TD2_Grupo2.pdf)
+
+**En inglés:** [informe final](Documents/ENG_01_Final_Report_ECG.pdf) · [anexo de código](Documents/ENG_02_Code_Annex_ECG.pdf) · [manual de ingeniería](Documents/ENG_03_Engineering_Manual_ECG.pdf) · [manual de reparaciones](Documents/ENG_04_Repair_Manual_ECG.pdf) · [manual de usuario](Documents/ENG_05_User_Manual_ECG.pdf) · [resumen](Documents/ENG_06_Summary_ECG.pdf)
 
 | Prototipo con módulos | Shield con la placa NUCLEO | Gabinete en FreeCAD |
 | :---: | :---: | :---: |
@@ -201,6 +206,8 @@ cd 2_PC_Software/USB_Interface
 pip install -r requirements.txt
 python ecg_monitor_usb.py --demo
 ```
+
+Más detalle en las notas de la [aplicación de PC](2_PC_Software/USB_Interface/LEEME.md) y del [análisis en Python](2_PC_Software/Python_Analysis/LEEME.md).
 
 3. Para cargar el firmware, abrí STM32CubeIDE, elegí *File > Import > Existing Projects into Workspace*, seleccioná `1_Firmware/C_FreeRTOS_Digital_ECG_Monitor_DSP`, compilá y presioná *Run*.
 4. Conectá los módulos según el [diagrama de conexión](3_Hardware/Wiring/esquema_conexionado.png) y colocá los electrodos:

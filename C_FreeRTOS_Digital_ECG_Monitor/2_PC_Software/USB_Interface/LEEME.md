@@ -1,5 +1,7 @@
 # Interfaz USB del Monitor de ECG (TD II – UTN FRBA)
 
+[English](README_ENG.md) | **Español**
+
 Dos usos en la misma ventana:
 
 - **En vivo:** muestra en la PC, en tiempo real, el ECG y los parámetros que el

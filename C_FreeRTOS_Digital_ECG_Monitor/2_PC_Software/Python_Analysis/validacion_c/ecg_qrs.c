@@ -1,7 +1,7 @@
 /**
  ******************************************************************************
  * @file    ecg_qrs.c
- * @brief   Detector de QRS e indice de calidad de senal (SQI), muestra a muestra.
+ * @brief   ESP: Detector de QRS e indice de calidad de senal (SQI), muestra a muestra.
  *
  * @details Algoritmo (fs = 250 Hz):
  *          @verbatim
@@ -31,6 +31,21 @@
  *          - La FC vence si pasan 3 s sin latido valido.
  *
  * @author  Grupo TD II - UTN FRBA
+ * ENG: QRS detector and signal quality index (SQI), sample by sample.
+ * Algorithm (fs = 250 Hz): pDet (5-15 Hz) -> 5-point derivative -> square -> 150 ms moving window
+ * -> square root (RMS of the slope) -> adaptive threshold -> decision rules -> beat -> R-R, R, QRS
+ * -> SQI -> publication.
+ * References:
+ * - Pan & Tompkins, 1985: derivative, square, 150 ms integrator, 200 ms refractory period and
+ * T-wave discrimination by slope.
+ * - Hamilton & Tompkins, 1986: QRS and noise levels as the MEDIAN of the last 8 peaks, threshold =
+ * noise + 0.3125 (QRS - noise) and searchback at 1.5 R-R.
+ * - Orphanidou et al., 2015: the heart rate is published only if it is physiological (40-180 bpm),
+ * R-R max / min < 2.2 and the QRS shape repeats (mean correlation with their average > 0.66).
+ * Own additions, validated with the real recording ECG_LOG.CSV: artefact rejection (peak > 2.5
+ * times the QRS median; 2 in a row mean a real amplitude change and it learns again); saturation
+ * (ADC at a rail or |ECG| > 1.8 mV): 1 s without accepting; noise level limited to half the QRS
+ * level; the heart rate expires after 3 s without a valid beat.
  ******************************************************************************
  */
 #include "ecg_qrs.h"
@@ -39,54 +54,58 @@
 
 #if defined(__arm__)
 #include "main.h"
-#define QRS_BARRIER()   __DMB()          /**< Posicion escrita antes que el contador. */
+#define QRS_BARRIER()   __DMB()          /**< ESP: Posicion escrita antes que el contador. | ENG: Position written before the counter. */
 #else
-#define QRS_BARRIER()   ((void)0)        /**< Compilacion de prueba en PC. */
+#define QRS_BARRIER()   ((void)0)        /**< ESP: Compilacion de prueba en PC. | ENG: Test build on a PC. */
 #endif
 
 /* ---------------------------------------------------------------------------
- * Parametros
+ * ESP: Parametros
+ * ENG: Parameters
  * ------------------------------------------------------------------------- */
-#define QRS_WIN_LEN      ECG_MS_TO_SAMPLES(150)   /**< Integrador: 150 ms = 37.        */
-#define QRS_REFRACT      ECG_MS_TO_SAMPLES(200)   /**< Periodo refractario: 200 ms.    */
-#define QRS_LEARN        ECG_MS_TO_SAMPLES(2000)  /**< Aprendizaje inicial: 2 s.       */
-#define QRS_TWAVE_WIN    ECG_MS_TO_SAMPLES(360)   /**< Candidato a < 360 ms: posible T. */
-#define QRS_TH           0.3125f  /**< Hamilton: ruido + 0,3125 (QRS - ruido).         */
-#define QRS_SB_K         1.5f     /**< Hamilton: searchback a 1,5 R-R sin latido.      */
-#define QRS_ARTIF_K      2.5f     /**< Pico > 2,5 x mediana de QRS = artefacto.        */
-#define QRS_ART_RELEARN  2u       /**< 2 "artefactos" seguidos: cambio de amplitud.    */
-#define QRS_LVL_N        8u       /**< Picos para las medianas de nivel (Hamilton).    */
-#define QRS_SQI_N        5u       /**< Latidos en la ventana del SQI.                  */
-#define QRS_SQI_MIN      4u       /**< Minimo de latidos para evaluar el SQI.          */
-#define QRS_CC_MIN       0.66f    /**< Orphanidou: correlacion media minima.           */
-#define QRS_HR_MIN       40.0f    /**< Orphanidou: FC minima fisiologica [lpm].        */
-#define QRS_HR_MAX       180.0f   /**< Orphanidou: FC maxima fisiologica [lpm].        */
+#define QRS_WIN_LEN      ECG_MS_TO_SAMPLES(150)   /**< ESP: Integrador: 150 ms = 37. | ENG: Integrator: 150 ms = 37. */
+#define QRS_REFRACT      ECG_MS_TO_SAMPLES(200)   /**< ESP: Periodo refractario: 200 ms. | ENG: Refractory period: 200 ms. */
+#define QRS_LEARN        ECG_MS_TO_SAMPLES(2000)  /**< ESP: Aprendizaje inicial: 2 s. | ENG: Initial learning: 2 s. */
+#define QRS_TWAVE_WIN    ECG_MS_TO_SAMPLES(360)   /**< ESP: Candidato a < 360 ms: posible T. | ENG: Candidate within 360 ms: possible T. */
+#define QRS_TH           0.3125f  /**< ESP: Hamilton: ruido + 0,3125 (QRS - ruido). | ENG: Hamilton: noise + 0.3125 (QRS - noise). */
+#define QRS_SB_K         1.5f     /**< ESP: Hamilton: searchback a 1,5 R-R sin latido. | ENG: Hamilton: searchback at 1.5 R-R without a beat. */
+#define QRS_ARTIF_K      2.5f     /**< ESP: Pico > 2,5 x mediana de QRS = artefacto. | ENG: Peak > 2.5 x QRS median = artefact. */
+#define QRS_ART_RELEARN  2u       /**< ESP: 2 "artefactos" seguidos: cambio de amplitud. | ENG: 2 "artefacts" in a row: amplitude change. */
+#define QRS_LVL_N        8u       /**< ESP: Picos para las medianas de nivel (Hamilton). | ENG: Peaks for the level medians (Hamilton). */
+#define QRS_SQI_N        5u       /**< ESP: Latidos en la ventana del SQI. | ENG: Beats in the SQI window. */
+#define QRS_SQI_MIN      4u       /**< ESP: Minimo de latidos para evaluar el SQI. | ENG: Minimum beats to evaluate the SQI. */
+#define QRS_CC_MIN       0.66f    /**< ESP: Orphanidou: correlacion media minima. | ENG: Orphanidou: minimum mean correlation. */
+#define QRS_HR_MIN       40.0f    /**< ESP: Orphanidou: FC minima fisiologica [lpm]. | ENG: Orphanidou: minimum physiological rate [bpm]. */
+#define QRS_HR_MAX       180.0f   /**< ESP: Orphanidou: FC maxima fisiologica [lpm]. | ENG: Orphanidou: maximum physiological rate [bpm]. */
 #define QRS_RR_RATIO     2.2f     /**< Orphanidou: R-R max / R-R min.                  */
-#define QRS_RR_MIN       ECG_MS_TO_SAMPLES(200)   /**< R-R minimo (300 lpm).           */
-#define QRS_RR_MAX       ECG_MS_TO_SAMPLES(3000)  /**< R-R maximo (20 lpm).            */
-#define QRS_SNIP_PRE     ECG_MS_TO_SAMPLES(100)   /**< Plantilla: 100 ms antes de R.   */
-#define QRS_SNIP_POST    ECG_MS_TO_SAMPLES(60)    /**< ... y 60 ms despues.            */
+#define QRS_RR_MIN       ECG_MS_TO_SAMPLES(200)   /**< ESP: R-R minimo (300 lpm). | ENG: Minimum R-R (300 bpm). */
+#define QRS_RR_MAX       ECG_MS_TO_SAMPLES(3000)  /**< ESP: R-R maximo (20 lpm). | ENG: Maximum R-R (20 bpm). */
+#define QRS_SNIP_PRE     ECG_MS_TO_SAMPLES(100)   /**< ESP: Plantilla: 100 ms antes de R. | ENG: Template: 100 ms before the R. */
+#define QRS_SNIP_POST    ECG_MS_TO_SAMPLES(60)    /**< ESP: ... y 60 ms despues. | ENG: ... and 60 ms after it. */
 #define QRS_SNIP_LEN     (QRS_SNIP_PRE + QRS_SNIP_POST + 1u)
-#define QRS_HIST_LEN     512u     /**< Historia de 2 s (potencia de 2).                */
-#define QRS_SAT_COUNTS   2500.0f  /**< |ECG filtrado| > 1,8 mV: fuera de rango.        */
-#define QRS_SAT_HOLD     ECG_MS_TO_SAMPLES(1000)  /**< 1 s sin aceptar tras saturar.   */
-#define QRS_TIMEOUT      ECG_MS_TO_SAMPLES(3000)  /**< 3 s sin latido: FC invalida.    */
-#define QRS_SB_MARGIN    60u      /**< Margen para buscar la R en la historia.         */
-#define QRS_W_RUN        3u       /**< Muestras isoelectricas para cerrar el QRS.      */
-#define QRS_IRREG_PCT    20.0f    /**< Dispersion R-R > 20 %: irregular.               */
-#define QRS_SQ_SCALE     16.0f    /**< 4 bits fraccionarios al pasar a entero.         */
-#define QRS_SQ_MAX       1.0e8f   /**< Tope por muestra: la suma de 37 no desborda.    */
+#define QRS_HIST_LEN     512u     /**< ESP: Historia de 2 s (potencia de 2). | ENG: 2 s of history (power of 2). */
+#define QRS_SAT_COUNTS   2500.0f  /**< ESP: |ECG filtrado| > 1,8 mV: fuera de rango. | ENG: |filtered ECG| > 1.8 mV: out of range. */
+#define QRS_SAT_HOLD     ECG_MS_TO_SAMPLES(1000)  /**< ESP: 1 s sin aceptar tras saturar. | ENG: 1 s without accepting after saturation. */
+#define QRS_TIMEOUT      ECG_MS_TO_SAMPLES(3000)  /**< ESP: 3 s sin latido: FC invalida. | ENG: 3 s without a beat: heart rate not valid. */
+#define QRS_SB_MARGIN    60u      /**< ESP: Margen para buscar la R en la historia. | ENG: Margin to search for the R in the history. */
+#define QRS_W_RUN        3u       /**< ESP: Muestras isoelectricas para cerrar el QRS. | ENG: Isoelectric samples that close the QRS. */
+#define QRS_IRREG_PCT    20.0f    /**< ESP: Dispersion R-R > 20 %: irregular. | ENG: R-R spread > 20 %: irregular. */
+#define QRS_SQ_SCALE     16.0f    /**< ESP: 4 bits fraccionarios al pasar a entero. | ENG: 4 fractional bits when converting to integer. */
+#define QRS_SQ_MAX       1.0e8f   /**< ESP: Tope por muestra: la suma de 37 no desborda. | ENG: Limit per sample: the sum of 37 does not overflow. */
 
 #ifndef ECG_QRS_STRICT_REF
-/** 1 = igual al prototipo en Python (sin vencimiento de la FC). Solo validacion. */
+/** ESP: 1 = igual al prototipo en Python (sin vencimiento de la FC). Solo validacion.
+ * ENG: 1 = same as the Python prototype (the heart rate does not expire). Validation only. */
 #define ECG_QRS_STRICT_REF   0
 #endif
 
-/** Muestra de la historia: back = 0 es la mas reciente. */
+/** ESP: Muestra de la historia: back = 0 es la mas reciente.
+ * ENG: History sample: back = 0 is the most recent. */
 #define QRS_H(back)  hist[(hist_idx + QRS_HIST_LEN - 1u - (uint32_t)(back)) & (QRS_HIST_LEN - 1u)]
 
 /* ---------------------------------------------------------------------------
- * Resultados publicos
+ * ESP: Resultados publicos
+ * ENG: Public results
  * ------------------------------------------------------------------------- */
 volatile uint16_t ecg_bpm        = 0u;
 volatile uint16_t ecg_rr_ms      = 0u;
@@ -101,50 +120,54 @@ volatile uint32_t ecg_beat_r_abs = 0u;
 volatile uint32_t ecg_beat_seq   = 0u;
 
 /* ---------------------------------------------------------------------------
- * Estado privado
+ * ESP: Estado privado
+ * ENG: Private state
  * ------------------------------------------------------------------------- */
-static float    x5[5];                          /**< Entrada de la derivada.            */
-static uint32_t win[QRS_WIN_LEN];               /**< Ventana movil en ENTEROS: la suma  */
-static uint16_t win_idx;                        /**< corrida en float deriva con horas. */
+static float    x5[5];                          /**< ESP: Entrada de la derivada. | ENG: Input of the derivative. */
+static uint32_t win[QRS_WIN_LEN];               /**< ESP: Ventana movil en ENTEROS: la suma | ENG: Moving window in INTEGERS: a running */
+static uint16_t win_idx;                        /**< ESP: corrida en float deriva con horas. | ENG: sum in float drifts over hours. */
 static uint64_t win_sum;
-static float    i1, i2;                         /**< Integrador en n-1 y n-2.           */
-static uint32_t n;                              /**< Muestras desde el reset.           */
-static uint32_t last;                           /**< Muestra del ultimo QRS.            */
-static uint32_t sat_until;                      /**< Fin de la ventana de saturacion.   */
-static float    lpk;                            /**< Maximo durante el aprendizaje.     */
+static float    i1, i2;                         /**< ESP: Integrador en n-1 y n-2. | ENG: Integrator at n-1 and n-2. */
+static uint32_t n;                              /**< ESP: Muestras desde el reset. | ENG: Samples since the reset. */
+static uint32_t last;                           /**< ESP: Muestra del ultimo QRS. | ENG: Sample of the last QRS. */
+static uint32_t sat_until;                      /**< ESP: Fin de la ventana de saturacion. | ENG: End of the saturation window. */
+static float    lpk;                            /**< ESP: Maximo durante el aprendizaje. | ENG: Maximum during learning. */
 
-static float    qpk[QRS_LVL_N], npk[QRS_LVL_N]; /**< Ultimos picos de QRS y de ruido.   */
+static float    qpk[QRS_LVL_N], npk[QRS_LVL_N]; /**< ESP: Ultimos picos de QRS y de ruido. | ENG: Last QRS and noise peaks. */
 static uint8_t  qpk_n, qpk_i, npk_n, npk_i;
-static float    q_med, nz_med;                  /**< Sus medianas.                      */
+static float    q_med, nz_med;                  /**< ESP: Sus medianas. | ENG: Their medians. */
 
-static uint16_t rr[QRS_SQI_N];                  /**< Ultimos R-R validos [muestras].    */
+static uint16_t rr[QRS_SQI_N];                  /**< ESP: Ultimos R-R validos [muestras]. | ENG: Last valid R-R [samples]. */
 static uint8_t  rr_n, rr_i;
 static float    rr_med;
 
-static uint8_t  cand;                           /**< 1 = hay un candidato en curso.     */
-static float    cpk, cs, qs;                    /**< Pico y pendiente del candidato y del ultimo QRS. */
+static uint8_t  cand;                           /**< ESP: 1 = hay un candidato en curso. | ENG: 1 = a candidate is in progress. */
+static float    cpk, cs, qs;                    /**< ESP: Pico y pendiente del candidato y del ultimo QRS. | ENG: Peak and slope of the candidate and the last QRS. */
 static uint32_t cpos;
-static float    sbpk, sbs;                      /**< Mayor pico bajo el umbral (searchback). */
+static float    sbpk, sbs;                      /**< ESP: Mayor pico bajo el umbral (searchback). | ENG: Largest peak below the threshold (searchback). */
 static uint32_t sbpos;
-static uint8_t  art_cnt, art_i;                 /**< Artefactos seguidos.               */
+static uint8_t  art_cnt, art_i;                 /**< ESP: Artefactos seguidos. | ENG: Consecutive artefacts. */
 static float    art_pk[QRS_ART_RELEARN];
 
-static float    hist[QRS_HIST_LEN];             /**< ECG de pantalla de los ultimos 2 s. */
+static float    hist[QRS_HIST_LEN];             /**< ESP: ECG de pantalla de los ultimos 2 s. | ENG: Display ECG of the last 2 s. */
 static uint16_t hist_idx;
-static float    snip[QRS_SQI_N][QRS_SNIP_LEN];  /**< QRS de la ventana del SQI.          */
+static float    snip[QRS_SQI_N][QRS_SNIP_LEN];  /**< ESP: QRS de la ventana del SQI. | ENG: QRS of the SQI window. */
 static uint8_t  snip_n, snip_i;
-static float    cc_win;                         /**< Correlacion media con la plantilla. */
-static float    w_avg;                          /**< Ancho del QRS promediado.           */
+static float    cc_win;                         /**< ESP: Correlacion media con la plantilla. | ENG: Mean correlation with the template. */
+static float    w_avg;                          /**< ESP: Ancho del QRS promediado. | ENG: Averaged QRS width. */
 
 /* ---------------------------------------------------------------------------
- * Funciones privadas
+ * ESP: Funciones privadas
+ * ENG: Private functions
  * ------------------------------------------------------------------------- */
 
 /**
- * @brief  Mediana de hasta 8 valores (ordenamiento por insercion).
+ * @brief  ESP: Mediana de hasta 8 valores (ordenamiento por insercion).
  * @param  v    Valores.
  * @param  cnt  Cantidad (0..8).
  * @return La mediana; 0 si cnt = 0.
+ * ENG: Median of up to 8 values (insertion sort).
+ * v: values. cnt: number of values (0..8). Returns the median; 0 if cnt = 0.
  */
 static float QRS_Median(const float *v, uint8_t cnt)
 {
@@ -160,7 +183,8 @@ static float QRS_Median(const float *v, uint8_t cnt)
     return ((cnt & 1u) != 0u) ? s[cnt / 2u] : (0.5f * (s[(cnt / 2u) - 1u] + s[cnt / 2u]));
 }
 
-/** @brief Agrega un pico de QRS y recalcula la mediana. @param v Pico. */
+/** @brief ESP: Agrega un pico de QRS y recalcula la mediana. @param v Pico.
+ * ENG: Adds a QRS peak and recalculates the median. */
 static void QRS_PushQ(float v)
 {
     qpk[qpk_i] = v;
@@ -169,7 +193,8 @@ static void QRS_PushQ(float v)
     q_med = QRS_Median(qpk, qpk_n);
 }
 
-/** @brief Agrega un pico de ruido y recalcula la mediana. @param v Pico. */
+/** @brief ESP: Agrega un pico de ruido y recalcula la mediana. @param v Pico.
+ * ENG: Adds a noise peak and recalculates the median. */
 static void QRS_PushN(float v)
 {
     npk[npk_i] = v;
@@ -178,7 +203,8 @@ static void QRS_PushN(float v)
     nz_med = QRS_Median(npk, npk_n);
 }
 
-/** @brief Marca la FC como no confiable (la pantalla muestra "---"). */
+/** @brief ESP: Marca la FC como no confiable (la pantalla muestra "---").
+ * ENG: Marks the heart rate as not reliable (the display shows "---"). */
 static void QRS_Invalidate(void)
 {
     ecg_sqi_ok = 0u;
@@ -186,11 +212,15 @@ static void QRS_Invalidate(void)
 }
 
 /**
- * @brief  Ubica la onda R en la historia.
+ * @brief  ESP: Ubica la onda R en la historia.
  * @param  lag  Muestras desde el pico del integrador hasta ahora.
  * @param  amp  Salida: |amplitud| de la R en counts.
  * @return Cuantas muestras atras esta la R.
  * @note   El maximo del integrador llega 15-45 muestras despues de la R.
+ * ENG: Finds the R wave in the history.
+ * lag: samples from the integrator peak until now. amp: output, |amplitude| of the R in counts.
+ * Returns how many samples ago the R is.
+ * Note: the integrator maximum comes 15-45 samples after the R.
  */
 static uint16_t QRS_LocateR(uint32_t lag, float *amp)
 {
@@ -207,12 +237,17 @@ static uint16_t QRS_LocateR(uint32_t lag, float *amp)
 }
 
 /**
- * @brief  Guarda el QRS actual (-100..+60 ms, sin continua) y recalcula la
+ * @brief  ESP: Guarda el QRS actual (-100..+60 ms, sin continua) y recalcula la
  *         correlacion media de los ultimos QRS con su promedio.
  * @param  rb  Posicion de la R (muestras atras).
  * @details Plantilla de Orphanidou: promedio de los QRS de la ventana. Si
  *          los latidos se parecen entre si, la correlacion es ~1; con ruido
  *          o artefactos la forma cambia de un "latido" a otro y cae.
+ * ENG: Stores the current QRS (-100..+60 ms, without DC) and recalculates the mean correlation of
+ * the last QRS with their average.
+ * rb: position of the R (samples ago).
+ * Orphanidou template: average of the QRS in the window. If the beats look alike, the correlation
+ * is ~1; with noise or artefacts the shape changes from one "beat" to the next and it falls.
  */
 static void QRS_Template(uint16_t rb)
 {
@@ -247,17 +282,21 @@ static void QRS_Template(uint16_t rb)
             eqq += snip[j][k] * snip[j][k];
             eqt += snip[j][k] * tp[k];
         }
-        acc += eqt / (sqrtf(eqq * ett) + 1e-9f);   /* coeficiente de correlacion */
+        acc += eqt / (sqrtf(eqq * ett) + 1e-9f);   /* ESP: coeficiente de correlacion | ENG: correlation coefficient */
     }
     cc_win = acc / (float)snip_n;
 }
 
 /**
- * @brief  Mide la duracion del QRS alrededor de la R.
+ * @brief  ESP: Mide la duracion del QRS alrededor de la R.
  * @param  rb  Posicion de la R (muestras atras).
  * @details Inicio y fin = primer tramo ISOELECTRICO (QRS_W_RUN muestras
  *          seguidas con pendiente < 15 % de la maxima) a cada lado de la R.
  *          Se promedia exponencialmente (70 % historia, 30 % nuevo).
+ * ENG: Measures the QRS duration around the R.
+ * rb: position of the R (samples ago).
+ * Start and end = first ISOELECTRIC section (QRS_W_RUN consecutive samples with slope < 15 % of the
+ * maximum) on each side of the R. It is averaged exponentially (70 % history, 30 % new).
  */
 static void QRS_Width(uint16_t rb)
 {
@@ -288,7 +327,7 @@ static void QRS_Width(uint16_t rb)
     }
 
     int32_t width = on - off;
-    if ((width >= 10) && (width <= 40))            /* 40-160 ms plausibles */
+    if ((width >= 10) && (width <= 40))            /* ESP: 40-160 ms plausibles | ENG: plausible 40-160 ms */
     {
         w_avg = (w_avg == 0.0f) ? (float)width : ((0.3f * (float)width) + (0.7f * w_avg));
         ecg_qrs_ms = (uint16_t)((w_avg * (1000.0f / (float)ECG_FS_HZ)) + 0.5f);
@@ -296,12 +335,15 @@ static void QRS_Width(uint16_t rb)
 }
 
 /**
- * @brief  Latido aceptado: niveles, R-R, plantilla, SQI y publicacion.
+ * @brief  ESP: Latido aceptado: niveles, R-R, plantilla, SQI y publicacion.
  * @param  pos      Muestra del pico del integrador.
  * @param  pk       Valor de ese pico.
  * @param  slope    Pendiente maxima del QRS.
  * @param  lag      Muestras desde el pico hasta ahora.
  * @param  abs_now  Indice absoluto de la muestra actual.
+ * ENG: Accepted beat: levels, R-R, template, SQI and publication.
+ * pos: sample of the integrator peak. pk: value of that peak. slope: maximum slope of the QRS. lag:
+ * samples from the peak until now. abs_now: absolute index of the current sample.
  */
 static void QRS_Accept(uint32_t pos, float pk, float slope, uint32_t lag, uint32_t abs_now)
 {
@@ -326,7 +368,7 @@ static void QRS_Accept(uint32_t pos, float pk, float slope, uint32_t lag, uint32
         rr_med = QRS_Median(f, rr_n);
     }
 
-    /* SQI de Orphanidou. */
+    /* ESP: SQI de Orphanidou. | ENG: Orphanidou SQI. */
     uint8_t ok = 0u;
     float   rmin = 1e9f, rmax = 0.0f, racc = 0.0f;
     if ((rr_n >= QRS_SQI_MIN) && (snip_n >= QRS_SQI_MIN))
@@ -355,14 +397,16 @@ static void QRS_Accept(uint32_t pos, float pk, float slope, uint32_t lag, uint32
     ecg_r_mv       = amp / ECG_COUNTS_PER_MV;
     ecg_sqi_ok     = 1u;
 
-    /* Publicacion para la pantalla: primero la posicion, despues el contador. */
+    /* ESP: Publicacion para la pantalla: primero la posicion, despues el contador.
+     * ENG: Publication for the display: first the position, then the counter. */
     ecg_beat_r_abs = abs_now - rb;
     QRS_BARRIER();
     ecg_beat_seq++;
 }
 
 /* ---------------------------------------------------------------------------
- * Funciones publicas
+ * ESP: Funciones publicas
+ * ENG: Public functions
  * ------------------------------------------------------------------------- */
 void ECG_QRS_Reset(void)
 {
@@ -389,19 +433,23 @@ void ECG_QRS_Process(const float *pDet, const float *pEcg, uint16_t len,
     {
         uint32_t abs_now = abs_base + i;
 
-        /* La historia guarda la senal de pantalla, no la de deteccion: el
-           pasa-banda de 5-15 Hz deforma el QRS. */
+        /* ESP: La historia guarda la senal de pantalla, no la de deteccion: el
+           pasa-banda de 5-15 Hz deforma el QRS.
+           ENG: The history keeps the display signal, not the detection one: the 5-15 Hz band-pass
+           distorts the QRS. */
         hist[hist_idx] = pEcg[i];
         hist_idx = (uint16_t)((hist_idx + 1u) & (QRS_HIST_LEN - 1u));
         if ((adc_sat != 0u) || (fabsf(pEcg[i]) > QRS_SAT_COUNTS)) { sat_until = n + QRS_SAT_HOLD; }
 
-        /* 1. Derivada de 5 puntos: realza la pendiente rapida del QRS.
-              y[n] = (2x[n] + x[n-1] - x[n-3] - 2x[n-4]) / 8          */
+        /* ESP: 1. Derivada de 5 puntos: realza la pendiente rapida del QRS.
+              y[n] = (2x[n] + x[n-1] - x[n-3] - 2x[n-4]) / 8
+              ENG: 1. 5-point derivative: enhances the fast slope of the QRS. */
         x5[4] = x5[3];  x5[3] = x5[2];  x5[2] = x5[1];  x5[1] = x5[0];  x5[0] = pDet[i];
         float d  = ((2.0f * x5[0]) + x5[1] - x5[3] - (2.0f * x5[4])) * 0.125f;
         float ad = fabsf(d);
 
-        /* 2. Cuadrado (a entero) y 3. ventana movil de 150 ms (suma corrida). */
+        /* ESP: 2. Cuadrado (a entero) y 3. ventana movil de 150 ms (suma corrida).
+         * ENG: 2. Square (to integer) and 3. 150 ms moving window (running sum). */
         float sq = d * d * QRS_SQ_SCALE;
         if (sq > QRS_SQ_MAX) { sq = QRS_SQ_MAX; }
         uint32_t sqi = (uint32_t)(sq + 0.5f);
@@ -410,30 +458,36 @@ void ECG_QRS_Process(const float *pDet, const float *pEcg, uint16_t len,
         win_sum += sqi;
         if (++win_idx >= QRS_WIN_LEN) { win_idx = 0u; }
 
-        /* 4. RMS de la pendiente: se umbrala en AMPLITUD, no en energia. Un
+        /* ESP: 4. RMS de la pendiente: se umbrala en AMPLITUD, no en energia. Un
               latido de la mitad de amplitud vale la mitad y no un cuarto: la
-              modulacion respiratoria ya no lo deja bajo el umbral. */
+              modulacion respiratoria ya no lo deja bajo el umbral.
+              ENG: 4. RMS of the slope: the threshold works on AMPLITUDE, not energy. A beat of half
+              the amplitude is worth a half and not a quarter: breathing modulation no longer leaves
+              it below the threshold. */
         float integ = sqrtf((float)win_sum * (1.0f / ((float)QRS_WIN_LEN * QRS_SQ_SCALE)));
         n++;
 
 #if !ECG_QRS_STRICT_REF
-        /* La FC vence si no hubo latido valido en 3 s o si el ADC satura. */
+        /* ESP: La FC vence si no hubo latido valido en 3 s o si el ADC satura.
+         * ENG: The heart rate expires if there was no valid beat in 3 s or if the ADC saturates. */
         if ((ecg_sqi_ok != 0u) && (((n - last) > QRS_TIMEOUT) || (n <= sat_until))) { QRS_Invalidate(); }
 #endif
 
-        uint8_t is_peak = ((i1 > i2) && (integ <= i1)) ? 1u : 0u;   /* maximo local en n-1 */
+        uint8_t is_peak = ((i1 > i2) && (integ <= i1)) ? 1u : 0u;   /* ESP: maximo local en n-1 | ENG: local maximum at n-1 */
         float   pk_prev = i1;
         i2 = i1;
         i1 = integ;
 
-        /* 5. Aprendizaje: 2 s solo midiendo el maximo. */
+        /* ESP: 5. Aprendizaje: 2 s solo midiendo el maximo.
+         * ENG: 5. Learning: 2 s only measuring the maximum. */
         if (n < QRS_LEARN)
         {
             if (integ > lpk) { lpk = integ; }
             continue;
         }
 
-        /* 6. Umbral adaptativo de Hamilton-Tompkins. */
+        /* ESP: 6. Umbral adaptativo de Hamilton-Tompkins.
+         * ENG: 6. Hamilton-Tompkins adaptive threshold. */
         float q  = (qpk_n != 0u) ? q_med : lpk;
         float nz = (npk_n != 0u) ? nz_med : 0.0f;
         if (nz > (0.5f * q)) { nz = 0.5f * q; }
@@ -443,15 +497,19 @@ void ECG_QRS_Process(const float *pDet, const float *pEcg, uint16_t len,
         {
             if ((integ > thr) && ((n - last) > QRS_REFRACT))
             {
-                cand = 1u;  cpk = integ;  cpos = n;  cs = ad;   /* empieza un candidato */
+                cand = 1u;  cpk = integ;  cpos = n;  cs = ad;   /* ESP: empieza un candidato | ENG: a candidate starts */
                 continue;
             }
-            /* Nivel de ruido: todos los maximos locales que no llegan al umbral. */
+            /* ESP: Nivel de ruido: todos los maximos locales que no llegan al umbral.
+             * ENG: Noise level: every local maximum that does not reach the threshold. */
             if ((is_peak != 0u) && (pk_prev <= thr) && (pk_prev < q)) { QRS_PushN(pk_prev); }
 
-            /* Searchback: mayor pico bajo el umbral desde el ultimo QRS. Si
+            /* ESP: Searchback: mayor pico bajo el umbral desde el ultimo QRS. Si
                pasan 1,5 R-R sin latido, ese pico se acepta si supera la
-               mitad del umbral (latido chico que no llego). */
+               mitad del umbral (latido chico que no llego).
+               ENG: Searchback: largest peak below the threshold since the last QRS. After 1.5 R-R
+               without a beat, that peak is accepted if it exceeds half the threshold (small beat
+               that fell short). */
             if ((n - last) > QRS_REFRACT)
             {
                 if (integ > sbpk) { sbpk = integ; sbpos = n; }
@@ -468,17 +526,21 @@ void ECG_QRS_Process(const float *pDet, const float *pEcg, uint16_t len,
             continue;
         }
 
-        /* 7. Candidato en curso: se sigue el PICO del integrador y se decide
-              cuando baja del umbral (o a los 150 ms). */
+        /* ESP: 7. Candidato en curso: se sigue el PICO del integrador y se decide
+              cuando baja del umbral (o a los 150 ms).
+              ENG: 7. Candidate in progress: the integrator PEAK is followed and the decision is
+              made when it falls below the threshold (or after 150 ms). */
         if (integ > cpk) { cpk = integ; cpos = n; }
         if (ad > cs)     { cs = ad; }
         if ((integ > thr) && ((n - cpos) < QRS_WIN_LEN)) { continue; }
         cand = 0u;
 
-        if (n <= sat_until) { sbpk = 0.0f;  sbs = 0.0f;  continue; }   /* saturado */
+        if (n <= sat_until) { sbpk = 0.0f;  sbs = 0.0f;  continue; }   /* ESP: saturado | ENG: saturated */
 
-        /* 8. Artefacto: mucho mayor que los QRS recientes. Si se repite, la
-              amplitud cambio de verdad (otra posicion, otro contacto). */
+        /* ESP: 8. Artefacto: mucho mayor que los QRS recientes. Si se repite, la
+              amplitud cambio de verdad (otra posicion, otro contacto).
+              ENG: 8. Artefact: much larger than the recent QRS. If it repeats, the amplitude really
+              changed (another position, another contact). */
         if ((qpk_n != 0u) && (cpk > (QRS_ARTIF_K * q)))
         {
             art_pk[art_i] = cpk;
@@ -490,8 +552,10 @@ void ECG_QRS_Process(const float *pDet, const float *pEcg, uint16_t len,
         }
         art_cnt = 0u;
 
-        /* 9. Onda T: cerca del QRS anterior y con menos de la mitad de su
-              pendiente (Pan-Tompkins). Cuenta como ruido. */
+        /* ESP: 9. Onda T: cerca del QRS anterior y con menos de la mitad de su
+              pendiente (Pan-Tompkins). Cuenta como ruido.
+              ENG: 9. T wave: close to the previous QRS and with less than half its slope
+              (Pan-Tompkins). It counts as noise. */
         if (((cpos - last) < QRS_TWAVE_WIN) && (qs > 0.0f) && (cs < (0.5f * qs)))
         {
             if (cpk < q) { QRS_PushN(cpk); }

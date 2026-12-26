@@ -45,8 +45,10 @@ void MX_FATFS_Init(void)
 DWORD get_fattime(void)
 {
   /* USER CODE BEGIN get_fattime */
-  /* Sin RTC: fecha y hora de COMPILACION (antes 1/1/1980). Los archivos
-     quedan al menos ordenados por version de firmware. */
+  /* ESP: Sin RTC: fecha y hora de COMPILACION (antes 1/1/1980). Los archivos
+     quedan al menos ordenados por version de firmware.
+     ENG: No RTC: BUILD date and time (it used to be 1/1/1980). At least the files are sorted by
+     firmware version. */
   static const char mon[] = "JanFebMarAprMayJunJulAugSepOctNovDec";
   const char *d = __DATE__;   /* "Sep 27 2026" */
   const char *t = __TIME__;   /* "19:20:05"    */

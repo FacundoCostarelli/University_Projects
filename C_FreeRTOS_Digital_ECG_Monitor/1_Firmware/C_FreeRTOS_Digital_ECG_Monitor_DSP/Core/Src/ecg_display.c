@@ -1,7 +1,7 @@
 /**
  ******************************************************************************
  * @file    ecg_display.c
- * @brief   Tarea de pantalla: barra de teclas, panel de parametros y zona
+ * @brief   ESP: Tarea de pantalla: barra de teclas, panel de parametros y zona
  *          grafica (latido o menu).
  *
  * @details Distribucion en coordenadas del codigo (el panel tiene el eje Y
@@ -18,6 +18,14 @@
  *          varios ms en el bus paralelo.
  *
  * @author  Grupo TD II - UTN FRBA
+ * ENG: Display task: key bar, parameter panel and graph area (beat or menu).
+ * Layout in code coordinates (the Y axis is mirrored: y = 0 is at the bottom of the physical
+ * screen): y = 0..11 key bar; y = 13..33 header (ECG, gain, filter, USB, REC, state); y = 34..168
+ * panel (FC, RR, QRS, R, VAR with reference and state); y = 172..319 graph of one beat, or the
+ * menu.
+ * Graph scale (enlarged ECG paper): 1 px = 1 sample = 4 ms horizontally; vertically, gain X1 = 100
+ * px per mV.
+ * The panel only redraws what changed (cache): each character takes several ms on the parallel bus.
  ******************************************************************************
  */
 #include "ecg_display.h"
@@ -34,55 +42,62 @@
 #include <string.h>
 
 /* ---------------------------------------------------------------------------
- * Configuracion
+ * ESP: Configuracion
+ * ENG: Configuration
  * ------------------------------------------------------------------------- */
-#define DISPLAY_ROTATION    0      /**< 0 o 2: si se ve cabeza abajo, cambiar.     */
-#define SK_H               12      /**< Barra de teclas: filas 0..11.              */
-#define PANEL_Y0           13      /**< Desplazamiento del encabezado y el panel.  */
+#define DISPLAY_ROTATION    0      /**< ESP: 0 o 2: si se ve cabeza abajo, cambiar. | ENG: 0 or 2: change it if the image is upside down. */
+#define SK_H               12      /**< ESP: Barra de teclas: filas 0..11. | ENG: Key bar: rows 0..11. */
+#define PANEL_Y0           13      /**< ESP: Desplazamiento del encabezado y el panel. | ENG: Offset of the header and the panel. */
 #define PY(y)   ((uint16_t)((y) + PANEL_Y0))
-#define PANEL_H           169      /**< Panel: filas 13..168.                      */
-#define GRAPH_Y           172      /**< Grafico: filas 172..319 (= ECG_GRID_TOP).  */
-#define GRAPH_H           148      /**< Alto del grafico en pixeles.               */
-#define GRAPH_W           240      /**< Ancho del grafico = muestras dibujadas.    */
-#define ECG_INVERT          1      /**< 1 si la R apunta hacia abajo (polaridad).  */
+#define PANEL_H           169      /**< ESP: Panel: filas 13..168. | ENG: Panel: rows 13..168. */
+#define GRAPH_Y           172      /**< ESP: Grafico: filas 172..319 (= ECG_GRID_TOP). | ENG: Graph: rows 172..319 (= ECG_GRID_TOP). */
+#define GRAPH_H           148      /**< ESP: Alto del grafico en pixeles. | ENG: Graph height in pixels. */
+#define GRAPH_W           240      /**< ESP: Ancho del grafico = muestras dibujadas. | ENG: Graph width = samples drawn. */
+#define ECG_INVERT          1      /**< ESP: 1 si la R apunta hacia abajo (polaridad). | ENG: 1 if the R points down (polarity). */
 
-#define ECG_RING_LEN      512u     /**< Anillo de 2 s de senal (potencia de 2).    */
-#define BEAT_PRE           96u     /**< Muestras antes de la R (384 ms: onda P).   */
-#define BEAT_POST   ((uint32_t)GRAPH_W - BEAT_PRE)  /**< 576 ms despues: onda T.   */
-#define ECG_REFRESH       250u     /**< Refresco del trazo y el panel: 1 s.        */
-#define ECG_FREE_RUN      750u     /**< Sin latido valido en 3 s: senal libre.     */
-#define STREAM_MSGS         8u     /**< Capacidad del StreamBuffer en mensajes.    */
-#define WAIT_MS            40u     /**< Espera maxima de un bloque: las teclas se
-                                        atienden al menos cada 40 ms.             */
+#define ECG_RING_LEN      512u     /**< ESP: Anillo de 2 s de senal (potencia de 2). | ENG: Ring buffer with 2 s of signal (power of 2). */
+#define BEAT_PRE           96u     /**< ESP: Muestras antes de la R (384 ms: onda P). | ENG: Samples before the R (384 ms: P wave). */
+#define BEAT_POST   ((uint32_t)GRAPH_W - BEAT_PRE)  /**< ESP: 576 ms despues: onda T. | ENG: 576 ms after it: T wave. */
+#define ECG_REFRESH       250u     /**< ESP: Refresco del trazo y el panel: 1 s. | ENG: Refresh of the trace and the panel: 1 s. */
+#define ECG_FREE_RUN      750u     /**< ESP: Sin latido valido en 3 s: senal libre. | ENG: No valid beat in 3 s: free-running signal. */
+#define STREAM_MSGS         8u     /**< ESP: Capacidad del StreamBuffer en mensajes. | ENG: StreamBuffer capacity in messages. */
+#define WAIT_MS            40u     /**< ESP: Espera maxima de un bloque: las teclas se
+                                        atienden al menos cada 40 ms.
+                                        ENG: Maximum wait for a block: the keys are served at least
+                                        every 40 ms. */
 
-#define ECG_PX_PER_MV   100.0f     /**< Ganancia X1: 10 px = 0,1 mV (10 mm/mV).    */
-#define ECG_GRID_BOLD   0xC800u    /**< Rojo claro (RGB565): cuadro grande.        */
-#define SK_BG           0x2104u    /**< Gris oscuro: fondo de la barra de teclas.  */
-#define LIST_ROW           18      /**< Alto de un renglon del menu.               */
+#define ECG_PX_PER_MV   100.0f     /**< ESP: Ganancia X1: 10 px = 0,1 mV (10 mm/mV). | ENG: Gain X1: 10 px = 0.1 mV (10 mm/mV). */
+#define ECG_GRID_BOLD   0xC800u    /**< ESP: Rojo claro (RGB565): cuadro grande. | ENG: Light red (RGB565): large square. */
+#define SK_BG           0x2104u    /**< ESP: Gris oscuro: fondo de la barra de teclas. | ENG: Dark grey: background of the key bar. */
+#define LIST_ROW           18      /**< ESP: Alto de un renglon del menu. | ENG: Height of a menu row. */
 
 /* ---------------------------------------------------------------------------
  * Variables
  * ------------------------------------------------------------------------- */
 volatile uint32_t disp_gap_count = 0u;
-static StreamBufferHandle_t s_stream = NULL;          /**< DSP -> pantalla. */
+static StreamBufferHandle_t s_stream = NULL;          /**< ESP: DSP -> pantalla. | ENG: DSP -> display. */
 
 static const float gains[] = { 0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f };
-static int16_t s_win[GRAPH_W];       /**< Ultima ventana dibujada (para redibujar en pausa). */
-static uint8_t s_win_ok = 0u;        /**< 1 = s_win tiene datos.                              */
-static uint8_t s_list_valid = 0u;    /**< 1 = la lista dibujada sigue en pantalla.            */
+static int16_t s_win[GRAPH_W];       /**< ESP: Ultima ventana dibujada (para redibujar en pausa). | ENG: Last window drawn (to redraw it while paused). */
+static uint8_t s_win_ok = 0u;        /**< ESP: 1 = s_win tiene datos. | ENG: 1 = s_win has data. */
+static uint8_t s_list_valid = 0u;    /**< ESP: 1 = la lista dibujada sigue en pantalla. | ENG: 1 = the list drawn is still on the screen. */
 
 /* ---------------------------------------------------------------------------
- * Funciones privadas: panel
+ * ESP: Funciones privadas: panel
+ * ENG: Private functions: panel
  * ------------------------------------------------------------------------- */
 
 /**
- * @brief  Dibuja el estado de un parametro frente a su rango normal [lo, hi].
+ * @brief  ESP: Dibuja el estado de un parametro frente a su rango normal [lo, hi].
  * @param  y      Fila de la pantalla.
  * @param  shown  Cache: estado que ya esta dibujado (se actualiza).
  * @param  valid  0 = sin dato confiable ("---").
  * @param  v      Valor medido.
  * @param  lo     Limite inferior normal.
  * @param  hi     Limite superior normal.
+ * ENG: Draws the state of a parameter against its normal range [lo, hi].
+ * y: screen row. shown: cache, state already drawn (it is updated). valid: 0 = no reliable data
+ * ("---"). v: measured value. lo, hi: normal limits.
  */
 static void ECG_Display_DrawStatus(uint16_t y, int8_t *shown, uint8_t valid,
                                    float v, float lo, float hi)
@@ -98,7 +113,7 @@ static void ECG_Display_DrawStatus(uint16_t y, int8_t *shown, uint8_t valid,
 }
 
 /**
- * @brief  Escribe un valor numerico en el panel, o "---" si no es valido.
+ * @brief  ESP: Escribe un valor numerico en el panel, o "---" si no es valido.
  * @param  x, y     Posicion.
  * @param  v        Valor; negativo = no valido.
  * @param  scale    El valor mostrado es v / scale (1 o 100).
@@ -106,6 +121,10 @@ static void ECG_Display_DrawStatus(uint16_t y, int8_t *shown, uint8_t valid,
  * @param  unit     Unidad ("MS", "MV", "%", "").
  * @param  width    Ancho fijo del campo en caracteres.
  * @param  size     Tamano de letra (2 o 3).
+ * ENG: Writes a numeric value on the panel, or "---" if it is not valid.
+ * x, y: position. v: value; negative = not valid. scale: the value shown is v / scale (1 or 100).
+ * dec: decimals. unit: unit ("MS", "MV", "%", ""). width: fixed field width in characters. size:
+ * font size (2 or 3).
  */
 static void ECG_Display_Value(uint16_t x, uint16_t y, int32_t v, float scale,
                               uint8_t dec, const char *unit, uint8_t width, uint8_t size)
@@ -123,12 +142,16 @@ static void ECG_Display_Value(uint16_t x, uint16_t y, int32_t v, float scale,
 }
 
 /**
- * @brief  Actualiza el encabezado y el panel de datos (solo lo que cambio).
+ * @brief  ESP: Actualiza el encabezado y el panel de datos (solo lo que cambio).
  * @param  gidx  Indice de la ganancia actual del grafico.
  * @param  tick  Contador de segundos (para el parpadeo de la alarma).
  * @details Sin senal limpia (SQI de ecg_qrs.c) no se muestra ningun valor.
  *          Estado (prioridad de mayor a menor): APAGADO, LEAD OFF, alarma de
  *          FC (parpadea), OK, RUIDO.
+ * ENG: Updates the header and the data panel (only what changed).
+ * gidx: index of the current gain of the graph. tick: seconds counter (for the blinking alarm).
+ * Without a clean signal (SQI of ecg_qrs.c) no value is shown. State, from highest to lowest
+ * priority: APAGADO (off), LEAD OFF, heart rate alarm (blinks), OK, RUIDO (noise).
  */
 static void ECG_Display_UpdatePanel(uint8_t gidx, uint32_t tick)
 {
@@ -148,7 +171,7 @@ static void ECG_Display_UpdatePanel(uint8_t gidx, uint32_t tick)
     uint8_t alarm = ECG_Menu_Alarm();
     int32_t v;
 
-    /* ---- encabezado ---- */
+    /* ---- encabezado / header ---- */
     if ((int32_t)gidx != c_gain)
     {
         c_gain = gidx;
@@ -166,7 +189,7 @@ static void ECG_Display_UpdatePanel(uint8_t gidx, uint32_t tick)
         c_rec = v;
         ILI9341_WriteString(100, PY(11), (v != 0) ? "REC" : "   ", ILI9341_RED, ILI9341_BLUE, 1);
     }
-    v = ECG_USB_Connected();                 /* PC conectada por USB */
+    v = ECG_USB_Connected();                 /* ESP: PC conectada por USB | ENG: PC connected by USB */
     if (v != c_usb)
     {
         c_usb = v;
@@ -175,7 +198,7 @@ static void ECG_Display_UpdatePanel(uint8_t gidx, uint32_t tick)
 
     if (meas == 0u)          { v = 0; }
     else if (lead != 0u)     { v = 1; }
-    else if (alarm != 0u)    { v = ((tick & 1u) != 0u) ? 6 : (int32_t)(3u + alarm); }  /* parpadea */
+    else if (alarm != 0u)    { v = ((tick & 1u) != 0u) ? 6 : (int32_t)(3u + alarm); }  /* ESP: parpadea | ENG: blinks */
     else if (ok != 0u)       { v = 3; }
     else                     { v = 2; }
     if (v != c_lead)
@@ -184,7 +207,7 @@ static void ECG_Display_UpdatePanel(uint8_t gidx, uint32_t tick)
         ILI9341_WriteString(144, PY(3), st_txt[v], st_col[v], ILI9341_BLUE, 2);
     }
 
-    /* ---- valores en vivo (-1 = "---") ---- */
+    /* ---- valores en vivo (-1 = "---") / live values (-1 = "---") ---- */
     v = ok ? (int32_t)ecg_bpm : -1;
     if (v != c_bpm) { c_bpm = v; ECG_Display_Value(46, PY(26), v, 1.0f, 0u, "", 3u, 3u); }
 
@@ -200,7 +223,8 @@ static void ECG_Display_UpdatePanel(uint8_t gidx, uint32_t tick)
     v = ok ? (int32_t)ecg_rr_var_pct : -1;
     if (v != c_var) { c_var = v; ECG_Display_Value(46, PY(137), v, 1.0f, 0u, "%", 7u, 2u); }
 
-    /* ---- estado frente a la referencia normal del adulto en reposo ---- */
+    /* ---- estado frente a la referencia normal del adulto en reposo
+            status versus the normal reference of an adult at rest ---- */
     ECG_Display_DrawStatus(PY(36),  &c_st[0], ok, (float)ecg_bpm,   60.0f,  100.0f);
     ECG_Display_DrawStatus(PY(66),  &c_st[1], ok, (float)ecg_rr_ms, 600.0f, 1000.0f);
     ECG_Display_DrawStatus(PY(91),  &c_st[2], (uint8_t)(ok && (ecg_qrs_ms > 0u)),
@@ -218,12 +242,15 @@ static void ECG_Display_UpdatePanel(uint8_t gidx, uint32_t tick)
 }
 
 /* ---------------------------------------------------------------------------
- * Funciones privadas: barra de teclas y menu
+ * ESP: Funciones privadas: barra de teclas y menu
+ * ENG: Private functions: key bar and menu
  * ------------------------------------------------------------------------- */
 
 /**
- * @brief  Dibuja la barra con la funcion de cada tecla (4 casilleros de 60 px).
+ * @brief  ESP: Dibuja la barra con la funcion de cada tecla (4 casilleros de 60 px).
  * @param  v  Vista del menu (etiquetas y teclas resaltadas).
+ * ENG: Draws the bar with the function of each key (4 boxes of 60 px).
+ * v: menu view (labels and highlighted keys).
  */
 static void ECG_Display_DrawSoftKeys(const menu_view_t *v)
 {
@@ -240,13 +267,18 @@ static void ECG_Display_DrawSoftKeys(const menu_view_t *v)
 }
 
 /**
- * @brief  Dibuja una pantalla de lista (menu, submenu, detenido, diagnostico)
+ * @brief  ESP: Dibuja una pantalla de lista (menu, submenu, detenido, diagnostico)
  *         en la zona del grafico.
  * @param  v  Vista con titulo, renglones y renglon seleccionado.
  * @details El panel esta espejado: el primer renglon (arriba en la pantalla
  *          fisica) es el de y mas alta. Solo se redibujan los renglones que
  *          cambiaron (las pantallas con datos en vivo se refrescan cada 1 s
  *          y borrar todo haria parpadear la imagen).
+ * ENG: Draws a list screen (menu, submenu, stopped, diagnostics) in the graph area.
+ * v: view with title, rows and selected row.
+ * The panel is mirrored: the first row (top of the physical screen) has the highest y. Only the
+ * rows that changed are redrawn (live screens refresh every 1 s and clearing everything would make
+ * the image flicker).
  */
 static void ECG_Display_DrawList(const menu_view_t *v)
 {
@@ -288,11 +320,12 @@ static void ECG_Display_DrawList(const menu_view_t *v)
 }
 
 /* ---------------------------------------------------------------------------
- * Funciones privadas: grafico
+ * ESP: Funciones privadas: grafico
+ * ENG: Private functions: graph
  * ------------------------------------------------------------------------- */
 
 /**
- * @brief  Dibuja s_win (GRAPH_W muestras) centrado y con ganancia.
+ * @brief  ESP: Dibuja s_win (GRAPH_W muestras) centrado y con ganancia.
  * @param  gidx   Ganancia actual (entrada/salida).
  * @param  adapt  1 = recalcular la ganancia automatica (latido valido);
  *                0 = congelada (senal libre, ruido, pausa o ganancia fija).
@@ -300,6 +333,12 @@ static void ECG_Display_DrawList(const menu_view_t *v)
  *          automatica sale del mayor pico a pico de los ultimos 4 latidos:
  *          sube a la mayor que deje el trazo en <= 80 % de la altura y baja
  *          solo si se pasa del 95 %.
+ * ENG: Draws s_win (GRAPH_W samples), centred and with gain.
+ * gidx: current gain (in/out). adapt: 1 = recalculate the automatic gain (valid beat); 0 = frozen
+ * (free-running signal, noise, pause or fixed gain).
+ * Vertical centre = (max + min) / 2 of the window. The automatic gain uses the largest peak-to-peak
+ * of the last 4 beats: it goes up to the largest one that keeps the trace within 80 % of the
+ * height, and goes down only above 95 %.
  */
 static void ECG_Display_Render(uint8_t *gidx, uint8_t adapt)
 {
@@ -317,7 +356,7 @@ static void ECG_Display_Render(uint8_t *gidx, uint8_t adapt)
 
     if (fixed != 0xFFu)
     {
-        *gidx = fixed;                                   /* ganancia fija del menu */
+        *gidx = fixed;                                   /* ESP: ganancia fija del menu | ENG: fixed gain from the menu */
     }
     else if (adapt != 0u)
     {
@@ -349,7 +388,8 @@ static void ECG_Display_Render(uint8_t *gidx, uint8_t adapt)
         if (y > (GRAPH_Y + GRAPH_H - 1)) { y = GRAPH_Y + GRAPH_H - 1; }
         if (c == 0u)                     { yPrev = (int16_t)y; }
 
-        /* Grilla de papel: linea fina cada 10 px (40 ms), gruesa cada 50 px (200 ms). */
+        /* ESP: Grilla de papel: linea fina cada 10 px (40 ms), gruesa cada 50 px (200 ms).
+         * ENG: Paper grid: thin line every 10 px (40 ms), thick line every 50 px (200 ms). */
         uint8_t vgrid = ((c % 50u) == 0u) ? 2u : (((c % 10u) == 0u) ? 1u : 0u);
 
         ILI9341_DrawGraphColumn(c, yPrev, (int16_t)y, vgrid,
@@ -363,8 +403,10 @@ static void ECG_Display_Render(uint8_t *gidx, uint8_t adapt)
 }
 
 /**
- * @brief  Copia GRAPH_W muestras del anillo desde el indice absoluto 'start'
+ * @brief  ESP: Copia GRAPH_W muestras del anillo desde el indice absoluto 'start'
  *         y las dibuja.
+ * ENG: Copies GRAPH_W samples from the ring buffer, starting at absolute index 'start', and draws
+ * them.
  */
 static void ECG_Display_DrawWindow(const int16_t *ring, uint32_t start, uint8_t *gidx, uint8_t adapt)
 {
@@ -377,7 +419,8 @@ static void ECG_Display_DrawWindow(const int16_t *ring, uint32_t start, uint8_t 
 }
 
 /* ---------------------------------------------------------------------------
- * Funciones publicas
+ * ESP: Funciones publicas
+ * ENG: Public functions
  * ------------------------------------------------------------------------- */
 void ECG_Display_Init(void)
 {
@@ -391,7 +434,7 @@ void ECG_Display_Init(void)
 
     ILI9341_WriteString(4, PY(3), "ECG", ILI9341_WHITE, ILI9341_BLUE, 2);
 
-    /* Nombres de los parametros. */
+    /* ESP: Nombres de los parametros. | ENG: Parameter names. */
     ILI9341_WriteString(4,   PY(30), "FC",  ILI9341_CYAN, ILI9341_BLUE, 2);
     ILI9341_WriteString(104, PY(40), "LPM", ILI9341_CYAN, ILI9341_BLUE, 1);
     ILI9341_WriteString(4,   PY(62), "RR",  ILI9341_CYAN, ILI9341_BLUE, 2);
@@ -399,7 +442,8 @@ void ECG_Display_Init(void)
     ILI9341_WriteString(4,  PY(112), "R",   ILI9341_CYAN, ILI9341_BLUE, 2);
     ILI9341_WriteString(4,  PY(137), "VAR", ILI9341_CYAN, ILI9341_BLUE, 2);
 
-    /* Referencias normales en adulto en reposo (derivacion I / II). */
+    /* ESP: Referencias normales en adulto en reposo (derivacion I / II).
+     * ENG: Normal references for a resting adult (lead I / II). */
     ILI9341_WriteString(150,  PY(24), "60<=FC<=100",   ILI9341_WHITE, ILI9341_BLUE, 1);
     ILI9341_WriteString(150,  PY(57), "600<=RR<=1000", ILI9341_WHITE, ILI9341_BLUE, 1);
     ILI9341_WriteString(150,  PY(82), "QRS < 120 MS",  ILI9341_WHITE, ILI9341_BLUE, 1);
@@ -437,11 +481,14 @@ void ECG_Display_Task(void *argument)
 
     for (;;)
     {
-        /* ---- 1. datos: un bloque cada 100 ms (espera maxima WAIT_MS) ---- */
+        /* ---- 1. datos: un bloque cada 100 ms (espera maxima WAIT_MS)
+                1. data: one block every 100 ms (maximum wait WAIT_MS) ---- */
         if (xStreamBufferReceive(s_stream, &msg, sizeof(msg), pdMS_TO_TICKS(WAIT_MS)) == sizeof(msg))
         {
-            /* Bloques perdidos: el hueco se rellena con el ultimo valor. Si no,
-               quedaria senal de hace 2 s en el anillo y se dibujaria basura. */
+            /* ESP: Bloques perdidos: el hueco se rellena con el ultimo valor. Si no,
+               quedaria senal de hace 2 s en el anillo y se dibujaria basura.
+               ENG: Lost blocks: the gap is filled with the last value. Otherwise the ring buffer
+               would keep signal from 2 s ago and garbage would be drawn. */
             if ((latest != 0u) && (msg.base != latest))
             {
                 uint32_t gap  = msg.base - latest;
@@ -460,16 +507,18 @@ void ECG_Display_Task(void *argument)
             }
             latest = msg.base + ECG_BLOCK_LEN;
 
-            /* Nuevo latido valido publicado por el detector. */
+            /* ESP: Nuevo latido valido publicado por el detector.
+             * ENG: New valid beat published by the detector. */
             uint32_t seq = ecg_beat_seq;
             if (seq != seen_seq)
             {
                 seen_seq = seq;
-                __DMB();                  /* leer la posicion despues del contador */
+                __DMB();                  /* ESP: leer la posicion despues del contador | ENG: read the position after the counter */
                 pend_r = ecg_beat_r_abs;
                 pend   = 1u;
             }
-            /* El latido esta listo cuando llego toda su ventana (hasta la onda T). */
+            /* ESP: El latido esta listo cuando llego toda su ventana (hasta la onda T).
+             * ENG: The beat is ready when its whole window has arrived (up to the T wave). */
             if ((pend != 0u) && (latest >= (pend_r + BEAT_POST)))
             {
                 ready_r = pend_r;
@@ -478,11 +527,12 @@ void ECG_Display_Task(void *argument)
             }
         }
 
-        /* ---- 2. teclado -> menu ---- */
+        /* ---- 2. teclado -> menu / 2. keypad -> menu ---- */
         uint8_t ev;
         while (ECG_Keys_Get(&ev) != 0u) { ECG_Menu_HandleKey(ev); }
 
-        /* ---- 3. la vista del menu cambio: barra de teclas y zona grafica ---- */
+        /* ---- 3. la vista del menu cambio: barra de teclas y zona grafica
+                3. the menu view changed: key bar and graph area ---- */
         const menu_view_t *v = ECG_Menu_View();
         if (v->version != view_ver)
         {
@@ -494,17 +544,17 @@ void ECG_Display_Task(void *argument)
             }
             else if (scr_prev == MENU_SCR_LIST)
             {
-                force = 1u;                               /* volver a mostrar el trazo */
+                force = 1u;                               /* ESP: volver a mostrar el trazo | ENG: show the trace again */
                 s_list_valid = 0u;
             }
             else if ((ECG_Menu_Paused() != 0u) && (s_win_ok != 0u))
             {
-                ECG_Display_Render(&gidx, 0u);            /* recien pausado: marca PAUSA */
+                ECG_Display_Render(&gidx, 0u);            /* ESP: recien pausado: marca PAUSA | ENG: just paused: PAUSA mark */
             }
             scr_prev = v->scr;
         }
 
-        /* ---- 4. cada 1 s: trazo y panel ---- */
+        /* ---- 4. cada 1 s: trazo y panel / 4. every 1 s: trace and panel ---- */
         if (((latest - last_draw) >= ECG_REFRESH) || (force != 0u))
         {
             uint8_t forced = force;
@@ -519,7 +569,8 @@ void ECG_Display_Task(void *argument)
                 }
                 else if ((ready != 0u) && ((latest - ready_r) < ECG_FREE_RUN))
                 {
-                    /* Solo latidos enteros en el anillo y sin huecos dentro. */
+                    /* ESP: Solo latidos enteros en el anillo y sin huecos dentro.
+                     * ENG: Only whole beats inside the ring buffer and without gaps. */
                     if (((ready_r != drawn_r) || (forced != 0u)) && (ready_r >= BEAT_PRE) &&
                         ((ready_r - BEAT_PRE) >= gap_end) &&
                         ((latest - (ready_r - BEAT_PRE)) <= ECG_RING_LEN))

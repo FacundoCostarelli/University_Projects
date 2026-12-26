@@ -1,0 +1,75 @@
+1
+00:00:00,300 --> 00:00:03,500
+Hola, ¿qué tal? Soy Facundo.
+
+2
+00:00:03,500 --> 00:00:08,000
+Les muestro cómo tengo conectados
+los electrodos, que es muy importante.
+
+3
+00:00:08,000 --> 00:00:15,100
+Tengo un electrodo del lado izquierdo,
+más o menos por acá.
+
+4
+00:00:15,100 --> 00:00:20,500
+Hay varias formas de conectarlo:
+más para este lado o más arriba,
+
+5
+00:00:20,500 --> 00:00:24,200
+pero siempre en la zona
+de las clavículas.
+
+6
+00:00:24,200 --> 00:00:27,500
+Así tengo conectado el siguiente,
+el del lado derecho.
+
+7
+00:00:27,500 --> 00:00:32,800
+Y este, por último, es el del abdomen.
+
+8
+00:00:32,800 --> 00:00:37,200
+Típicamente va de este lado;
+también puede ir del lado derecho.
+
+9
+00:00:37,200 --> 00:00:44,400
+Hay distintos tipos de conexiones:
+algunos lo conectan en la pierna.
+
+10
+00:00:44,400 --> 00:00:49,500
+Este es el de referencia;
+también puede ir en la pierna.
+
+11
+00:00:49,500 --> 00:00:54,000
+Los dos de arriba tienen que quedar
+bastante parejos.
+
+12
+00:00:54,000 --> 00:00:57,000
+Fíjense que casi no lo puedo despegar.
+
+13
+00:00:57,000 --> 00:01:02,500
+Se despega un poco, pero cuando es nuevo
+no sale tan fácil.
+
+14
+00:01:02,500 --> 00:01:08,100
+Este está menos gastado
+y es más difícil de despegar.
+
+15
+00:01:08,100 --> 00:01:14,000
+Eso sería todo. Espero que haya quedado
+claro cómo funciona el proyecto.
+
+16
+00:01:14,000 --> 00:01:18,500
+Cualquier pregunta me la hacen. ¡Gracias!

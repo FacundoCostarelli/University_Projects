@@ -1,25 +1,30 @@
 /**
  ******************************************************************************
  * @file    ad8232.c
- * @brief   Front-end AD8232: adquisicion por TIM3 + ADC1 + DMA y pines de
+ * @brief   ESP: Front-end AD8232: adquisicion por TIM3 + ADC1 + DMA y pines de
  *          control. Ver ad8232.h para el conexionado y el esquema.
  * @author  Grupo TD II - UTN FRBA
+ * ENG: AD8232 front end: acquisition with TIM3 + ADC1 + DMA and control pins. See ad8232.h for the
+ * wiring and the scheme.
  ******************************************************************************
  */
 #include "ad8232.h"
 
 /* ---------------------------------------------------------------------------
- * Variables privadas
+ * ESP: Variables privadas
+ * ENG: Private variables
  * ------------------------------------------------------------------------- */
-static ADC_HandleTypeDef *s_hadc = NULL;   /**< ADC que muestrea la salida.  */
-static TIM_HandleTypeDef *s_htim = NULL;   /**< Timer que dispara el ADC.    */
-static TaskHandle_t       s_task = NULL;   /**< Tarea a notificar (DSP).     */
+static ADC_HandleTypeDef *s_hadc = NULL;   /**< ESP: ADC que muestrea la salida. | ENG: ADC that samples the output. */
+static TIM_HandleTypeDef *s_htim = NULL;   /**< ESP: Timer que dispara el ADC. | ENG: Timer that triggers the ADC. */
+static TaskHandle_t       s_task = NULL;   /**< ESP: Tarea a notificar (DSP). | ENG: Task to notify (DSP). */
 
-/** Buffer circular del DMA: dos mitades de ECG_ADC_HALF_LEN muestras. */
+/** ESP: Buffer circular del DMA: dos mitades de ECG_ADC_HALF_LEN muestras.
+ * ENG: Circular DMA buffer: two halves of ECG_ADC_HALF_LEN samples. */
 static uint16_t s_adc_buf[ECG_ADC_BUF_LEN];
 
 /* ---------------------------------------------------------------------------
- * Funciones publicas
+ * ESP: Funciones publicas
+ * ENG: Public functions
  * ------------------------------------------------------------------------- */
 void AD8232_Init(ADC_HandleTypeDef *hadc, TIM_HandleTypeDef *htim)
 {
@@ -30,8 +35,10 @@ void AD8232_Init(ADC_HandleTypeDef *hadc, TIM_HandleTypeDef *htim)
 
 void AD8232_Start(TaskHandle_t task)
 {
-    /* La tarea se registra ANTES de habilitar el DMA: ninguna interrupcion
-       puede notificar a un handle invalido. */
+    /* ESP: La tarea se registra ANTES de habilitar el DMA: ninguna interrupcion
+       puede notificar a un handle invalido.
+       ENG: The task is registered BEFORE enabling the DMA: no interrupt can notify an invalid
+       handle. */
     s_task = task;
     (void)HAL_ADC_Start_DMA(s_hadc, (uint32_t *)s_adc_buf, ECG_ADC_BUF_LEN);
     (void)HAL_TIM_Base_Start(s_htim);
@@ -44,8 +51,10 @@ const uint16_t *AD8232_GetHalf(uint32_t half)
 
 uint8_t AD8232_LeadsOff(void)
 {
-    /* Lectura directa del registro IDR: se llama 10 veces por segundo y no
-       justifica el costo de HAL_GPIO_ReadPin. */
+    /* ESP: Lectura directa del registro IDR: se llama 10 veces por segundo y no
+       justifica el costo de HAL_GPIO_ReadPin.
+       ENG: Direct read of the IDR register: it is called 10 times per second and does not justify
+       the cost of HAL_GPIO_ReadPin. */
     uint8_t lo_p = ((LO_P_GPIO_Port->IDR & LO_P_Pin) != 0u) ? 1u : 0u;
     uint8_t lo_n = ((LO_N_GPIO_Port->IDR & LO_N_Pin) != 0u) ? 1u : 0u;
     return (uint8_t)(lo_p | lo_n);
@@ -53,20 +62,26 @@ uint8_t AD8232_LeadsOff(void)
 
 void AD8232_SetShutdown(uint8_t off)
 {
-    /* BSRR: escritura atomica. Parte alta = poner en 0, parte baja = en 1. */
+    /* ESP: BSRR: escritura atomica. Parte alta = poner en 0, parte baja = en 1.
+     * ENG: BSRR: atomic write. Upper half = set to 0, lower half = set to 1. */
     SDN_GPIO_Port->BSRR = (off != 0u) ? ((uint32_t)SDN_Pin << 16u) : (uint32_t)SDN_Pin;
 }
 
 /* ---------------------------------------------------------------------------
- * Interrupciones del DMA (redefinen las funciones debiles de la HAL)
+ * ESP: Interrupciones del DMA (redefinen las funciones debiles de la HAL)
+ * ENG: DMA interrupts (they redefine the weak functions of the HAL)
  * ------------------------------------------------------------------------- */
 
 /**
- * @brief  El DMA lleno la primera mitad del buffer: se avisa a la tarea DSP.
+ * @brief  ESP: El DMA lleno la primera mitad del buffer: se avisa a la tarea DSP.
  * @param  hadc  ADC que genero la interrupcion.
  * @note   Corre en contexto de interrupcion: solo se usan funciones FromISR.
  *         Una notificacion directa es el mecanismo mas liviano de FreeRTOS
  *         para despertar una tarea desde una ISR.
+ * ENG: The DMA filled the first half of the buffer: the DSP task is notified.
+ * hadc: ADC that raised the interrupt.
+ * Note: it runs in interrupt context, so only FromISR functions are used. A direct notification is
+ * the lightest FreeRTOS way to wake a task from an ISR.
  */
 void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
 {
@@ -75,12 +90,14 @@ void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
     {
         (void)xTaskNotifyFromISR(s_task, AD8232_NOTIF_HALF1, eSetBits, &woken);
     }
-    portYIELD_FROM_ISR(woken);   /* si la tarea DSP quedo lista, corre ya */
+    portYIELD_FROM_ISR(woken);   /* ESP: si la tarea DSP quedo lista, corre ya | ENG: if the DSP task became ready, it runs now */
 }
 
 /**
- * @brief  El DMA lleno la segunda mitad del buffer: se avisa a la tarea DSP.
+ * @brief  ESP: El DMA lleno la segunda mitad del buffer: se avisa a la tarea DSP.
  * @param  hadc  ADC que genero la interrupcion.
+ * ENG: The DMA filled the second half of the buffer: the DSP task is notified.
+ * hadc: ADC that raised the interrupt.
  */
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
 {

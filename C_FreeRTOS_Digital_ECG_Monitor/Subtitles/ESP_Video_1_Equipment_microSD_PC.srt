@@ -1,0 +1,155 @@
+1
+00:00:00,300 --> 00:00:04,500
+Hago un breve video.
+Esta es la misma pantalla de antes.
+
+2
+00:00:04,500 --> 00:00:11,000
+El menú se abre con la tecla 4;
+con la 2 y la 3 se sube y se baja.
+
+3
+00:00:11,000 --> 00:00:17,000
+Ya quedó medio configurado.
+Con la 4 se entra.
+
+4
+00:00:17,000 --> 00:00:26,000
+En la pantalla, la 1 detiene la medición,
+la 2 pone pausa y la 3 sale de la pausa.
+
+5
+00:00:26,000 --> 00:00:34,000
+La 1 también se usa
+para poder sacar la tarjeta.
+
+6
+00:00:34,000 --> 00:00:42,000
+Apagar, pausa, play y menú.
+
+7
+00:00:42,000 --> 00:00:49,000
+Ahora tengo todo conectado,
+también el cable USB.
+
+8
+00:00:49,000 --> 00:00:54,000
+Va con este cablecito
+al hub que tengo.
+
+9
+00:00:54,000 --> 00:01:01,000
+Los dos pines de datos
+son el gris y el violeta.
+
+10
+00:01:01,000 --> 00:01:05,000
+No sé si se llega a ver bien.
+
+11
+00:01:05,000 --> 00:01:12,500
+El naranja es VCC. No se conecta,
+porque la placa ya está alimentada por acá.
+
+12
+00:01:12,500 --> 00:01:20,700
+Para no tener problemas: VCC al aire,
+GND a GND y los datos a PA11 y PA12.
+
+13
+00:01:20,700 --> 00:01:27,000
+Y esta es la aplicación
+corriendo ahora.
+
+14
+00:01:27,000 --> 00:01:32,300
+Perdón si se ve gris en esta zona:
+es la luz del balcón.
+
+15
+00:01:32,300 --> 00:01:41,000
+Está conectado. Si pongo pausa en el equipo,
+su pantalla se detiene, pero acá sigue.
+
+16
+00:01:41,000 --> 00:01:48,000
+Acá grafica todo de forma continua,
+a diferencia de la pantalla del equipo,
+
+17
+00:01:48,000 --> 00:01:56,500
+que refresca la imagen cada un segundo.
+
+18
+00:01:56,500 --> 00:02:05,000
+Hay una demo por si no tenés la placa.
+
+19
+00:02:05,000 --> 00:02:12,000
+Arranca con un poco de ruido
+y después empieza a mostrar la señal.
+
+20
+00:02:12,000 --> 00:02:26,200
+Se puede sacar: cuando tocás Conectar,
+la placa tiene prioridad.
+
+21
+00:02:26,200 --> 00:02:36,000
+Después se puede grabar un CSV,
+una tabla de Excel, con lo que se ve acá.
+
+22
+00:02:36,000 --> 00:02:47,000
+Es independiente de la memoria:
+acá se graba lo que está en la PC.
+
+23
+00:02:47,000 --> 00:02:58,600
+Ahora detengo esto.
+Si se acuerdan, el equipo tenía un menú.
+
+24
+00:02:58,600 --> 00:03:08,000
+Una opción dice GRABACIÓN SD.
+Ahora está grabando; yo la dejo en SÍ.
+
+25
+00:03:08,000 --> 00:03:14,000
+Graba cada vez que se enciende.
+Ahí dice cuánto tiempo lleva
+
+26
+00:03:14,000 --> 00:03:21,000
+y cuál es el archivo. En la memoria quedan
+con estos nombres: ECG_0042, ECG_0043...
+
+27
+00:03:21,000 --> 00:03:30,000
+La memoria y la PC graban por separado,
+aunque la información es la misma.
+
+28
+00:03:30,000 --> 00:03:37,500
+Son dos lugares distintos.
+El botón Invertir da vuelta la señal.
+
+29
+00:03:37,500 --> 00:03:45,000
+Está hecho con Python,
+Matplotlib y Tkinter.
+
+30
+00:03:45,000 --> 00:03:55,200
+Para conectar, siempre hay que elegir
+el puerto que dice ECG TD2.
+
+31
+00:03:55,200 --> 00:04:00,000
+Con eso, el USB está terminado.
+El proyecto ya está cocinado.
+
+32
+00:04:00,000 --> 00:04:03,600
+Falta ensamblarlo.
+Voy a avanzar con el informe.
