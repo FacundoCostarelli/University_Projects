@@ -75,11 +75,14 @@ void Mde_Alarma()
 			}
 
 
-			if(flag_t_periodo_inicial == false && flag_pulsador == true)
+			// [ESP] El pulsador tiene prioridad, aunque justo hayan vencido los 10 s
+			// [ENG] The button has priority, even if the 10 s have just expired
+			if(flag_pulsador == true)
 			{
 				flag_pulsador = false;
 				ptr_buzzer->setValor(false);
 				ptr_t_periodo_inicial->stop();
+				flag_t_periodo_inicial = false;
 				ptr_t_periodo_encendido->stop();
 				ptr_t_periodo_apagado->stop();
 				estado = ESPERAR_PULSADOR;

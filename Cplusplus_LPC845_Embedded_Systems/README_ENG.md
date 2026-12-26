@@ -138,15 +138,14 @@ A button starts and stops the alarm. While active, it alternates 10 s of intermi
 ![Buzzer signal](Images/Alarm_Buzzer_Timing.png)
 *Buzzer signal during two rounds, simulated on a PC. The second press stops the alarm.*
 
-> The exam was solved without the complete drivers. To make it compile, this version adds the missing driver files, the call to `InicializarHW()` and the callback prototypes, fixes two misspelled constants, and replaces `SetPin()`, `ClrPin()` and `PinInt::falling_edge` with their equivalents in these drivers. The state machine logic was kept, except for one fix: the 5 s timer is now stopped when the continuous sound ends. Before, that sound was only heard in the first round.
+> The exam was solved without the complete drivers. To make it compile, this version adds the missing driver files, the call to `InicializarHW()` and the callback prototypes, fixes two misspelled constants, and replaces `SetPin()`, `ClrPin()` and `PinInt::falling_edge` with their equivalents in these drivers. The state machine logic was kept, except for two fixes: the 5 s timer is now stopped when the continuous sound ends (before, that sound was only heard in the first round), and the button always has priority (before, a press at the exact moment the 10 s expired left the alarm on).
 
 ---
 
 ## Common Issues
 1. **Build status:** all source files were compiled with Arm GNU Toolchain 16.2 for Cortex-M0+, with a single `main` per project. This version was not rebuilt in MCUXpresso nor tested again on the board.
 2. **Digit order in Project 6:** the first digit received is the units digit, so the frame `1 2 3` is shown as 321. In Project 5 the first one is the hundreds digit.
-3. **Button at exactly 10 s in Project 7:** if the press is detected in the same pass of the main loop in which the 10 s expire, neither condition of the state machine is met and the alarm stays on until a reset. It is very unlikely.
-4. **Two definitions of `main`:** more than one exercise is uncommented.
+3. **Two definitions of `main`:** more than one exercise is uncommented.
 
 ---
 
