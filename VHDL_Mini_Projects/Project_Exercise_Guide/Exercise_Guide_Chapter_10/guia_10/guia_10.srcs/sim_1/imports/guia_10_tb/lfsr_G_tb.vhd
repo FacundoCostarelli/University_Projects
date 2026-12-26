@@ -37,7 +37,7 @@ uut: lfsr_G
     Port map (clk => clk,
               rst => rst,
               inits => "1111",
-              taps => "0010",
+              taps => "0011",
               salida => salida);
 
 -- Clock process --

@@ -139,6 +139,26 @@ void Enlazar_Al_Final_Y_Cargar_V1(Nodo_t **ptr1erElemento, Nodo_t **Nodo_Actual,
 void Enlazar_Al_Principio_Y_Cargar_V1(Nodo_t **ptr1erElemento, Nodo_t **Nodo_Actual, Producto_t data, Nodo_t **Nuevo_Nodo);
 
 /**
+ * @brief [ESP] Crea un nodo, lo enlaza entre dos nodos vecinos y carga datos V1.
+ *        [ENG] Creates a node, links it between two neighboring nodes and loads V1 data.
+ *
+ * @param[in,out] ptr1erElemento  [ESP] Puntero doble al primer nodo.
+ *                                [ENG] Double pointer to the first node.
+ * @param[in,out] Nodo_Actual     [ESP] Puntero doble al nodo actual.
+ *                                [ENG] Double pointer to the current node.
+ * @param[in]     data            [ESP] Datos del producto a cargar.
+ *                                [ENG] Product data to load.
+ * @param[out]    Nuevo_Nodo      [ESP] Puntero doble al nodo recién creado.
+ *                                [ENG] Double pointer to the newly created node.
+ * @param[in]     PosNodoIzq      [ESP] Posición del nodo izquierdo, desde 0. Debe existir.
+ *                                [ENG] Position of the left node, from 0. It must exist.
+ * @param[in]     PosNodoDer      [ESP] Posición del nodo derecho (PosNodoIzq + 1).
+ *                                [ENG] Position of the right node (PosNodoIzq + 1).
+ * @return void
+ */
+void Enlazar_En_El_Medio_Y_Cargar_V1(Nodo_t **ptr1erElemento, Nodo_t **Nodo_Actual, Producto_t data, Nodo_t **Nuevo_Nodo, int PosNodoIzq, int PosNodoDer);
+
+/**
  * @brief [ESP] Imprime todos los campos internos de cada nodo (V1).
  *        [ENG] Prints all internal fields of each node (V1).
  *

@@ -193,11 +193,8 @@ void Enlazar_En_El_Medio_Y_Cargar_V1(Nodo_t **ptr1erElemento, Nodo_t **Nodo_Actu
 
     /* [ESP] Recorrer hasta la posición del nodo izquierdo
        [ENG] Traverse to the left node position */
-    if (PosNodoIzq != 0)
-    {
-        for (i = 1; i < PosNodoIzq; i++)
-            Nodo_Aux1 = Nodo_Aux1->sig;
-    }
+    for (i = 0; i < PosNodoIzq; i++)
+        Nodo_Aux1 = Nodo_Aux1->sig;
 
     /* [ESP] Recorrer hasta la posición del nodo derecho
        [ENG] Traverse to the right node position */
