@@ -18,7 +18,7 @@ Funciona como un portfolio profesional de habilidades de programación en C, aba
 | **Exams/** | Resoluciones de exámenes de Informática 1 en UTNBA — parciales, finales, recuperatorios y ejercicios de práctica |
 | **Book_Exercises/** | Ejercicios resueltos del libro *"Cómo Programar en C"* de Deitel & Deitel |
 | **Reference_Docs/** | PDFs de referencia y documentación en inglés y español |
-| **Theory_Notes/** | Apuntes de teoría y materiales de estudio para la preparación de exámenes |
+| **Theory_Notes/** | Apuntes de teoría y materiales de estudio para la preparación de exámenes, y un informe sobre [campos de bits en C](Theory_Notes/Bit_Fields_In_C) en español e inglés |
 
 ---
 

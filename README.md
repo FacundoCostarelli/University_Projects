@@ -2,7 +2,7 @@
 
 **English** | [Español](README_ESP.md)
 
-Projects developed during the Electronic Engineering degree at the National Technological University, Buenos Aires (UTN BA): embedded systems, PCB design, FPGA, signal processing, C programming and circuit analysis. Every folder has its own documentation in English and Spanish.
+Projects developed during the Electronic Engineering degree at the National Technological University, Buenos Aires (UTN BA): embedded systems, PCB design, FPGA, circuit simulation and analysis, signal processing and C programming. Every folder has its own documentation in English and Spanish.
 
 ---
 
@@ -15,6 +15,14 @@ Projects developed during the Electronic Engineering degree at the National Tech
 | [Pulse oximeter](Cplusplus_Pulse_Oximeter/README_ENG.md) | Heart rate and SpO₂ meter with LPC845, MAX30102, ESP8266, KiCad board and Qt interface | C++, Qt, KiCad |
 | [LPC845 embedded systems](Cplusplus_LPC845_Embedded_Systems/README_ENG.md) | Timers, interrupts, displays, keypads, UART and state machines | C++, MCUXpresso |
 | [PCB design in Altium](Altium_PCB_Design_Projects/README_ENG.md) | NE555 boards (through-hole and SMD) and Arduino Nano evaluation kit | Altium Designer |
+
+### Circuit simulation and analysis
+
+| Project | Description | Tools |
+| :--- | :--- | :--- |
+| [Semiconductor devices](LTspice_Semiconductor_Devices_Analysis/README_ENG.md) | Diodes, BJT, MOSFET and JFET: curves, amplifiers and laboratory measurement | LTspice |
+| [Analog filters and operational amplifiers](LTspice_Analog_Filters_&_Operational_Amplifiers/README_ENG.md) | Active and passive filters, and a band-stop filter designed, built and measured | LTspice, KiCad, Python |
+| [Passive circuits and two-port networks](LTspice_Passive_Circuits_&_Two_Port_Networks/README_ENG.md) | Real components, network synthesis, attenuator and constant-impedance filter | LTspice, Python, MATLAB |
 
 ### Digital design (FPGA)
 
@@ -41,11 +49,10 @@ Projects developed during the Electronic Engineering degree at the National Tech
 | [Mathematical graphics menu](C_Mathematical_Graphics_Menu/README_ENG.md) | Generation of function plots for GNU Octave | C |
 | [C function libraries](C_Multiple_Purpose_Functions_Libraries/README_ENG.md) | Libraries, book exercises and solved exams | C |
 
-### Research and reports
+### Research
 
 | Project | Description | Tools |
 | :--- | :--- | :--- |
-| [Circuit analysis reports](Analysis_Work/README_ENG.md) | Semiconductors, amplifiers, filters and two-port networks | LTspice, KiCad |
 | [Multisite SpO₂ probe (SABI 2025)](Research_&_Magazine_Publishing/Preliminary_Assessment_of_a_Multisite_SpO%E2%82%82_Probe_for_Clinical_Application/README_ENG.md) | Paper on a pulse oximetry probe, DOI [10.1007/978-3-032-06401-1_33](https://doi.org/10.1007/978-3-032-06401-1_33) | Research |
 
 ---

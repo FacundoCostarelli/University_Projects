@@ -2,7 +2,7 @@
 
 [English](README.md) | **Español**
 
-Proyectos desarrollados durante la carrera de Ingeniería Electrónica en la Universidad Tecnológica Nacional, Facultad Regional Buenos Aires (UTN BA): sistemas embebidos, diseño de PCB, FPGA, procesamiento de señales, programación en C y análisis de circuitos. Cada carpeta tiene su propia documentación en español e inglés.
+Proyectos desarrollados durante la carrera de Ingeniería Electrónica en la Universidad Tecnológica Nacional, Facultad Regional Buenos Aires (UTN BA): sistemas embebidos, diseño de PCB, FPGA, simulación y análisis de circuitos, procesamiento de señales y programación en C. Cada carpeta tiene su propia documentación en español e inglés.
 
 ---
 
@@ -15,6 +15,14 @@ Proyectos desarrollados durante la carrera de Ingeniería Electrónica en la Uni
 | [Oxímetro de pulso](Cplusplus_Pulse_Oximeter/README_ESP.md) | Medidor de frecuencia cardíaca y SpO₂ con LPC845, MAX30102, ESP8266, placa en KiCad e interfaz Qt | C++, Qt, KiCad |
 | [Sistemas embebidos con LPC845](Cplusplus_LPC845_Embedded_Systems/README_ESP.md) | Timers, interrupciones, displays, teclados, UART y máquinas de estados | C++, MCUXpresso |
 | [Diseño de PCB en Altium](Altium_PCB_Design_Projects/README_ESP.md) | Placas NE555 (through-hole y SMD) y kit de evaluación para Arduino Nano | Altium Designer |
+
+### Simulación y análisis de circuitos
+
+| Proyecto | Descripción | Herramientas |
+| :--- | :--- | :--- |
+| [Dispositivos semiconductores](LTspice_Semiconductor_Devices_Analysis/README_ESP.md) | Diodos, TBJ, MOSFET y JFET: curvas, amplificadores y medición en laboratorio | LTspice |
+| [Filtros analógicos y amplificadores operacionales](LTspice_Analog_Filters_&_Operational_Amplifiers/README_ESP.md) | Filtros activos y pasivos, y un filtro elimina banda diseñado, construido y medido | LTspice, KiCad, Python |
+| [Circuitos pasivos y cuadripolos](LTspice_Passive_Circuits_&_Two_Port_Networks/README_ESP.md) | Componentes reales, síntesis de redes, atenuador y filtro de impedancia constante | LTspice, Python, MATLAB |
 
 ### Diseño digital (FPGA)
 
@@ -41,11 +49,10 @@ Proyectos desarrollados durante la carrera de Ingeniería Electrónica en la Uni
 | [Menú de gráficos matemáticos](C_Mathematical_Graphics_Menu/README_ESP.md) | Generación de gráficos de funciones para GNU Octave | C |
 | [Bibliotecas de funciones en C](C_Multiple_Purpose_Functions_Libraries/README_ESP.md) | Bibliotecas, ejercicios de libro y exámenes resueltos | C |
 
-### Investigación e informes
+### Investigación
 
 | Proyecto | Descripción | Herramientas |
 | :--- | :--- | :--- |
-| [Informes de análisis de circuitos](Analysis_Work/README_ESP.md) | Semiconductores, amplificadores, filtros y cuadripolos | LTspice, KiCad |
 | [Sonda de SpO₂ multisitio (SABI 2025)](Research_&_Magazine_Publishing/Preliminary_Assessment_of_a_Multisite_SpO%E2%82%82_Probe_for_Clinical_Application/README_ESP.md) | Trabajo sobre una sonda de oximetría, DOI [10.1007/978-3-032-06401-1_33](https://doi.org/10.1007/978-3-032-06401-1_33) | Investigación |
 
 ---

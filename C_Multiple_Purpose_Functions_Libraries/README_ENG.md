@@ -18,7 +18,7 @@ It serves as a professional portfolio of C programming skills covering data stru
 | **Exams/** | Exam solutions from Informática 1 at UTNBA — midterms, finals, recovery exams, and practice problems |
 | **Book_Exercises/** | Solved exercises from *"How to Program in C"* by Deitel & Deitel |
 | **Reference_Docs/** | Reference PDFs and documentation in English and Spanish |
-| **Theory_Notes/** | Theory notes and study materials for exam preparation |
+| **Theory_Notes/** | Theory notes and study materials for exam preparation, and a report on [bit fields in C](Theory_Notes/Bit_Fields_In_C) in English and Spanish |
 
 ---
 
