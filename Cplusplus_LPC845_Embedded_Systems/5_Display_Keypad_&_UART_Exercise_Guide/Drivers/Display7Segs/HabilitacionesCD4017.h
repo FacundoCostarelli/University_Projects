@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Habilitación de dígitos con un contador CD4017.
+ * [ENG] Digit enable through a CD4017 counter. */
 
 #ifndef DIGITOS4017_H_
 #define DIGITOS4017_H_

@@ -1,3 +1,5 @@
+/* [ESP] Ventana principal: recibe por TCP los datos del oxímetro.
+ * [ENG] Main window: receives the oximeter data over TCP. */
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 

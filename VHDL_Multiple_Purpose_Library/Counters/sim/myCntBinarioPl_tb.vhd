@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de myCntBinarioPl.
+-- [ENG] Testbench for myCntBinarioPl.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -28,7 +30,7 @@ signal q   : std_logic_vector (N - 1 downto 0);
     constant clk_period : time := 10 ns;
 begin
 
--- Instantiate the Unit Under Test (UUT) --
+-- [ESP] Instancia de la unidad bajo prueba (UUT) / [ENG] Instantiate the Unit Under Test (UUT) --
 uut: myCntBinarioPl
     Generic map (N => N)
     Port map ( clk => clk,
@@ -39,21 +41,21 @@ uut: myCntBinarioPl
            q   => q);
 
 
--- Clock process --
+-- [ESP] Proceso de reloj / [ENG] Clock process --
 clk_process :process
 begin
     clk <= '0';     wait for clk_period/2;
     clk <= '1';     wait for clk_period/2;
 end process;
 
--- Reset process --
+-- [ESP] Proceso de reset / [ENG] Reset process --
 resetProc :process
 begin      
     rst <= '1';     wait for 50 ns;
     rst <= '0';     wait;
 end process;
 
--- Stimulus process --
+-- [ESP] Proceso de estímulos / [ENG] Stimulus process --
 stimProc :process
 begin      
     ena <= '0'; d <= (others => '0'); dl <= '0'; 

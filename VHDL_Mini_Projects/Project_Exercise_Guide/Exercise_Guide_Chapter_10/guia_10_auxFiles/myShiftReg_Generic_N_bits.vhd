@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Registro de desplazamiento genérico de N bits con clear.
+--              [ENG] Generic N-bit shift register with clear.
 -- 
 -- Dependencies: 
 -- 

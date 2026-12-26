@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Registro D de N bits por flanco ascendente.
+--              [ENG] N-bit rising-edge D register.
 -- 
 -- Dependencies: 
 -- 

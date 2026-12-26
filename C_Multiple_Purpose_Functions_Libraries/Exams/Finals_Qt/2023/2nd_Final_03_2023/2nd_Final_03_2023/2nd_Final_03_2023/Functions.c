@@ -22,45 +22,56 @@ int crearListado(LISTAENERGIA **listadoClientesBarrio,LISTAENERGIA **ptrAux, FIL
     long tamanio_archivo = 0;
     int i = 0;
     ENERGIA *Buffer_Read_in = NULL;
-    //Posiciono el "file position indicator" al final del archivo de entrada
+    // [ESP] Posiciono el "file position indicator" al final del archivo de entrada
+    // [ENG] Move the file position indicator to the end of the input file
     fseek(idEnergia,0,SEEK_END);
-    //Averiguo el tamanio del archivo
+    // [ESP] Averiguo el tamanio del archivo / [ENG] Get the file size
     tamanio_archivo = ftell(idEnergia);
-    //Averiguo la cantidad de estructuras del archivo de entrada
+    // [ESP] Averiguo la cantidad de estructuras del archivo de entrada
+    // [ENG] Get the number of structs in the input file
     CantidadEstructuras_FileIn =  ( (int)tamanio_archivo ) / ( (int)sizeof(ENERGIA) );
     printf("La cantidad de estructuras tipo ENERGIA son: %d\n", CantidadEstructuras_FileIn);
-    //Posiciono el "file position indicator" al comienzo del arhcivo de entrada
+    // [ESP] Posiciono el "file position indicator" al comienzo del arhcivo de entrada
+    // [ENG] Move the file position indicator to the beginning of the input file
     fseek(idEnergia,0,SEEK_SET);
 
-    //Pido memoria dinamica para almacenar la info del archivo in en memoria
+    // [ESP] Pido memoria dinamica para almacenar la info del archivo in en memoria
+    // [ENG] Allocate memory to hold the file contents
     Buffer_Read_in = (ENERGIA *)malloc( CantidadEstructuras_FileIn * sizeof(ENERGIA));
-    //Proteccion contra NULL de malloc
+    // [ESP] Proteccion contra NULL de malloc / [ENG] Guard against a NULL return from malloc
     if( Buffer_Read_in == NULL )
     {
         printf("Erropr en la asignacion de memoria dinamica para buffer de informacion read in\n");
         return ERROR;
     }
 
-    //Leo del arhcivo de entrada las estructuras y las guardo en memoria
+    // [ESP] Leo del arhcivo de entrada las estructuras y las guardo en memoria
+    // [ENG] Read the structs from the input file and store them in memory
     if ( fread(Buffer_Read_in, CantidadEstructuras_FileIn * sizeof(ENERGIA), 1, idEnergia) < 1 )
     {
         printf("Hubo un error con la lectura en memoria de las estructuras de entrada\n");
         return ERROR;
     }
 
-    //Evaluo cada estructura con su informacion la cual se encuentra en el buffer en memoria heap
+    // [ESP] Evaluo cada estructura con su informacion la cual se encuentra en el buffer en memoria heap
+    // [ENG] Evaluate each struct held in the heap buffer
     for( i = 0; i < CantidadEstructuras_FileIn; i++ )
     {
         printf("El codigo del cliente es%u\n", Buffer_Read_in[i].codigoCliente);
-        //Obtengo el barrio de cada estructura asociada a cada cliente y actuo en consecuencia
+        // [ESP] Obtengo el barrio de cada estructura asociada a cada cliente y actuo en consecuencia
+        // [ENG] Get the neighborhood of each client's struct and act accordingly
         if( obtenerBariio(Buffer_Read_in[i].codigoCliente,&barrioCLiente) == EXITO )
         {
-            //Habiendo logrado obtener exitosamente el barrio del cliente, entonces comparo con el barrio
+            // [ESP] Habiendo logrado obtener exitosamente el barrio del cliente, entonces comparo con el barrio
             //propuesto de filtro
+            // [ENG] Once the client's neighborhood is obtained, compare it with
+            // the one used as filter
             if( barrioCLiente == barrio )
             {
-                //En caso de coincidir los barrios del cliente vs el barrio de filtro, entonces creo y armo una
+                // [ESP] En caso de coincidir los barrios del cliente vs el barrio de filtro, entonces creo y armo una
                 //Lista simplemente enlazada tipo COLA, es decir, con formato FIFO
+                // [ENG] If the client's neighborhood matches the filter, create and build a
+                // singly linked list as a QUEUE, that is, FIFO
                 if ( Lista_Simplemente_Enlazada_COLA(listadoClientesBarrio,ptrAux,Buffer_Read_in[i]) == EXITO )
                     printf("Se creo crrectamente un nuevo nodo\n");
                 else
@@ -76,7 +87,8 @@ int crearListado(LISTAENERGIA **listadoClientesBarrio,LISTAENERGIA **ptrAux, FIL
             return ERROR;
         }
     }
-    //Libero los recursos del buffer dinamico de estructuras provenientes del archivo de entrada
+    // [ESP] Libero los recursos del buffer dinamico de estructuras provenientes del archivo de entrada
+    // [ENG] Free the dynamic buffer of structs read from the input file
     free(Buffer_Read_in);
 
     return EXITO;
@@ -89,7 +101,8 @@ int buscarRegistro(id *idEnergia, ENERGIA *cliente)
 }
 */
 
-//Funcion generica que crea,cargar y enlaza un nodo donde alguno de los campos internos es una variable asociada a una estructura y NO un puntero a estructura, Esta funcion esta pensada para poder utilizar un nodo cuya "struct" es presentada de la siguiente manera
+// [ESP] Funcion generica que crea,cargar y enlaza un nodo donde alguno de los campos internos es una variable asociada a una estructura y NO un puntero a estructura, Esta funcion esta pensada para poder utilizar un nodo cuya "struct" es presentada de la siguiente manera
+// [ENG] Generic function that creates, loads and links a node whose inner field is a struct variable and NOT a pointer to a struct. The node is expected to look like this
 /*
     typedef struct nodo
     {
@@ -101,26 +114,30 @@ int buscarRegistro(id *idEnergia, ENERGIA *cliente)
 int Lista_Simplemente_Enlazada_PILA(LISTAENERGIA **ptr1erElemento,ENERGIA data)
 {
     LISTAENERGIA *Nuevo_Nodo = NULL;
-    //Verifico si la lista esta vacia y en tal caso creo, cargo y agrego el 1er nodo de la lista
+    // [ESP] Verifico si la lista esta vacia y en tal caso creo, cargo y agrego el 1er nodo de la lista
+    // [ENG] Check whether the list is empty; if so, create, load and add the first node
     if(*ptr1erElemento == NULL)
     {
         printf("La lista se encuentra vacia\nSe creara el 1er nodo\n");
 
-        //Llamo a funcion que crea dinamicamente un nuevo nodo
+        // [ESP] Llamo a funcion que crea dinamicamente un nuevo nodo
+        // [ENG] Call the function that dynamically creates a new node
         if ( Allocalizar_Nuevo_Nodo(&Nuevo_Nodo) == ERROR )
             return ERROR;
 
-        //Cargar 1er nodo
+        // [ESP] Cargar 1er nodo / [ENG] Load the first node
         Nuevo_Nodo->cliente = data;
-        //Enlazamiento del 1er nodo
+        // [ESP] Enlazamiento del 1er nodo / [ENG] Link the first node
         Nuevo_Nodo->sig = NULL;
 
-        //Retorno, por referencia, del puntero al nuevo nodo creado
+        // [ESP] Retorno, por referencia, del puntero al nuevo nodo creado
+        // [ENG] Return the pointer to the new node by reference
         *ptr1erElemento = Nuevo_Nodo;
     }
     else
     {
-        //Si la lista no esta vacia, entonces creo un nuevo nodo, lo cargo y lo enlazo a la lista actual
+        // [ESP] Si la lista no esta vacia, entonces creo un nuevo nodo, lo cargo y lo enlazo a la lista actual
+        // [ENG] If the list is not empty, create a new node, load it and link it to the current list
         if ( Enlazar_Al_Principio_Y_Cargar(ptr1erElemento,data,&Nuevo_Nodo) == ERROR )
             return ERROR;
     }
@@ -132,23 +149,27 @@ int Lista_Simplemente_Enlazada_COLA(LISTAENERGIA **ptr1erElemento,LISTAENERGIA *
 {
     LISTAENERGIA *Nuevo_Nodo = NULL;
 
-    //Verifico si la lista esta vacia y en tal caso creo, cargo y agrego el 1er nodo de la lista
+    // [ESP] Verifico si la lista esta vacia y en tal caso creo, cargo y agrego el 1er nodo de la lista
+    // [ENG] Check whether the list is empty; if so, create, load and add the first node
     if(*ptr1erElemento == NULL)
     {
         printf("La lista se encuentra vacia\nSe creara el 1er nodo\n");
 
-        //Llamo a funcion que crea dinamicamente un nuevo nodo
+        // [ESP] Llamo a funcion que crea dinamicamente un nuevo nodo
+        // [ENG] Call the function that dynamically creates a new node
         if ( Allocalizar_Nuevo_Nodo(&Nuevo_Nodo) == ERROR )
             return ERROR;
 
-        //Cargar 1er nodo
+        // [ESP] Cargar 1er nodo / [ENG] Load the first node
         Nuevo_Nodo->cliente = data;
-        //Enlazamiento del 1er nodo
+        // [ESP] Enlazamiento del 1er nodo / [ENG] Link the first node
         Nuevo_Nodo->sig = NULL;
 
-        //Retorno, por referencia, del puntero al nuevo nodo creado
+        // [ESP] Retorno, por referencia, del puntero al nuevo nodo creado
+        // [ENG] Return the pointer to the new node by reference
         *ptr1erElemento = Nuevo_Nodo;
-        //Hago que un puntero auxiliar comienze apuntando al nodo nuevo creado por 1era vez
+        // [ESP] Hago que un puntero auxiliar comienze apuntando al nodo nuevo creado por 1era vez
+        // [ENG] Make an auxiliary pointer start at the newly created node
         *ptrAux = Nuevo_Nodo;
 
     }
@@ -161,11 +182,14 @@ int Lista_Simplemente_Enlazada_COLA(LISTAENERGIA **ptr1erElemento,LISTAENERGIA *
     return EXITO;
 }
 
-//Funcion que allocaliza dinamicamente un nuevo nodo.
+// [ESP] Funcion que allocaliza dinamicamente un nuevo nodo.
 //Retorna -1 en caso de error y 0 en caso de exito
+// [ENG] Dynamically allocates a new node.
+// Returns -1 on error and 0 on success
 int Allocalizar_Nuevo_Nodo(LISTAENERGIA **Nuevo_Nodo)
 {
-    //Allocacion de memoria dinamica para un nuevo nodo y verificacion de error de malloc
+    // [ESP] Allocacion de memoria dinamica para un nuevo nodo y verificacion de error de malloc
+    // [ENG] Allocate memory for a new node and check for malloc errors
     *Nuevo_Nodo = (LISTAENERGIA *)malloc(sizeof(LISTAENERGIA));
     if(*Nuevo_Nodo == NULL)
     {
@@ -178,61 +202,72 @@ int Allocalizar_Nuevo_Nodo(LISTAENERGIA **Nuevo_Nodo)
     return EXITO;
 }
 
-//Funcion que elaza al principio y carga el nodo.
+// [ESP] Funcion que elaza al principio y carga el nodo.
 //ESTO ES FORMATO PILA para una LISTA_SL
+// [ENG] Links the node at the beginning and loads it.
+// THIS IS A STACK FOR A SINGLY LINKED LIST
 int Enlazar_Al_Principio_Y_Cargar(LISTAENERGIA **ptr1erElemento,ENERGIA data,LISTAENERGIA **Nuevo_Nodo)
 {
     printf("Se creara, cargara y agregara un nuevo nodo al principio de la lista\n");
 
-    //Llamo a funcion que crea dinamicamente un nuevo nodo
+    // [ESP] Llamo a funcion que crea dinamicamente un nuevo nodo
+    // [ENG] Call the function that dynamically creates a new node
     if( Allocalizar_Nuevo_Nodo(Nuevo_Nodo) == ERROR )
         return ERROR;
 
-    //No busco ultimo nodo del final de lista ya que solo necesito el nodo inicial de la lista
+    // [ESP] No busco ultimo nodo del final de lista ya que solo necesito el nodo inicial de la lista
+    // [ENG] No need to look for the last node: only the first node of the list is needed
 
-    //Enlazo nodo al princpio de la lista
+    // [ESP] Enlazo nodo al princpio de la lista / [ENG] Link the node at the beginning of the list
     (*Nuevo_Nodo)->sig = *ptr1erElemento;
-    //Cargo el nuevo nodo
+    // [ESP] Cargo el nuevo nodo / [ENG] Load the new node
     (*Nuevo_Nodo)->cliente = data;
-    //Retorno, por referencia, del puntero al nuevo nodo creado
+    // [ESP] Retorno, por referencia, del puntero al nuevo nodo creado
+    // [ENG] Return the pointer to the new node by reference
     *ptr1erElemento= *Nuevo_Nodo;
 
     return EXITO;
 }
 
-//Funcion que elaza al final y carga el nodo.
+// [ESP] Funcion que elaza al final y carga el nodo.
 //ESTO ES FORMATO COLA para una LISTA_SL
+// [ENG] Links the node at the end and loads it.
+// THIS IS A QUEUE FOR A SINGLY LINKED LIST
 int Enlazar_Al_Final_Y_Cargar(LISTAENERGIA **ptr1erElemento,LISTAENERGIA **ptrAux,ENERGIA data,LISTAENERGIA**Nuevo_Nodo)
 {
 
     printf("Se creara, cargara y agregara un nuevo nodo al final de la lista\n");
 
-    //Llamo a funcion que crea dinamicamente un nuevo nodo
+    // [ESP] Llamo a funcion que crea dinamicamente un nuevo nodo
+    // [ENG] Call the function that dynamically creates a new node
     if( Allocalizar_Nuevo_Nodo(Nuevo_Nodo) == ERROR )
         return ERROR;
 
-    //No busco ultimo nodo del final de lista ya que solo necesito el nodo inicial de la lista
+    // [ESP] No busco ultimo nodo del final de lista ya que solo necesito el nodo inicial de la lista
+    // [ENG] No need to look for the last node: only the first node of the list is needed
     printf("Se llego a la linea 189\n");
 
-    //Enlazo nodo al final de la lista
+    // [ESP] Enlazo nodo al final de la lista / [ENG] Link the node at the end of the list
 
 
-    //Pregunto si el puntero sig del 1er nodo apunta a NULL. En tal caso enlazo al final respecto del 1er nodo y cargo el nuevo nodo
+    // [ESP] Pregunto si el puntero sig del 1er nodo apunta a NULL. En tal caso enlazo al final respecto del 1er nodo y cargo el nuevo nodo
+    // [ENG] Check whether the first node's sig pointer is NULL. If so, link after the first node and load the new one
     if ( (*ptr1erElemento)->sig == NULL )
     {
         (*ptr1erElemento)->sig = *Nuevo_Nodo;
         *ptrAux = *Nuevo_Nodo;
         (*Nuevo_Nodo)->sig = NULL;
-        //Cargo el nuevo nodo
+        // [ESP] Cargo el nuevo nodo / [ENG] Load the new node
         (*Nuevo_Nodo)->cliente = data;
     }
-    //Si el puntero sig del 1er nodo NO apunta a NULL, significa que ya tenemos al menos 2 nodos. En tal caso enlazo al final desde el ultimo nodo
+    // [ESP] Si el puntero sig del 1er nodo NO apunta a NULL, significa que ya tenemos al menos 2 nodos. En tal caso enlazo al final desde el ultimo nodo
+    // [ENG] If the first node's sig pointer is NOT NULL, there are at least 2 nodes, so link after the last one
     else
     {
         (*ptrAux)->sig = *Nuevo_Nodo;
         *ptrAux = *Nuevo_Nodo;
         (*Nuevo_Nodo)->sig = NULL;
-        //Cargo el nuevo nodo
+        // [ESP] Cargo el nuevo nodo / [ENG] Load the new node
         (*Nuevo_Nodo)->cliente = data;
     }
     return EXITO;
@@ -252,12 +287,15 @@ void Liberar_Lista_Simplemente_Enlazada_PILA_O_COLA(LISTAENERGIA **ptr1erElement
     return;
 }
 
-//Funcion que imprime la informacion de cada nodo de una lista simplemente enlazada siempre y cuando cada nodo tenga una variable del tipo "struct" con sus respectivos campos
+// [ESP] Funcion que imprime la informacion de cada nodo de una lista simplemente enlazada siempre y cuando cada nodo tenga una variable del tipo "struct" con sus respectivos campos
+// [ENG] Prints the data of each node of a singly linked list, as long as each node holds a struct variable with its fields
 void Imprimir_Lista_Simplemente_Enlazada_PILA_O_COLA(LISTAENERGIA **ptr1erElemento)
 {
     LISTAENERGIA *Nodo_Actual = *ptr1erElemento;
-    //Se imprime comenzando por el PRINCIPIO de la COLA hasta el FINAL de la misma.
+    // [ESP] Se imprime comenzando por el PRINCIPIO de la COLA hasta el FINAL de la misma.
     //Deberia ser al reves pero se necesita una COLA DOBLEMENTE ENLAZADA
+    // [ENG] Printing goes from the BEGINNING to the END of the QUEUE.
+    // It should be the other way round, but that requires a DOUBLY LINKED QUEUE
     while(Nodo_Actual != NULL)
     {
         printf("Nombre y apellido del cliente: %s\n", Nodo_Actual->cliente.nombreyapellido);

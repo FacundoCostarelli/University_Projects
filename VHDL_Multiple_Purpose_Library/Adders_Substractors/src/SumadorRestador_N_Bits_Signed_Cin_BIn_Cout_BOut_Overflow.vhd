@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Sumador/restador con signo, con carry, borrow y overflow.
+--              [ENG] Signed adder/subtractor with carry, borrow and overflow.
 -- 
 -- Dependencies: 
 -- 
@@ -23,7 +24,7 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 
--- CA2 format
+-- [ESP] Formato CA2 (complemento a dos) / [ENG] CA2 format
 entity SumadorRestador_N_Bits_Signed_Cin_BIn_Cout_BOut_Overflow is
     generic(N : integer :=4);
     port(a : in std_logic_vector(N-1 downto 0);
@@ -48,24 +49,24 @@ architecture Behavioral of SumadorRestador_N_Bits_Signed_Cin_BIn_Cout_BOut_Overf
     signal sOv_s : std_logic;
 
 begin
-    -- SUMA
+    -- [ESP] SUMA / [ENG] ADDITION
     --a_s <= unsigned('0' & a & cin);
     --b_s <= unsigned('0' & b & cin);
     
-    -- RESTA
+    -- [ESP] RESTA / [ENG] SUBTRACTION
     -- a_s <= unsigned('0' & a & '0');
     -- b_s <= unsigned('0' & b & bin); 
 
-    --res_s <= std_logic_vector(a_s + b_s); -- >> va el casteo obligatorio, osea std_logic_vector 
+    --res_s <= std_logic_vector(a_s + b_s); -- [ESP] >> va el casteo obligatorio, osea std_logic_vector / [ENG] >> the cast to std_logic_vector is mandatory 
     
     --res <= res_s(N downto 1);
     --cout <= res_s(N + 1);
 
-    --SUMA
+    -- [ESP] SUMA / [ENG] ADDITION
     a_suma_S <= signed('0' & a & cin);
     b_suma_S <= signed('0' & b & cin);
     
-    --RESTA
+    -- [ESP] RESTA / [ENG] SUBTRACTION
     a_resta_S <= signed('0' & a & '0');
     b_resta_S <= signed('0' & b & cin); 
     

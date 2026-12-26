@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Cuenta los flancos ascendentes de d en un solo proceso.
+--              [ENG] Counts the rising edges of d in a single process.
 -- 
 -- Dependencies: 
 -- 

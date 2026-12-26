@@ -21,19 +21,21 @@ int main(void) {
 	InicializarHW ();
     InicializarPLL ();
 
-    //Objeto para modelizar la comunicación serie:
-	//Por defecto el pin para transmision es el P025 y el de recepcion P0.24:
+    // [ESP] Objeto para modelizar la comunicación serie / [ENG] Object that models the serial communication:
+	// [ESP] Por defecto el pin para transmision es el P025 y el de recepcion P0.24:
+	// [ENG] By default the transmission pin is P0.25 and the reception pin is P0.24:
 	serialCom comPC(9600);
 
 	int16_t dato = 0;
 
     while(1)
     {
-    	//Cuando recibe cualquier cosa responde con la cadenaTx
+    	// [ESP] Cuando recibe cualquier cosa responde con la cadenaTx
+    	// [ENG] Reply with cadenaTx whenever anything is received
 		//if ( comPC.Recibir() != (bufferCirc::NO_DATA) )
 			//transmitir = true;
     	dato = comPC.Recibir();
-    	switch(dato)//forma 1 de iterar casos
+    	switch(dato)//[ESP] forma 1 de iterar casos / [ENG] way 1 to go through the cases
     	{
 			case 48://'0'
 			case 49://'1'
@@ -49,7 +51,7 @@ int main(void) {
 				break;
     	}
 
-    	if( dato >= MINUSCULA_INICIAL && dato <= MINUSCULA_FINAL)//forma 2 de iterar casos
+    	if( dato >= MINUSCULA_INICIAL && dato <= MINUSCULA_FINAL)//[ESP] forma 2 de iterar casos / [ENG] way 2 to go through the cases
     	{
     		dato = toupper((int)dato);
     		comPC.Transmitir((uint8_t)dato);
@@ -62,3 +64,5 @@ int main(void) {
 }
 
 */
+/* [ESP] Devuelve los números recibidos y pasa las minúsculas a mayúsculas.
+ * [ENG] Echoes received numbers and turns lowercase letters into uppercase. */

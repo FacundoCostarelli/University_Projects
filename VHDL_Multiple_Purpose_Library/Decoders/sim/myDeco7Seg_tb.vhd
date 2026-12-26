@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de myDeco7Seg.
+-- [ENG] Testbench for myDeco7Seg.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Convierte N bits de código Gray a binario.
+--              [ENG] Converts N bits from Gray code to binary.
 -- 
 -- Dependencies: 
 -- 
@@ -30,11 +31,14 @@ entity grayBinario is
 end grayBinario;
 
 architecture Behavioral of grayBinario is
-    signal binario_S : std_logic_vector(N-1 downto 0);  -- Internal signal
+    signal binario_S : std_logic_vector(N-1 downto 0);  -- [ESP] Señal interna / [ENG] Internal signal
 
 begin
     -- ===================================================
-    -- Gray-to-Binary Conversion Logic
+    -- [ESP] Lógica de conversión de Gray a binario
+    -- El MSB es N-1 = i: binario(N-1) = gray(N-1)
+    -- Los demás bits, desde N-2 hasta 0: binario(i) = binario(i+1) XOR gray(i)
+    -- [ENG] Gray-to-Binary Conversion Logic
     -- MSB would be N-1 = i: binario(N-1) = gray(N-1)
     -- Other bits would be N-2 <= i <= 0: binario(i) = binario(i+1) XOR gray(i)
     -- ===================================================
@@ -42,6 +46,6 @@ begin
     binario_S(N-1) <= gray(N-1);
     Gray_To_Binary: for i in N-2 downto 0 generate
     begin        
-         binario_S(i) <= binario_S(i+1) xor gray(i);  -- XOR with next higher bit        
+         binario_S(i) <= binario_S(i+1) xor gray(i);  -- [ESP] XOR con el bit superior siguiente / [ENG] XOR with next higher bit        
     end generate Gray_To_Binary;
 end Behavioral;

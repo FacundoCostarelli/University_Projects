@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador bidireccional: dir = '0' suma, dir = '1' resta.
+--              [ENG] Up/down counter: dir = '0' counts up, dir = '1' counts down.
 -- 
 -- Dependencies: 
 -- 

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Registro de desplazamiento de tamaño fijo con clear.
+--              [ENG] Fixed-size shift register with clear.
 -- 
 -- Dependencies: 
 -- 
@@ -41,7 +42,7 @@ begin
             elsif (rising_edge (clk)) then
                 q_S(0) <= si;
                 q_S(1) <= q_S(0);
-                q_S(2) <= q_S(1); -- No es generico
+                q_S(2) <= q_S(1); -- [ESP] No es generico / [ENG] Not generic
             end if;
     end process;
             q <= q_S;

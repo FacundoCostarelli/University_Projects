@@ -1,5 +1,5 @@
 /*
- * Modificar el ejemplo anterior de manera de que la lectura de la tecla se haga ahora desde
+ * [ESP] Modificar el ejemplo anterior de manera de que la lectura de la tecla se haga ahora desde
  * el teclado matricial. Para lo mismo utilizar la clase Teclado que se encuentra en el
  * proyecto, y copiar la función callback de DigitalInput, modificando la lectura del pin por un
  * método uint8_t TecladoHw(), que haga el barrido del teclado. En la aplicación se deberán
@@ -8,6 +8,12 @@
  * valor de la variable en 1, en 10, en 100, decrementarla en la misma cantidad, resetear el
  * contador, modificar la frecuencia en el llamado a la función BarridoDisplay, etc. Elegir las
  *  funcionalidades que se consideren para cada botón.
+ * [ENG] Modify the previous example so that the key is now read from the matrix keypad. Use the
+ * Teclado class of the project and copy the DigitalInput callback, replacing the pin read with
+ * a uint8_t TecladoHw() method that scans the keypad. The application must create the gpio
+ * vectors needed by the keypad object. Each key can have a different function, for example:
+ * increase the variable by 1, 10 or 100, decrease it by the same amount, reset the counter,
+ * or change the frequency passed to BarridoDisplay. Choose the functions of each key.
  */
 
 #include <cr_section_macros.h>
@@ -52,7 +58,7 @@ int main(void)
 	uint8_t tecla_leida = Teclado::NO_KEY;
 	uint8_t frecuencia = 0;
 
-	//Declaraciones necesarias para el teclado
+	// [ESP] Declaraciones necesarias para el teclado / [ENG] Declarations for the keypad
 	gpio_in fila0(PORT_FILA_0);
 	gpio_in fila1(PORT_FILA_1);
 	gpio_in fila2(PORT_FILA_2);
@@ -71,13 +77,14 @@ int main(void)
 
 	Teclado teclado1(ptr_filas, CANT_FILAS, ptr_columnas, CANT_COLUMNAS);
 
-	//Declaraciones necesarias para el bus de habilitaciones
+	// [ESP] Declaraciones necesarias para el bus de habilitaciones
+	// [ENG] Declarations for the enable bus
 	gpio_out clock(PORT_CLK);
 	gpio_out reset(PORT_RST);
 
 	bus_habilitaciones ptr_habilitaciones(CANT_DIGITOS, clock, reset);
 
-	//Declaraciones necesarias para el bus de segmentos
+	// [ESP] Declaraciones necesarias para el bus de segmentos / [ENG] Declarations for the segment bus
 	gpio_out segmentoA(PORT_SEG_A);
 	gpio_out segmentoB(PORT_SEG_B);
 	gpio_out segmentoC(PORT_SEG_C);
@@ -91,7 +98,7 @@ int main(void)
 
 	bus_segmentos segmentos(ptr_segmentos);
 
-	//Creo un display
+	// [ESP] Creo un display / [ENG] Create a display
 	Display7Segs display(CANT_DIGITOS, &segmentos, &ptr_habilitaciones);
 	display.barridoDisplay(frecuencia);
 
@@ -104,38 +111,38 @@ int main(void)
         {
         	switch (tecla_leida)
         	{
-        	case 0:							//Aumenta de 1 en 1, de 10 en 10 o de 100 en 100
+        	case 0:							// [ESP] Aumenta de 1 en 1, de 10 en 10 o de 100 en 100 / [ENG] Increase by 1, 10 or 100
         		contador += (1*aumento);
         		if(contador > 999)
 					contador -= 1000;
         		break;
 
-        	case 1:							//Decrementa de 1 en 1, de 10 en 10 o de 100 en 100
+        	case 1:							// [ESP] Decrementa de 1 en 1, de 10 en 10 o de 100 en 100 / [ENG] Decrease by 1, 10 or 100
         		if(contador < aumento)
         			contador += 1000;
         		contador -= (1*aumento);
         		break;
 
-        	case 2:							//Cambia el valor de aumento o decremento
+        	case 2:							// [ESP] Cambia el valor de aumento o decremento / [ENG] Change the step value
         		aumento *= 10;
 				if(aumento > 100)
 					aumento = 1;
         		break;
 
-        	case 3: 						//Resetea el contador y la frecuencia
+        	case 3: 						// [ESP] Resetea el contador y la frecuencia / [ENG] Reset the counter and the frequency
         		contador = 0;
         		frecuencia = 0;
         		display.barridoDisplay(frecuencia);
         		break;
 
         	case 4:
-        		frecuencia += 20;			//Cambia la frecuencia de barrido del display
+        		frecuencia += 20;			// [ESP] Cambia la frecuencia de barrido del display / [ENG] Change the display scan frequency
         		if(frecuencia > 100)
         			frecuencia = 0;
         		display.barridoDisplay(frecuencia);
         		break;
 
-        	case 5:							//Apaga o enciende el display
+        	case 5:							// [ESP] Apaga o enciende el display / [ENG] Turn the display off or on
         		if(flag_display_off == true)
         		{
         			display.encender();

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Compresor de ley A: pasa de 13 a 8 bits.
+--              [ENG] A-law compressor: 13 bits to 8 bits.
 -- 
 -- Dependencies: 
 -- 
@@ -22,13 +23,14 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
--- "companding refiere a compresor", es decir, lograr que el dato de entrada se pueda representar con menor cantidad de bits
+-- [ESP] "companding refiere a compresor", es decir, lograr que el dato de entrada se pueda representar con menor cantidad de bits
+-- [ENG] "companding" here means compressing: representing the input data with fewer bits
 entity companding_A is
-    Port ( clk : in std_logic; -- Reloj principal del sistema
-           rst : in std_logic; -- Reset Sinc
-           sck : in std_logic; -- Reloj de datos (1MHz)
-       entrada : in STD_LOGIC_VECTOR (12 downto 0); -- Entrada de 13 bits (descomprimida)
-        salida : out STD_LOGIC_VECTOR (7 downto 0)); -- Salida de 8 bits (comprimida)
+    Port ( clk : in std_logic; -- [ESP] Reloj principal del sistema / [ENG] Main system clock
+           rst : in std_logic; -- [ESP] Reset Sinc / [ENG] Synchronous reset
+           sck : in std_logic; -- [ESP] Reloj de datos (1MHz) / [ENG] Data clock (1MHz)
+       entrada : in STD_LOGIC_VECTOR (12 downto 0); -- [ESP] Entrada de 13 bits (descomprimida) / [ENG] 13-bit input (uncompressed)
+        salida : out STD_LOGIC_VECTOR (7 downto 0)); -- [ESP] Salida de 8 bits (comprimida) / [ENG] 8-bit output (compressed)
 end companding_A;
 
 architecture Behavioral of companding_A is
@@ -63,7 +65,7 @@ architecture Behavioral of companding_A is
 
 begin
 
--- Flip-Flop para current
+-- [ESP] Flip-Flop para current / [ENG] Flip-flop for current
     In_Data_Register: myFFD_RisingEdge_N_Bits
       generic map (N => 13)
       port map (
@@ -72,7 +74,7 @@ begin
         q   => RegIn_q
       );
     
-    -- Flip-Flop para previous
+    -- [ESP] Flip-Flop para previous / [ENG] Flip-flop for previous
     Out_Data_Register: myFFD_RisingEdge_N_Bits
       generic map (N => 8)
       port map (
@@ -123,6 +125,6 @@ end process;
         s_bit & "101" & RegIn_q(8 downto  5 ) when RegIn_q(9)   = '1' else
         s_bit & "110" & RegIn_q(9 downto  6 ) when RegIn_q(10)  = '1' else
         s_bit & "111" & RegIn_q(10 downto 7 ) when RegIn_q(11)  = '1' else
-       (others => '0'); -- error o indefinido
+       (others => '0'); -- [ESP] error o indefinido / [ENG] error or undefined
 
 end Behavioral;

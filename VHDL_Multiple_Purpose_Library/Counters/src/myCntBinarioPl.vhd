@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador binario con carga paralela.
+--              [ENG] Binary counter with parallel load.
 -- 
 -- Dependencies: 
 -- 
@@ -50,9 +51,9 @@ begin
             q_S <= (others => '0');
         elsif (ena = '1') then
             if (dl = '1') then
-                q_S <= unsigned(d);  -- carga paralela
+                q_S <= unsigned(d);  -- [ESP] carga paralela / [ENG] parallel load
             else
-                q_S <= q_S + 1;  -- contar
+                q_S <= q_S + 1;  -- [ESP] contar / [ENG] count
             
             end if;
         end if;

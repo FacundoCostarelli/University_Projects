@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador que recorre la serie de Fibonacci en N bits y reinicia.
+--              [ENG] Counter that steps through the Fibonacci series in N bits and restarts.
 -- 
 -- Dependencies: 
 -- 

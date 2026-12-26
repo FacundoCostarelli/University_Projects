@@ -8,7 +8,8 @@
 -- Project Name: guia_7
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Generador de paridad par o impar según sel.
+--              [ENG] Even or odd parity generator depending on sel.
 -- 
 -- Dependencies: 
 -- 
@@ -32,37 +33,46 @@ use IEEE.STD_LOGIC_1164.ALL;
 --use UNISIM.VComponents.all;
 
 entity paridadGen is
-    Generic (N: integer := 4);                       -- Default 4-bit input
-    Port ( a : in std_logic_vector (N - 1 downto 0); -- Input data
-         sel : in std_logic;                         -- 0=Even parity, 1=Odd parity
-           p : out std_logic);                       -- Parity bit output
+    Generic (N: integer := 4);                       -- [ESP] Entrada de 4 bits por defecto / [ENG] Default 4-bit input
+    Port ( a : in std_logic_vector (N - 1 downto 0); -- [ESP] Datos de entrada / [ENG] Input data
+         sel : in std_logic;                         -- [ESP] 0=paridad par, 1=paridad impar / [ENG] 0=Even parity, 1=Odd parity
+           p : out std_logic);                       -- [ESP] Salida del bit de paridad / [ENG] Parity bit output
 end paridadGen;
 
 architecture Behavioral of paridadGen is
-    signal a_s : std_logic_vector(N-1 downto 0);  -- XOR operation progression
+    signal a_s : std_logic_vector(N-1 downto 0);  -- [ESP] Avance de la operación XOR / [ENG] XOR operation progression
 
 begin
     -- ==============================================
-    -- Cascaded XOR Implementation (N-bit parity)
+    -- [ESP] XOR en cascada (paridad de N bits)
+    -- Primera etapa: comienza con el primer bit de entrada
+    -- [ENG] Cascaded XOR Implementation (N-bit parity)
     -- ==============================================
     -- First stage: Initialize with first input bit
     a_s(0) <= a(0);
     
-    -- Generate statement for N-bit XOR operation
+    -- [ESP] Generate de la operación XOR de N bits / [ENG] Generate statement for N-bit XOR operation
     Xor_Casacade : for i in 1 to N-1 generate
     begin
-        -- Cascade XOR operation: each stage XORs previous result with next input
+        -- [ESP] XOR en cascada: cada etapa opera el resultado anterior con la entrada siguiente
+        -- [ENG] Cascade XOR operation: each stage XORs previous result with next input
         a_s(i) <= a(i) xor a_s(i-1);
     end generate;
     
-    -- Final parity result from last cascade stage
+    -- [ESP] Resultado final de la paridad, desde la última etapa
+    -- [ENG] Final parity result from last cascade stage
     p <= a_s(N-1) xor sel;
     
     -- a_s(N-1) = a(0) xor a(1) xor a(2) xor a(3)
 
 end Behavioral;
 
--- Example:
+-- [ESP] Ejemplo:
+-- Entrada: a = "1101" (tres unos → cantidad impar).
+-- Paridad par: p = 1 (el total de unos queda par).
+-- Paridad impar: p = 0 (el total de unos queda impar).
+-- Comportamiento:
+-- [ENG] Example:
 -- Input: a = "1101" (three 1's → odd count).
 -- Even Parity Sel: p = 1 (make total 1's even).
 -- Odd Parity Sel: p = 0 (keep total 1's odd).

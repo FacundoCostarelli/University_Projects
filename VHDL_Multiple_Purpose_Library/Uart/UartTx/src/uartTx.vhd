@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Transmisor UART de 8 bits, sin paridad, 9600 baudios por defecto.
+--              [ENG] 8-bit UART transmitter, no parity, 9600 baud by default.
 -- 
 -- Dependencies: 
 -- 
@@ -39,14 +40,18 @@ end uartTx;
 
 architecture Behavioral of uartTx is
 
----------------Signals MDE------------
+--------------- [ESP] Signals MDE / [ENG] State machine signals------------
 type state_type is (stIdle, stTransmitingBits, stEofTx);
--- NOTA: stIdle = Estado de Idle
+-- [ESP] NOTA: stIdle = Estado de Idle
 -- NOTA: stReceiveBits = Estado de recibiendo bits
 -- NOTA: stEofRx = Estado de fin de recepción de bits
+-- [ENG] NOTE: stIdle = idle state
+-- NOTE: stReceiveBits = receiving bits state
+-- NOTE: stEofRx = end of bit reception state
 signal state, next_state : state_type;
     
---------------Component y Signals de cnt de pulsos de transmiting---------------    
+-------------- [ESP] Component y Signals de cnt de pulsos de transmiting---------------
+-- [ENG] Component and signals of the transmission pulse counter
 component myCnt is
     Generic (M : integer := 100);
     Port ( clk : in std_logic;
@@ -62,11 +67,14 @@ signal ena_transmiting_cnt_ctl : std_logic;
 
 
 
- -- Cantidad de pulsos respecto de sysClk, que dura un bit de Tx. Si dividimos /2 esa cantidad, podremos samplear a la mitad de la duracion del pulso del dato
+ -- [ESP] Cantidad de pulsos respecto de sysClk, que dura un bit de Tx. Si dividimos /2 esa cantidad, podremos samplear a la mitad de la duracion del pulso del dato
+ -- [ENG] Number of sysClk pulses in one Tx bit. Dividing it by 2 allows sampling at the middle of the bit
 constant divisor_transmiting : integer := (sysClk/baudRate)-1;
 
---------------Component y Signals de SingleModuleCnt para contar bits recibidos,(0..dataSize-1)--------------- 
---------------Abarca bits de start, data, stop---------------------------------------------------------------- 
+-------------- [ESP] Component y Signals de SingleModuleCnt para contar bits recibidos,(0..dataSize-1)---------------
+--------------Abarca bits de start, data, stop----------------------------------------------------------------
+-- [ENG] Component and signals of SingleModuleCnt to count the received bits (0..dataSize-1)
+-- Includes the start, data and stop bits
 component mySingleModuleCnt is
 Generic (N : integer := 4);
      Port ( clk : in std_logic;
@@ -77,7 +85,7 @@ counting_status : out std_logic);
 end component;
 
 constant N_TX_BITS_COUNTER : integer := integer(ceil(log2(real(dataSize+1))));
-signal divisor_tx_bits : integer := dataSize+1;-- 1 Start bit + 8 data bits + 1 Stop Bit
+signal divisor_tx_bits : integer := dataSize+1;-- [ESP] 1 bit de start + 8 bits de datos + 1 bit de stop / [ENG] 1 Start bit + 8 data bits + 1 Stop Bit
 signal P_VAL_TX_BITS : std_logic_vector(N_TX_BITS_COUNTER-1 downto 0) := std_logic_vector(to_unsigned(divisor_tx_bits, N_TX_BITS_COUNTER));
 
 signal ena_TxBits_cnt_ctl: std_logic := '0';
@@ -85,20 +93,20 @@ signal tc_tx_bits_flag: std_logic := '0';
 
 --------------------------------------------------------------------------------------------
 --------------------------------------------------------------------------------------------
----------------------------myShiftReg_Dir solo para probar---------------------------------------------------
+--------------------------- [ESP] myShiftReg_Dir solo para probar / [ENG] myShiftReg_Dir only for testing---------------------------------------------------
 component myShiftReg_dir is
   generic (
-    N : integer := 10                                  -- ancho del registro
+    N : integer := 10                                  -- [ESP] ancho del registro / [ENG] register width
   );
   port (
     clk       : in  std_logic;
     rst       : in  std_logic;
-    ena       : in  std_logic;                         -- habilita el shift (un tick)
-    si        : in  std_logic;                         -- bit que ingresa por el extremo opuesto
-    so        : out std_logic;                         -- salida serie (bit extremo)
+    ena       : in  std_logic;                         -- [ESP] habilita el shift (un tick) / [ENG] enables the shift (one tick)
+    si        : in  std_logic;                         -- [ESP] bit que ingresa por el extremo opuesto / [ENG] bit that enters at the opposite end
+    so        : out std_logic;                         -- [ESP] salida serie (bit extremo) / [ENG] serial output (end bit)
     po        : out std_logic_vector (N - 1 downto 0);
-    pl        : in  std_logic;                         -- '1' => carga paralela PI
-    pi        : in std_logic_vector (N - 1 downto 0);  -- carga paralela
+    pl        : in  std_logic;                         -- [ESP] '1' => carga paralela PI / [ENG] '1' => parallel load of PI
+    pi        : in std_logic_vector (N - 1 downto 0);  -- [ESP] carga paralela / [ENG] parallel load
     msb_first : in  std_logic);                        -- '1' MSB-first, '0' LSB-first 
   
 end component;
@@ -108,7 +116,7 @@ end component;
 --------------------------------------------------------------------------------------------
 --------------------------------------------------------------------------------------------
 
---------------Component y Signals de registro de desplazamiento para guardar dato de Rx---------------    
+-------------- [ESP] Component y Signals de registro de desplazamiento para guardar dato de Rx / [ENG] Component and signals of the shift register that stores the Rx data---------------    
 --component myShiftReg is
 --    Generic (N: integer := 4);
 --    Port ( clk : in std_logic;
@@ -168,8 +176,9 @@ TxBitsCounter: mySingleModuleCnt
     ); 
     
     
--- Dato rx entra de carga paralela tal que al ir desplazandose queda el LSB en el registro mas a la derecha
--- mientras que el MSB queda en el registro mas a la izquierda
+-- [ESP] Dato rx entra de carga paralela tal que al ir desplazandose queda el LSB en el registro mas a la derecha
+-- [ENG] The data enters by parallel load, so the LSB stays in the rightmost register
+-- [ESP] mientras que el MSB queda en el registro mas a la izquierda / [ENG] and the MSB in the leftmost one
 --TxDataRegister: myShiftReg 
 --    generic map (N => dataSize+2)
 --    port map ( clk => clk,
@@ -183,12 +192,12 @@ TxBitsCounter: mySingleModuleCnt
 --           );
            
 TxDataRegister: myShiftReg_dir 
-  generic map ( N => dataSize+2)               -- ancho del registro 
+  generic map ( N => dataSize+2)               -- [ESP] ancho del registro / [ENG] register width 
   port map(   clk => clk,
               rst => rst,
-              ena => ena_shift_register,        -- habilita el shift (un tick)                               -- '1' => carga paralela PI
-              si  => '1',                       -- bit que ingresa por el extremo opuesto
-              so  => tx,                        -- salida serie (bit extremo)
+              ena => ena_shift_register,        -- [ESP] habilita el shift (un tick)                               -- '1' => carga paralela PI / [ENG] enables the shift (one tick) -- '1' => parallel load of PI
+              si  => '1',                       -- [ESP] bit que ingresa por el extremo opuesto / [ENG] bit that enters at the opposite end
+              so  => tx,                        -- [ESP] salida serie (bit extremo) / [ENG] serial output (end bit)
               po => open,
               pi => dataTx_Pi_s,
               pl => dataWr,
@@ -223,8 +232,10 @@ begin
     end if;
 end process; 
 
---------------------------------------TX MDE, TIPO MOORE, la salida NO depende de la entrada------------------------------------------------------ 
+-------------------------------------- [ESP] TX MDE, TIPO MOORE, la salida NO depende de la entrada------------------------------------------------------
 ----------------------------------PARTE SECUENCIAL------------------------------------------------
+-- [ENG] TX STATE MACHINE, MOORE TYPE: the output does NOT depend on the input
+-- SEQUENTIAL PART
 estadoProc: process (clk)
 begin
     if (rising_edge (clk)) then
@@ -238,7 +249,8 @@ begin
     end if;
 end process;
 
-----------------------------------PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+-- [ENG] COMBINATIONAL PART: CURRENT STATE AND OUTPUT
 logicaSalida: process (state, sck_falling_edge_flag, flag_transmiting_cnt_M, tc_tx_bits_flag)
 begin
 
@@ -266,7 +278,8 @@ dataRd_flag_d <= '0';
                ena_shift_register <= '0';
                ena_TxBits_cnt_ctl <= '0';          
             end if;
-            --ena_shift_register, poner dentro del else si no funciona
+            -- [ESP] ena_shift_register, poner dentro del else si no funciona
+            -- [ENG] ena_shift_register: move it inside the else if it does not work
             dataRd_flag_d <= '0';
         when stEofTx =>
             ena_transmiting_cnt_ctl <= '0';
@@ -281,7 +294,7 @@ dataRd_flag_d <= '0';
     end case;
 end process;
 
-----------------------------------PARTE COMBINACIONAL ESTADO FUTURO------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO FUTURO / [ENG] COMBINATIONAL PART: NEXT STATE------------------------------------------------
 logicaEstadoFuturo: process (state, sck_falling_edge_flag, tc_tx_bits_flag)
 begin
     next_state <= state;

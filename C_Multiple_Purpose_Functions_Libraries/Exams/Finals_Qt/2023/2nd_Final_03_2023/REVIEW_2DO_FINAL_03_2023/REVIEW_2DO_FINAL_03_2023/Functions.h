@@ -19,21 +19,24 @@ typedef struct listado
     struct listado *siguiente;
 }LISTAENERGIA;
 
-//EJERCICIO 2
+// [ESP] EJERCICIO 2
 //Asumo que los ultimos 4 bits del codigo del cliente se refieren a los 4 bits del nibble LSB
+// [ENG] EXERCISE 2
+// The last 4 bits of the client code are assumed to be the least significant nibble
 int obtenerBarrio(unsigned int codigoCliente, unsigned int *barriocliente);
-//EJERCICIO 3
+// [ESP] EJERCICIO 3 / [ENG] EXERCISE 3
 int crearListado(LISTAENERGIA **listadoClientesBarrio, FILE *idEnergia, unsigned int barrio);
-//FUNCION ADICIONAL PARA EJERCICO 3
+// [ESP] FUNCION ADICIONAL PARA EJERCICO 3 / [ENG] ADDITIONAL FUNCTION FOR EXERCISE 3
 int Lista_Simplemente_Enlazada_PILA(LISTAENERGIA **ptr1erElemento,ENERGIA data);
-//FUNCION ADICIONAL PARA EJERCICIO 3
+// [ESP] FUNCION ADICIONAL PARA EJERCICIO 3 / [ENG] ADDITIONAL FUNCTION FOR EXERCISE 3
 int Allocalizar_Nuevo_Nodo( LISTAENERGIA **Nuevo_Nodo);
-//FUNCION ADICIONAL PARA EJERCICIO 3
+// [ESP] FUNCION ADICIONAL PARA EJERCICIO 3 / [ENG] ADDITIONAL FUNCTION FOR EXERCISE 3
 int Enlazar_Al_Principio_Y_Cargar(LISTAENERGIA **ptr1erElemento,ENERGIA data,LISTAENERGIA **Nuevo_Nodo);
-//FUNCION ADICIONAL EJERCICIO 3
+// [ESP] FUNCION ADICIONAL EJERCICIO 3 / [ENG] ADDITIONAL FUNCTION FOR EXERCISE 3
 void Liberar_Lista_Simplemente_Enlazada_TIPO_PILA_O_COLA(LISTAENERGIA **ptr1erElemento);
-//Funcion que imprime la informacion de cada nodo de una lista simplemente enlazada siempre y cuando cada nodo tenga una variable del tipo "struct" con sus respectivos campos
+// [ESP] Funcion que imprime la informacion de cada nodo de una lista simplemente enlazada siempre y cuando cada nodo tenga una variable del tipo "struct" con sus respectivos campos
+// [ENG] Prints the data of each node of a singly linked list, as long as each node holds a struct variable with its fields
 void Imprimir_Lista_Simplemente_Enlazada_TIPO_PILA_O_COLA(LISTAENERGIA **ptr1erElemento);
-//EJERCICIO 4
+// [ESP] EJERCICIO 4 / [ENG] EXERCISE 4
 int buscarRegistro(FILE *idEnergia,ENERGIA *cliente);
 #endif // FUNCIONES_H

@@ -108,7 +108,7 @@ void MAX30102::ConfiguracionSensorMAX30102(I2C i2c)
 	    i2c.writeI2CAndWait(datos, 2);
 	     readRegisterMAX30102(MODE_CONFIG, &readData);
 
-	    //CAMBIAR MODO para que sea multimodo
+	    //[ESP] CAMBIAR MODO para que sea multimodo / [ENG] CHANGE THE MODE to make it multimode
 	    datos[0] = MODE_CONFIG;  // ESP: Dirección del registro MODE_CONFIG. ENG: Address of the MODE_CONFIG register.
 	    datos[1] = 0x07;         // ESP: Modo multiled. ENG: Multi-LED mode.
 	    i2c.writeI2CAndWait(datos, 2);

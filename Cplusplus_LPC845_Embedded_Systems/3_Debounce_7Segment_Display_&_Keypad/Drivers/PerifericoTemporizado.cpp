@@ -4,6 +4,8 @@
  *  Created on: 29 jul. 2024
  *      Author: chor
  */
+/* [ESP] Alta y baja de los periféricos temporizados.
+ * [ENG] Adds and removes timed peripherals. */
 
 #include "PerifericoTemporizado.h"
 
@@ -26,14 +28,15 @@ PerifericoTemporizado::PerifericoTemporizado()
 
 PerifericoTemporizado::~PerifericoTemporizado() {
 
-	//Borro de la lista de perifericos temporizados el que se acaba de destruir:
+	// [ESP] Borro de la lista de perifericos temporizados el que se acaba de destruir:
+	// [ENG] Remove the peripheral that was just destroyed from the list of timed peripherals:
 	int posicion;
 
 	for ( posicion = 0 ; posicion < cant_pt ; posicion++ )
 		if ( perifericosTemp[posicion] == this )
 			break;
 
-	//Saco a "this" de la lista de perifericos:
+	// [ESP] Saco a "this" de la lista de perifericos: / [ENG] Remove "this" from the peripheral list:
 	PerifericoTemporizado **aux = new PerifericoTemporizado*[cant_pt-1];
 	for ( int i = 0 ; i < posicion; i++ )
 		aux[i] = perifericosTemp[i];

@@ -71,8 +71,8 @@ int coseno(double **x, double **y, double Xm, double XM, int p)
 	
 	/* [ESP] Verificaciones de parametro / [ENG] Parameter verifications */
 	if(p < 2) return(-1);		/* minimo 2 puntos */
-	if(Xm >= XM) return(-2);		/* el minimo es mayor al maximo */
-	if(x == NULL) return(-3);		/* no me pasaron una direccion valida */
+	if(Xm >= XM) return(-2);		/* [ESP] el minimo es mayor al maximo / [ENG] the minimum is greater than the maximum */
+	if(x == NULL) return(-3);		/* [ESP] no me pasaron una direccion valida / [ENG] no valid address was received */
 	
     /* [ESP] Asignacion de memoria dinamica / [ENG] Dynamic memory allocation */
 	*x = (double *)malloc(p * sizeof(double)); 

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: Converts N-bit binary to Gray code using XOR operations.
+-- Description: [ESP] Convierte N bits de binario a código Gray.
+--              [ENG] Converts N-bit binary to Gray code using XOR operations.
 --              Gray code MSB matches binary MSB. Lower bits are XOR of adjacent binary bits.
 -- Dependencies: 
 -- 
@@ -33,28 +34,31 @@ use IEEE.STD_LOGIC_1164.ALL;
 --use UNISIM.VComponents.all;
 
 entity binarioGray is
-    Generic (N: integer := 4);                              -- Default: 4-bit converter
-    Port ( binario : in std_logic_vector (N-1 downto 0);    -- Binary input
-              gray : out std_logic_vector (N-1 downto 0));  -- Gray code output
+    Generic (N: integer := 4);                              -- [ESP] Por defecto: conversor de 4 bits / [ENG] Default: 4-bit converter
+    Port ( binario : in std_logic_vector (N-1 downto 0);    -- [ESP] Entrada binaria / [ENG] Binary input
+              gray : out std_logic_vector (N-1 downto 0));  -- [ESP] Salida en código Gray / [ENG] Gray code output
 end binarioGray;
     
 architecture Behavioral of binarioGray is
-    signal gray_S : std_logic_vector(N-1 downto 0);  -- Internal signal for Gray code
+    signal gray_S : std_logic_vector(N-1 downto 0);  -- [ESP] Señal interna del código Gray / [ENG] Internal signal for Gray code
 begin
     -- ===================================================
-    -- Binary-to-Gray Conversion Logic
+    -- [ESP] Lógica de conversión de binario a Gray
+    -- El MSB del código Gray es igual al MSB binario
+    -- [ENG] Binary-to-Gray Conversion Logic
     -- ===================================================
     -- MSB of Gray code matches binary MSB
     
-    -- Assign internal signal to output port
+    -- [ESP] Asigna la señal interna al puerto de salida / [ENG] Assign internal signal to output port
     gray <= gray_S;
     gray_S(N-1) <= binario(N-1);
     
-    -- Generate loop for lower bits (N-2 downto 0)
+    -- [ESP] Generate de los bits más bajos (N-2 downto 0)
+    -- [ENG] Generate loop for lower bits (N-2 downto 0)
     Binary_To_Gray: for i in N-2 downto 0 generate
     begin        
         -- Gray(i) = Binary(i+1) XOR Binary(i)
-         gray_S(i) <= binario(i+1) xor binario(i);  -- XOR with next higher bit        
+         gray_S(i) <= binario(i+1) xor binario(i);  -- [ESP] XOR con el bit superior siguiente / [ENG] XOR with next higher bit        
     end generate Binary_To_Gray;
 end Behavioral;
 

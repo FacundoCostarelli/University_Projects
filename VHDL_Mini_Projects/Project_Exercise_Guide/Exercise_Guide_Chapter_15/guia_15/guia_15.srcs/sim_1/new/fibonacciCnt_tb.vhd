@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de fibonacciCnt.
+--              [ENG] Testbench for fibonacciCnt.
 -- 
 -- Dependencies: 
 -- 
@@ -46,10 +47,10 @@ begin
   stim: process
   begin
     rst_tb <= '1'; ena_tb <= '0';
-    wait for 2*clk_period;       -- reset 2 ciclos
+    wait for 2*clk_period;       -- [ESP] reset 2 ciclos / [ENG] 2-cycle reset
     wait until rising_edge(clk_tb);
-    rst_tb <= '0'; ena_tb <= '1';-- habilitar
-    wait for 80*clk_period;      -- correr
+    rst_tb <= '0'; ena_tb <= '1';-- [ESP] habilitar / [ENG] enable
+    wait for 80*clk_period;      -- [ESP] correr / [ENG] run
     wait;
   end process;
 end Behavioral;

@@ -4,6 +4,8 @@
  *  Created on: 23 ago. 2024
  *      Author: chor
  */
+/* [ESP] Clase base para manejar los segmentos del display.
+ * [ENG] Base class to drive the display segments. */
 
 #ifndef DISPLAY7SEGS_SEGMENTOS_H_
 #define DISPLAY7SEGS_SEGMENTOS_H_

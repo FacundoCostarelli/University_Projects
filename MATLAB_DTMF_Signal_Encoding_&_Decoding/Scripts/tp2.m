@@ -38,8 +38,8 @@ for n = 0:9
     filename_audio = sprintf('outputs/digit_%d.wav', n);
     audiowrite(filename_audio, x, fs);
 
-    % Graficar y guardar la figura (primeros 20 ms para claridad)
-    figure('Visible', 'off'); % No mostrar en pantalla
+    % [ESP] Graficar y guardar la figura (primeros 20 ms para claridad) / [ENG] Plot and save the figure (first 20 ms for clarity)
+    figure('Visible', 'off'); % [ESP] No mostrar en pantalla / [ENG] Do not show on screen
     plot(t(t<=0.02), x(t<=0.02), 'LineWidth', 1.5);
     title(sprintf('DTMF Signal for Digit %d', n));
     xlabel('Time (s)');

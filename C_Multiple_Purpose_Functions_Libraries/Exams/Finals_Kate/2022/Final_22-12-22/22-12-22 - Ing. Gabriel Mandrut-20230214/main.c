@@ -82,7 +82,7 @@ int pushMulti(st_list ** pp, const st_data *pdat, uint32_t dest)
 		return 1;
 	}
 
-    /* Buscamos el final de la lista */
+    /* [ESP] Buscamos el final de la lista / [ENG] Find the end of the list */
 	for (r = *pp; r->sig; r = r->sig);
 	r->sig = q;
 
@@ -117,7 +117,7 @@ int popDest(st_list ** pp, st_data *pdat, uint32_t dest)
 	{
 		*pdat = (*pp)->st;	
 
-		(*pp)->dest &= ~dest;	/* se retira el destino del bitwise */
+		(*pp)->dest &= ~dest;	/* [ESP] se retira el destino del bitwise / [ENG] the destination is removed from the bit mask */
 
 		if (!(*pp)->dest)	
 		{					

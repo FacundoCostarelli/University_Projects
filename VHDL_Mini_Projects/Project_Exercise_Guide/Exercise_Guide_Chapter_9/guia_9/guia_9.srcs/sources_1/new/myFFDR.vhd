@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flop D con reset sincrónico.
+--              [ENG] D flip-flop with synchronous reset.
 -- 
 -- Dependencies: 
 -- 
@@ -22,7 +23,7 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
--- Flip Flop D con Reset Sincrónico
+-- [ESP] Flip Flop D con Reset Sincrónico / [ENG] D flip-flop with synchronous reset
 entity myFFDR is
     Port ( clk : in std_logic;
            rst : in std_logic;
@@ -37,7 +38,7 @@ begin
     process(clk)
     begin
         if(rising_edge(clk)) then
-            if(rst = '1') then -- Reset Sinc --> va justo debajo del if que evalua "clk"
+            if(rst = '1') then -- [ESP] Reset Sinc --> va justo debajo del if que evalua "clk" / [ENG] Synchronous reset --> goes right under the if that checks "clk"
                 q <= '0';
             else
                 q <= d;

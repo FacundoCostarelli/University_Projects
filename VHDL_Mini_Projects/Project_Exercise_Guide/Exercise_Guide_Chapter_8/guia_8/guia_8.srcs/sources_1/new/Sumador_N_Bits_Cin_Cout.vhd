@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Sumador de N bits con carry de entrada y de salida.
+--              [ENG] N-bit adder with carry in and carry out.
 -- 
 -- Dependencies: 
 -- 

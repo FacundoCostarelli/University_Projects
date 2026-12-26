@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de sumadorRestador.
+-- [ENG] Testbench for sumadorRestador.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -36,12 +38,12 @@ uut: sumadorRestador PORT MAP (
 stim_proc: process
 begin
 	
-	-- SUMA --
+	-- [ESP] SUMA / [ENG] ADDITION --
 	b <= X"1"; a <= X"1"; s_r <='1';    wait for 100 ns; -- 1 + 1
 	b <= X"7"; a <= X"1"; s_r <='1';    wait for 100 ns; -- 7 + 1 (overflow)
 	b <= X"7"; a <= X"F"; s_r <='1';    wait for 100 ns; -- 7 + - 1
     
-    -- Resta --
+    -- [ESP] Resta / [ENG] Subtraction --
 	b <= X"F"; a <= X"F"; s_r <='0';    wait for 100 ns; -- -1 - -1
 	b <= X"8"; a <= X"F"; s_r <='0';    wait for 100 ns; -- -8 - -1 
 	b <= X"8"; a <= X"1"; s_r <='0';    wait for 100 ns; -- -8 - 1 (overflow)

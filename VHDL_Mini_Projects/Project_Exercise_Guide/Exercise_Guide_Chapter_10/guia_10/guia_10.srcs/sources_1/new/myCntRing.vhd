@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador en anillo de N bits con reset sincrónico y enable.
+--              [ENG] N-bit ring counter with synchronous reset and enable.
 -- 
 -- Dependencies: 
 -- 
@@ -47,11 +48,11 @@ begin
 process (clk)   
 begin
     if (rising_edge (clk)) then
-        if (rst = '1') then -- rst tiene prioridad frente a ena siempre
-            q_S <= ('1',others => '0'); -- inicializa con solo un bit en '1'
+        if (rst = '1') then -- [ESP] rst tiene prioridad frente a ena siempre / [ENG] rst always takes priority over ena
+            q_S <= ('1',others => '0'); -- [ESP] inicializa con solo un bit en '1' / [ENG] starts with a single bit at '1'
         else
             if (ena = '1') then
-                q_S <= q_S (N - 2 downto 0) & q_S(N - 1); -- rotación          
+                q_S <= q_S (N - 2 downto 0) & q_S(N - 1); -- [ESP] rotación / [ENG] rotation          
             end if;
         end if;
     end if;    

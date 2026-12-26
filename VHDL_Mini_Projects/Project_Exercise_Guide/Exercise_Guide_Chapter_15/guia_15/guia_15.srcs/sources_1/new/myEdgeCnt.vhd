@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Cuenta los flancos ascendentes de d, con detector y contador.
+--              [ENG] Counts the rising edges of d using a detector and a counter.
 -- 
 -- Dependencies: 
 -- 

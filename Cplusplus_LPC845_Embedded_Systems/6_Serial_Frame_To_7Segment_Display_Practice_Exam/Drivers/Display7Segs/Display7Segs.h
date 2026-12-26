@@ -4,6 +4,8 @@
  *  Created on: 25 jun. 2023
  *      Author: chor
  */
+/* [ESP] Display de 7 segmentos multiplexado.
+ * [ENG] Multiplexed 7-segment display. */
 
 #ifndef DISPLAY7SEGS_H_
 #define DISPLAY7SEGS_H_
@@ -24,9 +26,9 @@ private:
 	uint32_t valor;
 	uint8_t cant_digitos;
 
-	////////////////////Variables agregadas por mí durante la evaluación//////////////////
+	//////////////////// [ESP] Variables agregadas por mí durante la evaluación / [ENG] Variables I added during the exam//////////////////
 	uint8_t *vector_digitos;
-	uint8_t digito_actual;//Podria ser static de la funcion callback. Se usa solo en callback
+	uint8_t digito_actual;// [ESP] Podria ser static de la funcion callback. Se usa solo en callback / [ENG] It could be a static variable of callback, the only function that uses it
 
 	/////////////////////////////////////////////////////////////////////////////////
 public:
@@ -38,7 +40,7 @@ public:
 
 
 
-	/////////////Metodos agregados por mi durante la evaluación/////////////
+	///////////// [ESP] Metodos agregados por mi durante la evaluación / [ENG] Methods I added during the exam/////////////
 	void setValor ( uint32_t val );
 	uint32_t getValor ( void );
 	void callback ( void );

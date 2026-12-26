@@ -23,8 +23,8 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 
-#define PORT 8010	/* El puerto donde se conectará, servidor */
-#define BACKLOG 10	/* Tamaño de la cola de conexiones recibidas */
+#define PORT 8010	/* [ESP] El puerto donde se conectará, servidor / [ENG] Port used to connect to the server */
+#define BACKLOG 10	/* [ESP] Tamaño de la cola de conexiones recibidas / [ENG] Size of the incoming connection queue */
 
 /* [ESP] Prototipos de funciones de Sockets / [ENG] Socket function prototypes */
 int conectar(int, char *);

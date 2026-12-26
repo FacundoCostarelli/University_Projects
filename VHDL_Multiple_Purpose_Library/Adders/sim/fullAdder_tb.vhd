@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de fa.
+-- [ENG] Testbench for fa.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -10,10 +12,10 @@ architecture Behavioral of fullAdder_tb is
            s, co : out STD_LOGIC);
     END COMPONENT;
 
-   --Inputs
+   -- [ESP] Entradas / [ENG] Inputs
    signal abci : STD_LOGIC_VECTOR (2 downto 0) := "000";
 
-   --Outputs
+   -- [ESP] Salidas / [ENG] Outputs
    signal s : std_logic;
    signal co : std_logic;
 

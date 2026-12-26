@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flop D por flanco descendente.
+--              [ENG] Falling-edge D flip-flop.
 -- 
 -- Dependencies: 
 -- 

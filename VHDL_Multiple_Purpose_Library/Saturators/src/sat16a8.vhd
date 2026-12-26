@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Reduce de 16 a 8 bits con saturación.
+--              [ENG] Reduces 16 bits to 8 bits with saturation.
 -- 
 -- Dependencies: 
 -- 
@@ -37,10 +38,10 @@ begin
 
     entrada_S <= std_logic_vector(signed(entrada));
     
-    -- Asignación condicional concurrente:
-    salida_S <= X"7F" when signed(entrada_S) > 127 else  -- Saturación positiva
-                X"80" when signed(entrada_S) < -128 else -- Saturación negativa
-                entrada_S(7 downto 0);                   -- Valor dentro del rango
+    -- [ESP] Asignación condicional concurrente: / [ENG] Concurrent conditional assignment:
+    salida_S <= X"7F" when signed(entrada_S) > 127 else  -- [ESP] Saturación positiva / [ENG] Positive saturation
+                X"80" when signed(entrada_S) < -128 else -- [ESP] Saturación negativa / [ENG] Negative saturation
+                entrada_S(7 downto 0);                   -- [ESP] Valor dentro del rango / [ENG] Value within range
                 
     salida <= salida_S;
                  

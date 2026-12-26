@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Invierte la salida cada 1 segundo.
+--              [ENG] Toggles the output every 1 second.
 -- 
 -- Dependencies: 
 -- 
@@ -39,7 +40,7 @@ constant CS : std_logic_vector(N - 1 downto 0) := std_logic_vector(to_unsigned(S
 
 signal salida_S : std_logic;
 signal flag_out_Cnt_S: std_logic;
-signal rst_cnt_S : std_logic := '0';  -- señal interna de reset
+signal rst_cnt_S : std_logic := '0';  -- [ESP] señal interna de reset / [ENG] internal reset signal
 
 component myCnt2 is
     Generic (N : integer := 4);
@@ -54,7 +55,7 @@ end component;
 begin
 
 U1: myCnt2
-    Generic map (N => N)-- ? Que pongo acá? Debo contar 100.000.000 de ciclos y debe ser representable con cierta cantidad de N bits
+    Generic map (N => N)-- [ESP] ? Que pongo acá? Debo contar 100.000.000 de ciclos y debe ser representable con cierta cantidad de N bits / [ENG] 100,000,000 cycles must be counted, so N must have enough bits to represent that number
     Port map(
            clk    => clk,
            rst    => rst_cnt_S,
@@ -67,10 +68,10 @@ begin
     if(rising_edge (clk)) then
         if rst = '1' then
             salida_S <= '0';
-            rst_cnt_S  <= '1';  -- reset inicial del contador
+            rst_cnt_S  <= '1';  -- [ESP] reset inicial del contador / [ENG] initial counter reset
         elsif(flag_out_Cnt_S = '1') then
             salida_S <= not salida_S;
-            rst_cnt_S  <= '1';  -- reset al contador tras cada pulso
+            rst_cnt_S  <= '1';  -- [ESP] reset al contador tras cada pulso / [ENG] reset the counter after each pulse
         else
             rst_cnt_S  <= '0';
         end if;

@@ -4,6 +4,8 @@
  *  Created on: 19 oct. 2024
  *      Author: Facun
  */
+/* [ESP] Teclado de una tecla por pin, informa si se presiona o suelta.
+ * [ENG] One-key-per-pin keypad that reports press and release. */
 
 #ifndef TECLADOLINEAL_H_
 #define TECLADOLINEAL_H_

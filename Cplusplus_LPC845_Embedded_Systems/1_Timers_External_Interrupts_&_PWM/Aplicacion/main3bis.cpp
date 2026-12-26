@@ -1,11 +1,16 @@
 /*
- * 3. Modificar el programa anterior de manera de que el sistema se apague o se
+ * [ESP] 3. Modificar el programa anterior de manera de que el sistema se apague o se
  * prenda cuando el interruptor del stick (el mismo que se utiliza para cambiar de color)
  * se mantenga presionado por 5 segundos. Para contar el tiempo usar las
  * interrupciones por flanco ascendente y descendente que genera el pulsador. Activar
  * la cuenta de tiempo con el flanco descendente, y si cuando llega el flanco
  * ascendente no pasaron 5 segundos, detener la cuenta de tiempo y cambiar el color
  * del led.
+ * [ENG] 3. Modify the previous program so that the system turns off or on
+ * when the stick switch (the one that changes the color) is held for 5 seconds.
+ * Use the rising- and falling-edge interrupts of the push button to measure time.
+ * Start timing on the falling edge; if the rising edge arrives before
+ * 5 seconds, stop timing and change the LED color.
  */
 
 /*
@@ -33,7 +38,8 @@ void encender_led (void);
 bool flag_periodo = false, flag_led = false, flag_sistema = true, flag_contar_segs = false, flag_encendido = true;
 uint8_t flag_color = 0;
 
-//Creo un timer que cuenta 5 segundos y si sigue en flanco descendente apaga el sistema
+// [ESP] Creo un timer que cuenta 5 segundos y si sigue en flanco descendente apaga el sistema
+// [ENG] Create a timer that counts 5 seconds and turns off the system if the button is still pressed
 Timer timer_sistema(5000, apagar_sistema, false);
 
 
@@ -48,25 +54,31 @@ int main(void)
 	gpio_out led_verde(1,0);
 	gpio_out led_rojo(1,2);
 
-	//Apago todos los leds:
+	// [ESP] Apago todos los leds / [ENG] Turn off all the LEDs:
 	led_azul.setValor(LED_OFF);
 	led_verde.setValor(LED_OFF);
 	led_rojo.setValor(LED_OFF);
 
-	//Configuro pulsador isr para interrupcion por flanco descendente
-	//A 3,3V(high) es sin apretar y a 0v(low) es apretado
-	//Cuando apretas, pasamos de 3,3v a 0v, --> flanco descendente --> setflanco(1,0)
-	//Cuando soltas, pasamos de 0v a 3,3v --> flanco ascendente--> setflanco(0,1)
+	// [ESP] Configuro pulsador isr para interrupcion por flanco descendente
+	// [ENG] Set the ISR button to interrupt on the falling edge
+	// [ESP] A 3,3V(high) es sin apretar y a 0v(low) es apretado
+	// [ENG] 3.3 V (high) means released and 0 V (low) means pressed
+	// [ESP] Cuando apretas, pasamos de 3,3v a 0v, --> flanco descendente --> setflanco(1,0)
+	// [ENG] On press: from 3.3 V to 0 V --> falling edge --> setflanco(1,0)
+	// [ESP] Cuando soltas, pasamos de 0v a 3,3v --> flanco ascendente--> setflanco(0,1)
+	// [ENG] On release: from 0 V to 3.3 V --> rising edge --> setflanco(0,1)
 	PinInt pulsador_isr_interrupt(PULSADOR_ISR, cambio_periodo, 0, 1);
 	PinInt pulsador_usr_interrupt(PULSADOR_USR, control_sistema, 1, 1);
 
-	//Creo una variable para controlar el periodo de encendido y apagado del led
+	// [ESP] Creo una variable para controlar el periodo de encendido y apagado del led
+	// [ENG] Variable that controls the LED on/off period
 	uint32_t periodo = 4000;
 
-	//Creo un timer que ejecuta un encendido o apagado de un led cada "periodo" segundos:
+	// [ESP] Creo un timer que ejecuta un encendido o apagado de un led cada "periodo" segundos:
+	// [ENG] Create a timer that turns an LED on or off every "periodo":
 	Timer timer_led (periodo, encender_led, true);
 
-	//Prendo el timer:
+	// [ESP] Prendo el timer / [ENG] Start the timer:
 	timer_led.start();
 
     while(1)
@@ -78,7 +90,7 @@ int main(void)
     			case COLOR_ROJO:
     				led_azul.setValor(LED_OFF);
     				led_verde.setValor(LED_OFF);
-    				//Cada pulsacion cambio la frecuencia del led rojo:
+    				// [ESP] Cada pulsacion cambio la frecuencia del led rojo / [ENG] Each press changes the red LED frequency:
     				if (flag_periodo)
     				{
     					flag_periodo = false;
@@ -89,7 +101,7 @@ int main(void)
     					timer_led.setTiempo(periodo);
     					led_rojo.setValor(LED_OFF);
     				}
-    				//Cada periodo segundos cambio de estado el led rojo:
+    				// [ESP] Cada periodo segundos cambio de estado el led rojo / [ENG] Toggle the red LED every period:
   					if (flag_led)
   					{
   						flag_led = false;
@@ -99,7 +111,7 @@ int main(void)
     			case COLOR_AZUL:
     				led_rojo.setValor(LED_OFF);
     				led_verde.setValor(LED_OFF);
-    				//Cada pulsacion cambio la frecuencia del led azul:
+    				// [ESP] Cada pulsacion cambio la frecuencia del led azul / [ENG] Each press changes the blue LED frequency:
     				if (flag_periodo)
     				{
     					flag_periodo = false;
@@ -110,7 +122,7 @@ int main(void)
     				    timer_led.setTiempo(periodo);
     				    led_azul.setValor(LED_OFF);
     				}
-    				//Cada periodo segundos cambio de estado el led azul:
+    				// [ESP] Cada periodo segundos cambio de estado el led azul / [ENG] Toggle the blue LED every period:
     				if (flag_led)
     				{
     					flag_led = false;
@@ -120,7 +132,7 @@ int main(void)
     			case COLOR_VERDE:
     				led_azul.setValor(LED_OFF);
     				led_rojo.setValor(LED_OFF);
-    				//Cada pulsacion cambio la frecuencia del led verde:
+    				// [ESP] Cada pulsacion cambio la frecuencia del led verde / [ENG] Each press changes the green LED frequency:
     				if (flag_periodo)
     				{
     					flag_periodo = false;
@@ -131,7 +143,7 @@ int main(void)
     				   	timer_led.setTiempo(periodo);
     				    led_verde.setValor(LED_OFF);
     				 }
-    				 //Cada periodo segundos cambio de estado el led verde:
+    				 // [ESP] Cada periodo segundos cambio de estado el led verde / [ENG] Toggle the green LED every period:
     				 if (flag_led)
     				 {
     					 flag_led = false;
@@ -144,7 +156,7 @@ int main(void)
     	}
     	else if(flag_sistema == false)
 		{
-    		//Apago todos los leds:
+    		// [ESP] Apago todos los leds / [ENG] Turn off all the LEDs:
     		led_azul.setValor(LED_OFF);
     		led_verde.setValor(LED_OFF);
     		led_rojo.setValor(LED_OFF);
@@ -156,21 +168,24 @@ int main(void)
 
 void control_sistema (void)
 {
-	//Sistema encendido
+	// [ESP] Sistema encendido / [ENG] System on
 	if(flag_sistema == true)
 	{
-		//Cuando usr esta en flanco descendente, se activa el timer
+		// [ESP] Cuando usr esta en flanco descendente, se activa el timer
+		// [ENG] Start the timer on the USR falling edge
 		if(flag_contar_segs == false)
 		{
 			timer_sistema.start();
 			flag_contar_segs = true;
 		}
-		//Si cuando usr esta en flanco ascendente no pasaron 5 segundos, para el timer y cambia el color del led
+		// [ESP] Si cuando usr esta en flanco ascendente no pasaron 5 segundos, para el timer y cambia el color del led
+		// [ENG] If the USR rising edge comes before 5 seconds, stop the timer and change the LED color
 		else if(flag_contar_segs == true)
 		{
 			timer_sistema.stop();
 			flag_contar_segs = false;
-			//Evita que se cambie el color del led cuando se enciende el sistema:
+			// [ESP] Evita que se cambie el color del led cuando se enciende el sistema:
+			// [ENG] Avoid changing the LED color when the system is turned on:
 			if(flag_encendido == true)
 			{
 				if(flag_color < 2)
@@ -181,16 +196,17 @@ void control_sistema (void)
 			flag_encendido = true;
 		}
 	}
-	//Sistema apagado
+	// [ESP] Sistema apagado / [ENG] System off
 	else if (flag_sistema == false)
 	{
-		//Si usr esta en flanco descendente, se activa el timer
+		// [ESP] Si usr esta en flanco descendente, se activa el timer / [ENG] Start the timer on the USR falling edge
 		if(flag_contar_segs == false)
 		{
 			timer_sistema.start();
 			flag_contar_segs = true;
 		}
-		//Si usr esta en flanco ascendente y no pasaron 5 segundos, se detiene el timer
+		// [ESP] Si usr esta en flanco ascendente y no pasaron 5 segundos, se detiene el timer
+		// [ENG] If the USR rising edge comes before 5 seconds, stop the timer
 		else if(flag_contar_segs == true)
 		{
 			timer_sistema.stop();

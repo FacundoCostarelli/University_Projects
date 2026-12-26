@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Receptor UART de 8 bits, sin paridad, 9600 baudios por defecto.
+--              [ENG] 8-bit UART receiver, no parity, 9600 baud by default.
 -- 
 -- Dependencies: 
 -- 
@@ -19,9 +20,12 @@
 ----------------------------------------------------------------------------------
 
 
--- RECEPTOR DE LA UART (Universal Asynchronous Receiver/ Transmitter). RECIBE DATA DE 8 BITS, 
+-- [ESP] RECEPTOR DE LA UART (Universal Asynchronous Receiver/ Transmitter). RECIBE DATA DE 8 BITS,
 -- 1 BIT DE START, 1 BIT STOP, SIN BIT DE PARIDAD. USA UN UNICO RELOJ. BAUD RATE = 9600 BPS DEFAULT.
 -- La norma utilizada es RS-232
+-- [ENG] UART RECEIVER (Universal Asynchronous Receiver/Transmitter). RECEIVES 8 DATA BITS,
+-- 1 START BIT, 1 STOP BIT, NO PARITY BIT. USES A SINGLE CLOCK. DEFAULT BAUD RATE = 9600 BPS.
+-- The standard used is RS-232
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
@@ -40,14 +44,18 @@ end uartRx;
 
 architecture Behavioral of uartRx is
 
----------------Signals MDE------------
+--------------- [ESP] Signals MDE / [ENG] State machine signals------------
 type state_type is (stIdle, stReceiveBits, stEofRx);
--- NOTA: stIdle = Estado de Idle
+-- [ESP] NOTA: stIdle = Estado de Idle
 -- NOTA: stReceiveBits = Estado de recibiendo bits
 -- NOTA: stEofRx = Estado de fin de recepción de bits
+-- [ENG] NOTE: stIdle = idle state
+-- NOTE: stReceiveBits = receiving bits state
+-- NOTE: stEofRx = end of bit reception state
 signal state, next_state : state_type;
     
---------------Component y Signals de cnt de pulsos de sampling---------------    
+-------------- [ESP] Component y Signals de cnt de pulsos de sampling---------------
+-- [ENG] Component and signals of the sampling pulse counter
 component myCnt is
     Generic (M : integer := 100);
     Port ( clk : in std_logic;
@@ -61,11 +69,14 @@ signal flag_sampling_cnt_M  : std_logic;
 signal flag_sampling_cnt_M2 : std_Logic;
 signal ena_sampling_cnt_ctl : std_logic;
 
- -- Cantidad de pulsos respecto de sysClk, que dura un bit de Rx. Si dividimos /2 esa cantidad, podremos samplear a la mitad de la duracion del pulso del dato
+ -- [ESP] Cantidad de pulsos respecto de sysClk, que dura un bit de Rx. Si dividimos /2 esa cantidad, podremos samplear a la mitad de la duracion del pulso del dato
+ -- [ENG] Number of sysClk pulses in one Rx bit. Dividing it by 2 allows sampling at the middle of the bit
 constant divisor_sampling : integer := (sysClk/baudRate)-1;
  
---------------Component y Signals de SingleModuleCnt para contar bits recibidos,(0..dataSize-1)--------------- 
---------------Abarca bits de start, data, stop---------------------------------------------------------------- 
+-------------- [ESP] Component y Signals de SingleModuleCnt para contar bits recibidos,(0..dataSize-1)---------------
+--------------Abarca bits de start, data, stop----------------------------------------------------------------
+-- [ENG] Component and signals of SingleModuleCnt to count the received bits (0..dataSize-1)
+-- Includes the start, data and stop bits
 component mySingleModuleCnt is
 Generic (N : integer := 4);
      Port ( clk : in std_logic;
@@ -76,13 +87,14 @@ counting_status : out std_logic);
 end component;
 
 constant N_RX_BITS_COUNTER : integer := integer(ceil(log2(real(dataSize+1))));
-signal divisor_rx_bits : integer := dataSize+1;-- 1 Start bit + 8 data bits + 1 Stop Bit
+signal divisor_rx_bits : integer := dataSize+1;-- [ESP] 1 bit de start + 8 bits de datos + 1 bit de stop / [ENG] 1 Start bit + 8 data bits + 1 Stop Bit
 signal P_VAL_RX_BITS : std_logic_vector(N_RX_BITS_COUNTER-1 downto 0) := std_logic_vector(to_unsigned(divisor_rx_bits, N_RX_BITS_COUNTER));
 
 signal ena_RxBits_cnt_ctl: std_logic := '0';
 signal tc_rx_bits_flag: std_logic := '0';
   
---------------Component y Signals de registro de desplazamiento para guardar dato de Rx---------------    
+-------------- [ESP] Component y Signals de registro de desplazamiento para guardar dato de Rx---------------
+-- [ENG] Component and signals of the shift register that stores the Rx data
 component myShiftReg is
     Generic (N: integer := 4);
     Port ( clk : in std_logic;
@@ -136,8 +148,10 @@ RxBitsCounter: mySingleModuleCnt
     counting_status => tc_rx_bits_flag
     ); 
 
--- Dato rx entra de LSB a MSB tal que al ir desplazandose queda el LSB en el registro mas a la derecha
+-- [ESP] Dato rx entra de LSB a MSB tal que al ir desplazandose queda el LSB en el registro mas a la derecha
 -- mientras que el MSB queda en el registro mas a la izquierda
+-- [ENG] The rx data enters from LSB to MSB, so after shifting the LSB ends in the rightmost register
+-- and the MSB in the leftmost one
 RxDataRegister: myShiftReg 
     generic map (N => dataSize+2)
     port map ( clk => clk,
@@ -183,8 +197,10 @@ begin
     end if;
 end process;
 
---------------------------------------RX MDE, TIPO MOORE, la salida NO depende de la entrada------------------------------------------------------ 
+-------------------------------------- [ESP] RX MDE, TIPO MOORE, la salida NO depende de la entrada------------------------------------------------------
 ----------------------------------PARTE SECUENCIAL------------------------------------------------
+-- [ENG] RX STATE MACHINE, MOORE TYPE: the output does NOT depend on the input
+-- SEQUENTIAL PART
 estadoProc: process (clk)
 begin
     if (rising_edge (clk)) then
@@ -200,7 +216,8 @@ begin
     end if;
 end process;
 
-----------------------------------PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+-- [ENG] COMBINATIONAL PART: CURRENT STATE AND OUTPUT
 logicaSalida: process (state, sck_falling_edge_flag, flag_sampling_cnt_M2, tc_rx_bits_flag)
 begin
 
@@ -240,7 +257,7 @@ dataRd_flag_d <= '0';
         end case;
 end process;
 
-----------------------------------PARTE COMBINACIONAL ESTADO FUTURO------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO FUTURO / [ENG] COMBINATIONAL PART: NEXT STATE------------------------------------------------
 logicaEstadoFuturo: process (state, sck_falling_edge_flag, tc_rx_bits_flag)
 begin
     next_state <= state;

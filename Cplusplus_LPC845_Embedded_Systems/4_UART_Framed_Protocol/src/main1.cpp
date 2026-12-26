@@ -4,6 +4,8 @@
  *  Created on: 3 oct. 2024
  *      Author: Facun
  */
+/* [ESP] Cada pulsación envía por UART un caracter, del '1' al '3'.
+ * [ENG] Each press sends a character through the UART, from '1' to '3'. */
 
 /*
  * Copyright 2022 NXP

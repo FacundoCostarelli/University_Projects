@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de companding_A.
+--              [ENG] Testbench for companding_A.
 -- 
 -- Dependencies: 
 -- 
@@ -48,7 +49,7 @@ architecture Behavioral of companding_A_tb is
 
 begin
 
-    -- Instancia del DUT
+    -- [ESP] Instancia del DUT / [ENG] DUT instance
     uut: companding_A
         port map (
             clk     => clk_tb,
@@ -58,7 +59,7 @@ begin
             salida  => salida_tb
         );
 
-    -- Reloj principal (100 MHz)
+    -- [ESP] Reloj principal (100 MHz) / [ENG] Main clock (100 MHz)
     clk_process : process
     begin
         while true loop
@@ -69,7 +70,7 @@ begin
         end loop;
     end process;
 
-    -- Reloj de datos (1 MHz)
+    -- [ESP] Reloj de datos (1 MHz) / [ENG] Data clock (1 MHz)
     sck_process : process
     begin
         while true loop
@@ -80,7 +81,7 @@ begin
         end loop;
     end process;
 
-    -- Estímulos
+    -- [ESP] Estímulos / [ENG] Stimuli
     stim_proc : process
     begin
         wait for 50 ns;
@@ -88,23 +89,27 @@ begin
 
         wait for sck_period_tb;
 
-        -- Entrada: CHORD = "000", ABCD = "1011", S = '0'
-        entrada_tb <= "010000001011";  -- salida esperada: 00001011
+        -- [ESP] Entrada: CHORD = "000", ABCD = "1011", S = '0'
+        -- [ENG] Input: CHORD = "000", ABCD = "1011", S = '0'
+        entrada_tb <= "010000001011";  -- [ESP] salida esperada: 00001011 / [ENG] expected output: 00001011
         wait for sck_period_tb;
 
-        -- Entrada: CHORD = "111", ABCD = "1100", S = '1'
-        entrada_tb <= "1111001100000"; -- salida esperada: 11111100
+        -- [ESP] Entrada: CHORD = "111", ABCD = "1100", S = '1'
+        -- [ENG] Input: CHORD = "111", ABCD = "1100", S = '1'
+        entrada_tb <= "1111001100000"; -- [ESP] salida esperada: 11111100 / [ENG] expected output: 11111100
         wait for sck_period_tb;
 
-        -- Entrada: CHORD = "011", ABCD = "1111", S = '0'
-        entrada_tb <= "0011110000000"; -- salida esperada: 00111111
+        -- [ESP] Entrada: CHORD = "011", ABCD = "1111", S = '0'
+        -- [ENG] Input: CHORD = "011", ABCD = "1111", S = '0'
+        entrada_tb <= "0011110000000"; -- [ESP] salida esperada: 00111111 / [ENG] expected output: 00111111
         wait for sck_period_tb;
 
-        -- Entrada: CHORD = "001", ABCD = "0110", S = '1'
-        entrada_tb <= "1000011000000"; -- salida esperada: 100010110
+        -- [ESP] Entrada: CHORD = "001", ABCD = "0110", S = '1'
+        -- [ENG] Input: CHORD = "001", ABCD = "0110", S = '1'
+        entrada_tb <= "1000011000000"; -- [ESP] salida esperada: 10010110 / [ENG] expected output: 10010110
         wait for sck_period_tb;
 
-        -- Esperar y finalizar
+        -- [ESP] Esperar y finalizar / [ENG] Wait and finish
         wait for 10 * sck_period_tb;
         assert false report "Simulation ended." severity failure;
     end process;

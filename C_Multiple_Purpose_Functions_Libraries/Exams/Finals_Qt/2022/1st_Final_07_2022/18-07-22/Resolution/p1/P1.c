@@ -67,8 +67,8 @@ int coseno(double **x, double **y, double Xm, double XM, int p)
 	
     /* [ESP] Validación de bordes / [ENG] Boundary constraints */
 	if(p < 2) return(-1);		// Minimo 2 puntos
-	if(Xm >= XM) return(-2);    // El minimo es mayor al maximo
-	if(x == NULL) return(-3);   // No me pasaron una direccion valida
+	if(Xm >= XM) return(-2);    // [ESP] El minimo es mayor al maximo / [ENG] The minimum is greater than the maximum
+	if(x == NULL) return(-3);   // [ESP] No me pasaron una direccion valida / [ENG] No valid address was received
 	
 	*x = (double *)malloc(p * sizeof(double));
 	if(!(*x)) return(-5);		// Error de malloc

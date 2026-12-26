@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------------------
--- ALU con acumulador y registro de banderas (compatible VHDL-93)
+-- [ESP] ALU con acumulador y registro de banderas (compatible VHDL-93)
 -- Tabla de operaciones:
 -- 0: ACC = ACC and op
 -- 1: ACC = ACC or  op
@@ -10,6 +10,9 @@
 -- 6: ACC = op
 -- 7: carrySet = op(0)
 -- 8: satSet   = op(0)
+-- [ENG] ALU with accumulator and flag register (VHDL-93 compatible)
+-- 5: (Carry,ACC) = rotate through carry (op >= 0 left, op < 0 right) [DATA_BITS=16]
+-- The rest of the operation table above reads the same in English
 -----------------------------------------------------------------------------------
 
 library IEEE;
@@ -36,7 +39,7 @@ end alu;
 
 architecture Behavioral of alu is
     --------------------------------------------------------------------------
-    -- Componentes
+    -- [ESP] Componentes / [ENG] Components
     --------------------------------------------------------------------------
     component myFFDREN is
         generic (N : integer := 4);
@@ -59,7 +62,8 @@ architecture Behavioral of alu is
         );
     end component;
 
-    -- Rotación por carry: {carry,acc}=17, op=16
+    -- [ESP] Rotación por carry: {carry,acc}=17, op=16
+    -- [ENG] Rotate through carry: {carry,acc}=17, op=16
     component rot is
         port(
             entrada        : in  std_logic_vector(16 downto 0);
@@ -84,7 +88,7 @@ architecture Behavioral of alu is
         );
     end component;
 
-    -- Registros
+    -- [ESP] Registros / [ENG] Registers
     signal acc_q         : std_logic_vector(DATA_BITS-1 downto 0);
     signal carry_q       : std_logic;
     signal ovf_q         : std_logic;
@@ -92,7 +96,7 @@ architecture Behavioral of alu is
     signal neg_q         : std_logic;
     signal sat_q         : std_logic;
 
-    -- Próximos
+    -- [ESP] Próximos / [ENG] Next values
     signal acc_d         : std_logic_vector(DATA_BITS-1 downto 0);
     signal carry_d       : std_logic;
     signal ovf_d         : std_logic;
@@ -100,7 +104,7 @@ architecture Behavioral of alu is
     signal neg_d         : std_logic;
     signal sat_d         : std_logic;
 
-    -- Auxiliares
+    -- [ESP] Auxiliares / [ENG] Auxiliary signals
     signal rot_in        : std_logic_vector(16 downto 0);
     signal rot_out       : std_logic_vector(16 downto 0);
 
@@ -113,7 +117,7 @@ architecture Behavioral of alu is
 
 begin
     --------------------------------------------------------------------------
-    -- Registros
+    -- [ESP] Registros / [ENG] Registers
     --------------------------------------------------------------------------
     reg_acc : myFFDREN
         generic map (N => DATA_BITS)
@@ -126,18 +130,18 @@ begin
     reg_sat   : myFFDRE  port map (clk => clk, rst => rst, ena => ena, d => sat_d,   q => sat_q);
 
     --------------------------------------------------------------------------
-    -- Submódulos
+    -- [ESP] Submódulos / [ENG] Submodules
     --------------------------------------------------------------------------
     rot_in <= carry_q & acc_q;
 
     Rotator : rot
         port map (
             entrada        => rot_in,
-            desplazamiento => op,  -- asume DATA_BITS=16
+            desplazamiento => op,  -- [ESP] asume DATA_BITS=16 / [ENG] assumes DATA_BITS=16
             salida         => rot_out
         );
 
-    -- miniAlu sólo para códigos 0..4
+    -- [ESP] miniAlu sólo para códigos 0..4 / [ENG] miniAlu only for codes 0..4
     code_mini <= code when (unsigned(code) <= to_unsigned(4, code'length)) else "0000";
 
     Mini : miniAlu
@@ -156,12 +160,13 @@ begin
         );
 
     --------------------------------------------------------------------------
-    -- Próximos estados (secuencial dentro del process)
+    -- [ESP] Próximos estados (secuencial dentro del process)
+    -- [ENG] Next states (sequential inside the process)
     --------------------------------------------------------------------------
     process(acc_q, carry_q, ovf_q, zero_q, neg_q, sat_q,
             code, op, mini_res, mini_carry, mini_zero, mini_ovf, mini_neg, rot_out)
     begin
-        -- mantener por defecto
+        -- [ESP] mantener por defecto / [ENG] keep by default
         acc_d   <= acc_q;
         carry_d <= carry_q;
         ovf_d   <= ovf_q;
@@ -171,11 +176,12 @@ begin
 
         case code is
             ------------------------------------------------------------------
-            -- 0/1/2: AND / OR / XOR   (Z,N actualizan; C/OVF sin cambio)
+            -- [ESP] 0/1/2: AND / OR / XOR   (Z,N actualizan; C/OVF sin cambio)
+            -- [ENG] 0/1/2: AND / OR / XOR (Z,N are updated; C/OVF do not change)
             ------------------------------------------------------------------
             when "0000" | "0001" | "0010" =>
                 acc_d <= mini_res;
-                -- if secuencial en lugar de when/else
+                -- [ESP] if secuencial en lugar de when/else / [ENG] sequential if instead of when/else
                 if or_reduce(mini_res) = '0' then
                     zero_d <= '1';
                 else
@@ -202,7 +208,7 @@ begin
             ------------------------------------------------------------------
             when "0100" =>
                 acc_d   <= mini_res;
-                carry_d <= mini_carry;  -- aquí "carry" es borrow
+                carry_d <= mini_carry;  -- [ESP] aquí "carry" es borrow / [ENG] here "carry" is the borrow
                 ovf_d   <= mini_ovf;
                 if or_reduce(mini_res) = '0' then
                     zero_d <= '1';
@@ -212,7 +218,7 @@ begin
                 neg_d   <= mini_neg;
 
             ------------------------------------------------------------------
-            -- 5: ROT por carry  (Z/N/OVF sin cambio)
+            -- [ESP] 5: ROT por carry  (Z/N/OVF sin cambio) / [ENG] 5: ROT through carry (Z/N/OVF do not change)
             ------------------------------------------------------------------
             when "0101" =>
                 acc_d   <= rot_out(15 downto 0);
@@ -243,7 +249,7 @@ begin
                 sat_d <= op(0);
 
             ------------------------------------------------------------------
-            -- 9..15: sin acción
+            -- [ESP] 9..15: sin acción / [ENG] 9..15: no action
             ------------------------------------------------------------------
             when others =>
                 null;
@@ -251,7 +257,7 @@ begin
     end process;
 
     --------------------------------------------------------------------------
-    -- Salidas registradas
+    -- [ESP] Salidas registradas / [ENG] Registered outputs
     --------------------------------------------------------------------------
     acc         <= acc_q;
     carryBorrow <= carry_q;

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Latch D con enable.
+--              [ENG] D latch with enable.
 -- 
 -- Dependencies: 
 -- 

@@ -18,16 +18,18 @@ int main(void) {
 	InicializarHW ();
     InicializarPLL ();
 
-    //Objeto para modelizar la comunicación serie:
-	//Por defecto el pin para transmision es el P025 y el de recepcion P0.24:
+    // [ESP] Objeto para modelizar la comunicación serie / [ENG] Object that models the serial communication:
+	// [ESP] Por defecto el pin para transmision es el P025 y el de recepcion P0.24:
+	// [ENG] By default the transmission pin is P0.25 and the reception pin is P0.24:
 	serialCom comPC(9600);
 
 
-	//Variables para la aplicacion:
+	// [ESP] Variables para la aplicacion / [ENG] Application variables:
 	uint8_t cadenaTx[] = "0";
 	uint8_t long_cadena = 1;
 
-    //Variables para el timer que controla los intervalos de transmision
+    // [ESP] Variables para el timer que controla los intervalos de transmision
+    // [ENG] Variables for the timer that sets the transmission intervals
     uint32_t Tiempo_Timer_Tx = 1000;
     Timer Timer_Tx(Tiempo_Timer_Tx,Func_Timer_Tx,true);
 
@@ -47,10 +49,11 @@ int main(void) {
 
     	}
 
-    	// Reiniciar el valor si excede el rango ASCII imprimible
+    	// [ESP] Reiniciar el valor si excede el rango ASCII imprimible
+    	// [ENG] Reset the value if it goes beyond the printable ASCII range
 		if (cadenaTx[0] > 126)
 		{
-			cadenaTx[0] = 48; // Reiniciar a '0'
+			cadenaTx[0] = 48; // [ESP] Reiniciar a '0' / [ENG] Reset to '0'
 
 		}
 
@@ -67,3 +70,5 @@ void Func_Timer_Tx(void)
 
 
 */
+/* [ESP] Transmite un caracter creciente cada 1 segundo.
+ * [ENG] Sends an increasing character every second. */

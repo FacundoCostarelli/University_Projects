@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Sumador/restador con signo y detección de overflow.
+--              [ENG] Signed adder/subtractor with overflow detection.
 -- 
 -- Dependencies: 
 -- 

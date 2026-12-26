@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de FFT_N_V2.
+--              [ENG] Testbench for FFT_N_V2.
 -- 
 -- Dependencies: 
 -- 
@@ -35,12 +36,12 @@ architecture Behavioral of FFT_N_V2_tb is
   signal t : std_logic_vector(N-1 downto 0) := (others => '0');
   signal q : std_logic_vector(N-1 downto 0);
 
-  -- Clock period definition
+  -- [ESP] Período del reloj / [ENG] Clock period definition
   constant clk_period : time := 10 ns;
 
 begin
 
-    -- DUT instantiation
+    -- [ESP] Instancia del DUT / [ENG] DUT instantiation
     DUT: entity work.FFT_N_V2
     generic map (N => N)
     port map (
@@ -51,7 +52,7 @@ begin
       q   => q
     );
 
-  -- Clock generation
+  -- [ESP] Generación del reloj / [ENG] Clock generation
   clk_proc: process
   begin
     while true loop
@@ -60,33 +61,35 @@ begin
     end loop;
   end process;
 
--- Main stimuli process
-  -- Stimuli
+-- [ESP] Proceso principal de estímulos
+-- Estímulos
+-- [ENG] Main stimuli process
+-- Stimuli
     stim_proc: process
     begin
-        -- Reset inicial
+        -- [ESP] Reset inicial / [ENG] Initial reset
         rst <= '1'; ena <= '0'; t <= (others => '0');
         wait for clk_period;
 
-        -- Fin del reset
+        -- [ESP] Fin del reset / [ENG] End of reset
         rst <= '0'; wait for clk_period;
 
-        -- Activar enable y aplicar estímulos
+        -- [ESP] Activar enable y aplicar estímulos / [ENG] Enable and apply the stimuli
         ena <= '1';
         t <= "1010"; wait for clk_period;
         t <= "0101"; wait for clk_period;
         t <= "1111"; wait for clk_period;
         t <= "0000"; wait for clk_period;
 
-        -- Reset durante operación
+        -- [ESP] Reset durante operación / [ENG] Reset during operation
         rst <= '1'; wait for clk_period;
         rst <= '0'; wait for clk_period;
 
-        -- Otro patrón
+        -- [ESP] Otro patrón / [ENG] Another pattern
         t <= "1100"; wait for clk_period;
         t <= "0011"; wait for clk_period;
 
-        -- Final
+        -- [ESP] Final / [ENG] End
         wait for 2*clk_period;
         assert false report "Fin de la simulación" severity failure;
         wait;

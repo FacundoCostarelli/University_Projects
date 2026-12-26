@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Carga los segmentos de un dígito del display.
+ * [ENG] Sets the segments of a display digit. */
 
 #ifndef SEGMENTOS_H_
 #define SEGMENTOS_H_

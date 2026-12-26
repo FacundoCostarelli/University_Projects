@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flops T de N bits descriptos con XOR.
+--              [ENG] N-bit T flip-flops described with XOR.
 -- 
 -- Dependencies: 
 -- 

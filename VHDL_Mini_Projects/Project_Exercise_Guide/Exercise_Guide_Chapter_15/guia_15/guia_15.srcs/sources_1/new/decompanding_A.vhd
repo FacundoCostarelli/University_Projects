@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Descompresor de ley A: pasa de 8 a 13 bits.
+--              [ENG] A-law expander: 8 bits to 13 bits.
 -- 
 -- Dependencies: 
 -- 
@@ -24,11 +25,11 @@ use IEEE.STD_LOGIC_1164.ALL;
 
 
 entity decompanding_A is
-    Port ( clk : in std_logic; -- Reloj principal del sistema
-           rst : in std_logic; -- Reset Sinc
-           sck : in std_logic; -- Reloj de datos (1MHz)
-        salida : out STD_LOGIC_VECTOR (12 downto 0); -- Salida de 13 bits (descomprimida)
-       entrada : in STD_LOGIC_VECTOR (7 downto 0)); -- Entrada de 8 bits (comprimida)
+    Port ( clk : in std_logic; -- [ESP] Reloj principal del sistema / [ENG] Main system clock
+           rst : in std_logic; -- [ESP] Reset Sinc / [ENG] Synchronous reset
+           sck : in std_logic; -- [ESP] Reloj de datos (1MHz) / [ENG] Data clock (1MHz)
+        salida : out STD_LOGIC_VECTOR (12 downto 0); -- [ESP] Salida de 13 bits (descomprimida) / [ENG] 13-bit output (uncompressed)
+       entrada : in STD_LOGIC_VECTOR (7 downto 0)); -- [ESP] Entrada de 8 bits (comprimida) / [ENG] 8-bit input (compressed)
 end decompanding_A;
 
 architecture Behavioral of decompanding_A is
@@ -64,7 +65,7 @@ architecture Behavioral of decompanding_A is
 
 begin
 
--- Flip-Flop para current
+-- [ESP] Flip-Flop para current / [ENG] Flip-flop for current
     In_Data_Register: myFFD_RisingEdge_N_Bits
       generic map (N => 8)
       port map (
@@ -73,7 +74,7 @@ begin
         q   => RegIn_q
       );
     
-    -- Flip-Flop para previous
+    -- [ESP] Flip-Flop para previous / [ENG] Flip-flop for previous
     Out_Data_Register: myFFD_RisingEdge_N_Bits
       generic map (N => 13)
       port map (
@@ -115,12 +116,14 @@ begin
 end process;
   
   
--- Tabla de descompresión: mapea S + ABCD según CHORD a posiciones en 13 bits
+-- [ESP] Tabla de descompresión: mapea S + ABCD según CHORD a posiciones en 13 bits
+-- [ENG] Decompression table: maps S + ABCD to positions in 13 bits according to CHORD
  
     s_bit     <= RegIn_q(7);
     chord_val <= RegIn_q(6 downto 4);
     abcd_bits <= RegIn_q(3 downto 0);
-    --En mi caso, el valor de "raya -" vale 0 por definicion mia
+    -- [ESP] En mi caso, el valor de "raya -" vale 0 por definicion mia
+    -- [ENG] Here, the "dash -" value is 0 by my own definition
     RegOut_d <= 
         s_bit & "00000000" & abcd_bits       when chord_val = "000" else
         s_bit & "0000001"  & abcd_bits & '0'  when chord_val = "001" else
@@ -130,6 +133,6 @@ end process;
         s_bit & "001"      & abcd_bits & "00000"  when chord_val = "101" else
         s_bit & "01"       & abcd_bits & "000000"  when chord_val = "110" else
         s_bit & '1'        & abcd_bits & "0000000"  when chord_val = "111" else
-        (others => '0'); -- error o indefinido
+        (others => '0'); -- [ESP] error o indefinido / [ENG] error or undefined
 
 end Behavioral;

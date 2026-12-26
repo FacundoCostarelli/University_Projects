@@ -1,3 +1,5 @@
+/* [ESP] Cronómetro basado en la clase Timer.
+ * [ENG] Stopwatch built on the Timer class. */
 #ifndef CRONOMETRO_H_
 #define CRONOMETRO_H_
 

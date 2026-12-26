@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de myAndN.
+--              [ENG] Testbench for myAndN.
 -- 
 -- Dependencies: 
 -- 
@@ -51,11 +52,11 @@ begin
   begin
     a_S <= "0000"; wait for 50 ns;
     a_S <= "0111"; wait for 50 ns;
-    a_S <= "1111"; wait for 50 ns;  -- aquí y='1'
+    a_S <= "1111"; wait for 50 ns;  -- [ESP] aquí y='1' / [ENG] here y='1'
     a_S <= "1011"; wait for 50 ns;
     a_S <= "1110"; wait for 50 ns;
-    a_S <= "1111"; wait for 50 ns;  -- y='1' de nuevo
-    wait;  -- fin de simulación
+    a_S <= "1111"; wait for 50 ns;  -- [ESP] y='1' de nuevo / [ENG] y='1' again
+    wait;  -- [ESP] fin de simulación / [ENG] end of simulation
   end process;
 
 

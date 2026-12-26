@@ -1,3 +1,5 @@
+-- [ESP] Instancia un LFSR de Fibonacci grande y expone su bit más significativo.
+-- [ENG] Instantiates a large Fibonacci LFSR and outputs its most significant bit.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;

@@ -1,3 +1,5 @@
+/* [ESP] Envía un caracter por pulsación y enciende un led según el recibido.
+ * [ENG] Sends a character per press and lights an LED based on the received one. */
 /*
  * Copyright 2022 NXP
  * NXP confidential.
@@ -29,7 +31,7 @@ int main(void)
 	InicializarHW();
 
 	char caracter_enviado = '1';
-	int16_t caracter_recibido = -1;	//int16_t para distinguir el -1 (sin datos) de un caracter
+	int16_t caracter_recibido = -1;	//[ESP] int16_t para distinguir el -1 (sin datos) de un caracter / [ENG] int16_t to tell -1 (no data) apart from a character
 	PinInt pulsUsr(0, 4, pulsador, 0 ,1);
 	serialCom comTP(115200, 16, 17);
 

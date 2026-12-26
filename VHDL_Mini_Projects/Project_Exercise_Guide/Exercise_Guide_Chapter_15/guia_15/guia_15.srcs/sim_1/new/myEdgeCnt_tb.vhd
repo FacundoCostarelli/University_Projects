@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de myEdgeCnt.
+-- [ENG] Testbench for myEdgeCnt.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -6,16 +8,16 @@ end myEdgeCnt_tb;
 
 architecture Behavioral of myEdgeCnt_tb is
 
-    -- Parámetros del diseño
+    -- [ESP] Parámetros del diseño / [ENG] Design parameters
     constant N : integer := 8;
     constant clk_period : time := 10 ns;
-    -- Señales de prueba
+    -- [ESP] Señales de prueba / [ENG] Test signals
     signal clk_tb : std_logic := '0';
     signal rst_tb : std_logic := '0';
     signal d_tb   : std_logic := '0';
     signal q_tb   : std_logic_vector(N-1 downto 0);
 
-    -- Declaracion del component
+    -- [ESP] Declaracion del component / [ENG] Component declaration
     component myEdgeCnt
         generic (N : integer := 8);
         port (
@@ -28,7 +30,7 @@ architecture Behavioral of myEdgeCnt_tb is
 
 begin
 
-    -- Instanciar el diseño
+    -- [ESP] Instanciar el diseño / [ENG] Design instance
     DUT: myEdgeCnt
         generic map (N => N)
         port map (
@@ -38,7 +40,7 @@ begin
             q   => q_tb
         );
 
-    -- Generador de reloj con clk_period
+    -- [ESP] Generador de reloj con clk_period / [ENG] Clock generator with clk_period
     clk_process : process
        -- variable clk_period : time := 10 ns;
     begin
@@ -50,28 +52,28 @@ begin
         end loop;
     end process;
 
-    -- Estímulo de señales
+    -- [ESP] Estímulo de señales / [ENG] Signal stimuli
     stim_proc : process
        -- variable clk_period : time := 10 ns;
     begin
-        -- Reset activo
+        -- [ESP] Reset activo / [ENG] Active reset
         rst_tb <= '1';
         wait for 2 * clk_period;
         rst_tb <= '0';
 
-        -- Flanco ascendente en d (de 0 a 1): cuenta
+        -- [ESP] Flanco ascendente en d (de 0 a 1): cuenta / [ENG] Rising edge on d (0 to 1): counts
         d_tb <= '0'; wait for clk_period;
-        d_tb <= '1'; wait for clk_period; -- ↑ flanco 1
-        d_tb <= '1'; wait for clk_period; -- sin flanco
+        d_tb <= '1'; wait for clk_period; -- [ESP] ↑ flanco 1 / [ENG] ↑ edge 1
+        d_tb <= '1'; wait for clk_period; -- [ESP] sin flanco / [ENG] no edge
         d_tb <= '0'; wait for clk_period; -- ↓
-        d_tb <= '0'; wait for clk_period; -- sin flanco
-        d_tb <= '1'; wait for clk_period; -- ↑ flanco 2
+        d_tb <= '0'; wait for clk_period; -- [ESP] sin flanco / [ENG] no edge
+        d_tb <= '1'; wait for clk_period; -- [ESP] ↑ flanco 2 / [ENG] ↑ edge 2
         d_tb <= '0'; wait for clk_period; -- ↓
-        d_tb <= '1'; wait for clk_period; -- ↑ flanco 3
+        d_tb <= '1'; wait for clk_period; -- [ESP] ↑ flanco 3 / [ENG] ↑ edge 3
         d_tb <= '0'; wait for clk_period; -- ↓
-        d_tb <= '1'; wait for clk_period; -- ↑ flanco 4
+        d_tb <= '1'; wait for clk_period; -- [ESP] ↑ flanco 4 / [ENG] ↑ edge 4
 
-        wait for 2 * clk_period; -- Esperar y terminar
+        wait for 2 * clk_period; -- [ESP] Esperar y terminar / [ENG] Wait and finish
         wait;
     end process;
 

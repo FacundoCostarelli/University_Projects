@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Celda de un bit del LFSR de Galois.
+--              [ENG] One-bit cell of the Galois LFSR.
 -- 
 -- Dependencies: 
 -- 
@@ -35,28 +36,29 @@ entity lfsr_g_cell is
     Port ( clk  : in  std_logic;
            rst  : in  std_logic;
            init : in  std_logic;
-           f    : in  std_logic; -- feedback signal (q(0))
+           f    : in  std_logic; -- [ESP] señal de realimentación (q(0)) / [ENG] feedback signal (q(0))
            tap  : in  std_logic; -- tap(i)
-           d    : in  std_logic; -- data input (from right neighbor)
+           d    : in  std_logic; -- [ESP] entrada de datos (de la celda vecina derecha) / [ENG] data input (from right neighbor)
            q    : out std_logic);
 end lfsr_g_cell;
 
 architecture Behavioral of lfsr_g_cell is
 
-    -- Combinational logic (outside clocked process)
+    -- [ESP] Lógica combinacional (fuera del proceso con reloj)
+    -- [ENG] Combinational logic (outside clocked process)
     signal q_S: std_logic;
     signal and_out: std_logic;
     signal xor_out: std_logic;
     
 begin
 
--- Combinational logic
+-- [ESP] Lógica combinacional / [ENG] Combinational logic
 and_out <= f and tap;
 xor_out <= and_out xor d;
 
 process(clk,rst)
 begin
-    if (rst = '1') then -- rst tiene prioridad frente a ena siempre
+    if (rst = '1') then -- [ESP] rst tiene prioridad frente a ena siempre / [ENG] rst always takes priority over ena
         q_S <= init;
     elsif rising_edge(clk) then
         q_S <= xor_out;    

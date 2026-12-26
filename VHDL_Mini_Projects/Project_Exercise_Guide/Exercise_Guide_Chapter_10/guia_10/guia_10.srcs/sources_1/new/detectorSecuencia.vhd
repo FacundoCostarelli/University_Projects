@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Detecta la secuencia 1010 con un registro de desplazamiento.
+--              [ENG] Detects the 1010 sequence with a shift register.
 -- 
 -- Dependencies: 
 -- 
@@ -58,25 +59,25 @@ component myShiftReg
 
 begin
 
--- Instancia del registro de desplazamiento
+-- [ESP] Instancia del registro de desplazamiento / [ENG] Shift register instance
     shift_inst : myShiftReg
         generic map ( N => 4 )
         port map (
             clk => clk,
             rst => rst,
-            ena => '1',              -- Habilito por defecto
+            ena => '1',              -- [ESP] Habilito por defecto / [ENG] Enabled by default
             si  => d,
-            so  => open,             -- Salida serial abierta, no interesa solamente Q(3)
-            po  => q,                -- Salida de todos los Qn
-            pi  => (others => '0'),  -- Cargo todos 0 en pi, no uso carga paralela
-            pl  => '0'               -- Desplazamiento serial sin carga paralela
+            so  => open,             -- [ESP] Salida serial abierta, no interesa solamente Q(3) / [ENG] Serial output left open; only Q(3) matters
+            po  => q,                -- [ESP] Salida de todos los Qn / [ENG] Output of all the Qn
+            pi  => (others => '0'),  -- [ESP] Cargo todos 0 en pi, no uso carga paralela / [ENG] Load all zeros in pi; parallel load is not used
+            pl  => '0'               -- [ESP] Desplazamiento serial sin carga paralela / [ENG] Serial shift without parallel load
         );
 
--- Comparación de secuencia
+-- [ESP] Comparación de secuencia / [ENG] Sequence comparison
     process(clk)
     begin
         if rising_edge(clk) then
-            q_sync <= q; -- copio el vaor ya actualizado para meter un delay de 1 ciclo de clk
+            q_sync <= q; -- [ESP] copio el vaor ya actualizado para meter un delay de 1 ciclo de clk / [ENG] copy the updated value to add a delay of 1 clk cycle
             if (q_sync = "1010") then
                 salida <= '1';
             else

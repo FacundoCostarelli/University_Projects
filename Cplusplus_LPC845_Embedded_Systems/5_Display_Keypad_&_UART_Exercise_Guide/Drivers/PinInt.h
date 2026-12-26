@@ -4,6 +4,8 @@
  *  Created on: 5 jun. 2023
  *      Author: chor
  */
+/* [ESP] Interrupción externa de un pin, por flanco o por nivel.
+ * [ENG] External pin interrupt, triggered by edge or level. */
 
 #ifndef PININT_H_
 #define PININT_H_

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Detecta flancos ascendentes y descendentes de d.
+--              [ENG] Detects rising and falling edges of d.
 -- 
 -- Dependencies: 
 -- 
@@ -56,7 +57,7 @@ begin
                 descendente <= '0';               
             end if;
             
-            d_anterior <= d;  -- Actualiza al final del proceso
+            d_anterior <= d;  -- [ESP] Actualiza al final del proceso / [ENG] Updated at the end of the process
             
         end if;
     end if;

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Detector de flanco ascendente con máquina de Mealy.
+--              [ENG] Rising-edge detector with a Mealy state machine.
 -- 
 -- Dependencies: 
 -- 
@@ -45,7 +46,7 @@ architecture Behavioral of edgeMealy is
 
 begin
 
-----------------------------------PARTE SECUENCIAL------------------------------------------------
+---------------------------------- [ESP] PARTE SECUENCIAL / [ENG] SEQUENTIAL PART------------------------------------------------
 estadoProc: process (clk)
 begin
     if (rising_edge (clk)) then
@@ -59,7 +60,8 @@ begin
     end if;
 end process;
 
-----------------------------------PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+-- [ENG] COMBINATIONAL PART: CURRENT STATE AND OUTPUT
 logicaSalida: process (state, d)
 begin
     case (state) is
@@ -81,7 +83,7 @@ begin
 end process;
 
 
-----------------------------------PARTE COMBINACIONAL ESTADO FUTURO------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO FUTURO / [ENG] COMBINATIONAL PART: NEXT STATE------------------------------------------------
 logicaEstadoFuturo: process (state, d)
 begin
     next_state <= state;

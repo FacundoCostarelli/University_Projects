@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Latch D con enable.
+--              [ENG] D latch with enable.
 -- 
 -- Dependencies: 
 -- 
@@ -22,7 +23,7 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
--- Implementación de un Latch D
+-- [ESP] Implementación de un Latch D / [ENG] D latch implementation
 entity myLatchD is
     Port ( ena : in std_logic;
              d : in std_logic;

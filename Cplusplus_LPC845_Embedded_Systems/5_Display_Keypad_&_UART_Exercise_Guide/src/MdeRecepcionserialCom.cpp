@@ -4,12 +4,15 @@
  *  Created on: 13 nov. 2024
  *      Author: Facun
  */
+/* [ESP] Máquina de estados que recibe una trama por puerto serie.
+ * [ENG] State machine that receives a frame through the serial port. */
 
 #include "MdeRecepcionserialCom.h"
 
-//INICIALIZACIONES, FLAGS Y VARIABLES GLOBALES AL ARCHIVO
+// [ESP] INICIALIZACIONES, FLAGS Y VARIABLES GLOBALES AL ARCHIVO
+// [ENG] INITIALIZATIONS, FLAGS AND FILE-SCOPE VARIABLES
 extern serialCom* ptrSerialCom;
-//MDE
+// [ESP] MDE / [ENG] STATE MACHINE
 int16_t MdeRecepcion( )
 {
 	static uint8_t estado = ESPERAR_ENCABEZADOR;
@@ -38,7 +41,8 @@ int16_t MdeRecepcion( )
 				{
 					data_array[indice] = data;
 					indice++;
-					//Con todos los digitos guardados solo queda esperar el fin de trama
+					// [ESP] Con todos los digitos guardados solo queda esperar el fin de trama
+					// [ENG] Once all the digits are stored, only the end of the frame is left to wait for
 					if(indice == CANT_DATA_TRAMA)
 						estado = ESPERAR_FIN_TRAMA;
 				}
@@ -57,7 +61,8 @@ int16_t MdeRecepcion( )
 
 					for (int i = 0; i < CANT_DATA_TRAMA; i++)
 					{
-						//El primer digito recibido es la centena, igual que en la trama que se envia
+						// [ESP] El primer digito recibido es la centena, igual que en la trama que se envia
+						// [ENG] The first digit received is the hundreds digit, as in the transmitted frame
 						processed_data = processed_data * 10 + (data_array[i] - '0');
 					}
 
@@ -80,4 +85,4 @@ int16_t MdeRecepcion( )
 }
 
 
-//IMPLEMENTACION DE FUNCIONES AUXILIARES
+// [ESP] IMPLEMENTACION DE FUNCIONES AUXILIARES / [ENG] AUXILIARY FUNCTIONS

@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de detectorSecuencia.
+-- [ENG] Testbench for detectorSecuencia.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
@@ -31,21 +33,21 @@ uut: detectorSecuencia
                d => d, 
                salida => salida);
 
--- Clock process --
+-- [ESP] Proceso de reloj / [ENG] Clock process --
 clk_process :process
 begin
     clk <= '0';     wait for clk_period/2;
     clk <= '1';     wait for clk_period/2;
 end process;
 
--- Reset process --
+-- [ESP] Proceso de reset / [ENG] Reset process --
 resetProc :process
 begin      
     rst <= '1';     wait for 50 ns;
     rst <= '0';     wait;
 end process;
 
--- Ena process --
+-- [ESP] Proceso de habilitación / [ENG] Ena process --
 enaProc :process
 begin  
     d <= '0';

@@ -39,7 +39,7 @@ void print_stats( int counts[], int total )
 {
     /* [ESP] counts_aux guardará las ocurrencias de 1s (total - 0s) */
     /* [ENG] counts_aux will store 1s occurrences (total - 0s) */
-    int counts_aux[16]; // Fixed calculation
+    int counts_aux[16]; // [ESP] Cálculo corregido / [ENG] Fixed calculation
     int i;
 
     for( i = 0; i < 16; i++ )

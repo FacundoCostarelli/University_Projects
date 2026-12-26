@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de myEdgeCnt_V2.
+--              [ENG] Testbench for myEdgeCnt_V2.
 -- 
 -- Dependencies: 
 -- 
@@ -33,7 +34,7 @@ architecture Behavioral of myEdgeCnt_V2_tb is
     signal d : std_logic;
     signal q : std_logic_vector (N-1 downto 0);
     
-    -- Clock signal --
+    -- [ESP] Señal de reloj / [ENG] Clock signal --
     signal clk : std_logic := '0';
     constant clk_period : time := 10 ns;
 
@@ -48,14 +49,14 @@ component myEdgeCnt_V2 is
     
 begin
 
-    -- Instantiate the Unit Under Test (UUT) --
+    -- [ESP] Instancia de la unidad bajo prueba (UUT) / [ENG] Instantiate the Unit Under Test (UUT) --
     uut: myEdgeCnt_V2
         Port map ( clk => clk,
                    rst => rst,
                    d => d,
                    q => q);
 
-    -- Clock process --
+    -- [ESP] Proceso de reloj / [ENG] Clock process --
     clk_process : process
     begin
         clk <= '0';
@@ -64,7 +65,7 @@ begin
         wait for clk_period/2;
     end process;
 
-    -- Reset process --
+    -- [ESP] Proceso de reset / [ENG] Reset process --
     resetProc : process
     begin      
         rst <= '1';
@@ -73,7 +74,7 @@ begin
         wait;
     end process;
 
-    -- Stimulus process --
+    -- [ESP] Proceso de estímulos / [ENG] Stimulus process --
     stimProc : process
     begin      
         d <= '0';

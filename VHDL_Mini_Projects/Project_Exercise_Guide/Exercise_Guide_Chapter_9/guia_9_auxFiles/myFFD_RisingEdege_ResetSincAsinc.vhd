@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flop D con reset sincrónico y asincrónico.
+--              [ENG] D flip-flop with synchronous and asynchronous reset.
 -- 
 -- Dependencies: 
 -- 

@@ -1,3 +1,5 @@
+/* [ESP] Estructuras y prototipos del final 03-2023.
+ * [ENG] Structures and prototypes of the 03-2023 final exam. */
 #ifndef FUNCIONES_H
 #define FUNCIONES_H
 

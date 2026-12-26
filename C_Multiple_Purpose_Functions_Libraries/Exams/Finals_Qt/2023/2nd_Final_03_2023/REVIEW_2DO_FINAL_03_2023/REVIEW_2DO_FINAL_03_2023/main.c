@@ -1,3 +1,5 @@
+/* [ESP] Programa principal de la revisión del 2do final 03-2023.
+ * [ENG] Main program of the review of the 2nd final exam, 03-2023. */
 #include "Functions.h"
 
 int main(int argc, char **argv)
@@ -10,7 +12,7 @@ int main(int argc, char **argv)
     FILE *File_in = NULL;
     LISTAENERGIA *ptr_1erElemento = NULL;
 
-    //Abro el archivo de entrada
+    // [ESP] Abro el archivo de entrada / [ENG] Open the input file
     File_in = fopen(argv[1],"r");
     if( File_in == NULL )
     {

@@ -1,9 +1,13 @@
 /*
- * Agregar además la funcionalidad de que si no se presiona una tecla en 10 segundos el
+ * [ESP] Agregar además la funcionalidad de que si no se presiona una tecla en 10 segundos el
  * display se apague. Para esto generar un método apagar() y encender() en la clase
  * Display7Segmentos, modificando el callback para que las mismas funcionen. Se puede
  * agregar también el método apagarDígitos en la clase bus_segmentos, de considerarlo
  * necesario.
+ * [ENG] Also turn the display off if no key is pressed for 10 seconds. To do this, create
+ * apagar() and encender() methods in the Display7Segmentos class and modify the
+ * callback to support them. An apagarDígitos method can also be added to the
+ * bus_segmentos class if needed.
  */
 /*
 #include <cr_section_macros.h>
@@ -37,18 +41,18 @@ int main(void)
 	ledG->setValor(1);
 	ledB->setValor(1);
 
-	//Declaraciones necesarias para el pulsador
+	// [ESP] Declaraciones necesarias para el pulsador / [ENG] Declarations for the push button
 	uint32_t contador = 0;
 	uint8_t tecla_leida = 0xFF;
 	DigitalInput pulsUsr(PORT_PULS);
 
-	//Declaraciones necesarias para el bus de habilitaciones
+	// [ESP] Declaraciones necesarias para el bus de habilitaciones / [ENG] Declarations for the enable bus
 	gpio_out clock(PORT_CLK);
 	gpio_out reset(PORT_RST);
 
 	bus_habilitaciones ptr_habilitaciones(CANT_DIGITOS, clock, reset);
 
-	//Declaraciones necesarias para el bus de segmentos
+	// [ESP] Declaraciones necesarias para el bus de segmentos / [ENG] Declarations for the segment bus
 	gpio_out segmentoA(PORT_SEG_A);
 	gpio_out segmentoB(PORT_SEG_B);
 	gpio_out segmentoC(PORT_SEG_C);
@@ -62,11 +66,12 @@ int main(void)
 
 	bus_segmentos segmentos(ptr_segmentos);
 
-	//Creo un display
+	// [ESP] Creo un display / [ENG] Create a display
 	Display7Segs display(CANT_DIGITOS, &segmentos, &ptr_habilitaciones);
 	display.barridoDisplay(FRECUENCIA);
 
-	//Creo un timer para apagar el display despues de 10 segundos
+	// [ESP] Creo un timer para apagar el display despues de 10 segundos
+	// [ENG] Create a timer that turns off the display after 10 seconds
 	Timer timer_display(10000, apagar_display, false);
 	timer_display.start();
 

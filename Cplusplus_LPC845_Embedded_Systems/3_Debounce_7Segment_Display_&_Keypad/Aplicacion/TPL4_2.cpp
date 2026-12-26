@@ -1,5 +1,5 @@
 /*
- * A partir del programa anterior, utilizar 3 dígitos del display 7 segmentos de la placa para
+ * [ESP] A partir del programa anterior, utilizar 3 dígitos del display 7 segmentos de la placa para
  * mostrar dicho valor (La misma posee un solo display de 6 dígitos, pero barriendo solo 3
  * podremos dejar 3 encendidos y el resto apagados). La escritura en el display debe hacerse
  * a partir de la clase Display7Segmentos que se encuentra en el TPL. Completar la misma
@@ -10,6 +10,14 @@
  * main() que instancie los objetos gpio necesarios para la utilización de la clase, e instancie
  * también el objeto Display7Segmentos. Modificar la cantidad de rebotes en el pulsador y
  * observar si se detectan rebotes en el contador.
+ * [ENG] Starting from the previous program, use 3 digits of the board's 7-segment display to
+ * show the value (the board has a single 6-digit display; scanning only 3 keeps 3 on and
+ * the rest off). Write to the display through the Display7Segmentos class of the TPL. Complete
+ * it with setValor( uint32_t nro ), which splits the number into a global array with one digit
+ * per position. Then write callback(), called cyclically from the SysTick, which shows the
+ * matching digit on each display. Write a main() that creates the required gpio objects and
+ * the Display7Segmentos object. Change the number of bounces of the button and check whether
+ * the counter detects bounces.
  */
 /*
 #include <cr_section_macros.h>
@@ -38,18 +46,18 @@ int main(void)
 	ledG->setValor(1);
 	ledB->setValor(1);
 
-	//Declaraciones necesarias para el pulsador
+	// [ESP] Declaraciones necesarias para el pulsador / [ENG] Declarations for the push button
 	uint32_t contador = 0;
 	uint8_t tecla_leida = 0xFF;
 	DigitalInput pulsUsr(PORT_PULS);
 
-	//Declaraciones necesarias para el bus de habilitaciones
+	// [ESP] Declaraciones necesarias para el bus de habilitaciones / [ENG] Declarations for the enable bus
 	gpio_out clock(PORT_CLK);
 	gpio_out reset(PORT_RST);
 
 	bus_habilitaciones ptr_habilitaciones(CANT_DIGITOS, clock, reset);
 
-	//Declaraciones necesarias para el bus de segmentos
+	// [ESP] Declaraciones necesarias para el bus de segmentos / [ENG] Declarations for the segment bus
 	gpio_out segmentoA(PORT_SEG_A);
 	gpio_out segmentoB(PORT_SEG_B);
 	gpio_out segmentoC(PORT_SEG_C);
@@ -63,7 +71,7 @@ int main(void)
 
 	bus_segmentos segmentos(ptr_segmentos);
 
-	//Creo un display
+	// [ESP] Creo un display / [ENG] Create a display
 	Display7Segs display(CANT_DIGITOS, &segmentos, &ptr_habilitaciones);
 
     while(1)

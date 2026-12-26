@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flop D con reset sincrónico y enable.
+--              [ENG] D flip-flop with synchronous reset and enable.
 -- 
 -- Dependencies: 
 -- 
@@ -22,7 +23,8 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
--- Flip-Flop D con reset sincrónico y enable
+-- [ESP] Flip-Flop D con reset sincrónico y enable
+-- [ENG] D flip-flop with synchronous reset and enable
 entity myFFDREna is
     Port ( clk : in std_logic;
            rst : in std_logic;
@@ -38,8 +40,8 @@ begin
     process(clk)
         begin
             if(rising_edge(clk)) then
-                if(ena = '1') then -- Enable, para FFD Sinc --> va justo debajo del if que evalua el "clk"
-                    if (rst = '1') then -- Reset Sinc --> va justo debajo del if que evalua "clk"
+                if(ena = '1') then -- [ESP] Enable, para FFD Sinc --> va justo debajo del if que evalua el "clk" / [ENG] Synchronous enable --> goes right under the if that checks "clk"
+                    if (rst = '1') then -- [ESP] Reset Sinc --> va justo debajo del if que evalua "clk" / [ENG] Synchronous reset --> goes right under the if that checks "clk"
                         q <= '0';
                     else
                         q <= d;

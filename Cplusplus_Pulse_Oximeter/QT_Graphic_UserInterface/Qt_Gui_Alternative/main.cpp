@@ -1,3 +1,5 @@
+/* [ESP] Inicia la interfaz Qt alternativa.
+ * [ENG] Starts the alternative Qt interface. */
 #include "mainwindow.h"
 #include <QApplication>
 

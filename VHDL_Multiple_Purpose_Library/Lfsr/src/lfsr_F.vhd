@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] LFSR de Fibonacci de N bits, con semilla y taps configurables.
+--              [ENG] N-bit Fibonacci LFSR with configurable seed and taps.
 -- 
 -- Dependencies: 
 -- 

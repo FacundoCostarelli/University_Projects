@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Convierte el dígito y maneja los 7 segmentos con un pin cada uno.
+ * [ENG] Converts the digit and drives the 7 segments with one pin each. */
 
 #include "SegmentosDirecto.h"
 

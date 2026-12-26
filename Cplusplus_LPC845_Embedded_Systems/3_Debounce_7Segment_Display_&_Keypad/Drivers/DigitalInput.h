@@ -4,6 +4,8 @@
  *  Created on: 28 jun. 2023
  *      Author: chor
  */
+/* [ESP] Entrada digital con antirrebote.
+ * [ENG] Debounced digital input. */
 
 #ifndef DIGITALINPUT_H_
 #define DIGITALINPUT_H_

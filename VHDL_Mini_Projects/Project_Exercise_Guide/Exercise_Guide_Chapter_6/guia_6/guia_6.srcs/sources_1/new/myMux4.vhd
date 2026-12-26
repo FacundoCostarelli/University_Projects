@@ -8,7 +8,8 @@
 -- Project Name: Exercise 3 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Multiplexor de 4 a 1.
+--              [ENG] 4-to-1 multiplexer.
 -- 
 -- Dependencies: 
 -- 
@@ -49,9 +50,9 @@ begin
              a(3) when others;
 
 
--- Otra forma
--- Con A = a(0), B = a(1), C = a(2), D = a(3)
--- Con S0 = c(0), S1 = c(1)
+-- [ESP] Otra forma / [ENG] Another way
+-- [ESP] Con A = a(0), B = a(1), C = a(2), D = a(3) / [ENG] With A = a(0), B = a(1), C = a(2), D = a(3)
+-- [ESP] Con S0 = c(0), S1 = c(1) / [ENG] With S0 = c(0), S1 = c(1)
 -- process (A,B,C,D,S0,S1) is
 -- begin
 --  if (S0 ='0' and S1 = '0') then

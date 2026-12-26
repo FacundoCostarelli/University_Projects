@@ -8,7 +8,8 @@
 -- Project Name: Exercise 5
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Decodificador de 3 a 8 con enable.
+--              [ENG] 3-to-8 decoder with enable.
 -- 
 -- Dependencies: 
 -- 

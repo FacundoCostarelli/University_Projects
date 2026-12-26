@@ -13,18 +13,21 @@ int crearListado(LISTAENERGIA **listado, FILE *fp,unsigned int barrio_filtro)
 			
 			if (barrio_cliente == barrio_filtro)
 			{	/*--------------------------------------------------------*/
-				// Creo nuevo nodo
+				// [ESP] Creo nuevo nodo / [ENG] Create a new node
 				nodo_nuevo = (LISTAENERGIA *)malloc(sizeof(LISTAENERGIA));	
-				// Asigno datos leidos del archivo al nuevo nodo
+				// [ESP] Asigno datos leidos del archivo al nuevo nodo
+				// [ENG] Assign the data read from the file to the new node
 				nodo_nuevo->cliente = cliente_aux;
-				// Agrego el nodo al principio de la lista
+				// [ESP] Agrego el nodo al principio de la lista / [ENG] Add the node at the beginning of the list
 				nodo_nuevo->siguiente = *listado;
 				*listado = nodo_nuevo;
 				printf("[DEBUG] Nuevo Nodo : [%s]\n", nodo_nuevo->cliente.nombreyapellido);
 				/*--------------------------------------------------------*/
 			}
-			// Barrio no deseado. No lo agrego a la lista. 
+			// [ESP] Barrio no deseado. No lo agrego a la lista.
 			// Seguir loopeando en el archivo
+			// [ENG] Unwanted neighborhood: do not add it to the list.
+			// Keep looping through the file
 		}
 	}
 	printf("[DEBUG] No hay mas datos en el archivo...\n");

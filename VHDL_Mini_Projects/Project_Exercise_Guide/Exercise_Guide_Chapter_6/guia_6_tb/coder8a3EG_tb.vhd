@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de coder8a3eg.
+-- [ENG] Testbench for coder8a3eg.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 

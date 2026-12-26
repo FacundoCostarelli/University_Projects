@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flop D con reset sincrónico y asincrónico.
+--              [ENG] D flip-flop with synchronous and asynchronous reset.
 -- 
 -- Dependencies: 
 -- 
@@ -22,7 +23,8 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
--- Flip-Flop D con reset sincrónico y clear (Reset asincrónico)
+-- [ESP] Flip-Flop D con reset sincrónico y clear (Reset asincrónico)
+-- [ENG] D flip-flop with synchronous reset and clear (asynchronous reset)
 entity myFFDR_Rasync is
     Port ( clk : in std_logic;
            rst : in std_logic;

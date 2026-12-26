@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Rota 17 bits: positivo a la izquierda y negativo a la derecha.
+--              [ENG] Rotates 17 bits: positive to the left, negative to the right.
 -- 
 -- Dependencies: 
 -- 

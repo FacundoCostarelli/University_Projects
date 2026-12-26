@@ -1,3 +1,5 @@
+/* [ESP] Servidor TCP que recibe y muestra los datos del oxímetro.
+ * [ENG] TCP server that receives and shows the oximeter data. */
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
@@ -71,16 +73,16 @@ void MainWindow::readyRead()
     static int tipo_valor_recibido = -1;
 
     if (!data.isEmpty()) {
-        QString strData = QString::fromUtf8(data);  // Convierte los bytes a cadena
+        QString strData = QString::fromUtf8(data);  // [ESP] Convierte los bytes a cadena / [ENG] Convert the bytes to a string
         bool ok;
-        int value = strData.toInt(&ok);  // Convierte la cadena a un entero
+        int value = strData.toInt(&ok);  // [ESP] Convierte la cadena a un entero / [ENG] Convert the string to an integer
 
         if (ok) {
 
-            //TODO falta esto
-            if(value == 0 || value == 1){//si se recibio el tipo de valor (si es de HeartBeat o SPO2)
-                tipo_valor_recibido = value; // lo guardo
-            }else { // sino se recibio un valor
+            // [ESP] TODO falta esto / [ENG] TODO: this is still missing
+            if(value == 0 || value == 1){// [ESP] si se recibio el tipo de valor (si es de HeartBeat o SPO2) / [ENG] if the value type was received (HeartBeat or SPO2)
+                tipo_valor_recibido = value; // [ESP] lo guardo / [ENG] store it
+            }else { // [ESP] sino se recibio un valor / [ENG] otherwise a value was received
                 switch(tipo_valor_recibido){
                     case 1:
                         ui->label_result_Spo2->setText(QString::number(value));
@@ -91,7 +93,7 @@ void MainWindow::readyRead()
                     default: ui->plainTextRecibir->appendPlainText("Error: Datos recibidos incorrectamente");
                 }
             }
-            ui->plainTextRecibir->appendPlainText(QString::number(value));  // Muestra el número como texto
+            ui->plainTextRecibir->appendPlainText(QString::number(value));  // [ESP] Muestra el número como texto / [ENG] Show the number as text
         } else {
             ui->plainTextRecibir->appendPlainText("Error: Datos no numéricos recibidos");
         }

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador en anillo de N bits con clear asincrónico.
+--              [ENG] N-bit ring counter with asynchronous clear.
 -- 
 -- Dependencies: 
 -- 

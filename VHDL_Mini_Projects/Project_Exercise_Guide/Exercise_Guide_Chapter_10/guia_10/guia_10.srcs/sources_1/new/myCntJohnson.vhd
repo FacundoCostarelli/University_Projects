@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador Johnson de N bits con reset sincrónico y enable.
+--              [ENG] N-bit Johnson counter with synchronous reset and enable.
 -- 
 -- Dependencies: 
 -- 

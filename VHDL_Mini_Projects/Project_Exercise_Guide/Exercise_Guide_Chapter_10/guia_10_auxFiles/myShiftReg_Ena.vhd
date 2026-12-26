@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Registro de desplazamiento con enable.
+--              [ENG] Shift register with enable.
 -- 
 -- Dependencies: 
 -- 

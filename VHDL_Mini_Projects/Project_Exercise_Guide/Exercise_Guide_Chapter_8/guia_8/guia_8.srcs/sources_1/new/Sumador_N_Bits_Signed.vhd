@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Sumador de N bits con signo.
+--              [ENG] Signed N-bit adder.
 -- 
 -- Dependencies: 
 -- 

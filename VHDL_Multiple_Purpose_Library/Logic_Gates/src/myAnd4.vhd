@@ -8,7 +8,8 @@
 -- Project Name: Exercise 1
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Compuerta AND de 4 entradas.
+--              [ENG] 4-input AND gate.
 -- 
 -- Dependencies: 
 -- 

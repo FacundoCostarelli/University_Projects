@@ -4,6 +4,8 @@
  *  Created on: 20 may. 2024
  *      Author: chor
  */
+/* [ESP] Implementación de la salida GPIO.
+ * [ENG] GPIO output implementation. */
 
 #include "gpio_out.h"
 
@@ -19,10 +21,10 @@ gpio_out::gpio_out( uint8_t _port , uint8_t _pin , uint8_t modo )
 		error = true;
 
 	if ( port == 0)
-		//Habilito el CLK para el GPIO0:
+		// [ESP] Habilito el CLK para el GPIO0: / [ENG] Enable the CLK for GPIO0:
 		SYSCON->SYSAHBCLKCTRL0 |= 1 << SYSCON_SYSAHBCLKCTRL0_GPIO0_SHIFT;
 	if ( port == 1)
-		//Habilito el CLK para el GPIO0:
+		// [ESP] Habilito el CLK para el GPIO0: / [ENG] Enable the CLK for GPIO0:
 		SYSCON->SYSAHBCLKCTRL0 |= 1 << SYSCON_SYSAHBCLKCTRL0_GPIO1_SHIFT;
 
 	setDir();
@@ -32,7 +34,8 @@ gpio_out::gpio_out( uint8_t _port , uint8_t _pin , uint8_t modo )
 
 void gpio_out::setDir()
 {
-	//Pongo en 1 el bit del registro para indicar que es una salida:
+	// [ESP] Pongo en 1 el bit del registro para indicar que es una salida:
+	// [ENG] Set the register bit to 1 to mark the pin as an output:
 	GPIO->DIR[port] |= 1<<pin;
 }
 
@@ -40,7 +43,8 @@ void gpio_out::setMODE( uint8_t modo )
 {
 	if ( !error )
 	{
-		//No hace falta borrar previamente porque es un solo bit:
+		// [ESP] No hace falta borrar previamente porque es un solo bit:
+		// [ENG] No need to clear it first because it is a single bit:
 		if (modo)
 			IOCON->PIO[iocon_index[port][pin]] |= 1<<10;
 		else

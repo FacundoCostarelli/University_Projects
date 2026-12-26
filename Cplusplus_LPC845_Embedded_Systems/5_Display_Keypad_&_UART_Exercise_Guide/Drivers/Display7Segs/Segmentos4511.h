@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Segmentos a través de un decodificador BCD 4511.
+ * [ENG] Segments driven through a 4511 BCD decoder. */
 
 #ifndef SEGMENTOS_H_
 #define SEGMENTOS_H_

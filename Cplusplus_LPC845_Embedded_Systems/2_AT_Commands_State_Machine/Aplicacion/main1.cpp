@@ -1,6 +1,8 @@
 /*
- * 1. Diseñar un sistema que permita comunicar el microcontrolador con otro dispositivo mediante
+ * [ESP] 1. Diseñar un sistema que permita comunicar el microcontrolador con otro dispositivo mediante
  * comandos AT.
+ * [ENG] 1. Design a system that lets the microcontroller communicate with another device through
+ * AT commands.
  */
 
 #include <cr_section_macros.h>
@@ -29,7 +31,7 @@ int main(void) {
 	PinInt swUsr(0, 4, enviar_cadena, 1, 0);
 	timer_5seg = new Timer (5000, contar_segundos);
 
-	//Inicializar mde_maquina_datos
+	// [ESP] Inicializar mde_maquina_datos / [ENG] Initialize mde_maquina_datos
 	ledG->setValor(LED_OFF);
 	ledR->setValor(LED_OFF);
 	ledB->setValor(LED_OFF);

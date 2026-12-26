@@ -4,6 +4,8 @@
  *  Created on: 25 jun. 2023
  *      Author: chor
  */
+/* [ESP] Implementación del display de 7 segmentos multiplexado.
+ * [ENG] Multiplexed 7-segment display implementation. */
 
 #include <Display7Segs.h>
 #include <gpio_in.h>
@@ -16,7 +18,8 @@ bool flag_encender = true;
 
 Display7Segs::Display7Segs( uint8_t cant_digs, bus_segmentos *_segs , bus_habilitaciones *digs , uint32_t val_inicial, uint8_t _frecuencia )
 {
-	//Creo un vector dinámico para guardar el valor del display convertido a un vector:
+	// [ESP] Creo un vector dinámico para guardar el valor del display convertido a un vector:
+	// [ENG] Create a dynamic vector to hold the display value split into digits:
 	vector_digitos = new uint8_t[cant_digs];
 
 	cant_digitos = cant_digs;
@@ -32,7 +35,8 @@ void Display7Segs::setValor ( uint32_t val )
 {
 	valor = val;
 
-	//Cargo el vector de atras para adelante asi queda ordenado
+	// [ESP] Cargo el vector de atras para adelante asi queda ordenado
+	// [ENG] Fill the vector from back to front so it ends up in order
 	for(int i=0; i<cant_digitos; i++)
 	{
 		vector_digitos[cant_digitos-1-i] = val%10;

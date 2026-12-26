@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Convierte de binario a Gray o de Gray a binario según sel.
+--              [ENG] Converts binary to Gray or Gray to binary depending on sel.
 -- 
 -- Dependencies: 
 -- 
@@ -53,7 +54,7 @@ architecture Behavioral of conversorBinarioGray is
     end component;
 
 begin
-    -- Instantiate both converters
+    -- [ESP] Instancia ambos conversores / [ENG] Instantiate both converters
     Inst_B_to_G_Converter: binarioGray
         Generic Map (N => N)
         Port Map (binario => entrada, gray => bin_to_gray_out);
@@ -62,7 +63,7 @@ begin
         Generic Map (N => N)
         Port Map (gray => entrada, binario => gray_to_bin_out);
 
-    -- Select output using 'sel'
+    -- [ESP] Elige la salida con 'sel' / [ENG] Select output using 'sel'
     salida_S <= bin_to_gray_out when (sel = '0') else gray_to_bin_out;
     salida <= salida_S;
 

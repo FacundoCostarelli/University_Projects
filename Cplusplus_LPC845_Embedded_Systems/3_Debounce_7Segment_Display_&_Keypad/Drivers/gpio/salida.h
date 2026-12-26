@@ -4,6 +4,8 @@
  *  Created on: 20 may. 2024
  *      Author: chor
  */
+/* [ESP] Clase base abstracta para las salidas digitales.
+ * [ENG] Abstract base class for digital outputs. */
 
 #ifndef SALIDA_H_
 #define SALIDA_H_

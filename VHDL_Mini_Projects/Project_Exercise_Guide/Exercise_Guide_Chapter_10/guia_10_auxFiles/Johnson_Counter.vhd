@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador Johnson de N bits con clear asincrónico.
+--              [ENG] N-bit Johnson counter with asynchronous clear.
 -- 
 -- Dependencies: 
 -- 

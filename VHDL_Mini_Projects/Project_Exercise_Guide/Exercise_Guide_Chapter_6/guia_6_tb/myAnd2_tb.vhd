@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de myAnd2.
+-- [ENG] Testbench for myAnd2.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -13,11 +15,11 @@ architecture Behavioral of myAnd2_tb is
         );
     END COMPONENT; 
 
-   --Inputs
+   -- [ESP] Entradas / [ENG] Inputs
    signal a : std_logic := '0';
    signal b : std_logic := '0';
 
- 	--Outputs
+ 	-- [ESP] Salidas / [ENG] Outputs
    signal y : std_logic;   
 
 begin

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Generador de 4 bits con un solo '1' que rota según dir (Mealy).
+--              [ENG] 4-bit generator with a single '1' that rotates according to dir (Mealy).
 -- 
 -- Dependencies: 
 -- 
@@ -31,7 +32,7 @@ use IEEE.STD_LOGIC_1164.ALL;
 --library UNISIM;
 --use UNISIM.VComponents.all;
 
----------Generador de secuencia con MDE MEALY----------
+--------- [ESP] Generador de secuencia con MDE MEALY / [ENG] Sequence generator with a MEALY state machine----------
 entity myCnt4b is
     Port ( clk : in std_logic;
            rst : in std_logic;
@@ -45,7 +46,7 @@ architecture Behavioral of myCnt4b is
     signal salida_s : std_logic_vector (3 downto 0);
 begin
 
-----------------------------------PARTE SECUENCIAL------------------------------------------------
+---------------------------------- [ESP] PARTE SECUENCIAL / [ENG] SEQUENTIAL PART------------------------------------------------
 estadoProc: process (clk)
 begin
     if (rising_edge (clk)) then
@@ -59,7 +60,8 @@ begin
     end if;
 end process;
 
-----------------------------------PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+-- [ENG] COMBINATIONAL PART: CURRENT STATE AND OUTPUT
 logicaSalida: process (state, dir)
 begin
     case (state) is
@@ -93,7 +95,7 @@ begin
 end process;
 
 
-----------------------------------PARTE COMBINACIONAL ESTADO FUTURO------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO FUTURO / [ENG] COMBINATIONAL PART: NEXT STATE------------------------------------------------
 logicaEstadoFuturo: process (state, dir)
 begin
     next_state <= state;

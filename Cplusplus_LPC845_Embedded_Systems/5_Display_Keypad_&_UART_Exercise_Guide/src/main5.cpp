@@ -28,10 +28,12 @@ int main(void) {
 
     TecladoLineal Teclado(cantidad_teclas, array_nro_pines);
 
-	//Declaro los gpio que voy a usar para filas y columnas:
+	// [ESP] Declaro los gpio que voy a usar para filas y columnas:
+	// [ENG] Declare the GPIOs used for rows and columns:
 
-    //Objeto para modelizar la comunicación serie:
-	//Por defecto el pin para transmision es el P025 y el de recepcion P0.24:
+    // [ESP] Objeto para modelizar la comunicación serie / [ENG] Object that models the serial communication:
+	// [ESP] Por defecto el pin para transmision es el P025 y el de recepcion P0.24:
+	// [ENG] By default the transmission pin is P0.25 and the reception pin is P0.24:
 	serialCom comPC(9600);
 	char cadenaTX[30] = "PULSADOR ";
 	char str_tecla[2];
@@ -87,4 +89,6 @@ uint8_t strlen_uint8_t(const uint8_t * ptr_str)
 
 
 */
+/* [ESP] Informa por puerto serie las teclas de un teclado lineal.
+ * [ENG] Reports the keys of a linear keypad through the serial port. */
 

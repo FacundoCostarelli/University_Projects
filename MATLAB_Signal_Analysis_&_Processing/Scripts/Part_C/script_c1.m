@@ -4,30 +4,39 @@
 
 %[ESP] Limpieza de la ventana de comandos.
 %[ENG] Clearing the command window.
-clc; % Limpia Command Window
+clc; % [ESP] Limpia Command Window / [ENG] Clear the Command Window
 
 %[ESP] Limpieza de todas las variables del espacio de trabajo.
 %[ENG] Clearing all variables from the workspace.
-clear; % Limpia Workspace al liberar memoria (variables)
+clear; % [ESP] Limpia Workspace al liberar memoria (variables) / [ENG] Clear the Workspace, freeing memory (variables)
 
 %[ESP] Cierre de todas las ventanas de figuras abiertas.
 %[ENG] Closing all open figure windows.
-close all; % Cierra todas las figura 
+close all; % [ESP] Cierra todas las figura / [ENG] Close all figures 
 
-%% Modelización de Circuito RL en serie
+%% [ESP] Modelización de Circuito RL en serie / [ENG] Series RL circuit model
 
-% El circuito es en serie -> vIn = vR + vL donde i = iR = iL
+% [ESP] El circuito es en serie -> vIn = vR + vL donde i = iR = iL
 % A partir de re-escribir la ecuación de vIn en función de iL(salida)
 % considerando lo mencionado -> vIn = iR * R + L * iL'
 % Vemos que a = L, b = R
 % Despejando iL' obtengo que: iL' = vIn * 1/L - iR * R/L
 % Nos queda un sistema de una únic ecuación.
-% Este sistema se resuelve genericamente como: 
+% Este sistema se resuelve genericamente como:
 % [iL'] = [-b/a] * [iL] + [1/a] * vIn
 % Con esta idea principal, se basa la resolución del enunciado
+% [ENG] It is a series circuit -> vIn = vR + vL, where i = iR = iL
+% Rewriting vIn in terms of iL (output) gives -> vIn = iR * R + L * iL'
+% Therefore a = L, b = R
+% Solving for iL': iL' = vIn * 1/L - iR * R/L
+% This leaves a system with a single equation,
+% whose general form is:
+% [iL'] = [-b/a] * [iL] + [1/a] * vIn
+% The exercise is solved from this idea
 
 
-%% Desarrollo del programa para resolución de la EDO 1er orden
+%% [ESP] Desarrollo del programa para resolución de la EDO 1er orden
+%% [ENG] Program that solves the 1st-order ODE
 
 %[ESP] Definición del paso de tiempo (dt) y el intervalo temporal.
 %[ENG] Defining the time step (dt) and the time interval.
@@ -45,13 +54,13 @@ condiciones_iniciales = 0;
 %[ENG] Defining the input voltage 'vi' as an anonymous function.
 % Defino un identificador de función anónima el cual será "vi"
 % Luego uso la función anónima como vi(t) donde t es el parametro de entrada
-vi = @(t) (esc(t) - esc(t - 1)); % También vi = i * z
+vi = @(t) (esc(t) - esc(t - 1)); % [ESP] También vi = i * z / [ENG] Also vi = i * z
 
 %[ESP] Definición de las constantes (parámetros) del circuito.
 %[ENG] Defining the circuit constants (parameters).
 % Defino las constantes del circuito
-R = 1;  % Resistencia en ohmios
-L = 1;  % Inductancia en henrios
+R = 1;  % [ESP] Resistencia en ohmios / [ENG] Resistance in ohms
+L = 1;  % [ESP] Inductancia en henrios / [ENG] Inductance in henries
 
 %[ESP] Definición de la Ecuación Diferencial Ordinaria (EDO) como función anónima.
 %[ENG] Defining the Ordinary Differential Equation (ODE) as an anonymous function.
@@ -75,12 +84,15 @@ iL_prima = @(t,iL) (1/L) * (vi(t) - iL * R);
 % o matrix. 
 vL = @(t) L * gradient(iL,t);
 
-%% Gráficos de las señales: vi, iL, vL
+%% [ESP] Gráficos de las señales: vi, iL, vL / [ENG] Signal plots: vi, iL, vL
 
-% Creo variables que almacenan los máximos y mínimos. Esto para la tensión de
+% [ESP] Creo variables que almacenan los máximos y mínimos. Esto para la tensión de
 % entrada, la corriente del inductor y la tensión del inductor. Así puedo modificar genericamente los
 % limites superiores e inferiores del eje horizontal en axis para graficar
 % mejor
+% [ENG] Variables that store the maximum and minimum of the input voltage,
+% inductor current and inductor voltage. They set the axis limits
+% in a generic way to get better plots
 
 %[ESP] Cálculo de límites (min/max) para el gráfico de 'vi'.
 %[ENG] Calculating limits (min/max) for the 'vi' plot.

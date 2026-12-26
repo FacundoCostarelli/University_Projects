@@ -4,6 +4,8 @@
  *  Created on: 23 ago. 2024
  *      Author: chor
  */
+/* [ESP] Clase base para habilitar los dígitos del display.
+ * [ENG] Base class to enable the display digits. */
 
 #ifndef DISPLAY7SEGS_HABILITACIONES_H_
 #define DISPLAY7SEGS_HABILITACIONES_H_

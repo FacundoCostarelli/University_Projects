@@ -4,14 +4,17 @@
  *  Created on: 13 nov. 2024
  *      Author: Facun
  */
+/* [ESP] Máquina de estados que recibe una trama por puerto serie.
+ * [ENG] State machine that receives a frame through the serial port. */
 
 #include "MdeRecepcionserialCom.h"
 
-//INICIALIZACIONES, FLAGS Y VARIABLES GLOBALES AL ARCHIVO
+// [ESP] INICIALIZACIONES, FLAGS Y VARIABLES GLOBALES AL ARCHIVO
+// [ENG] INITIALIZATIONS, FLAGS AND FILE-SCOPE VARIABLES
 extern serialCom* ptrSerialCom;
 
 
-//MDE
+// [ESP] MDE / [ENG] STATE MACHINE
 int16_t MdeRecepcion( )
 {
 	static uint8_t estado = ESPERAR_ENCABEZADOR;
@@ -19,7 +22,7 @@ int16_t MdeRecepcion( )
 	static uint8_t data_array[CANT_DATA_TRAMA];
 
 	uint8_t factor_decimal = 1;
-	//Ver si conviene uint8_t processed_data
+	// [ESP] Ver si conviene uint8_t processed_data / [ENG] Consider using uint8_t processed_data
 	int16_t processed_data = 0;
 	int16_t returned_value = -1;
 	int16_t data = ptrSerialCom->Recibir();
@@ -42,7 +45,8 @@ int16_t MdeRecepcion( )
 				{
 					data_array[indice] = data;
 					indice++;
-					//Con todos los digitos guardados solo queda esperar el fin de trama
+					// [ESP] Con todos los digitos guardados solo queda esperar el fin de trama
+					// [ENG] Once all the digits are stored, only the end of the frame is left to wait for
 					if(indice == CANT_DATA_TRAMA)
 						estado = ESPERAR_FIN_TRAMA;
 				}
@@ -65,7 +69,8 @@ int16_t MdeRecepcion( )
 						factor_decimal *= 10;
 					}
 
-					//Opcion alternativa processed_data = data_array[0] + data_array[1] * 10 + data_array[2] * 100; /*Procesar la información según necesario*/
+					// [ESP] Opcion alternativa processed_data = data_array[0] + data_array[1] * 10 + data_array[2] * 100; /*Procesar la información según necesario*/
+					// [ENG] Alternative option: processed_data = data_array[0] + data_array[1] * 10 + data_array[2] * 100; Process the data as needed
 					returned_value = processed_data;
 					estado = ESPERAR_ENCABEZADOR;
 					indice = 0;
@@ -85,4 +90,4 @@ int16_t MdeRecepcion( )
 }
 
 
-//IMPLEMENTACION DE FUNCIONES AUXILIARES
+// [ESP] IMPLEMENTACION DE FUNCIONES AUXILIARES / [ENG] AUXILIARY FUNCTIONS

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Detecta los flancos ascendentes y descendentes de sck.
+--              [ENG] Detects the rising and falling edges of sck.
 -- 
 -- Dependencies: 
 -- 
@@ -33,14 +34,20 @@ entity SckRisingAndFallingEdgeDetector is
 end SckRisingAndFallingEdgeDetector;
 
 architecture Behavioral of SckRisingAndFallingEdgeDetector is
--- Registro que guarda bit individual de una sck. 
- -- Por cada flanco ascendente de "clk", guarda el bit de "sck" y lo expone en la salida "q" 
- -- mientras que en la entrada sck está el nuevo bit a ingresar al registro.
+-- [ESP] Registro que guarda bit individual de una sck.
+-- Por cada flanco ascendente de "clk", guarda el bit de "sck" y lo expone en la salida "q"
+-- mientras que en la entrada sck está el nuevo bit a ingresar al registro.
+-- [ENG] Register that stores a single sck bit.
+-- On each rising edge of "clk" it stores the "sck" bit and shows it on output "q",
+-- while the next bit to store waits on the sck input.
  
 signal sck_edge_register: std_logic_vector(2-1 downto 0);
--- IMPORTANTE FORMULA REGISTER: 
+-- [ESP] IMPORTANTE FORMULA REGISTER:
 -- sck_edge_register(N-2 downto 0) con N = 2, por lo que vale sck_edge_register(0) en este caso
 -- donde N = 2. Registro de 1 bit de salida y 1 bit de entrada-.
+-- [ENG] IMPORTANT, REGISTER FORMULA:
+-- sck_edge_register(N-2 downto 0) with N = 2, which here is sck_edge_register(0).
+-- It is a register with 1 output bit and 1 input bit.
 
 begin
 

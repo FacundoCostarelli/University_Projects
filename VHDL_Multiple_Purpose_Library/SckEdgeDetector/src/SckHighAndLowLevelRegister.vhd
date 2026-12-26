@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Detecta el nivel alto o bajo estable de una señal.
+--              [ENG] Detects a stable high or low level of a signal.
 -- 
 -- Dependencies: 
 -- 

@@ -4,6 +4,8 @@
  *  Created on: 11 jun. 2023
  *      Author: chor
  */
+/* [ESP] Temporizador por software que llama a una función al terminar.
+ * [ENG] Software timer that calls a function when it ends. */
 
 #ifndef TIMER_H_
 #define TIMER_H_

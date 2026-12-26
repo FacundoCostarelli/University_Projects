@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Habilita los dígitos del display de a uno.
+ * [ENG] Enables the display digits one at a time. */
 
 #ifndef DIGITOS4017_H_
 #define DIGITOS4017_H_

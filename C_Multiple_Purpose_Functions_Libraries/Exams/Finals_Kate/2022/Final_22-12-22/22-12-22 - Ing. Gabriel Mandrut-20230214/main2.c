@@ -51,7 +51,7 @@ int pushMulti (st_queue * pb, const st_data *pdat, uint32_t dest)
     st_dest *px;
 	if (!dest) return 0;
 	
-    /* insertamos al final - es más fácil */
+    /* [ESP] insertamos al final - es más fácil / [ENG] insert at the end - it is easier */
 	if ( pb->cant >= pb->size)	
 	{
 		px = (st_dest*) realloc (pb->p, (pb->size + DELTA_UP) * sizeof(st_dest));
@@ -60,7 +60,7 @@ int pushMulti (st_queue * pb, const st_data *pdat, uint32_t dest)
 		pb->size += DELTA_UP;
 	}
 
-    /* Hacemos la inserción */
+    /* [ESP] Hacemos la inserción / [ENG] Do the insertion */
 	pb->p[pb->cant].st = *pdat;
 	pb->p[pb->cant].dest = dest;
 	pb->cant++;
@@ -98,7 +98,7 @@ int buscar(st_queue * pb, uint32_t dest)
     int i;
 	for (i = 0; i < pb->cant; i++)
 		if (is_dest(pb->p[i].dest, dest))
-			return i; /* posicion */
+			return i; /* [ESP] posicion / [ENG] position */
     return -1;
 }
 
@@ -125,7 +125,9 @@ int popDest(st_queue * pb, st_data *pdat, uint32_t dest)
 			pb->p[i] = pb->p[i+1];
 		pb->cant--;
 		
-        /* si se eliminaron muchos datos redimensionamiento DOWN */
+        /* [ESP] si se eliminaron muchos datos redimensionamiento DOWN
+           [ENG] if many items were removed, shrink the array
+         */
 		if ((pb->size - pb->cant) > DELTA_DOWN)
 		{
 			pb->p = (st_dest*) realloc(pb->p,(pb->cant+DELTA_UP)*sizeof(st_dest));

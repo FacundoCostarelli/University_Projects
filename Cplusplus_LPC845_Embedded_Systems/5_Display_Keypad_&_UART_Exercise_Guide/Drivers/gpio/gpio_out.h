@@ -4,6 +4,8 @@
  *  Created on: 20 may. 2024
  *      Author: chor
  */
+/* [ESP] Salida GPIO: escribe, lee e invierte un pin.
+ * [ENG] GPIO output: writes, reads and toggles a pin. */
 
 #ifndef GPIO_OUT_H_
 #define GPIO_OUT_H_

@@ -4,6 +4,8 @@
  *  Created on: 8 ago. 2021
  *      Author: chor
  */
+/* [ESP] Declaraciones para inicializar el reloj y la placa.
+ * [ENG] Declarations to initialize the clock and the board. */
 
 #ifndef DR_INIT_H_
 #define DR_INIT_H_
@@ -16,17 +18,20 @@
 #include <Systick.h>
 #include <PerifericoTemporizado.h>
 
-//Registros de control del FRO y del CLK
+// [ESP] Registros de control del FRO y del CLK / [ENG] FRO and CLK control registers
 
-//Direccion de la funcion de ROM para setear la frecuencia del oscilador:
+// [ESP] Direccion de la funcion de ROM para setear la frecuencia del oscilador:
+// [ENG] Address of the ROM function that sets the oscillator frequency:
 #define FRO_SET_FRECUENCY_FUNC (void (*)(int))(0x0F0026F5U)
 
 void InicializarPLL (void);
 void InicializarHW (void);
 void recorridoPTs (void);
 
-//Declaro los siguientes punteros a objetos globales como externos,
+// [ESP] Declaro los siguientes punteros a objetos globales como externos,
 //para poder usarlos en la aplicación:
+// [ENG] Declare these pointers to global objects as extern,
+// so the application can use them:
 extern gpio_out *ledR;
 extern gpio_out *ledG;
 extern gpio_out *ledB;

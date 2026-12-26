@@ -1,11 +1,17 @@
 /*
- * Realizar un programa que detecte la opresión de la tecla conectada al pin P0.4. Ante la
+ * [ESP] Realizar un programa que detecte la opresión de la tecla conectada al pin P0.4. Ante la
  * opresión de dicha tecla se deberá incrementar un contador. La lectura de la tecla deberá
  * hacerse mediante el método uint8_t GetKey() de la clase DigitalInput, que se encuentra
  * en el proyecto del TPL4. Para la utilización del mismo, se deberá completar el constructor
  * de la clase PerifericoTemporizado, y la función callback de la clase DigitalInput, que se
  * encarga de leer la tecla y hacer el anitrrebote de la misma. Verificar el funcionamiento
  * mediante la colocación de un breakpoint en la suma de la variable.
+ * [ENG] Write a program that detects presses of the key on pin P0.4 and increments
+ * a counter on each press. Read the key with uint8_t GetKey() of the DigitalInput
+ * class, found in the TPL4 project. To use it, complete the constructor of
+ * PerifericoTemporizado and the callback of DigitalInput, which reads and
+ * debounces the key. Check it works by placing a breakpoint on the line that
+ * increments the variable.
  */
 /*
 #include <cr_section_macros.h>

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Cronómetro con start y stop, controlado por una máquina de estados.
+--              [ENG] Stopwatch with start and stop, controlled by a state machine.
 -- 
 -- Dependencies: 
 -- 
@@ -69,7 +70,7 @@ U1: myCntBiDir
 
 
 
-----------------------------------PARTE SECUENCIAL------------------------------------------------
+---------------------------------- [ESP] PARTE SECUENCIAL / [ENG] SEQUENTIAL PART------------------------------------------------
 estadoProc: process (clk)
 begin
     if (rising_edge (clk)) then
@@ -83,8 +84,10 @@ end process;
 
 salida   <= salida_S;
 
-----------------------------------PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
 -----------No pregunto con sentencias "if" acá, solo escribo en ciertos pines de entradas y salidas de ser necesario--------
+-- [ENG] COMBINATIONAL PART: CURRENT STATE AND OUTPUT
+-- No "if" statements here: only input and output pins are written when needed
 logicaSalida: process (state, start, stop)
 begin
     case (state) is
@@ -104,7 +107,7 @@ begin
 end process;
 
 
-----------------------------------PARTE COMBINACIONAL ESTADO FUTURO------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO FUTURO / [ENG] COMBINATIONAL PART: NEXT STATE------------------------------------------------
 logicaEstadoFuturo: process (state, start, stop)
 begin
     next_state <= state;

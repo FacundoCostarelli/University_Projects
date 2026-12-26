@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Comparador que elige entre magnitud y complemento a dos con magCa2.
+--              [ENG] Comparator that selects magnitude or two's complement with magCa2.
 -- 
 -- Dependencies: 
 -- 

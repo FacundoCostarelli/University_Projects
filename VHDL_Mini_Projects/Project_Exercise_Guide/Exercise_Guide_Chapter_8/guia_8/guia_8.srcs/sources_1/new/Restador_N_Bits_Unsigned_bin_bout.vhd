@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Restador sin signo con borrow de entrada y de salida.
+--              [ENG] Unsigned subtractor with borrow in and borrow out.
 -- 
 -- Dependencies: 
 -- 
@@ -47,7 +48,7 @@ begin
     a_s <= unsigned('0' & a & '0');
     b_s <= unsigned('0' & b & bin); 
 
-    res_s <= std_logic_vector(a_s - b_s);  -- >> va el casteo obligatorio, osea std_logic_vector 
+    res_s <= std_logic_vector(a_s - b_s);  -- [ESP] >> va el casteo obligatorio, osea std_logic_vector / [ENG] >> the cast to std_logic_vector is mandatory 
     
     res <= res_s(N downto 1);
     bout <= res_s(N + 1);

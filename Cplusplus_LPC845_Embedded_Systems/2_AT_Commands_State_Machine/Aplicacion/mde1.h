@@ -1,6 +1,8 @@
 /*
  * mde_transmision_recepcion.h
  */
+/* [ESP] Declaraciones de la máquina de estados de comandos AT.
+ * [ENG] Declarations of the AT command state machine. */
 
 #define LED_ON 0
 #define LED_OFF 1

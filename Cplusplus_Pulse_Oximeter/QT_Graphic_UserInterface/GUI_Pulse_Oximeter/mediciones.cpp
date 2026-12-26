@@ -180,7 +180,7 @@ void Mediciones::data_medicion()
     {
         QString strData = QString::fromUtf8(data);  // Convierte los bytes a cadena
         bool ok;
-        int value = strData.toInt(&ok);  // Convierte la cadena a un entero
+        int value = strData.toInt(&ok);  // [ESP] Convierte la cadena a un entero / [ENG] Convert the string to an integer
 
         if(ok)
         {

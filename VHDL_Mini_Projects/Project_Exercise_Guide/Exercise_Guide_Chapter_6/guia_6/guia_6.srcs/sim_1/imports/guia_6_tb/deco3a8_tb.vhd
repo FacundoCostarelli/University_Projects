@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de deco3a8.
+-- [ENG] Testbench for deco3a8.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -18,7 +20,7 @@ end component;
 
 begin
 
--- Instancia del dispositivo a testear --
+-- [ESP] Instancia del dispositivo a testear / [ENG] Instance of the device under test --
 uut : deco3a8 port map (
         w => w,
         y => y

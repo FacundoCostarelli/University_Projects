@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador módulo M con salidas en M/2 y en M.
+--              [ENG] Modulo-M counter with outputs at M/2 and M.
 -- 
 -- Dependencies: 
 -- 
@@ -35,10 +36,11 @@ end myCnt;
 
 architecture Behavioral of myCnt is
 
--- Conversion de cantidad decimal M pulsos a cantidad N bits necesaria para contar los pulsos. Vale para M y M/2
+-- [ESP] Conversion de cantidad decimal M pulsos a cantidad N bits necesaria para contar los pulsos. Vale para M y M/2
+-- [ENG] Convert the M pulses into the N bits needed to count them. Valid for M and M/2
 constant N : integer := integer(ceil(log2(real (M))));
-constant M_U  : unsigned(N - 1 downto 0) := to_unsigned(M - 1, N); --Modulo de comparacion 
-constant M_2 : unsigned (N-1 downto 0) := to_unsigned(M-1, N) / 2; --Modulo de comparacion
+constant M_U  : unsigned(N - 1 downto 0) := to_unsigned(M - 1, N); -- [ESP] Modulo de comparacion / [ENG] Comparison module 
+constant M_2 : unsigned (N-1 downto 0) := to_unsigned(M-1, N) / 2; -- [ESP] Modulo de comparacion / [ENG] Comparison module
 
 signal cnt_S_U: unsigned(N - 1 downto 0);
 

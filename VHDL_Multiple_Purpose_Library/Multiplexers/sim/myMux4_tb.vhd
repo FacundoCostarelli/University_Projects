@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de myMux4.
+-- [ENG] Testbench for myMux4.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -12,11 +14,11 @@ architecture Behavioral of myMux4_tb is
 
     END COMPONENT; 
 
-   --Inputs
+   -- [ESP] Entradas / [ENG] Inputs
    signal a : STD_LOGIC_VECTOR (3 downto 0) := "0000";
    signal c : STD_LOGIC_VECTOR (1 downto 0) := "00";
 
- 	--Outputs
+ 	-- [ESP] Salidas / [ENG] Outputs
    signal y : std_logic;   
 
 begin

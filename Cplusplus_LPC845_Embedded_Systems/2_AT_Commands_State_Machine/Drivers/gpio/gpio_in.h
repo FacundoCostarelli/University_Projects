@@ -4,6 +4,8 @@
  *  Created on: 20 may. 2024
  *      Author: chor
  */
+/* [ESP] Entrada GPIO con resistencia interna configurable.
+ * [ENG] GPIO input with configurable internal resistor. */
 
 #ifndef GPIO_IN_H_
 #define GPIO_IN_H_

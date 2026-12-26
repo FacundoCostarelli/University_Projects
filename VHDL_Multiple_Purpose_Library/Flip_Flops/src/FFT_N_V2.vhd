@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flops T de N bits, uno por bit con generate.
+--              [ENG] N-bit T flip-flops, one per bit using generate.
 -- 
 -- Dependencies: 
 -- 

@@ -129,7 +129,7 @@ void MainWindow::on_botonMediciones_clicked()
 
     window_medir->setSocket(servidor, cliente);
 
-    //Abro la ventana y seteo para que cuando se cierre pueda volver al menu o cerrar la aplicacion
+    //[ESP] Abro la ventana y seteo para que cuando se cierre pueda volver al menu o cerrar la aplicacion / [ENG] Open the window and set it so that closing it returns to the menu or closes the application
     window_medir->setAttribute(Qt::WA_DeleteOnClose);
     window_medir->resize(this->width(), this->height());
     window_medir->show();

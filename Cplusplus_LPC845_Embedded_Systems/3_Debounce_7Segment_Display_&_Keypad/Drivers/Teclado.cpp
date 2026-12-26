@@ -4,6 +4,8 @@
  *  Created on: 27 jun. 2023
  *      Author: chor
  */
+/* [ESP] Implementación del barrido y antirrebote del teclado matricial.
+ * [ENG] Matrix keypad scan and debounce implementation. */
 
 #include "Teclado.h"
 
@@ -21,7 +23,8 @@ Teclado::Teclado ( gpio_in * f , uint8_t n_filas , gpio_out * c , uint8_t n_cols
 uint8_t Teclado::getKey()
 {
 	uint8_t retorno = buffer_key;
-	//Pongo la variable en estado "desactivado":
+	// [ESP] Pongo la variable en estado "desactivado":
+	// [ENG] Set the variable to the "inactive" state:
 	buffer_key = NO_KEY;
 	return retorno;
 

@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de miniAlu.
+-- [ENG] Testbench for miniAlu.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
@@ -32,19 +34,19 @@ end component;
     signal b : std_logic_vector (N-1 downto 0);
     signal carryIn : std_logic;
     signal sat: std_logic;        
-    -- salidas
+    -- [ESP] salidas / [ENG] outputs
     signal res: std_logic_vector (N-1 downto 0); 
     signal carryOut : std_logic;
     signal zero : std_logic;
     signal overflow : std_logic;
     signal negative : std_logic;
-    -- salidas esperadas
+    -- [ESP] salidas esperadas / [ENG] expected outputs
     signal res_esperado: std_logic_vector (N-1 downto 0):=(others=>'0');
     signal carry_esperado: std_logic:='0';
     signal zero_esperado: std_logic:='0';
     signal overflow_esperado: std_logic:='0';
     signal negative_esperado: std_logic:='0';
-    -- verificacion
+    -- [ESP] verificacion / [ENG] check
     signal test_ok : std_logic := '1';
     
 begin
@@ -172,7 +174,7 @@ begin
     overflow_esperado<='-';
     negative_esperado<='-';
     
-    -- Suma --
+    -- [ESP] Suma / [ENG] Addition --
     code <= "0011"; sat <= '0'; -- A + B
 
     StateProob <= Prueba_SumaSimple;
@@ -255,7 +257,7 @@ begin
     overflow_esperado<='-';
     negative_esperado<='-';
         
-    -- Resta --
+    -- [ESP] Resta / [ENG] Subtraction --
     code <= "0100"; sat <= '0'; -- A - B
     StateProob <= Prueba_RestaSimple;
     carryIn <= '0'; a <= X"0"; b <= X"1";  --   0 - 1 = F (borrow)

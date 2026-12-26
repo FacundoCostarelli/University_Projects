@@ -7,6 +7,8 @@
  Description : main definition
 ===============================================================================
 */
+/* [ESP] Práctica de parcial: muestra en el display una trama serie recibida.
+ * [ENG] Practice exam: shows a received serial frame on the display. */
 
 #include <cr_section_macros.h>
 #include "../Drivers/DigitalInput.h"
@@ -48,8 +50,10 @@ int main(void) {
 
 	InicializarHW();
 	InicializarPLL ();
-	//1. Creo individualmente los objetos gpio_out asociados a cada segmento. Puesto que hay conocer pin y puerto asociado antes de operar.
+	// [ESP] 1. Creo individualmente los objetos gpio_out asociados a cada segmento. Puesto que hay conocer pin y puerto asociado antes de operar.
 	//Declaro los gpio que voy a usar para los segmentos:
+	// [ENG] 1. Create the gpio_out object of each segment. The port and pin must be known beforehand.
+	// Declare the GPIOs used for the segments:
 	gpio_out seg_a(SEG_A);
 	gpio_out seg_b(SEG_B);
 	gpio_out seg_c(SEG_C);
@@ -58,7 +62,8 @@ int main(void) {
 	gpio_out seg_f(SEG_F);
 	gpio_out seg_g(SEG_G);
 
-	//2. Coloco todos los objetos gpio_out de segmentos en un array de gpio_out
+	// [ESP] 2. Coloco todos los objetos gpio_out de segmentos en un array de gpio_out
+	// [ENG] 2. Put all the segment gpio_out objects into a gpio_out array
 	gpio_out *segs = new gpio_out[7];
 	segs[0] = seg_a;
 	segs[1] = seg_b;
@@ -68,34 +73,41 @@ int main(void) {
 	segs[5] = seg_f;
 	segs[6] = seg_g;
 
-	//3. Unifico el array de objetos gpio_out de segmentos en un unico objeto de bus de segmentos
+	// [ESP] 3. Unifico el array de objetos gpio_out de segmentos en un unico objeto de bus de segmentos
+	// [ENG] 3. Join the array of segment gpio_out objects into a single segment bus object
 	bus_segmentos segmentos( segs );
 
-	//4. Creo los objetos gpio_out asociados a los pines de habilitacion de digitos
+	// [ESP] 4. Creo los objetos gpio_out asociados a los pines de habilitacion de digitos
 	//Declaro los gpio que voy a usar para los digitos:
+	// [ENG] 4. Create the gpio_out objects of the digit enable pins
+	// Declare the GPIOs used for the digits:
 	gpio_out dig0(DIG_0);
 	gpio_out dig1(DIG_1);
 	gpio_out dig2(DIG_2);
 
-	//5. Coloco todos los objetos gpio_out de habilitacion de digitos en un array de gpio_out
+	// [ESP] 5. Coloco todos los objetos gpio_out de habilitacion de digitos en un array de gpio_out
+	// [ENG] 5. Put all the digit enable gpio_out objects into a gpio_out array
 	gpio_out *digs = new gpio_out[CANT_DIGITOS];
 	digs[0] = dig0;
 	digs[1] = dig1;
 	digs[2] = dig2;
 
-	//6. Unifico el array de objetos de gpio_out de habilitaciones de digitos en un unico objeto de bus de habilitaciones
+	// [ESP] 6. Unifico el array de objetos de gpio_out de habilitaciones de digitos en un unico objeto de bus de habilitaciones
+	// [ENG] 6. Join the array of digit enable gpio_out objects into a single enable bus object
 	bus_habilitaciones digitos ( CANT_DIGITOS , digs );
 
-	//7. Genero un nuevo objeto display el cual se forma de un objeto bus_segmentos, un objeto bus_habilitaciones y la cantidad de digitos
+	// [ESP] 7. Genero un nuevo objeto display el cual se forma de un objeto bus_segmentos, un objeto bus_habilitaciones y la cantidad de digitos
+	// [ENG] 7. Create a display object from a bus_segmentos object, a bus_habilitaciones object and the number of digits
 	Display7Segs display ( CANT_DIGITOS , &segmentos , &digitos);
 
-	//8. Creo variables, objetos e ejecuto inicilizaciones necesarias por mi durante el examen
+	// [ESP] 8. Creo variables, objetos e ejecuto inicilizaciones necesarias por mi durante el examen
+	// [ENG] 8. Create the variables and objects and run the initializations I needed during the exam
 	int16_t data = serialCom::NO_DATA;
 	int16_t ultimo_dato = serialCom::NO_DATA;
-	const uint8_t display_apagado[CANT_DIGITOS] = {17,17,17};//17 es el codigo APAGADO de la tabla de segmentos
+	const uint8_t display_apagado[CANT_DIGITOS] = {17,17,17};// [ESP] 17 es el codigo APAGADO de la tabla de segmentos / [ENG] 17 is the OFF code in the segment table
 	display.setValor(display_apagado);
 	DigitalInput pulsador_mostrar_data(0,4);
-	serialCom comPC(9600,25,24);//Asumo Tx P0.25 y Rx P0.24
+	serialCom comPC(9600,25,24);// [ESP] Asumo Tx P0.25 y Rx P0.24 / [ENG] Assume Tx P0.25 and Rx P0.24
 	ptrSerialCom = &comPC;
 
 	uint32_t tiempo_display = 5000;
@@ -107,7 +119,8 @@ int main(void) {
 
     	data = MdeRecepcion();
 
-    	//Guardo el ultimo dato recibido, ya que el pulsador se puede presionar en cualquier momento
+    	// [ESP] Guardo el ultimo dato recibido, ya que el pulsador se puede presionar en cualquier momento
+    	// [ENG] Store the last data received, since the button can be pressed at any time
     	if(data != serialCom::NO_DATA)
     		ultimo_dato = data;
 
@@ -120,7 +133,8 @@ int main(void) {
     	else if(flag_timer_out_display == true)
     	{
     		Timer_Display.stop();
-    		//El barrido del display redibuja cada digito, por eso cargo el codigo de apagado en todos
+    		// [ESP] El barrido del display redibuja cada digito, por eso cargo el codigo de apagado en todos
+    		// [ENG] The display scan redraws every digit, so the off code is loaded into all of them
     		display.setValor(display_apagado);
     		flag_timer_out_display = false;
     	}

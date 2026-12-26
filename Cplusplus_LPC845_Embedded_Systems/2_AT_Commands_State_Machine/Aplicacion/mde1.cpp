@@ -4,6 +4,8 @@
  *  Created on: 11 jul. 2024
  *      Author: Facun
  */
+/* [ESP] Máquina de estados: envía "AT" y espera "OK" durante 5 segundos.
+ * [ENG] State machine: sends "AT" and waits 5 seconds for "OK". */
 
 
 #include <cr_section_macros.h>

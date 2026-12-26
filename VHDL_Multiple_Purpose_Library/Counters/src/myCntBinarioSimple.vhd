@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador binario de N bits con reset y enable.
+--              [ENG] N-bit binary counter with reset and enable.
 -- 
 -- Dependencies: 
 -- 

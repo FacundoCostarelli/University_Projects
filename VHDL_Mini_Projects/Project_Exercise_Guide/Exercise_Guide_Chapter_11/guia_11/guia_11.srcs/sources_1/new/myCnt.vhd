@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador módulo M con salidas en M/2 y en M.
+--              [ENG] Modulo-M counter with outputs at M/2 and M.
 -- 
 -- Dependencies: 
 -- 
@@ -42,12 +43,12 @@ component myCntBinarioSimple is
              q : out std_logic_vector (N - 1 downto 0));
 end component;
 
--- Enunciado
+-- [ESP] Enunciado / [ENG] From the exercise statement
 constant N : integer := integer(ceil(log2(real (M))));
 constant M_2 : unsigned (N-1 downto 0) := to_unsigned(M-1, N) / 2;
 
--- Propop
-constant M_U  : unsigned(N - 1 downto 0) := to_unsigned(M - 1, N); -- para comparación
+-- [ESP] Propop / [ENG] My addition
+constant M_U  : unsigned(N - 1 downto 0) := to_unsigned(M - 1, N); -- [ESP] para comparación / [ENG] for the comparison
 
 signal cnt_S: std_logic_vector (N - 1 downto 0);
 
@@ -64,7 +65,8 @@ U_CNT: myCntBinarioSimple
              ena => ena,
              q   => cnt_S);
 
- -- casteo afuera para no repetir en el process
+ -- [ESP] casteo afuera para no repetir en el process
+ -- [ENG] cast outside so it is not repeated in the process
  cnt_S_U <= unsigned(cnt_S);
 
     process (clk)
@@ -94,7 +96,7 @@ end Behavioral;
 
 
 
--------------CODIGO ORIGNAL - FUNCIONAL PERO CON PROBLEMAS DE SYNCRONIZACION DE CLK ENTRE CONTADORES-----
+------------- [ESP] CODIGO ORIGNAL - FUNCIONAL PERO CON PROBLEMAS DE SYNCRONIZACION DE CLK ENTRE CONTADORES / [ENG] ORIGINAL CODE - WORKS, BUT WITH CLK SYNCHRONIZATION ISSUES BETWEEN COUNTERS-----
 --library IEEE;
 --use IEEE.STD_LOGIC_1164.ALL;
 --use IEEE.NUMERIC_STD.ALL;
@@ -119,12 +121,12 @@ end Behavioral;
 --             q : out std_logic_vector (N - 1 downto 0));
 --end component;
 
----- Enunciado
+---- [ESP] Enunciado / [ENG] From the exercise statement
 --constant N : integer := integer(ceil(log2(real (M))));
 --constant M_2 : unsigned (N-1 downto 0) := to_unsigned(M-1, N) / 2;
 
----- Propop
---constant M_U  : unsigned(N - 1 downto 0) := to_unsigned(M - 1, N); -- para comparación
+---- [ESP] Propop / [ENG] My addition
+--constant M_U  : unsigned(N - 1 downto 0) := to_unsigned(M - 1, N); -- [ESP] para comparación / [ENG] for the comparison
 
 --signal cnt_S_1: std_logic_vector (N - 1 downto 0);
 --signal cnt_S_2: std_logic_vector (N - 1 downto 0);
@@ -151,7 +153,7 @@ end Behavioral;
 --             ena => ena,
 --             q   => cnt_S_1);
                            
--- -- casteo afuera para no repetir en el process
+-- -- [ESP] casteo afuera para no repetir en el process / [ENG] cast outside so it is not repeated in the process
 -- cnt_S_U_M2 <= unsigned(cnt_S_2);
 -- cnt_S_U_MU <= unsigned(cnt_S_1); 
 

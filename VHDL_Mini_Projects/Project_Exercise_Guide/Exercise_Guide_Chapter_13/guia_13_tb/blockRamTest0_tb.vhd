@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de blockRamTest0.
+--              [ENG] Testbench for blockRamTest0.
 -- 
 -- Dependencies: 
 -- 
@@ -52,7 +53,7 @@ constant clk_period : time := 10 ns;
 
 begin
 
--- Instantiate the Unit Under Test (UUT) --
+-- [ESP] Instancia de la unidad bajo prueba (UUT) / [ENG] Instantiate the Unit Under Test (UUT) --
 uut: blockRamTest0 port map (
         clka => clka,
         wea => wea,
@@ -61,7 +62,7 @@ uut: blockRamTest0 port map (
         douta => douta
     );
 
--- Clock process --
+-- [ESP] Proceso de reloj / [ENG] Clock process --
 clk_process :process
 begin
     clka <= '0';     wait for clk_period/2;

@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de conversorBinarioGray.
+-- [ENG] Testbench for conversorBinarioGray.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 

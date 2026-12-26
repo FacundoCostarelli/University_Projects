@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de comparadorMag.
+-- [ENG] Testbench for comparadorMag.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
@@ -37,7 +39,7 @@ uut: comparadorMag PORT MAP (
 stim_proc: process
 begin
 		
-	b <= X"0"; a <= X"0"; wait for 100 ns; -- igual
+	b <= X"0"; a <= X"0"; wait for 100 ns; -- [ESP] igual / [ENG] equal
 	b <= X"8"; a <= X"1"; wait for 100 ns; -- b > a
 	b <= X"1"; a <= X"8"; wait for 100 ns; -- b < a    
     wait;

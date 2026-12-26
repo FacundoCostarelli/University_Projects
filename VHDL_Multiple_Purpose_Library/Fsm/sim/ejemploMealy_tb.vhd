@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de ejemploMealy.
+-- [ENG] Testbench for ejemploMealy.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
@@ -34,21 +36,21 @@ uut: ejemploMealy
               salida => salida,
               salidaR => salidaR);    
 
--- Clock process --
+-- [ESP] Proceso de reloj / [ENG] Clock process --
 clk_process :process
 begin
     clk <= '0';     wait for clk_period/2;
     clk <= '1';     wait for clk_period/2;
 end process;
 
--- Reset process --
+-- [ESP] Proceso de reset / [ENG] Reset process --
 resetProc :process
 begin      
     rst <= '1';     wait for 50 ns;
     rst <= '0';     wait;
 end process;
 
--- Stimulus process --
+-- [ESP] Proceso de estímulos / [ENG] Stimulus process --
 stimProc :process
 begin      
     entrada <= '0';

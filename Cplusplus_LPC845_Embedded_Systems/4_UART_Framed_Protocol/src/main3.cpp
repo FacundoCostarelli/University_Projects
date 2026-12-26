@@ -4,6 +4,8 @@
  *  Created on: 3 oct. 2024
  *      Author: Facun
  */
+/* [ESP] Envía y recibe tramas #dato$ para elegir el led encendido.
+ * [ENG] Sends and receives #data$ frames to choose which LED is on. */
 
 #include <cr_section_macros.h>
 #include <serialCom.h>
@@ -31,7 +33,7 @@ int main(void)
 
 	char caracter_enviado = '1';
 	char caracter_recibido = '\0';
-	int16_t dato = -1;	//int16_t para distinguir el -1 (sin datos) de un caracter
+	int16_t dato = -1;	// [ESP] int16_t para distinguir el -1 (sin datos) de un caracter / [ENG] int16_t to tell -1 (no data) apart from a character
 	PinInt pulsUsr(0, 4, pulsador, 0 ,1);
 	serialCom comTP(115200, 16, 17);
 
@@ -52,7 +54,7 @@ int main(void)
         		caracter_enviado = '1';
         }
 
-        //Cambiar esto
+        // [ESP] Cambiar esto / [ENG] Change this
         dato = comTP.Recibir();
 		if(dato != -1)
 		{

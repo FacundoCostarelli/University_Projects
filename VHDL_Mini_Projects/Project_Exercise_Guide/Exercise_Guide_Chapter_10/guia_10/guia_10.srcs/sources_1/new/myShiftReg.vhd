@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Registro de desplazamiento de N bits con carga paralela y enable.
+--              [ENG] N-bit shift register with parallel load and enable.
 -- 
 -- Dependencies: 
 -- 
@@ -34,12 +35,12 @@ use IEEE.STD_LOGIC_1164.ALL;
 entity myShiftReg is
     Generic (N: integer := 4);
     Port ( clk : in std_logic;
-           rst : in std_logic; -- rst sincronico
+           rst : in std_logic; -- [ESP] rst sincronico / [ENG] synchronous rst
            ena : in std_logic;
            si : in std_logic;
            so : out std_logic;
-           po : out std_logic_vector (N - 1 downto 0);-- dato q
-           pi : in std_logic_vector (N - 1 downto 0); -- dato d
+           po : out std_logic_vector (N - 1 downto 0);-- [ESP] dato q / [ENG] q data
+           pi : in std_logic_vector (N - 1 downto 0); -- [ESP] dato d / [ENG] d data
            pl : in std_logic);
 end myShiftReg;
 
@@ -51,14 +52,14 @@ begin
 process (clk)   
 begin
     if (rising_edge (clk)) then
-        if (rst = '1') then -- rst tiene prioridad frente a ena siempre
+        if (rst = '1') then -- [ESP] rst tiene prioridad frente a ena siempre / [ENG] rst always takes priority over ena
             Out_S <= (others => '0');
         else
             if (ena = '1') then
                 if (pl = '0') then
-                    Out_S <= Out_S (N - 2 downto 0) & si; --> Salida serie
+                    Out_S <= Out_S (N - 2 downto 0) & si; -- [ESP] > Salida serie / [ENG] > Serial output
                 else
-                    Out_S <= pi; --> Salida carga paralelo
+                    Out_S <= pi; -- [ESP] > Salida carga paralelo / [ENG] > Parallel output
                 end if;
             end if;
         end if;

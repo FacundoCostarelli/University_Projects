@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador que genera un pulso y reinicia al llegar a p.
+--              [ENG] Counter that outputs a pulse and restarts on reaching p.
 -- 
 -- Dependencies: 
 -- 

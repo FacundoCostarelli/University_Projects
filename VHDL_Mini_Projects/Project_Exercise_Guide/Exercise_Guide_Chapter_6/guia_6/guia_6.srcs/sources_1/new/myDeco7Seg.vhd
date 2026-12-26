@@ -8,7 +8,8 @@
 -- Project Name: Exercise 8
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Decodificador para display de 7 segmentos.
+--              [ENG] 7-segment display decoder.
 -- 
 -- Dependencies: 
 -- 
@@ -44,7 +45,8 @@ architecture Behavioral of myDeco7Seg is
     signal OutSeg_S: std_logic_vector (6 downto 0);
 begin
 
--- Assign individual bits of OutSeg_S to output ports
+-- [ESP] Asigna cada bit de OutSeg_S a su puerto de salida
+-- [ENG] Assign individual bits of OutSeg_S to output ports
   a <= OutSeg_S(6);
   b <= OutSeg_S(5);
   c <= OutSeg_S(4);
@@ -70,6 +72,6 @@ with entrada select
                 "0111101" when "1101", -- 13
                 "1001111" when "1110", -- 14
                 "1000111" when "1111", -- 15
-                "0000000" when others; -- Shutdown
+                "0000000" when others; -- [ESP] Apagado / [ENG] Shutdown
                 
 end Behavioral;

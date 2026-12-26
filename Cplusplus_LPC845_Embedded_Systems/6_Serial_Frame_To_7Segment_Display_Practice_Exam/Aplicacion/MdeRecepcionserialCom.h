@@ -4,6 +4,8 @@
  *  Created on: 13 nov. 2024
  *      Author: Facun
  */
+/* [ESP] Declaraciones de la máquina de recepción serie.
+ * [ENG] Declarations of the serial reception state machine. */
 
 #ifndef MDERECEPCIONSERIALCOM_H_
 #define MDERECEPCIONSERIALCOM_H_
@@ -21,7 +23,7 @@
 #include <Teclado.h>
 #include <serialCom.h>
 #include <Display7Segs.h>
-//PROTOTIPOS DE FUNCIONES AUXILIARES
+// [ESP] PROTOTIPOS DE FUNCIONES AUXILIARES / [ENG] AUXILIARY FUNCTION PROTOTYPES
 
 int16_t MdeRecepcion();
 //DEFINES
@@ -29,10 +31,10 @@ int16_t MdeRecepcion();
 #define ESPERAR_DATA        1
 #define ESPERAR_FIN_TRAMA   2
 
-#define ENCABEZADOR 0xEE /*dato en hexa o asccii*/
-#define FIN_TRAMA   0xAA/*dato en hexa o asccii*/
+#define ENCABEZADOR 0xEE /* [ESP] dato en hexa o asccii / [ENG] data in hex or ASCII*/
+#define FIN_TRAMA   0xAA/* [ESP] dato en hexa o asccii / [ENG] data in hex or ASCII*/
 
-#define CANT_DATA_TRAMA  3/*La cantidad de data propiamente dicha hay que saberlo si o si de antemano. Depende de cada proyecto*/
+#define CANT_DATA_TRAMA  3/* [ESP] La cantidad de data propiamente dicha hay que saberlo si o si de antemano. Depende de cada proyecto / [ENG] The amount of data must be known in advance. It depends on each project*/
 
 
 

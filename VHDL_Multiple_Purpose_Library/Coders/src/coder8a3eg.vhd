@@ -8,7 +8,8 @@
 -- Project Name: Exercise 7
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Codificador de 8 a 3 con enable y señal de grupo.
+--              [ENG] 8-to-3 encoder with enable and group signal.
 -- 
 -- Dependencies: 
 -- 
@@ -49,8 +50,10 @@ y_S <= "111" when (w(7) = '1') else
        "000" when (w(0) = '1') else
        "000";
 gs <= '0' when ( e = '0' or (e = '1' and w = "00000000")) else '1';
--- gs = group signal, indica 0 cuando todas las salidas van a 0 
+-- [ESP] gs = group signal, indica 0 cuando todas las salidas van a 0
 --      e indica 1 cuando una o más las salidas van a algo distinto de 0
+-- [ENG] gs = group signal: 0 when all the outputs are 0
+-- and 1 when one or more outputs are not 0
 
 
 end Behavioral;

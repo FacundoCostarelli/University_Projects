@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de myAnd4.
+-- [ENG] Testbench for myAnd4.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -10,11 +12,11 @@ architecture Behavioral of myAnd4_tb is
            y : out STD_LOGIC);
     END COMPONENT; 
 
-   --Inputs
+   -- [ESP] Entradas / [ENG] Inputs
    signal a : STD_LOGIC_VECTOR (3 downto 0) := "0000";
    
 
- 	--Outputs
+ 	-- [ESP] Salidas / [ENG] Outputs
    signal y : std_logic;   
 
 begin

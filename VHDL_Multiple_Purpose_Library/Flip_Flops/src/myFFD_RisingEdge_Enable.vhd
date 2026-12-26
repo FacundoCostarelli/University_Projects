@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flop D por flanco ascendente con enable.
+--              [ENG] Rising-edge D flip-flop with enable.
 -- 
 -- Dependencies: 
 -- 

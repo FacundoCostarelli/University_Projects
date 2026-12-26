@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de myFFDR_Rasync.
+-- [ENG] Testbench for myFFDR_Rasync.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -25,7 +27,7 @@ end component;
     constant clk_period : time := 10 ns;
 begin
 
--- Instantiate the Unit Under Test (UUT) --
+-- [ESP] Instancia de la unidad bajo prueba (UUT) / [ENG] Instantiate the Unit Under Test (UUT) --
 uut: myFFDR_Rasync 
     Port map ( clk => clk,
                rst => rst,
@@ -34,14 +36,14 @@ uut: myFFDR_Rasync
                q => q);
 
 
--- Clock process --
+-- [ESP] Proceso de reloj / [ENG] Clock process --
 clk_process :process
 begin
     clk <= '0';     wait for clk_period/2;
     clk <= '1';     wait for clk_period/2;
 end process;
 
--- Reset process --
+-- [ESP] Proceso de reset / [ENG] Reset process --
 resetProc :process
 begin      
     rst <= '1';     wait for 50 ns;
@@ -50,7 +52,7 @@ begin
     rst <= '0';     wait;
 end process;
 
--- Stimulus process --
+-- [ESP] Proceso de estímulos / [ENG] Stimulus process --
 stimProc :process
 begin      
     d <= '0';

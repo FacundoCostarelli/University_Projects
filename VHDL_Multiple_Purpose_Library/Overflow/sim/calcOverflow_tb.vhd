@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de calcOverflow.
+-- [ENG] Testbench for calcOverflow.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.numeric_std.ALL;

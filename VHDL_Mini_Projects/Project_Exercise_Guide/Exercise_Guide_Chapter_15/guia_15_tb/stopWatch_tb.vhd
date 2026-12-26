@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de stopWatch.
+--              [ENG] Testbench for stopWatch.
 -- 
 -- Dependencies: 
 -- 
@@ -50,7 +51,7 @@ architecture Behavioral of stopWatch_tb is
 
 begin
 
-    -- Instancia del DUT
+    -- [ESP] Instancia del DUT / [ENG] DUT instance
     uut: stopWatch
         generic map (N => N)
         port map (
@@ -61,7 +62,7 @@ begin
             salida => salida
         );
 
-    -- Proceso de reloj
+    -- [ESP] Proceso de reloj / [ENG] Clock process
     clk_process : process
     begin
         while true loop
@@ -70,24 +71,24 @@ begin
         end loop;
     end process;
 
-    -- Proceso de estímulos
+    -- [ESP] Proceso de estímulos / [ENG] Stimulus process
     stim_proc : process
     begin
-        -- Reset inicial
+        -- [ESP] Reset inicial / [ENG] Initial reset
         rst <= '1';
         wait for 40 ns;
         rst <= '0';
 
-        -- Activar START (por un ciclo)
+        -- [ESP] Activar START (por un ciclo) / [ENG] Set START (for one cycle)
         wait for 20 ns;
         start <= '1'; 
         wait for clk_period;
         start <= '0';
 
-        -- Contar un poco
+        -- [ESP] Contar un poco / [ENG] Count for a while
         wait for 200 ns;
 
-        -- Activar STOP (por un ciclo)
+        -- [ESP] Activar STOP (por un ciclo) / [ENG] Set STOP (for one cycle)
         stop <= '1'; 
         wait for clk_period;
         stop <= '0';

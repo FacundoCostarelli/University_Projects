@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flop T con reset sincrónico y enable.
+--              [ENG] T flip-flop with synchronous reset and enable.
 -- 
 -- Dependencies: 
 -- 
@@ -21,7 +22,7 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
--- flip-flop T con reset sincronico
+-- [ESP] flip-flop T con reset sincronico / [ENG] T flip-flop with synchronous reset
 
 entity FFT is
     Port ( clk : in std_logic;
@@ -41,8 +42,8 @@ begin
         if(rising_edge (clk)) then
             if(rst = '1') then
                 q_s <= '0';
-            elsif(t = '1') then -- t en 1 implica "negar" el dato "q" y mandarlo ese dato al cable de "q"
-                q_s <= not q_s; -- solo con una signal puedo negar un dato de un cable y que en ese mismo cable se asigne el dato negado
+            elsif(t = '1') then -- [ESP] t en 1 implica "negar" el dato "q" y mandarlo ese dato al cable de "q" / [ENG] t = 1 means the "q" data is inverted and sent back to "q"
+                q_s <= not q_s; -- [ESP] solo con una signal puedo negar un dato de un cable y que en ese mismo cable se asigne el dato negado / [ENG] only a signal allows inverting a value and assigning it back to the same signal
             end if;
         end if;
     end process;

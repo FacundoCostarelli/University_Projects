@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de miniAlu.
+-- [ENG] Testbench for miniAlu.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
@@ -71,7 +73,7 @@ begin
 	b <= X"5"; a <= X"A";  wait for 100 ns; -- 
 	b <= X"0"; a <= X"A"; wait for 100 ns; --
     
-    -- Suma --
+    -- [ESP] Suma / [ENG] Addition --
     code <= "0011"; sat <= '0'; 
  	carryIn <= '0'; b <= X"1"; a <= X"1";  wait for 100 ns; -- 1 + 1
 	carryIn <= '0'; b <= X"F"; a <= X"F";  wait for 100 ns; -- -1 + -1 (Carry)
@@ -79,7 +81,7 @@ begin
 	carryIn <= '0'; b <= X"7"; a <= X"1";  wait for 100 ns; --  7 + 1 (overflow)
     sat <= '1'; carryIn <= '0'; b <= X"7"; a <= X"1";  wait for 100 ns; --  7 + 1 (overflow, sat )
     
-    -- Resta --
+    -- [ESP] Resta / [ENG] Subtraction --
     code <= "0100"; sat <= '0'; 
 	carryIn <= '0'; b <= X"0"; a <= X"1";  wait for 100 ns; -- 0 - 1 = F (borrow)
 	carryIn <= '1'; b <= X"1"; a <= X"0";  wait for 100 ns; -- -1 - -1 = -2 (Carry)

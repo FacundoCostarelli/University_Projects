@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] LFSR de Fibonacci de N bits, con semilla y taps configurables.
+--              [ENG] N-bit Fibonacci LFSR with configurable seed and taps.
 -- 
 -- Dependencies: 
 -- 
@@ -49,11 +50,11 @@ begin
 process (clk)   
 begin
     if (rising_edge (clk)) then
-        if (rst = '1') then -- rst tiene prioridad frente a ena siempre
+        if (rst = '1') then -- [ESP] rst tiene prioridad frente a ena siempre / [ENG] rst always takes priority over ena
             q_S <= inits;
         else
-            -- Desplazamiento: nuevo bit entra por MSB
-            q_S <= q_S (N - 2 downto 0) & xor_reduce((q_S and taps)); --> Salida serie       
+            -- [ESP] Desplazamiento: nuevo bit entra por MSB / [ENG] Shift: the new bit enters at the MSB
+            q_S <= q_S (N - 2 downto 0) & xor_reduce((q_S and taps)); -- [ESP] > Salida serie / [ENG] > Serial output       
         end if;
     end if;
 end process;

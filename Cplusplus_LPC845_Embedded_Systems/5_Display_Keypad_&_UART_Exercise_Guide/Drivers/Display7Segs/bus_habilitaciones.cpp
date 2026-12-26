@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Implementación del encendido de cada dígito.
+ * [ENG] Digit enable implementation. */
 
 #include <bus_habilitaciones.h>
 

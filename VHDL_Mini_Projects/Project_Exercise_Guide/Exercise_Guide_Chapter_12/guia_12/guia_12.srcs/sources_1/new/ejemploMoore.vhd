@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Ejemplo de máquina de estados de Moore.
+--              [ENG] Moore state machine example.
 -- 
 -- Dependencies: 
 -- 
@@ -47,7 +48,7 @@ architecture Behavioral of ejemploMoore is
 begin
 
 
-----------------------------------PARTE SECUENCIAL------------------------------------------------
+---------------------------------- [ESP] PARTE SECUENCIAL / [ENG] SEQUENTIAL PART------------------------------------------------
 estadoProc: process (clk)
 begin
     if (rising_edge (clk)) then
@@ -63,7 +64,8 @@ end process;
 
 salida <= salida_s;
 
-----------------------------------PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+-- [ENG] COMBINATIONAL PART: CURRENT STATE AND OUTPUT
 logicaSalida: process (state)
 begin
     case (state) is
@@ -80,7 +82,7 @@ begin
         end case;
 end process;
 
-----------------------------------PARTE COMBINACIONAL ESTADO FUTURO------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO FUTURO / [ENG] COMBINATIONAL PART: NEXT STATE------------------------------------------------
 logicaEstadoFuturo: process (state, entrada)
 begin
     next_state <= state;

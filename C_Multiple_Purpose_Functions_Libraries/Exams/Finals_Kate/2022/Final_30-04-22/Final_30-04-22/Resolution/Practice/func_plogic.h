@@ -12,10 +12,10 @@
 #define FUNC_PLOGIC_H
 
 /* [ESP] Constantes simbolicas / [ENG] Symbolic constants */
-#define OK           0  /* funcion terminada correctamente */
-#define EARGS       -1  /* error en la cantdad de argumentos */
-#define EINFILE     -2  /* error al abrir el archivo de entrada */
-#define EOUTFILE    -3  /* error al abrir el archivo de salida */
+#define OK           0  /* [ESP] funcion terminada correctamente / [ENG] function finished correctly */
+#define EARGS       -1  /* [ESP] error en la cantdad de argumentos / [ENG] wrong number of arguments */
+#define EINFILE     -2  /* [ESP] error al abrir el archivo de entrada / [ENG] error opening the input file */
+#define EOUTFILE    -3  /* [ESP] error al abrir el archivo de salida / [ENG] error opening the output file */
 
 #define NCHANNELS   16
 

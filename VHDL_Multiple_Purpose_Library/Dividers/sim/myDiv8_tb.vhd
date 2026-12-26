@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de myDiv8.
+--              [ENG] Testbench for myDiv8.
 -- 
 -- Dependencies: 
 -- 

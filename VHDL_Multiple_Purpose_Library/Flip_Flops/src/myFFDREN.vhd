@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flop D de N bits con reset sincrónico y enable.
+--              [ENG] N-bit D flip-flop with synchronous reset and enable.
 -- 
 -- Dependencies: 
 -- 

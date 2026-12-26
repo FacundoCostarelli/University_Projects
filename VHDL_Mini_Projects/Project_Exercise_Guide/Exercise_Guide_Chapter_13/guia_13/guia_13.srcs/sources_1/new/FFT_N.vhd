@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flops T de N bits en cascada, primera versión.
+--              [ENG] Cascaded N-bit T flip-flops, first version.
 -- 
 -- Dependencies: 
 -- 
@@ -47,10 +48,12 @@ architecture Behavioral of FFT_N is
     
 begin
 
-     -- Conexión del primer flip-flop al t(0) externo
+     -- [ESP] Conexión del primer flip-flop al t(0) externo
+     -- [ENG] The first flip-flop is connected to the external t(0)
     t_S <= t;
 
-    -- Conexión en cascada: t_s(i) se alimenta con q_s(i-1)
+    -- [ESP] Conexión en cascada: t_s(i) se alimenta con q_s(i-1)
+-- [ENG] Cascade connection: t_s(i) is driven by q_s(i-1)
     --gen_t: for i in 1 to N - 1 generate
     --    t_S(i) <= q_S(i - 1);
     --end generate;

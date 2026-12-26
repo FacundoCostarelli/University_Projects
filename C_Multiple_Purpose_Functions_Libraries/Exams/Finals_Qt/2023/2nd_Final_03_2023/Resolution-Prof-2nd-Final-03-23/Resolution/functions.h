@@ -1,3 +1,5 @@
+/* [ESP] Estructuras y prototipos de la resolución del 2do final 03-2023.
+ * [ENG] Structures and prototypes of the solution to the 2nd final exam, 03-2023. */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

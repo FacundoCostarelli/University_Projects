@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Sumador sin signo de N bits con carry de entrada y de salida.
+--              [ENG] Unsigned N-bit adder with carry in and carry out.
 -- 
 -- Dependencies: 
 -- 
@@ -47,7 +48,7 @@ begin
     a_s <= unsigned('0' & a & cin);
     b_s <= unsigned('0' & b & cin);
 
-    res_s <= std_logic_vector(a_s + b_s); -- >> va el casteo obligatorio, osea std_logic_vector 
+    res_s <= std_logic_vector(a_s + b_s); -- [ESP] >> va el casteo obligatorio, osea std_logic_vector / [ENG] >> the cast to std_logic_vector is mandatory 
     
     res <= res_s(N downto 1);
     cout <= res_s(N + 1);

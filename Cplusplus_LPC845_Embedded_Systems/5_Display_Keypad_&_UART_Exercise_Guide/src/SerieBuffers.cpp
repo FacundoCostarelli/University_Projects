@@ -7,6 +7,8 @@
  Description : main definition
 ===============================================================================
 */
+/* [ESP] Responde "HOLA MUNDO" cuando recibe un dato por puerto serie.
+ * [ENG] Replies "HOLA MUNDO" when data arrives through the serial port. */
 /*
 #include <cr_section_macros.h>
 #include <DR_Init.h>
@@ -16,10 +18,10 @@ int main(void) {
 
     InicializarPLL ();
 
-    //Objeto para modelizar la comunicación serie:
+    // [ESP] Objeto para modelizar la comunicación serie / [ENG] Object that models the serial communication:
     serialCom comPC(9600);
 
-    //Variables para la aplicacion:
+    // [ESP] Variables para la aplicacion / [ENG] Application variables:
     bool transmitir = false;
     uint8_t cadenaTx[] = "HOLA MUNDO";
     uint8_t long_cadena = 10;
@@ -28,7 +30,8 @@ int main(void) {
 
     while(1) {
 
-    	//Cuando recibe cualquier cosa responde con la cadenaTx
+    	// [ESP] Cuando recibe cualquier cosa responde con la cadenaTx
+    	// [ENG] Reply with cadenaTx whenever anything is received
     	if ( comPC.Recibir() != (bufferCirc::NO_DATA) )
     		transmitir = true;
 

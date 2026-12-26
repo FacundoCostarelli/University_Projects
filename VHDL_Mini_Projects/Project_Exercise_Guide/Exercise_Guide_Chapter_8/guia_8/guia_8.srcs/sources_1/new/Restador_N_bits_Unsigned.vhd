@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Restador de N bits sin signo.
+--              [ENG] Unsigned N-bit subtractor.
 -- 
 -- Dependencies: 
 -- 

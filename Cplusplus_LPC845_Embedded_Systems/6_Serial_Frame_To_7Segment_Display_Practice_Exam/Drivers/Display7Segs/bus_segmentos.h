@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Carga los segmentos de un dígito del display.
+ * [ENG] Sets the segments of a display digit. */
 
 #ifndef SEGMENTOS_H_
 #define SEGMENTOS_H_
@@ -12,7 +14,7 @@
 #include <gpio_out.h>
 
 
-////////////////////Defines agregados por mi durante el examen////////////////////
+//////////////////// [ESP] Defines agregados por mi durante el examen / [ENG] Defines I added during the exam////////////////////
 #define		CERO	0x3f
 #define		UNO		0x06
 #define		DOS		0x5b
@@ -61,12 +63,18 @@ private:
 	gpio_out * segs;
 	//const uint8_t TablaConversion[10] = {0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x67};
 
-	////////////////////Variables agregadas por mí durante la evaluación//////////////////
+	//////////////////// [ESP] Variables agregadas por mí durante la evaluación//////////////////
 	//Asumo que el vector de gpio segmentos tiene 7 posiciones que están ordenados de la "a" a la "g"
 	//Segmento "a" es el LSB y segmento "g" el MSB
 	//Asumo que trabajo con cátado común
 	//Tabla expandida para utilizar numeros y letras
 	//NO PUEDE SER STATIC
+	// [ENG] Variables I added during the exam.
+	// The segment GPIO vector is assumed to have 7 positions, ordered from "a" to "g".
+	// Segment "a" is the LSB and segment "g" the MSB.
+	// Common cathode is assumed.
+	// The table is extended to support numbers and letters.
+	// IT CANNOT BE STATIC
 	const uint8_t TablaConversion[18] = {CERO,UNO,DOS,TRES,CUATRO,CINCO,SEIS,SIETE,OCHO,NUEVE,A,B,C,D,E,F,G,APAGADO};
 
 	//

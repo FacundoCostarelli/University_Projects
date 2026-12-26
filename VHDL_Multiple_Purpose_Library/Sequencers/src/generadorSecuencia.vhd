@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Genera la secuencia 1010 en serie con cada flanco ascendente de gen.
+--              [ENG] Outputs the 1010 sequence serially on each rising edge of gen.
 -- 
 -- Dependencies: 
 -- 
@@ -40,7 +41,7 @@ end generadorSecuencia;
 
 architecture Behavioral of generadorSecuencia is
 
- -- COMPONENTES
+ -- [ESP] COMPONENTES / [ENG] COMPONENTS
     component myEdgeDetector is
         Port ( clk : in std_logic;
                rst : in std_logic;
@@ -61,7 +62,7 @@ architecture Behavioral of generadorSecuencia is
                pl   : in std_logic);
     end component;
 
-    -- SEÑALES INTERNAS
+    -- [ESP] SEÑALES INTERNAS / [ENG] INTERNAL SIGNALS
     signal flanco_gen : std_logic;
     signal dummy_desc : std_logic;
     signal enable_sr  : std_logic := '0';
@@ -70,7 +71,7 @@ architecture Behavioral of generadorSecuencia is
 
 begin
 
-    -- Detector de flanco ascendente
+    -- [ESP] Detector de flanco ascendente / [ENG] Rising-edge detector
     U1: myEdgeDetector
         port map (
             clk => clk,
@@ -80,21 +81,22 @@ begin
             descendente => dummy_desc
         );
         
-    -- Registro de corrimiento
+    -- [ESP] Registro de corrimiento / [ENG] Shift register
     U2: myShiftReg
         generic map (N => 4)
         port map (
             clk => clk,
             rst => rst,
             ena => enable_sr,
-            si  => '0',               -- no usamos entrada serie
-            so  => salida,           -- salida serial
-            po  => open,             -- salida paralelo no se usa
+            si  => '0',               -- [ESP] no usamos entrada serie / [ENG] serial input not used
+            so  => salida,           -- [ESP] salida serial / [ENG] serial output
+            po  => open,             -- [ESP] salida paralelo no se usa / [ENG] parallel output not used
             pi  => datos,            -- "1010"
-            pl  => carga             -- carga paralelo si flanco_gen
+            pl  => carga             -- [ESP] carga paralelo si flanco_gen / [ENG] parallel load if flanco_gen
         );
 
--- Control de carga y habilitación del registro
+-- [ESP] Control de carga y habilitación del registro
+-- [ENG] Load and enable control of the register
     process(clk)
     begin
         if rising_edge(clk) then
@@ -103,10 +105,10 @@ begin
                 carga <= '0';
             else
                 if flanco_gen = '1' then
-                    carga <= '1';        -- pulso único para carga
-                    enable_sr <= '1';    -- activa desplazamiento
+                    carga <= '1';        -- [ESP] pulso único para carga / [ENG] single pulse for the load
+                    enable_sr <= '1';    -- [ESP] activa desplazamiento / [ENG] enables the shift
                 else
-                    carga <= '0';        -- sólo dura 1 ciclo
+                    carga <= '0';        -- [ESP] sólo dura 1 ciclo / [ENG] lasts only 1 cycle
                 end if;
             end if;
         end if;

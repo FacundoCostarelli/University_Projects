@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Latch D.
+--              [ENG] D latch.
 -- 
 -- Dependencies: 
 -- 
@@ -28,7 +29,7 @@ use IEEE.NUMERIC_STD.ALL;
 --library UNISIM;
 --use UNISIM.VComponents.all;
 
-entity myLatch is --Latch D
+entity myLatch is -- [ESP] Latch D / [ENG] D latch
     Port (ena : in std_logic;
             d : in std_logic;
             q : out std_logic);

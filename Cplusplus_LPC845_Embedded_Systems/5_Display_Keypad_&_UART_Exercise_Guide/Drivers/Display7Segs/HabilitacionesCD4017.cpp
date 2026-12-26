@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Habilita los dígitos con un contador CD4017.
+ * [ENG] Enables the digits with a CD4017 counter. */
 
 #include "HabilitacionesCD4017.h"
 

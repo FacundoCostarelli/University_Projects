@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de uart.
+--              [ENG] Testbench for uart.
 -- 
 -- Dependencies: 
 -- 
@@ -105,8 +106,8 @@ begin
         wait for 100 us;
         wait for clk_period;  
 
-        -- Enviar un byte (10100101)
-        rx <= '0';  -- Bit de inicio
+        -- [ESP] Enviar un byte (10100101) / [ENG] Send one byte (10100101)
+        rx <= '0';  -- [ESP] Bit de inicio / [ENG] Start bit
         wait for bit_period;
         rx <= '1';  
         wait for bit_period;
@@ -124,7 +125,7 @@ begin
         wait for bit_period;
         rx <= '1';  
         wait for bit_period;
-        rx <= '1';  -- Bit de parada
+        rx <= '1';  -- [ESP] Bit de parada / [ENG] Stop bit
         wait for bit_period;
         wait for 100 us;
 

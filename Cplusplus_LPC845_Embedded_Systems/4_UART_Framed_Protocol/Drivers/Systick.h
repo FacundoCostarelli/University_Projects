@@ -4,6 +4,8 @@
  *  Created on: 29 jul. 2024
  *      Author: chor
  */
+/* [ESP] Declaraciones del manejo del SysTick.
+ * [ENG] SysTick handling declarations. */
 
 #ifndef SYSTICK_H_
 #define SYSTICK_H_

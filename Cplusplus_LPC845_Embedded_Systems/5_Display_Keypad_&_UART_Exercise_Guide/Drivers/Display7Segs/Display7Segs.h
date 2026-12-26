@@ -4,6 +4,8 @@
  *  Created on: 25 jun. 2023
  *      Author: chor
  */
+/* [ESP] Display de 7 segmentos multiplexado.
+ * [ENG] Multiplexed 7-segment display. */
 
 #ifndef DISPLAY7SEGS_H_
 #define DISPLAY7SEGS_H_

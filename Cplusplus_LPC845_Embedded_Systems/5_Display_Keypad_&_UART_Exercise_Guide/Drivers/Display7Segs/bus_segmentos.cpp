@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Implementación de la carga de los segmentos.
+ * [ENG] Segment output implementation. */
 
 #include <bus_segmentos.h>
 

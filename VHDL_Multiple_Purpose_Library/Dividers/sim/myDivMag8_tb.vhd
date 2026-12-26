@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de myDivMag8.
+-- [ENG] Testbench for myDivMag8.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;

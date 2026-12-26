@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Comparador de magnitud (sin signo).
+--              [ENG] Magnitude (unsigned) comparator.
 -- 
 -- Dependencies: 
 -- 

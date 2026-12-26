@@ -1,3 +1,5 @@
+/* [ESP] Final 03-2023: lee productos, agrega uno por teclado y filtra por proveedor.
+ * [ENG] Final exam 03-2023: reads products, adds one from the keyboard and filters by supplier. */
 #include "Functions.h"
 
 int main(int argc, char **argv)

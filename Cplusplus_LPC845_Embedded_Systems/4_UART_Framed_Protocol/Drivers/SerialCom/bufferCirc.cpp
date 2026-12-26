@@ -4,6 +4,8 @@
  *  Created on: 2 oct. 2023
  *      Author: chor
  */
+/* [ESP] Implementación del buffer circular de bytes.
+ * [ENG] Circular byte buffer implementation. */
 
 #include <bufferCirc.h>
 

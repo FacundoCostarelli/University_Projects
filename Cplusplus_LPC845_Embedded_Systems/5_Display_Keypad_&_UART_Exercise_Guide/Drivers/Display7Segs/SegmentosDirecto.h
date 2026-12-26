@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Segmentos conectados directamente, un pin por segmento.
+ * [ENG] Directly connected segments, one pin per segment. */
 
 #ifndef SEGMENTOS_H_
 #define SEGMENTOS_H_

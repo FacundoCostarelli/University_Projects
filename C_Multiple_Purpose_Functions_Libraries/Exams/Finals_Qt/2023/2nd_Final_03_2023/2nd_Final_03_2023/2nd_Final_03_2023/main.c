@@ -16,7 +16,7 @@ int main(int argc, char **argv)
     scanf("%ud", &barrio_a_filtrar);
     __fpurge(stdin);
 
-    //Abro el archivo de entrada
+    // [ESP] Abro el archivo de entrada / [ENG] Open the input file
     File_in = fopen(argv[1],"r");
     if( File_in == NULL )
     {

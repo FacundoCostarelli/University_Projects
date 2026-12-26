@@ -4,6 +4,8 @@
  *  Created on: 20 may. 2024
  *      Author: chor
  */
+/* [ESP] Implementación de la entrada GPIO.
+ * [ENG] GPIO input implementation. */
 
 #include <gpio_in.h>
 
@@ -19,10 +21,10 @@ gpio_in::gpio_in( uint8_t _port , uint8_t _pin , uint8_t modo )
 		error = true;
 
 	if ( port == 0)
-		//Habilito el CLK para el GPIO0:
+		// [ESP] Habilito el CLK para el GPIO0: / [ENG] Enable the CLK for GPIO0:
 		SYSCON->SYSAHBCLKCTRL0 |= 1 << SYSCON_SYSAHBCLKCTRL0_GPIO0_SHIFT;
 	if ( port == 1)
-		//Habilito el CLK para el GPIO0:
+		// [ESP] Habilito el CLK para el GPIO0: / [ENG] Enable the CLK for GPIO0:
 		SYSCON->SYSAHBCLKCTRL0 |= 1 << SYSCON_SYSAHBCLKCTRL0_GPIO1_SHIFT;
 
 	setDir();
@@ -39,7 +41,8 @@ void gpio_in::setMODE( uint8_t modo )
 {
 	if ( !error )
 	{
-		//Primero borro los bits 3 y 4 del registro:
+		// [ESP] Primero borro los bits 3 y 4 del registro:
+		// [ENG] First clear bits 3 and 4 of the register:
 		uint8_t indice = iocon_index[port][pin];
 		IOCON->PIO[ indice ] &= ~(3<<3);
 		IOCON->PIO[ indice ] |= modo << 3;

@@ -4,6 +4,8 @@
  *  Created on: 19 oct. 2024
  *      Author: Facun
  */
+/* [ESP] Implementación del teclado de una tecla por pin.
+ * [ENG] One-key-per-pin keypad implementation. */
 
 
 
@@ -33,15 +35,16 @@ TecladoLineal::~TecladoLineal()
 {
 	for (uint8_t i = 0; i < Cant_teclas; i++) {
 		//Teclas[i]->~DigitalInput();
-		delete Teclas[i];  // Libera la memoria de cada objeto DigitalInput
+		delete Teclas[i];  // [ESP] Libera la memoria de cada objeto DigitalInput / [ENG] Free the memory of each DigitalInput object
 	}
-	delete[] Teclas;  // Libera el array de punteros
+	delete[] Teclas;  // [ESP] Libera el array de punteros / [ENG] Free the array of pointers
 	delete[] estado_teclas;
 }
 /*
 uint8_t TecladoLineal::tecladoHw()
 {
-	//Asumo que nunca se van a presionar 2 teclas en simultaneo
+	// [ESP] Asumo que nunca se van a presionar 2 teclas en simultaneo
+	// [ENG] Assume that 2 keys are never pressed at the same time
 	uint8_t nro_tecla = NO_KEY;
 	for(uint8_t i = 0; i < Cant_teclas; i++)
 	{
@@ -69,7 +72,7 @@ uint8_t TecladoLineal::tecladoHw()
     uint8_t nro_tecla = NO_KEY;
     for (uint8_t i = 0; i < Cant_teclas; i++)
     {
-        if (Teclas[i]->getValor() == 0)  // Detecta si la tecla está presionada
+        if (Teclas[i]->getValor() == 0)  // [ESP] Detecta si la tecla está presionada / [ENG] Detect whether the key is pressed
         {
             nro_tecla = i;
             estado_teclas[i] = PRESIONADO;
@@ -133,7 +136,8 @@ void TecladoLineal::callback()
 
     uint8_t nueva_tecla = tecladoHw();
 
-    // Detección de antirrebote para evento de tecla presionada
+    // [ESP] Detección de antirrebote para evento de tecla presionada
+    // [ENG] Debounce for the key-pressed event
     if (nueva_tecla == tecla_anterior && contador < cant_rebotes)
     {
         contador++;
@@ -141,7 +145,7 @@ void TecladoLineal::callback()
         {
             if (!tecla_confirmada_presionada && estado_teclas[nueva_tecla] == PRESIONADO)
             {
-                buffer_key = nueva_tecla;  // Registra evento de tecla presionada
+                buffer_key = nueva_tecla;  // [ESP] Registra evento de tecla presionada / [ENG] Register the key-pressed event
                 tecla_confirmada_presionada = true;
             }
         }
@@ -151,10 +155,10 @@ void TecladoLineal::callback()
         contador = 0;
     }
 
-    // Detección de evento de tecla soltada
+    // [ESP] Detección de evento de tecla soltada / [ENG] Detect the key-released event
     if (tecla_confirmada_presionada && estado_teclas[tecla_anterior] == SUELTO)
     {
-        buffer_key = tecla_anterior;  // Registra evento de tecla soltada
+        buffer_key = tecla_anterior;  // [ESP] Registra evento de tecla soltada / [ENG] Register the key-released event
         tecla_confirmada_presionada = false;
     }
 

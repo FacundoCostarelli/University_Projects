@@ -8,7 +8,8 @@
 -- Project Name: Exercise 2
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Sumador completo de un bit.
+--              [ENG] One-bit full adder.
 -- 
 -- Dependencies: 
 -- 

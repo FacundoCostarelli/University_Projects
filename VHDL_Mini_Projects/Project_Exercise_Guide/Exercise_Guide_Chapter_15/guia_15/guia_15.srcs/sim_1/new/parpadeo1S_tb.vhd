@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de parpadeo1S.
+--              [ENG] Testbench for parpadeo1S.
 -- 
 -- Dependencies: 
 -- 
@@ -27,15 +28,19 @@ entity parpadeo1S_tb is
 end parpadeo1S_tb;
 
 architecture Behavioral of parpadeo1S_tb is
-    -- Parámetros del diseño
+    -- [ESP] Parámetros del diseño / [ENG] Design parameters
     --constant N : integer := 8;
     constant clk_period : time := 10 ns;
-    -- 10 = ciclos de clk, 
+    -- [ESP] 10 = ciclos de clk,
     -- 1 ciclo que lleva colocar el flag en alto despues del conteo
     -- 1 ciclo que lleva colocar en en alto o bajo la salida
     -- 2 = ciclos extras mencionados arriba
+    -- [ENG] 10 = clk cycles,
+    -- 1 cycle to set the flag high after the count
+    -- 1 cycle to set the output high or low
+    -- 2 = the extra cycles mentioned above
     constant SYS_CLK_tb : integer := 10 - 2; 
-    -- Señales de prueba
+    -- [ESP] Señales de prueba / [ENG] Test signals
     signal clk_tb    : std_logic := '0';
     signal rst_tb    : std_logic := '0';
     signal salida_tb : std_logic;
@@ -50,10 +55,10 @@ architecture Behavioral of parpadeo1S_tb is
     end component;
     
 begin
-    -- Instanciar el diseño
+    -- [ESP] Instanciar el diseño / [ENG] Design instance
     DUT: parpadeo1S
         generic map (
-             SYS_CLK => SYS_CLK_tb  -- contar solo 10 ciclos
+             SYS_CLK => SYS_CLK_tb  -- [ESP] contar solo 10 ciclos / [ENG] count only 10 cycles
         )
         port map (
             clk      => clk_tb,
@@ -61,7 +66,7 @@ begin
             salida   => salida_tb
         );
 
-    -- Generador de reloj con clk_period
+    -- [ESP] Generador de reloj con clk_period / [ENG] Clock generator with clk_period
     clk_process : process
     begin
         while true loop
@@ -72,15 +77,15 @@ begin
         end loop;
     end process;
     
-    -- Estímulo de señales
+    -- [ESP] Estímulo de señales / [ENG] Signal stimuli
     stim_proc : process
     begin
-        -- Reset activo
+        -- [ESP] Reset activo / [ENG] Active reset
         rst_tb <= '1';
         wait for 2 * clk_period;
         rst_tb <= '0';
         
-        -- Esperar 1000 ns para observar cambios
+        -- [ESP] Esperar 1000 ns para observar cambios / [ENG] Wait 1000 ns to see the changes
         wait for 1000 ns;
 
         wait;

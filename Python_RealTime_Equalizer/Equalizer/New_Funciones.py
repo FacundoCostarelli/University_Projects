@@ -14,13 +14,13 @@ import queue
 
 style.use('ggplot')
 
-# Variables globales
+# [ESP] Variables globales / [ENG] Global variables
 p = pyaudio.PyAudio()
 Amp = 1
 chunk_size = 1024
 buffer_queue = queue.Queue()
 audio_stream = None
-lock = threading.Lock()  # Inicializar el lock globalmente
+lock = threading.Lock()  # [ESP] Inicializar el lock globalmente / [ENG] Initialize the lock globally
 stop_event = threading.Event()
 data_filtrada = None
 current_index = 0
@@ -31,7 +31,7 @@ decay = 0.5
 sample_rate = None
 filtro_aplicado = None
 data_original = None
-hilo_delay = None  # Asegúrate de definir esto globalmente
+hilo_delay = None  # [ESP] Asegúrate de definir esto globalmente / [ENG] Make sure this is defined globally
 
 def GraficaVacia(frame):
     figura = plt.Figure(figsize=(5, 4), dpi=100, facecolor='black')
@@ -162,26 +162,28 @@ def actualizarGraficaTkinter(figura, ax, line, raiz, intervalo=100):
 
     raiz.after(intervalo, actualizarGraficaTkinter, figura, ax, line, raiz)
 
-# Función para ajustar la amplitud
+# [ESP] Función para ajustar la amplitud / [ENG] Adjusts the amplitude
 def ajustarAmplitud(figura, ax, line, nuevo_valor):
     global Amp
-    Amp = nuevo_valor  # Actualizar el valor global de la amplitud
+    Amp = nuevo_valor  # [ESP] Actualizar el valor global de la amplitud / [ENG] Update the global amplitude value
     print(f"Amplitud ajustada a: {Amp}")
 
-# Función de callback para procesar audio en tiempo real
+# [ESP] Función de callback para procesar audio en tiempo real
+# [ENG] Callback that processes audio in real time
 def audio_callback(in_data, frame_count, time_info, status):
     global Amp, current_index, data_filtrada, filtro_aplicado, audio_terminado, delay_aplicado, delay_buffer, decay, delay_samples
 
     if current_index < len(data_filtrada):
-        # Obtener el bloque actual del audio
+        # [ESP] Obtener el bloque actual del audio / [ENG] Get the current audio block
         chunk = data_filtrada[current_index:current_index + frame_count]
         current_index += frame_count
 
-        # Ajustar el tamaño del chunk si el último bloque es más pequeño que frame_count
+        # [ESP] Ajustar el tamaño del chunk si el último bloque es más pequeño que frame_count
+        # [ENG] Adjust the chunk size if the last block is smaller than frame_count
         if len(chunk) < frame_count:
             frame_count = len(chunk)
 
-        # Aplicar el delay si está activado
+        # [ESP] Aplicar el delay si está activado / [ENG] Apply the delay if it is enabled
         if delay_aplicado:
             if len(delay_buffer) < frame_count:
                 chunk_delay = delay_buffer[:len(delay_buffer)]
@@ -193,14 +195,15 @@ def audio_callback(in_data, frame_count, time_info, status):
 
             chunk = chunk + decay * chunk_delay
 
-        # Aplicar el filtro si hay uno activo
+        # [ESP] Aplicar el filtro si hay uno activo / [ENG] Apply the filter if one is active
         if filtro_aplicado is not None:
             chunk = filtro_aplicado(chunk, sample_rate)
 
-        # Aplicar el ajuste de amplitud en tiempo real
+        # [ESP] Aplicar el ajuste de amplitud en tiempo real
+        # [ENG] Apply the amplitude adjustment in real time
         chunk = np.atleast_1d(chunk).flatten() * Amp
 
-        # Acumular el buffer de audio en la cola
+        # [ESP] Acumular el buffer de audio en la cola / [ENG] Accumulate the audio buffer in the queue
         buffer_queue.put(chunk)
 
     else:
@@ -212,11 +215,13 @@ def audio_callback(in_data, frame_count, time_info, status):
 def limpiarFiltros(figura, ax, line):
     global data_original, data_filtrada, buffer_acumulado, filtro_aplicado, current_index, audio_terminado
 
-    # No detener el audio ni el hilo de la gráfica, solo limpiar los filtros
+    # [ESP] No detener el audio ni el hilo de la gráfica, solo limpiar los filtros
+    # [ENG] Do not stop the audio or the plot thread, only clear the filters
     data_filtrada = np.copy(data_original)
     filtro_aplicado = None
 
-    # Mantener el buffer acumulado y el índice actual
+    # [ESP] Mantener el buffer acumulado y el índice actual
+    # [ENG] Keep the accumulated buffer and the current index
     line.set_data([], [])
     ax.relim()
     ax.autoscale_view(True, True, True)
@@ -224,7 +229,7 @@ def limpiarFiltros(figura, ax, line):
 
     print("Filtros limpiados. Continuando reproducción sin modificar el estado del audio.")
 
-# Funciones para aplicar diferentes filtros
+# [ESP] Funciones para aplicar diferentes filtros / [ENG] Functions to apply different filters
 def aplicarFiltroLowPass(figura, ax, line, cutoff):
     global filtro_aplicado
     filtro_aplicado = lambda chunk, fs: low_pass_filter(chunk, cutoff, fs)
@@ -276,7 +281,8 @@ def aplicarDelayFijo(figura, ax, line, raiz, delay_time):
 
     detener_hilo_y_audio()
 
-    # Asegurarse de que solo un hilo de delay se ejecute a la vez
+    # [ESP] Asegurarse de que solo un hilo de delay se ejecute a la vez
+    # [ENG] Make sure only one delay thread runs at a time
     with lock:
         def aplicarDelay(delay_time):
             audio_duration = len(data_filtrada) / sample_rate
@@ -301,7 +307,8 @@ def aplicarDelayFijo(figura, ax, line, raiz, delay_time):
 def detener_hilo_y_audio():
     global hilo_delay, audio_stream, stop_event
 
-    # Aseguramos que `hilo_delay` sea reconocido como global
+    # [ESP] Aseguramos que `hilo_delay` sea reconocido como global
+    # [ENG] Make sure `hilo_delay` is recognized as global
     global hilo_delay
 
     stop_event.set()
@@ -320,14 +327,14 @@ def detener_hilo_y_audio():
     liberar_recursos()
     stop_event.clear()
 
-# Función para liberar buffers y recursos de audio
+# [ESP] Función para liberar buffers y recursos de audio / [ENG] Frees buffers and audio resources
 def liberar_recursos():
     global delay_buffer, buffer_acumulado
     delay_buffer = np.array([])
     buffer_acumulado = np.array([])
     print("Recursos de audio y buffers liberados.")
 
-# Función para limpiar buffers acumulados
+# [ESP] Función para limpiar buffers acumulados / [ENG] Clears accumulated buffers
 def limpiar_buffers():
     global buffer_acumulado, delay_buffer
     buffer_acumulado = np.array([])

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de uartRx.
+--              [ENG] Testbench for uartRx.
 -- 
 -- Dependencies: 
 -- 
@@ -68,7 +69,7 @@ uut: uartRx
                       rx => rx
              );            
 
--- Clock process definitions
+-- [ESP] Definición del proceso de reloj / [ENG] Clock process definitions
 clk_process :process
 begin
     clk <= '1';
@@ -77,7 +78,7 @@ begin
     wait for clk_period/2;
 end process;
 
--- Reset Process
+-- [ESP] Proceso de reset / [ENG] Reset Process
 rst_process: process
 begin
     rst<='1';
@@ -86,17 +87,17 @@ begin
     wait;
 end process;
 
- -- Stimulus process
+ -- [ESP] Proceso de estímulos / [ENG] Stimulus process
 stim_proc: process
 begin		
    
     rx <= '1';         -- idle
-    wait for 104 us;  -- para calcular el tiempo de un bit: (1/9600) = 104,1666667 us aprox = 104 us
+    wait for 104 us;  -- [ESP] para calcular el tiempo de un bit: (1/9600) = 104,1666667 us aprox = 104 us / [ENG] bit time: (1/9600) = approx. 104.1666667 us = 104 us
 
     rx <= '0';         -- start
     wait for 104 us;
 
-    rx <= '1';         -- bit(0) de la H = "01001000", envío los bits de derecha a izquierda
+    rx <= '1';         -- [ESP] bit(0) de la H = "01001000", envío los bits de derecha a izquierda / [ENG] bit(0) of H = "01001000"; bits are sent from right to left
     wait for 104 us;    
     rx <= '0';         -- bit(1)
     wait for 104 us;
@@ -119,11 +120,11 @@ begin
     rx <= '1';         -- idle
     wait for 500 us; 
 
---Otro dato 
+-- [ESP] Otro dato / [ENG] Another data byte 
     rx <= '0';         -- start
     wait for 104 us;
 
-    rx <= '1';         -- bit(0) de la o = "01101111"  
+    rx <= '1';         -- [ESP] bit(0) de la o = "01101111" / [ENG] bit(0) of o = "01101111"  
     wait for 104 us;    
     rx <= '1';         -- bit(1)
     wait for 104 us;
@@ -146,10 +147,10 @@ begin
     rx <= '1';         -- idle
     wait for 500 us;
     
--- Otro dato
+-- [ESP] Otro dato / [ENG] Another data byte
 
 
-    rx <= '0';         -- falso start
+    rx <= '0';         -- [ESP] falso start / [ENG] false start
     wait for 30 us;
     
     rx <= '1';         -- idle
@@ -158,7 +159,7 @@ begin
     rx <= '0';         -- start
     wait for 104 us;
 
-    rx <= '0';         -- bit(0) de la l = "01101100" 
+    rx <= '0';         -- [ESP] bit(0) de la l = "01101100" / [ENG] bit(0) of l = "01101100" 
     wait for 104 us;    
     rx <= '0';         -- bit(1)
     wait for 104 us;

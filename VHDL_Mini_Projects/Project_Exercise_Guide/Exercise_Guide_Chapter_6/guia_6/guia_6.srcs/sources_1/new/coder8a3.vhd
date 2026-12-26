@@ -8,7 +8,8 @@
 -- Project Name: Exercise 6
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Codificador de prioridad de 8 a 3.
+--              [ENG] 8-to-3 priority encoder.
 -- 
 -- Dependencies: 
 -- 
@@ -37,7 +38,8 @@ architecture Behavioral of coder8a3 is
 
 begin
 
---Prioridad => Orden descendente (salidas mayor a menor)  según tabla de verdad
+-- [ESP] Prioridad => Orden descendente (salidas mayor a menor)  según tabla de verdad
+-- [ENG] Priority => descending order (highest output first) according to the truth table
 y <= "111" when (w(7) = '1') else
      "110" when (w(6) = '1') else
      "101" when (w(5) = '1') else

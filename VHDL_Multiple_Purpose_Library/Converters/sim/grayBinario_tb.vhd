@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de grayBinario.
+-- [ENG] Testbench for grayBinario.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 

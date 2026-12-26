@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Genera la secuencia 0000, 0001, 1100, 0111 con máquina de Moore.
+--              [ENG] Outputs the sequence 0000, 0001, 1100, 0111 with a Moore state machine.
 -- 
 -- Dependencies: 
 -- 
@@ -32,7 +33,7 @@ use IEEE.STD_LOGIC_1164.ALL;
 --use UNISIM.VComponents.all;
 
 
----------Generador de secuencia con MDE MOORE----------
+--------- [ESP] Generador de secuencia con MDE MOORE / [ENG] Sequence generator with a MOORE state machine----------
 entity genSec is
     Port ( clk : in std_logic;
            rst : in std_logic;
@@ -46,7 +47,7 @@ architecture Behavioral of genSec is
     signal salida_s : std_logic_vector (3 downto 0);
 begin
 
-----------------------------------PARTE SECUENCIAL------------------------------------------------
+---------------------------------- [ESP] PARTE SECUENCIAL / [ENG] SEQUENTIAL PART------------------------------------------------
 estadoProc: process (clk)
 begin
     if (rising_edge (clk)) then
@@ -61,7 +62,8 @@ begin
 end process;
 
 
-----------------------------------PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO ACTUAL Y SALIDA------------------------------------------------
+-- [ENG] COMBINATIONAL PART: CURRENT STATE AND OUTPUT
 logicaSalida: process (state)
 begin
     case (state) is
@@ -78,7 +80,7 @@ begin
         end case;
 end process;
 
-----------------------------------PARTE COMBINACIONAL ESTADO FUTURO------------------------------------------------
+---------------------------------- [ESP] PARTE COMBINACIONAL ESTADO FUTURO / [ENG] COMBINATIONAL PART: NEXT STATE------------------------------------------------
 logicaEstadoFuturo: process (state, ena)
 begin
     next_state <= state;

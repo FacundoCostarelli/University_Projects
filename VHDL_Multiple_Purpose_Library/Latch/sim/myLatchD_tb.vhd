@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de myLatchD.
+-- [ENG] Testbench for myLatchD.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -20,13 +22,13 @@ signal q : std_logic;
 
 begin
 
--- Instantiate the Unit Under Test (UUT) --
+-- [ESP] Instancia de la unidad bajo prueba (UUT) / [ENG] Instantiate the Unit Under Test (UUT) --
 uut: myLatchD 
     Port map ( ena => ena,
                 d => d,
                 q => q);
 
--- Stimulus process --
+-- [ESP] Proceso de estímulos / [ENG] Stimulus process --
 stimProc :process
 begin      
     ena <= '0';     d <= '0';   wait for 100 ns; 

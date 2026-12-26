@@ -9,7 +9,8 @@
 #include <stdio_ext.h>
 #include<stdlib.h>
 
-//Esta estructura corresponde a la informacion de un nodo que pertenece a una lista dinamica enlazada
+// [ESP] Esta estructura corresponde a la informacion de un nodo que pertenece a una lista dinamica enlazada
+// [ENG] This struct holds the data of a node in a dynamic linked list
 typedef struct consumo
 {
     char nombreyapellido[80];
@@ -17,11 +18,12 @@ typedef struct consumo
     float kws;
 }ENERGIA;
 
-//Esta estructura corresponde a la de un "nodo" de una lista dinamica enlazada
+// [ESP] Esta estructura corresponde a la de un "nodo" de una lista dinamica enlazada
+// [ENG] This struct is a node of a dynamic linked list
 typedef struct listado
 {
     ENERGIA cliente;
-    struct listado *sig;//Cambio "siguiente" por "sig" para mayor comodidad
+    struct listado *sig;// [ESP] Cambio "siguiente" por "sig" para mayor comodidad / [ENG] Use "sig" instead of "siguiente" for convenience
 }LISTAENERGIA;
 
 

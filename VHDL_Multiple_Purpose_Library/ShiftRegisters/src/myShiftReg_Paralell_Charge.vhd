@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Registro de desplazamiento con carga paralela.
+--              [ENG] Shift register with parallel load.
 -- 
 -- Dependencies: 
 -- 

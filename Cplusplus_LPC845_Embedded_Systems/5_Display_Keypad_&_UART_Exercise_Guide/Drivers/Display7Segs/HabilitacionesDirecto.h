@@ -4,6 +4,8 @@
  *  Created on: 26 jun. 2023
  *      Author: chor
  */
+/* [ESP] Habilitación de dígitos con un pin por dígito.
+ * [ENG] Digit enable with one pin per digit. */
 
 #ifndef DIGITOSDIRECTO_H_
 #define DIGITOSDIRECTO_H_

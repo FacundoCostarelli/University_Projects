@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de binarioGray.
+-- [ENG] Testbench for binarioGray.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 

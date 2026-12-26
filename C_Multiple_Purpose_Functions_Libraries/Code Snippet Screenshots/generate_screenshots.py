@@ -1,3 +1,5 @@
+# [ESP] Genera las capturas de código que usan los README.
+# [ENG] Generates the code screenshots used by the READMEs.
 import os
 from pygments import highlight
 from pygments.lexers import CLexer

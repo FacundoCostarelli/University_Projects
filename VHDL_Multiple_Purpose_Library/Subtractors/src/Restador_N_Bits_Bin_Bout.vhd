@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Restador de N bits con borrow de entrada y de salida.
+--              [ENG] N-bit subtractor with borrow in and borrow out.
 -- 
 -- Dependencies: 
 -- 
@@ -41,11 +42,12 @@ architecture Behavioral of Restador_N_Bits_Bin_Bout is
     signal res_S    : std_logic_vector(N+1 downto 0);
 begin
 
-    -- Según presentación ppt original --> Extensión de los operandos con bin como LSB
+    -- [ESP] Según presentación ppt original --> Extensión de los operandos con bin como LSB
+    -- [ENG] As in the original slides --> the operands are extended with bin as the LSB
    a_S <= '0' & a & '0';
-   b_S <= '0' & b & bin; -- Siempre vale bin = -1
+   b_S <= '0' & b & bin; -- [ESP] Siempre vale bin = -1 / [ENG] bin is always -1
    
-   -- Solucion IA (no anda)
+   -- [ESP] Solucion IA (no anda) / [ENG] AI solution (does not work)
    --b_S <= '0' & a & '0';
    --a_S <= '0' & b & bin;
 

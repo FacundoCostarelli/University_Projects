@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador de programa que lee instrucciones de una memoria de bloque.
+--              [ENG] Program counter that reads instructions from a block memory.
 -- 
 -- Dependencies: 
 -- 

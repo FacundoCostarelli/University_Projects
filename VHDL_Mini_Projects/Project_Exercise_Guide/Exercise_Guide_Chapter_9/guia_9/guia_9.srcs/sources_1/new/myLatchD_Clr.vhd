@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Latch D con enable y clear asincrónico.
+--              [ENG] D latch with enable and asynchronous clear.
 -- 
 -- Dependencies: 
 -- 
@@ -40,7 +41,7 @@ begin
 
     process (ena, d)
     begin
-        if (clr = '1') then -- Clear Asinc --> va justo encima del if que evalua "ena"
+        if (clr = '1') then -- [ESP] Clear Asinc --> va justo encima del if que evalua "ena" / [ENG] Asynchronous clear --> goes right above the if that checks "ena"
             q <= '0';
         elsif (ena = '1') then
             q <= d;

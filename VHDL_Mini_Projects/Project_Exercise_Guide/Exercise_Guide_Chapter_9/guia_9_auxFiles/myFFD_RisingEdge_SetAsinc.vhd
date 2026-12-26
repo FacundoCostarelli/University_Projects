@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Flip-flop D con preset asincrónico.
+--              [ENG] D flip-flop with asynchronous preset.
 -- 
 -- Dependencies: 
 -- 

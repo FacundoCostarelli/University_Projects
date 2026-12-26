@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] UART completa: une el transmisor y el receptor.
+--              [ENG] Complete UART: joins the transmitter and the receiver.
 -- 
 -- Dependencies: 
 -- 

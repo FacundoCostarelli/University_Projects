@@ -4,6 +4,8 @@
  *  Created on: 27 jun. 2023
  *      Author: chor
  */
+/* [ESP] Teclado matricial con antirrebote.
+ * [ENG] Debounced matrix keypad. */
 
 #ifndef TECLADO_H_
 #define TECLADO_H_

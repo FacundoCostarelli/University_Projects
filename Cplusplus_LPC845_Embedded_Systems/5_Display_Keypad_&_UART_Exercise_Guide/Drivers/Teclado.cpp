@@ -4,6 +4,8 @@
  *  Created on: 27 jun. 2023
  *      Author: chor
  */
+/* [ESP] Implementación del barrido y antirrebote del teclado matricial.
+ * [ENG] Matrix keypad scan and debounce implementation. */
 
 #include "Teclado.h"
 
@@ -13,7 +15,8 @@
 
 Teclado::Teclado ( gpio_in * f , uint8_t n_filas , gpio_out * c , uint8_t n_cols )
 {
-	//Cargo los valores en los atributos de la clase:
+	// [ESP] Cargo los valores en los atributos de la clase:
+	// [ENG] Load the values into the class attributes:
 	filas = f;
 	columnas = c;
 	cant_filas = n_filas;
@@ -33,19 +36,21 @@ uint8_t Teclado::tecladoHw()
 {
 	uint8_t retorno = NO_KEY;
 
-	//Desactivo TODAS las columnas:
+	// [ESP] Desactivo TODAS las columnas: / [ENG] Disable ALL the columns:
 	for(int i=0; i<cant_columnas; i++)
 		columnas[i].setValor(1);
 
 	for(int i=0; i<cant_columnas; i++)
 	{
-		//Activo la columna i-esima:
+		// [ESP] Activo la columna i-esima: / [ENG] Enable the i-th column:
 		columnas[i].setValor(0);
 
-		//Me fijo si alguna de las filas se encuentra activada:
+		// [ESP] Me fijo si alguna de las filas se encuentra activada:
+		// [ENG] Check whether any row is active:
 		for(int j=0; j<cant_filas; j++)
 		{
-			//Si encontre una fila activada, le asigno un valor de retorno:
+			// [ESP] Si encontre una fila activada, le asigno un valor de retorno:
+			// [ENG] If an active row was found, set the return value:
 			if(filas[j].getValor() == 0)
 			{
 				retorno = j + (i*cant_filas);

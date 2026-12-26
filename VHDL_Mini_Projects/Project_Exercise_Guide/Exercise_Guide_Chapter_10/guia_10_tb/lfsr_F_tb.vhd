@@ -1,3 +1,5 @@
+-- [ESP] Banco de pruebas de lfsr_F.
+-- [ENG] Testbench for lfsr_F.
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
@@ -24,7 +26,7 @@ end component;
     signal clk : std_logic := '0';
     constant clk_period : time := 10 ns;
 
-    -- Vector de resultado --
+    -- [ESP] Vector de resultado / [ENG] Result vector --
     type std_logic_vector_array is array (0 to 14) of std_logic_vector (N - 1 downto 0);
     constant resultVector : std_logic_vector_array := (X"F", X"E", X"C", X"8", X"1", X"2", X"4", X"9", X"3", X"6", X"D", X"A", X"5", X"B", X"7");
        
@@ -38,21 +40,21 @@ uut: lfsr_F
               taps => "1100",
               salida => salida);
 
--- Clock process --
+-- [ESP] Proceso de reloj / [ENG] Clock process --
 clk_process :process
 begin
     clk <= '0';     wait for clk_period/2;
     clk <= '1';     wait for clk_period/2;
 end process;
 
--- Reset process --
+-- [ESP] Proceso de reset / [ENG] Reset process --
 resetProc :process
 begin      
     rst <= '1';     wait for 50 ns;
     rst <= '0';     wait;
 end process;
 
--- Test process --
+-- [ESP] Proceso de prueba / [ENG] Test process --
 testProc :process
 begin  
     wait until falling_edge (rst);

@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Banco de pruebas de FFT_N_V3.
+--              [ENG] Testbench for FFT_N_V3.
 -- 
 -- Dependencies: 
 -- 
@@ -58,7 +59,7 @@ constant clk_period : time := 10 ns;
 
 begin
 
--- Instantiate the Unit Under Test (UUT) --
+-- [ESP] Instancia de la unidad bajo prueba (UUT) / [ENG] Instantiate the Unit Under Test (UUT) --
 uut: FFT_N port map (
         clk => clk,
         rst => rst,
@@ -67,21 +68,21 @@ uut: FFT_N port map (
         ena => ena
     );
 
--- Clock process --
+-- [ESP] Proceso de reloj / [ENG] Clock process --
 clk_process :process
 begin
     clk <= '0';     wait for clk_period/2;
     clk <= '1';     wait for clk_period/2;
 end process;
 
--- Reset process --
+-- [ESP] Proceso de reset / [ENG] Reset process --
 resetProc :process
 begin      
     rst <= '1'; ena <= '0';    wait for 50 ns;
     rst <= '0'; ena <= '1';     wait;
 end process;
 
--- Stimulus process --
+-- [ESP] Proceso de estímulos / [ENG] Stimulus process --
 stimProc :process
 begin      
     t <= (others => '0');

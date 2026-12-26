@@ -142,7 +142,7 @@
 #include <cstring>
 
 #define FS 25    //sampling frequency
-#define BUFFER_SIZE (FS * 4) // 4 son los segundos de muestra
+#define BUFFER_SIZE (FS * 4) // [ESP] 4 son los segundos de muestra / [ENG] 4 is the sample time in seconds
 #define MA4_SIZE 4 // DONOT CHANGE
 
 

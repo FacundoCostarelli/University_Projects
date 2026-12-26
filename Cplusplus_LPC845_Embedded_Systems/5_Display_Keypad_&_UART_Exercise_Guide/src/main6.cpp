@@ -4,6 +4,8 @@
  *  Created on: 27 oct. 2024
  *      Author: Facun
  */
+/* [ESP] Configuración inicial del teclado, los pulsadores y los leds.
+ * [ENG] Initial setup of the keypad, buttons and LEDs. */
 /*
 #include <cr_section_macros.h>
 #include <DigitalInput.h>
@@ -18,18 +20,18 @@
 
 uint8_t strlen_uint8_t(const uint8_t * ptr_str);
 
-//Teclas teclado matricial:
-//FILAS (ENTRADAS): P0.8, P0.30 y P0.31
+// [ESP] Teclas teclado matricial / [ENG] Matrix keypad keys:
+// [ESP] FILAS (ENTRADAS): P0.8, P0.30 y P0.31 / [ENG] ROWS (INPUTS): P0.8, P0.30 and P0.31
 #define	FILA0	0,8
 #define	FILA1	0,31
 #define	FILA2	0,30
 #define FILA3   0,29
 
-//COLUMNAS (SALIDAS): P0.27 y P0.28
+// [ESP] COLUMNAS (SALIDAS): P0.27 y P0.28 / [ENG] COLUMNS (OUTPUTS): P0.27 and P0.28
 #define	COL0	0,27
 #define	COL1	0,28
 #define COL2    0,26
-//SALIDAS:
+// [ESP] SALIDAS / [ENG] OUTPUTS:
 #define	LED0	1,0
 #define	LED1	1,1
 #define	LED2	1,2
@@ -40,7 +42,8 @@ int main(void) {
 	uint8_t tecla;
 	InicializarHW ();
     //InicializarPLL ();
-//Declaro los gpio que voy a usar para filas y columnas:
+// [ESP] Declaro los gpio que voy a usar para filas y columnas:
+// [ENG] Declare the GPIOs used for rows and columns:
 	gpio_in fila0 ( FILA0 );
 	gpio_in fila1 ( FILA1 );
 	gpio_in fila2 ( FILA2 );

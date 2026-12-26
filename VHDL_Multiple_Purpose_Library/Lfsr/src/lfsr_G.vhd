@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] LFSR de Galois de N bits, armado con celdas lfsr_g_cell.
+--              [ENG] N-bit Galois LFSR built from lfsr_g_cell cells.
 -- 
 -- Dependencies: 
 -- 

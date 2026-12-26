@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Comparador en complemento a dos.
+--              [ENG] Two's complement comparator.
 -- 
 -- Dependencies: 
 -- 

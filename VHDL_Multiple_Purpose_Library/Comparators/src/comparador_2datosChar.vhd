@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Compresor RLE: cuenta caracteres repetidos y entrega caracter y cantidad.
+--              [ENG] RLE compressor: counts repeated characters and outputs the character and its count.
 -- 
 -- Dependencies: 
 -- 

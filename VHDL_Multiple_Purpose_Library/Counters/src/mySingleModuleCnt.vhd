@@ -8,7 +8,8 @@
 -- Project Name: 
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: [ESP] Contador que genera un pulso de un ciclo al llegar a p.
+--              [ENG] Counter that outputs a one-cycle pulse on reaching p.
 -- 
 -- Dependencies: 
 -- 
@@ -41,7 +42,7 @@ signal cnt_S: std_logic_vector(N - 1 downto 0);
 
 begin     
 
-P_VAL_U <= unsigned(P);  -- concurrente, se actualiza siempre
+P_VAL_U <= unsigned(P);  -- [ESP] concurrente, se actualiza siempre / [ENG] concurrent, always updated
 
     process (clk)
     begin
@@ -50,9 +51,9 @@ P_VAL_U <= unsigned(P);  -- concurrente, se actualiza siempre
                 counting_status <= '0';
                 cnt_S_U <= (others => '0');
             elsif(ena = '1') then
-                counting_status <= '0';  -- pulso limpio           
+                counting_status <= '0';  -- [ESP] pulso limpio / [ENG] clean pulse           
                 if(cnt_S_U = unsigned(P)) then
-                  cnt_S_U <= (others => '0');  -- auto-reset en el MISMO ciclo
+                  cnt_S_U <= (others => '0');  -- [ESP] auto-reset en el MISMO ciclo / [ENG] auto-reset in the SAME cycle
                   counting_status <= '1';
                 else
                   cnt_S_U <= cnt_S_U + 1;

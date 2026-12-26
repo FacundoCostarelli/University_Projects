@@ -20,8 +20,9 @@ int main(void) {
 	InicializarHW ();
     InicializarPLL ();
 
-    //Objeto para modelizar la comunicación serie:
-	//Por defecto el pin para transmision es el P025 y el de recepcion P0.24:
+    // [ESP] Objeto para modelizar la comunicación serie / [ENG] Object that models the serial communication:
+	// [ESP] Por defecto el pin para transmision es el P025 y el de recepcion P0.24:
+	// [ENG] By default the transmission pin is P0.25 and the reception pin is P0.24:
 	serialCom comPC(9600);
 
 	PinInt pulsador_P0_4(0,4,func_pulsador,1,1,0,0);
@@ -65,3 +66,5 @@ void func_pulsador(void)
 }
 
 */
+/* [ESP] Informa por puerto serie si se presionó o soltó el pulsador.
+ * [ENG] Reports through the serial port when the button is pressed or released. */
