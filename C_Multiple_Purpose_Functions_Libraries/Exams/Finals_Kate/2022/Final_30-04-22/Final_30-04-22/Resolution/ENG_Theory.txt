@@ -1,0 +1,53 @@
+1) *p -> 5
+
+2) m[3][1] -> -99
+
+3) *p+6 -> 11
+
+4) *(p+5) -> -9
+
+5) To calculate it, consider that each address takes 4 bytes, since a 32-bit architecture is assumed, and that there are 4 bytes between one hexadecimal address and the next, that is, an offset of 4, so 4 is added to each address to move to the next one. Also, each row has a different MSB NIBBLE. According to the statement, row 0 has b (1st nibble of the hexadecimal address), row 1 has "a", row 2 has "f" and row 3 has "e". That is, there is a descending order.
+
+As we move 4 places, from left to right and then from top to bottom:
+ 0x b f f f f 0 0 0 0
+ +	            16
+ ---------------------
+
+ where 16 = f + 1
+ 0x b f f f f 0 0 0 0
+ +	            f
+ 		    1
+---------------------
+ 0x a f f f f 0 0 1 0
+
+ the "a" appears because of the change of row
+
+answer: &m[1][0] -> 0xaffff0010 (assuming 32-bit integers)
+
+6) Assuming that the start of the matrix, row [0], is called "the 1st row", the answer is: m[2][0]
+
+7)
+option 1:
+
+   F=4 C=4, f=2, c=0
+   *(p + (f*C) + c)
+   *(p + (2*4) + 0)
+   *(p+8)
+
+option 2:
+
+*(*(m + row) + column) where (m + row) is a double pointer and *(m + row) is a single pointer
+
+8) A "pipe" is a "system call" that creates a unidirectional communication link between 2 file descriptors. Information is written to the "input" of the pipe and read from the "output" of the pipe.
+
+Pipes are used to communicate "parent and child" processes, where one of them handles the input and the other the output. Usually the parent process handles the output and the child process the input. They can also be used between 2 child processes. In short, they are used between 2 processes.
+
+9) prototype to create a pipe: int pipe(int pipefd[2]);
+
+This prototype receives an array of 2 elements called "pipefd". This means that what is passed to the function is the name of a vector, which is a single pointer (only one *) that points to the 1st element of that array. In particular, the elements of this array are 2 int values, each one associated with a file descriptor. In this case, the 1st element is associated with the input of the pipe, that is, an fd for writing, and the 2nd one with the output of the pipe, that is, an fd for reading from the pipe.
+
+10)
+
+Sockets for UDP are called Datagram Sockets and are used in a context that provides a bidirectional data flow, not connection-oriented, with no sequencing of the packet arrival order, and with the possibility of packet loss and errors.
+
+Sockets for TCP are called Stream Sockets and are used in a context that provides a bidirectional data flow, connection-oriented, with sequencing of the packet arrival order, without packet duplication and error free.

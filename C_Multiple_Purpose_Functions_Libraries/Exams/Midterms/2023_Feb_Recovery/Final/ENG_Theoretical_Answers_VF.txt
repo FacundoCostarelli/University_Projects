@@ -1,0 +1,34 @@
+1) A thread is the smallest unit of instruction flow that a program has, and it is planned by the kernel through the scheduler. That is, a set or flow of instructions like the following would be an example of a thread.
+
+int a,b;
+a = 10;
+b = 20;
+suma = a + b;
+
+ In general, a thread is associated with a function, such as the main() function. Any program has at least one thread, and in processes with a single thread, it will be the one associated with the instruction flow given by main(). Otherwise, the threads can be associated with several functions, different or the same. E.g.:
+
+ void work()
+ {
+    printf("This function is associated with a thread\n");
+ }
+
+*//////////*Added to answer 1)
+A better way to say it is that a thread is a flow of instructions that can run independently of other flows of instructions or threads.
+A thread is also the basic unit of scheduling.
+
+The most basic and mandatory thread is the main() thread. Threads share some resources of the process, such as FILES, SIGNAL, DATA and CODE, but they have their own resources, such as PC, STACK and REG. Threads can work cooperatively and have a flow of information between them because they share some resources of the process.
+
+Threads may run concurrently or in parallel.
+The 1st case is the execution of several threads on a single core, so that virtually all of them are running at the same time but physically the threads run one at a time, interleaved, with a time slot for each thread. This allows us to have a process with more than 1 thread and a significant improvement in speed and performance.
+The 2nd case is the execution of different threads distributed over 2 or more cores, so that they run at the same time. In turn, each core will have simultaneous execution or concurrency. Also, each thread is planned differently by the scheduler, so that one thread runs on 1 core while another thread runs on another core, or one thread runs on several cores at the same time.
+
+ 2) To interconnect 2 processes on different servers, 2 parameters are needed for each one of them:
+ - IP address: that is, the address of the machine on the network.
+ - Port number: logical port of the machine through which data are exchanged, where that port is associated with the process to be interconnected with respect to the rest of the processes of the machine.
+
+ 3) The OS knows it because it knows the logical port on the server.
+
+ 4) The purpose is to enable the server socket so that it can receive connection requests from clients, which will stay in a waiting queue until accept() accepts them.
+
+ 5) SIGKILL: when this SIGNAL is invoked, it orders the execution of the given process to be eliminated, so that it ends immediately without being allowed to finish its normal execution.
+   SIGTERM: when this SIGNAL is invoked, it asks for the execution of the given process to be ended with priority, so that it ends normally and correctly without interrupting what the given process was running.

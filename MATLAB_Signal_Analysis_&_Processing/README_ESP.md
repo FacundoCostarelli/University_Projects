@@ -123,6 +123,7 @@ Resolución de Ecuaciones Diferenciales Ordinarias (EDO) para modelar circuitos 
 | :---: | :---: |
 | **Deducción del Modelo** | **Deducción del Modelo** |
 | ![Derivación RL](Scripts/Part_C/publish_script_c2/Obtención%20EDO%20script_c2.jpeg) | ![Derivación RLC](Scripts/Part_C/publish_script_c4/Obtención%20EDO%20script_c4.jpeg) |
+| Resolución completa: [manuscrita en español](EDO_matricial_resolución_script_c2.pdf), [en inglés](ENG_Matrix_ODE_Solution_script_c2.pdf) | Resolución completa: [manuscrita en español](EDO_matricial_resolucion_script_c4.pdf), [en inglés](ENG_Matrix_ODE_Solution_script_c4.pdf) |
 | **Respuesta al Pulso** | **Respuesta Subamortiguada** |
 | [Ver Reporte Completo](Scripts/Part_C/publish_script_c2/script_c2.html) | [Ver Reporte Completo](Scripts/Part_C/publish_script_c4/script_c4.html) |
 | [![Gráfico RL](Scripts/Part_C/publish_script_c2/script_c2_01.png)](Scripts/Part_C/publish_script_c2/script_c2.html) | [![Gráfico RLC](Scripts/Part_C/publish_script_c4/script_c4_03.png)](Scripts/Part_C/publish_script_c4/script_c4.html) |

@@ -26,3 +26,4 @@ Resoluciones de exámenes de la materia **Informática 1** en la **Universidad T
 
 - Las soluciones fueron desarrolladas originalmente en **Linux** usando **GCC**, **Kate** y **Qt Creator**.
 - Cada carpeta de examen puede contener el PDF del examen, código fuente (`.c`, `.h`) y archivos de compilación.
+- Los enunciados y las respuestas teóricas que estaban en español tienen al lado su versión en inglés, con el prefijo `ENG_`.

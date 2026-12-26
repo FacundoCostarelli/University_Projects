@@ -1,0 +1,24 @@
+1) A thread is the smallest unit of instruction flow that a program has, and it is planned by the kernel through the scheduler. That is, a set or flow of instructions like the following would be an example of a thread.
+
+int a,b;
+a = 10;
+b = 20;
+suma = a + b;
+
+ In general, a thread is associated with a function, such as the main() function. Any program has at least one thread, and in processes with a single thread, it will be the one associated with the instruction flow given by main(). Otherwise, the threads can be associated with several functions, different or the same. E.g.:
+
+ void work()
+ {
+    printf("This function is associated with a thread\n");
+ }
+
+ 2) To interconnect 2 processes or programs on different servers, 2 parameters are needed for each one of them:
+ - IP address: that is, the address of the machine on the network
+ - Port number: physical port of the machine through which data are exchanged, where that port is associated with the process to be interconnected with respect to the rest of the processes of the machine
+
+ 3) The OS knows this from what the accept() function returns on the server. What is returned is an fd to a new socket used to exchange data with the client.
+
+ 4) The purpose is to enable the server socket so that it can receive connection requests from clients, which will stay in a waiting queue until accept() accepts them.
+
+ 5) SIGKILL: when this SIGNAL is invoked, it orders the execution of the given process to be eliminated, so that it ends immediately without being allowed to finish its normal execution.
+   SIGTERM: when this SIGNAL is invoked, it orders the execution of the given process to be ended with priority, so that it ends normally and correctly without interrupting what the given process was running.

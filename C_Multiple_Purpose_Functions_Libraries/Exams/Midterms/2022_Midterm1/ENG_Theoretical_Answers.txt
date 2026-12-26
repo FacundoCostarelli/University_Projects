@@ -1,0 +1,75 @@
+[Translation of Respuestas_Teoricas, the same in the V1 and Vfinal folders]
+
+2) Answer about the differences, similarities and precautions of the following definitions.
+
+Line1-char Cadena[100] = "Info 1";
+Line2-char Cadena[] = "Info 1";
+Line3-char *p1 = "Info 1";
+Line4-char *p2;
+
+Line1 defines a character vector called "Cadena" of size 100, that is, of 100 elements, into which the string "Info 1" is loaded, including the separating space. The rest of the places are filled with \0.
+Also, the name of the vector is a single pointer that points to the start address of the 1st element, that is, it points to the address that contains the character "I".
+
+Line2 defines a character vector called "Cadena" whose size depends on the number of characters of the string to be loaded; in this case it will have size 6, since the string has 6 characters counting the space as a character. Again, the name of this vector is a single pointer that points to the start address of the 1st element, which is "I".
+
+So far, the similarities between line1 and line2 are: definition or declaration of arrays with the name Cadena; loading of a string, "Info 1"; the names of both vectors are associated with a single pointer that points to the start address of the 1st element, that is, "I". Both use static memory. When printing, %s must be used and not %c, since we have a string of several characters and not a single one. When printed, these strings will be seen on the console. The differences are: the vector of line1 is larger than the one of line2, so it takes up more memory; the rest of the space that the array of line1 takes up with \0 is not being used by anything else, so it takes up extra memory, although a longer string could eventually be loaded in this same vector. The vector of line2 takes up exactly the memory needed for the number of characters of the preloaded string, and another string could be loaded in the definition or eventually in the program, but in the latter case considering the size of the 1st string loaded.
+The precautions to take between line1 and line2 are that line1 consumes more static memory, which will not be available for other uses. The size of the array of line2 is limited by the number of characters of the string loaded in the declaration, so if you want to change the content of the vector with another string, it must be of the same size or smaller than the 1st string previously loaded in the definition; otherwise there will be errors. The same happens with the array of line1: if a string of more than 100 characters is loaded later, there will be errors.
+
+Line3 defines a single pointer "*p1" that is meant to hold the string "Info 1" or, in other words, to point to the start address of the 1st element of the string, so it points to the address of the element "I".
+
+As for the similarities, they are the same as those between line1 and line2. The difference with respect to line1 and line2 is that line3 uses a different syntax to work with character strings, both for loading and for printing, for example. The precautions are that, for this very reason, it is easy to lose track of how much memory is being assigned to the string.
+
+Line4 declares a pointer "*p2" that points to some random address that arises from the compilation. The only similarity that line4 shares with the others is that a single pointer that points to an address is declared. The difference is that it points to some random place, and the precautions are that it may point to places that are forbidden or delicate to access, and that errors may arise when accessing that place to write or read. To avoid this, it must be initialized to NULL.
+
+3) Differences and similarities between sizeof() and strlen().
+
+Similarities: both are standard functions of the C language, and both aim to calculate "sizes".
+Differences: sizeof() receives a variable associated with a data type, or also the data type itself, and returns an integer associated with the amount of memory that this variable or data type takes up. It also has a reserved word to be used, and neither libraries nor headers are required. The returned value depends on the architecture of the computer. strlen() receives a character array and counts the number of characters until it finds the first \0. To use this function, string.h and the corresponding library must be included in the code.
+
+example:
+
+#include<stdio.h>
+#include<string.h>
+int main(void)
+{
+    char Cadena[] = "Info 1";
+    char *p1 = NULL;
+    printf("%li\n", sizeof(p1));//Returns a size of 8 bytes (64-bit architecture used)
+    printf("%li\n", strlen(Cadena));//Returns a count of 6 characters, or a string size of 6 characters
+
+    return 0;
+}
+
+4) Declaration, definition and call of a function. Explain each one and give an example.
+The declaration of a function consists of writing a prototype or statement of the function to be used and letting the compiler know that a function exists, which parameters it will receive and what it will return. This declaration is only an indication of the above for the compiler. The declaration or prototype does not take up memory. The compiler must know this information before working with the function, otherwise there may be problems.
+The definition consists of the construction or development of the function: here the code of everything the function will do is written between braces, keeping the prototype of the original declaration.
+The function call consists of "invoking or using" the function inside main or inside a different function, where the execution of the program jumps from the function call instruction to the function itself and its body, runs it, and then continues with the rest of the code after the function call.
+
+Example:
+#include<stdio.h>
+//Function declaration or prototype
+long double factorial( long double nrofactorial );
+
+int main(void)
+{
+    long double i = 5;
+
+    //Call to the function "factorial" inside the main function "main", passed as a parameter to the printf function to show the result
+    printf("%Lf\n", factorial(i));
+
+    return 0;
+}
+//Function definition
+//Portable function that calculates the factorial of a number: it receives any number passed by copy, works on it with the algorithm below and returns the result of the factorial operation. The algorithm is simple: it builds the factorial of a number, e.g. 5, as follows: 1.1 -> 1.1.2 -> 1.1.2.3 -> 1.1.2.3.4 -> 1.1.2.3.4.5. The final result is given by 1.1.2.3.4.5
+long double factorial( long double nrofactorial )
+{
+
+    long double factorial = 1, ninicial;
+
+    for( ninicial = 1; ninicial <= nrofactorial; ninicial++ )
+    {
+        factorial *= ninicial;//I calculate the factorial of 2*i+1 of the original formula of the summation of f1, and the same for the factorial of 2*i of the summation of f2. This own factorial function is reusable, since it comes from other code. For 0! the body of the "for" is not executed, since the condition is not met, and then factorial = 1 is returned
+    }
+
+    return factorial;
+}

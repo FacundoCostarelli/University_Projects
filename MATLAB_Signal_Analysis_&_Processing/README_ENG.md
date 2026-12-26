@@ -123,6 +123,7 @@ Resolution of Ordinary Differential Equations (ODE) to model electrical circuits
 | :---: | :---: |
 | **Model Derivation** | **Model Derivation** |
 | ![RL Derivation](Scripts/Part_C/publish_script_c2/Obtención%20EDO%20script_c2.jpeg) | ![RLC Derivation](Scripts/Part_C/publish_script_c4/Obtención%20EDO%20script_c4.jpeg) |
+| Full solution: [English](ENG_Matrix_ODE_Solution_script_c2.pdf), [handwritten in Spanish](EDO_matricial_resolución_script_c2.pdf) | Full solution: [English](ENG_Matrix_ODE_Solution_script_c4.pdf), [handwritten in Spanish](EDO_matricial_resolucion_script_c4.pdf) |
 | **Pulse Response** | **Underdamped Response** |
 | [View Full Report](Scripts/Part_C/publish_script_c2/script_c2.html) | [View Full Report](Scripts/Part_C/publish_script_c4/script_c4.html) |
 | [![RL Graph](Scripts/Part_C/publish_script_c2/script_c2_01.png)](Scripts/Part_C/publish_script_c2/script_c2.html) | [![RLC Graph](Scripts/Part_C/publish_script_c4/script_c4_03.png)](Scripts/Part_C/publish_script_c4/script_c4.html) |

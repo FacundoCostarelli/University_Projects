@@ -79,7 +79,8 @@ cd "University_Projects/VHDL_Mini_Projects"
 ---
 
 ## Fuentes De Consulta
-- [Guía de clase de Técnicas Digitales I](Project_Exercise_Guide/LessonsExercise_Guide_ESP.pdf), Jerónimo F. Atencio.
+- Guía de clase de Técnicas Digitales I, Jerónimo F. Atencio: [original en español](Project_Exercise_Guide/LessonsExercise_Guide_ESP.pdf) y [traducción al inglés](Project_Exercise_Guide/LessonsExercise_Guide_ENG.pdf).
+- Diagramas en bloques del capítulo 10, apuntes propios: [español](Project_Exercise_Guide/Exercise_Guide_Chapter_10/guia_10_BlockDiagram.pdf) e [inglés](Project_Exercise_Guide/Exercise_Guide_Chapter_10/ENG_guide_10_BlockDiagram.pdf).
 
 ---
 

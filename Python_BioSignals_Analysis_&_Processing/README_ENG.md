@@ -31,7 +31,7 @@
 | [2_ECG_Evaluation_&_Pathology_Determination](2_ECG_Evaluation_&_Pathology_Determination) | Filtering, detection of ECG points and clinical intervals |
 | [3_Sistemic_Circulation_Modelling_by_Windkessel_Circuit_Model](3_Sistemic_Circulation_Modelling_by_Windkessel_Circuit_Model) | Two-element and three-element models of the arterial system |
 
-Folders 2 and 3 have the notebooks in English (`ENG`) and Spanish (`ESP`), the original assignments and the reference notebooks of the course.
+Folders 2 and 3 have the notebooks in English (`ENG`) and Spanish (`ESP`), the assignments in both languages (`Instructions_In_English`, `Instructions_In_Spanish`) and the reference notebooks of the course.
 
 ---
 

@@ -26,3 +26,4 @@ Exam solutions from the **Informática 1** course at **Universidad Tecnológica 
 
 - Solutions were originally developed on **Linux** using **GCC**, **Kate**, and **Qt Creator**.
 - Each exam folder may contain the exam PDF, source code (`.c`, `.h`), and build artifacts.
+- Exam statements and theoretical answers originally in Spanish have an English version next to them, with the `ENG_` prefix.

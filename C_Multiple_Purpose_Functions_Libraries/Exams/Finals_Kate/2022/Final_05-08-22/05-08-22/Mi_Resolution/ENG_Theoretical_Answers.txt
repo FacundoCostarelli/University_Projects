@@ -1,0 +1,44 @@
+1) A library is a file that contains compiled code and data, both functional. All the content of this file will be incorporated into other programs when required. In particular, the library is made up of:
+- An "interface", characterized by .h files. Inside these .h files are the function prototypes, macros, etc.
+- An "implementation", characterized by .c files. These must be pre-compiled or they will be inaccessible. Here we have the definitions of the functions.
+
+The format of a library depends on the operating system and on the compiler being used. For example, in UNIX and Linux, the format of a library is built from one or more "object files", which contain "object code". This object code is produced at the output of the compiler as long as the programming language is not assembler; otherwise the process is different. These object files are then grouped so that they build a single file, which will be the library, by using an "archiver", which does not deal with the compression of the files.
+
+Some advantages are:
+-It makes code reuse easier, avoiding having to rewrite it
+-It encourages teamwork and the abstraction of the implementation, so that you only care about how to use certain code
+-The code of a library is general purpose, which allows several functions to be used in multiple cases
+-You do not need to worry about how the code in the library is made, but simply use it
+
+In particular, to talk about how a library relates to .h files, we can think that when we "include" .h files in our code, we are telling the compiler that we will use some library or libraries that contain the code of the .h files and of the associated .c files. This way, when our code calls functions such as "printf", which are not written in our code by default, they will run successfully with their whole associated block of code.
+However, if the .h files are not included, compilation errors will appear when compiling and calling library functions, and those functions will not run successfully.
+
+Finally, a library can be linked when the executable is generated, or the functions it contains can be referenced at run time, depending on whether we are working with static, shared or dynamic libraries.
+
+2)
+a)
+LINE 1...char *str = "Hello World";
+LINE 2...char str[100] = "Hello World";
+
+LINE 1 declares a variable called "str", which is a pointer to a "char" data type. It is also initialized: this pointer points to the start address of a constant, which is a character string defined as "Hello World".
+LINE 2 declares a variable called "str", which is an "array" that can store 100 elements of the "char" data type. This array is also initialized by loading a character string, "Hello World", into it, and as the last element after the string the character \0 is loaded, which indicates "end of string". The rest of the elements of the array remain available to be initialized. Also, the name of an array is a pointer to the start address of the 1st element of that array.
+
+b)
+
+#include <string.h>
+int main(void)
+{
+char *str = "Hello World";
+strcpy(str, "Hello");
+return 0;
+}
+
+It is not correct, since str is a pointer that points to a constant "Hello World". The memory area where this constant is located is write-protected, and trying to write to it with strcpy will cause a segmentation fault.
+
+
+c)
+Reference | address   | value
+y[3]      |     52    |   15
+y[6]      |     64    |   6
+y[-2]     |     32    |   11
+x[12]     |     68    |   -1

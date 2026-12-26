@@ -1,0 +1,33 @@
+1). About threads, tick the correct ones:
+    ●A) pthread_join() blocks the thread in which it is called, waiting for the one given in the argument
+    to finish.
+    ●B) pthread_join() does NOT block the thread in which it is called, waiting for the one given in the
+    argument to finish.
+    ●C) A thread shares the heap and stack with the other threads of the same process.
+    ●D) A thread does NOT share the heap and stack with the other threads of the same process.
+2). About sockets, tick the correct ones:
+    ●A) The only sockets that exist are tcp/ipv4 ones.
+    ●B) tcp/ipv4 sockets determine a connection using 2 IPs and 2 ports.
+    ●C) tcp/ipv4 sockets determine a connection using 1 IP and 1 port.
+    ●D) tcp/ipv4 sockets determine a connection using 2 IPs and 4 ports.
+    ●E) accept() is a blocking function; until a client connects, it does not unblock.
+    ●F) connect() is the function that the client code calls to connect to a server.
+    ●G) A tcp connection is completely closed if each side calls close() on the established
+    connection.
+
+1)A) T...This is because pthread_join is a function that allows threads to be synchronized. In particular, a "creator" thread can wait for another "created" thread to finish first, and then the "creator" thread finishes.
+1)B) F...Justified in A)
+1)C) F...A thread shares with other threads some resources of the process such as DATA, FILE, HEAP, SIGNAL and CODE. In particular, DATA holds the NON-automatic variables, the global variables, etc., but not the STACK. On the other hand, each thread has its own STACK, REG and PC.
+1)D) T...Justified in C)
+
+2)A) F...The sockets that exist are:
+-DATAGRAM: associated with the UDP protocol
+-STREAM: associated with the TCP protocol
+-RAW
+-Others
+2)B) T...Since an IP is required for the local machine that works as the server host and an IP for the machine that works as the client, that is, an IP is needed in each case to uniquely identify each machine on the network. On the other hand, each machine, client and server, needs a logical port through which to send and receive the data. This is how TCP communication between client and server is achieved, relating port to port and also knowing the IP of each machine.
+2)C) F...Justified in B)
+2)D) F...Justified in B)
+2)E) T...Once executed, it keeps waiting until it receives a connection request from a client, when the connect() function is executed on that machine. If it received no request at all, it would keep waiting. However, it can be ended with some SIGNAL type command, e.g. sigkill, or some alarm.
+2)F) T...Since it is the only function that can be executed on the client to make a connection request to a server. This is because the server only receives connection requests and therefore does not use connect.
+2)G) T...Since executing close() ONLY on the server or on the client could cause memory leaks on the machine that did not execute close, and segmentation faults could appear when accidentally using some socket functions on a file descriptor associated with a socket that was closed, or when doing some other operation with it. Close(), besides closing the connection, releases the dynamic memory used.

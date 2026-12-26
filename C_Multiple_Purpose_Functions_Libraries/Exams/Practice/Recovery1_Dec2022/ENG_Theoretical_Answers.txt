@@ -1,0 +1,67 @@
+1)A) T..Because a thread creates another thread, but these threads are always inside the same process, and therefore the process associated with all the threads always has the same process id. For example, main() is a thread, and other threads can be created from it, such as a thread created for a function called "work()". But all these threads are inside the same process and share some resources of this process.
+
+1)B) T..Because all the threads share some resources of the process, such as the DATA memory section. This place in memory holds the global variables, the NON-automatic variables created, dynamically created blocks of information, etc. The threads also share other resources such as FILES, SIGNALS and CODE, which makes easier the exchange of information between the threads and their cooperative work, and gives better performance and speed and a lower consumption of the hardware resources of the machine. Note that, in turn, each thread has its own resources, such as REGISTERS, PROGRAM COUNTER and STACK, and those resources are used only by the thread that consumes them.
+
+1)C) T..Because a child process may enter the Z (zombie) state after ending, but if the resources of the child process are properly released from the parent process, for example using exit(), then that process ends and does not enter the Z state. On the other hand, a child process can be "killed" from the parent process using some kind of "Signal" such as SIGKILL. In this case, the child process "dies": it ends and does not enter the Z state either.
+
+
+2) Explanation of the interaction between a client process and a server:
+Both the client and the server must create a socket with the socket() function in order to communicate with each other. Then bind() must be executed on the server so as to give the server a "name", that is, to assign and reserve a specific and known logical port for the server, through which data are sent and received, and also to assign to the server a network IP address of the local machine that will work as the server. On the client, however, bind() is optional: if it is not executed, the OS executes it automatically and assigns a random free port to the client, thus giving it its "name". These 2 steps are equivalent to "OPEN THE COMMUNICATION CHANNEL". Once the client and server sockets have been created with their respective "names", the server executes listen() so that its socket can receive connection requests from client sockets; this is equivalent to "WAIT TO RECEIVE REQUESTS". After this, the server calls accept() and stays waiting until a client connects. On the other hand, connect() is called on the client to try to connect to the server. At that moment of the connection attempt, equivalent to "CONNECT TO THE SERVER", accept() receives the connection request, equivalent to "ACCEPT REQUEST", accepting it and returning a parameter that will be a new socket identifier associated with a new socket. This new socket is the one that will be used to exchange data with the client that made that connection. This way the original socket of the server is left free to keep receiving connection requests from other clients and to accept them.
+
+Once the connection has been established, the send() and recv() functions are executed on both the server and the client, with a bidirectional data flow; this is equivalent to "DATA SENDING AND RECEPTION" on the client and server. Once the desired data exchange has taken place, the communication is ended by calling close() or shutdown(); this is equivalent to "CLOSE THE COMMUNICATION CHANNEL" on both the client and the server.
+
+3)
+	A union takes up as much as the largest of its elements; a structure generally takes up the sum
+	of what its elements take up. Also, in a union the same data can be accessed
+	by calling it in different ways.
+	➢ Declaration:
+	○ union Un{
+	char U_letra;
+	char U_cadena[10];
+	} ;
+	○
+	struct Es{
+	char E_letra;
+	char E_cadena[10];
+	} ;
+	➢ Sizes
+	○ union Un: 10 Bytes
+	○ structure Es: 11 Bytes
+	➢ Example with names
+	○ Definition.
+	union Un U1;
+	struct Es E1;
+	○ Access
+	U1.U_letra
+	U1.Ucadena
+	E1.E_letra
+	E1.E_cadena
+	➢ Example with pointers
+	○ Definition.
+	union Un *PU;
+	struct Es *PE;
+	○ Assignment
+	PU=&U1;
+	PE=&E1;
+	○ Access
+	PU->U_letra
+	PU->Ucadena
+	PE->E_letra
+	PE->E_cadena
+
+
+On the other hand, a Bit Field is a contiguous set of bits located in a memory space assigned by the Operating System. This group of bits represents a "machine word". Bit fields are declared, defined and accessed through structures or unions. The same concepts mentioned above apply to the definition, the access to fields by name and the access to fields with pointers.
+However, the main differences are in the "declaration". E.g.:
+
+- union UN{
+	unsigned int flag1 : 1;
+	unsigned int flag2 : 1;
+};
+- struct ES{
+	unsigned int flag1 : 1;
+	unsigned int flag1 : 1;
+};
+
+Placing " : 1 " after each member of the structure or union means that this field will store only 1 bit of information. That value can be 0 or 1. In general, " : CTE " can be used, where CTE is a constant value such as 1,2,3,4,5, etc., which is associated with the "width of the bit field". So, for example, there could be a member such as " unsigned int flag: 5; ", which means that the information of the flag field can only be represented with 5 of all the bits that would normally represent an "unsigned int" value.
+Other important features are: arithmetic operations can be done with bit fields; bit fields are assigned from left to right or vice versa depending on the machine; some computers allow bit fields to exceed the limit of a word and others do not; bit fields are generally declared as integers or variants of integers (int, unsigned int, etc.); unions are often used to work with bit fields; bit fields are neither arrays nor pointers; you cannot work with individual bits, nor with the address of each bit, nor with the address of the bit field, since the "&" operator cannot be used; the number of bits of the bit field associated with a member cannot exceed the maximum number of bits that represents the associated data type; the width of the bit field can be at most 64 or 32 depending on the architecture of the machine.
+Finally, note that the size of a structure or union with bit fields will be the same size as the largest data type associated with some bit field, but it will also depend on the machine word size and on whether there are gaps, machine word jumps, bit padding, etc.

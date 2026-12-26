@@ -23,7 +23,7 @@
 ---
 
 ## Works
-Each folder contains `ENG` and `ESP`, with the same work in English and Spanish.
+Each folder contains `ENG` and `ESP`, with the same work in English and Spanish. The handwritten solutions are scans in Spanish in both folders.
 
 | Folder | Topic | Report | Other files |
 | :--- | :--- | :--- | :--- |

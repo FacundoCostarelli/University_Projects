@@ -23,7 +23,7 @@
 ---
 
 ## Trabajos
-Cada carpeta contiene `ENG` y `ESP`, con el mismo trabajo en inglés y español.
+Cada carpeta contiene `ENG` y `ESP`, con el mismo trabajo en inglés y español. Las resoluciones a mano son escaneos en español en ambas carpetas.
 
 | Carpeta | Tema | Informe | Otros archivos |
 | :--- | :--- | :--- | :--- |

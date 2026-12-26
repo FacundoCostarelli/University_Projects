@@ -79,7 +79,8 @@ cd "University_Projects/VHDL_Mini_Projects"
 ---
 
 ## References
-- [Digital Techniques I class guide (Spanish)](Project_Exercise_Guide/LessonsExercise_Guide_ESP.pdf), Jerónimo F. Atencio.
+- Digital Techniques I class guide, Jerónimo F. Atencio: [English translation](Project_Exercise_Guide/LessonsExercise_Guide_ENG.pdf) and [Spanish original](Project_Exercise_Guide/LessonsExercise_Guide_ESP.pdf).
+- Chapter 10 block diagrams, own notes: [English](Project_Exercise_Guide/Exercise_Guide_Chapter_10/ENG_guide_10_BlockDiagram.pdf) and [Spanish](Project_Exercise_Guide/Exercise_Guide_Chapter_10/guia_10_BlockDiagram.pdf).
 
 ---
 
