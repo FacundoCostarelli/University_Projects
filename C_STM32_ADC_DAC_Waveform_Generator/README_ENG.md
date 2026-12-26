@@ -62,7 +62,7 @@ The frequency depends on a single register of the timer, `ARR`:
 
 $$f = \frac{90\ \text{MHz}}{100 \cdot (ARR + 1)}$$
 
-The code is in [main.c](Program/Core/Src/main.c), with comments in Spanish.
+The code is in [main.c](Program/Core/Src/main.c), with comments in English and Spanish.
 
 ---
 
@@ -108,7 +108,7 @@ There are no photos or videos of this exercise.
 | Folder | Contents |
 | :--- | :--- |
 | [Program](Program) | Complete STM32CubeIDE project |
-| [Documents](Documents) | Assignment of the course, in Spanish |
+| [Documents](Documents) | Assignment of the course, in [English](Documents/ENG_Assignment_ADC_DAC.pdf) and [Spanish](Documents/ESP_Assignment_ADC_DAC.pdf) |
 | [Images](Images) | Calculated waveforms |
 
 ---

@@ -43,7 +43,7 @@ La **realimentación negativa** es la clave del diseño: el circuito compara tod
 
 [![Ensayo del amplificador](Images/Video_1_Amplifier_Test.jpg)](https://youtu.be/KIare6mteYI)
 
-*Ensayo de laboratorio: ajuste, barrido de frecuencia y fuentes a máxima potencia (3:29). Hacé clic en la imagen para abrir el video en YouTube.*
+*Ensayo de laboratorio: ajuste, barrido de frecuencia y fuentes a máxima potencia (3:29). Hacé clic en la imagen para abrir el video en YouTube. Los [subtítulos en español](Subtitles/ESP_Class_AB_Amplifier_Test.srt) explican cada paso.*
 
 ---
 
@@ -113,7 +113,7 @@ La **realimentación negativa** es la clave del diseño: el circuito compara tod
 ---
 
 ## Simulaciones
-Están todas en [2_LTspice_Simulations](2_LTspice_Simulations), con nombres unificados en inglés.
+Están todas en [2_LTspice_Simulations](2_LTspice_Simulations), con nombres unificados en inglés. Cada esquemático tiene una nota en español e inglés con lo que muestra, el comando que usa, qué graficar y el resultado esperado.
 
 | Archivo | Qué muestra |
 | :--- | :--- |
@@ -121,7 +121,7 @@ Están todas en [2_LTspice_Simulations](2_LTspice_Simulations), con nombres unif
 | `02` y `03` | Ganancia de tensión, con y sin realimentación |
 | `04` y `05` | Respuesta en frecuencia, sin y con realimentación |
 | `06_Phase_&_Gain_Margin` | Estabilidad |
-| `07_Step_Response` | Mismo circuito que `01`, punto de partida para el ensayo al escalón: hay que cambiar la fuente a un pulso |
+| `07_Step_Response` | Mismo circuito que `01`, punto de partida para el ensayo al escalón: hay que cambiar la fuente a un pulso, como indica su nota |
 | `08_Low_Cutoff_Square_Wave_Tilt` | Frecuencia de corte inferior. Tarda unos 3 minutos |
 | `09` a `12` | Impedancia de entrada y de salida, sin y con realimentación |
 | `13_Slew_Rate` | Velocidad máxima de la salida, 3,6 V/µs |
@@ -150,7 +150,8 @@ Están todas en [2_LTspice_Simulations](2_LTspice_Simulations), con nombres unif
 | :--- | :--- |
 | [1_KiCad_PCB](1_KiCad_PCB) | Esquemático, placa, archivos Gerber, biblioteca propia y modelos 3D |
 | [2_LTspice_Simulations](2_LTspice_Simulations) | 16 simulaciones con el modelo del CA3086 |
-| [Report](Report) | [Informe completo](Report/ESP_Class_AB_Audio_Amplifier_Report.pdf), 65 páginas |
+| [Report](Report) | Informe completo, en [español](Report/ESP_Class_AB_Audio_Amplifier_Report.pdf) (65 páginas) e [inglés](Report/ENG_Class_AB_Audio_Amplifier_Report.pdf) (64 páginas) |
+| [Subtitles](Subtitles) | Subtítulos del video, en español e inglés |
 
 ---
 

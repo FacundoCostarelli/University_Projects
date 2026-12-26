@@ -1,0 +1,145 @@
+1
+00:00:00,300 --> 00:00:04,000
+Amplificador de audio discreto realimentado:
+15 W sobre 8 Ω, alimentado con ±24 V.
+
+2
+00:00:04,200 --> 00:00:08,000
+1. Ajuste del offset del generador.
+
+3
+00:00:08,200 --> 00:00:12,000
+La entrada está acoplada en continua:
+el offset del generador se amplifica.
+
+4
+00:00:12,200 --> 00:00:16,000
+Se lo ajusta con la perilla hasta centrar
+la salida en el osciloscopio.
+
+5
+00:00:16,300 --> 00:00:19,200
+2. Barrido de frecuencia con senoidal,
+de 10 Hz a 170 kHz.
+
+6
+00:00:19,500 --> 00:00:29,000
+Empezamos en 10 Hz y subimos:
+30, 40, 50 Hz...
+
+7
+00:00:29,500 --> 00:00:37,700
+Desde la frecuencia más baja, la salida se
+mantiene siempre entre los dos cursores.
+
+8
+00:00:38,000 --> 00:00:46,000
+Cambiamos la escala de tiempo y seguimos:
+600, 700, 800 Hz.
+
+9
+00:00:46,200 --> 00:00:55,500
+3 kHz, 4 kHz, 10 kHz:
+la amplitud sigue igual.
+
+10
+00:00:55,800 --> 00:01:01,500
+Seguimos con 50, 70 y 80 kHz.
+
+11
+00:01:01,700 --> 00:01:09,500
+Entre 120 y 130 kHz la salida
+empieza a decrecer.
+
+12
+00:01:09,700 --> 00:01:18,300
+En unos 170 kHz cae 3 dB: es la frecuencia
+de corte superior (se pedían 60 kHz).
+
+13
+00:01:18,500 --> 00:01:21,500
+3. Puesta a máxima potencia.
+
+14
+00:01:22,000 --> 00:01:27,500
+La placa, con los disipadores ya calientes,
+pero todavía se pueden tocar.
+
+15
+00:01:27,800 --> 00:01:34,000
+Las fuentes entregan 0.34 A
+por riel, con unos ±24 V.
+
+16
+00:01:34,200 --> 00:01:44,500
+El medidor de potencia hace de carga de 8 Ω:
+marca unos 4 W.
+
+17
+00:01:44,800 --> 00:01:52,000
+Aumentamos la amplitud
+del generador.
+
+18
+00:01:52,200 --> 00:02:03,000
+La aguja llega casi al final de la escala
+y pasamos al rango de 100 W.
+
+19
+00:02:03,300 --> 00:02:10,000
+La corriente sube a unos 0.51 A por riel.
+
+20
+00:02:10,300 --> 00:02:17,000
+El medidor de potencia,
+ahora en el rango de 100 W.
+
+21
+00:02:17,200 --> 00:02:22,000
+Llevamos la entrada a 1 V pico a pico.
+
+22
+00:02:22,200 --> 00:02:27,500
+La corriente llega a unos 0.63 A por riel.
+
+23
+00:02:27,800 --> 00:02:37,000
+En el osciloscopio, la entrada y la salida
+a máxima potencia, sin recorte visible.
+
+24
+00:02:37,300 --> 00:02:44,800
+A esta potencia los ensayos son cortos,
+porque los disipadores se calientan.
+
+25
+00:02:45,000 --> 00:02:48,000
+4. Funcionamiento a 15 W.
+
+26
+00:02:48,300 --> 00:02:53,500
+Volvemos a encender y subimos
+la señal de a poco.
+
+27
+00:02:53,800 --> 00:02:58,800
+La amplitud se ajusta en el generador.
+
+28
+00:02:59,000 --> 00:03:05,000
+El medidor de potencia marca unos 15 W.
+
+29
+00:03:05,200 --> 00:03:16,400
+Salida (CH1, 5 V/div): algo más
+de 30 V pico a pico, a 1 kHz.
+
+30
+00:03:16,600 --> 00:03:22,400
+Entrada (CH2, 200 mV/div):
+1 V pico a pico.
+
+31
+00:03:22,600 --> 00:03:28,500
+Funcionamiento comprobado:
+15 W sobre 8 Ω.

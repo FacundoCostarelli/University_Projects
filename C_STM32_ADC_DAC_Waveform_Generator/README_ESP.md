@@ -62,7 +62,7 @@ La frecuencia depende de un único registro del timer, `ARR`:
 
 $$f = \frac{90\ \text{MHz}}{100 \cdot (ARR + 1)}$$
 
-El código está en [main.c](Program/Core/Src/main.c), comentado en español.
+El código está en [main.c](Program/Core/Src/main.c), comentado en español e inglés.
 
 ---
 
@@ -108,7 +108,7 @@ Este ejercicio no tiene fotos ni videos.
 | Carpeta | Contenido |
 | :--- | :--- |
 | [Program](Program) | Proyecto completo de STM32CubeIDE |
-| [Documents](Documents) | Consigna de la cátedra |
+| [Documents](Documents) | Consigna de la cátedra, en [español](Documents/ESP_Assignment_ADC_DAC.pdf) e [inglés](Documents/ENG_Assignment_ADC_DAC.pdf) |
 | [Images](Images) | Formas de onda calculadas |
 
 ---

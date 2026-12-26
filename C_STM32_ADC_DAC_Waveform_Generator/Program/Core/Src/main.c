@@ -15,6 +15,18 @@
   *
   ******************************************************************************
   */
+/* ESP
+ * Generador de ondas: triangular, senoidal, cuadrada y diente de sierra, por el DAC (PA4).
+ * Potenciometro 1 (PA0) = amplitud, potenciometro 2 (PA1) = frecuencia, pulsador B1 = forma.
+ * El LED LD2 indica si el potenciometro 1 supera un umbral (Analog Watchdog).
+ * TIM2 marca el ritmo y el DMA lleva la tabla al DAC: el procesador no interviene en la onda.
+ */
+/* ENG
+ * Waveform generator: triangular, sine, square and sawtooth, through the DAC (PA4).
+ * Potentiometer 1 (PA0) = amplitude, potentiometer 2 (PA1) = frequency, button B1 = waveform.
+ * LED LD2 shows whether potentiometer 1 is above a threshold (Analog Watchdog).
+ * TIM2 sets the pace and the DMA feeds the table to the DAC: the CPU takes no part in the wave.
+ */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
@@ -38,29 +50,31 @@ typedef enum
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define CANTIDAD_PUNTOS   ((uint32_t) 100)        /* FIJO para las 4 formas          */
-#define FREC_TIM          ((uint32_t) 90000000)  /* TIM2 = APB1 x2 = 90 MHz         */
+#define CANTIDAD_PUNTOS   ((uint32_t) 100)        /* ESP: FIJO para las 4 formas | ENG: FIXED for the 4 waveforms */
+#define FREC_TIM          ((uint32_t) 90000000)  /* ESP: TIM2 = APB1 x2 = 90 MHz | ENG: TIM2 = APB1 x2 = 90 MHz */
 #define ADC_MAX           ((uint32_t) 4095)      /* 12 bits                         */
 #define DAC_MAX           ((uint32_t) 4095)
 
-/* Consigna 5: rangos de frecuencia por CH1 */
+/* ESP: Consigna 5: rangos de frecuencia por CH1 | ENG: Task 5: frequency ranges for CH1 */
 #define FREC_MIN_GENERAL  ((uint32_t) 50)
 #define FREC_MAX_GENERAL  ((uint32_t) 1000)
 #define FREC_MIN_DS       ((uint32_t) 100)
 #define FREC_MAX_DS       ((uint32_t) 2000)
 
-/* Consigna 2: umbrales del Analog Watchdog sobre CH0 */
+/* ESP: Consigna 2: umbrales del Analog Watchdog sobre CH0
+ * ENG: Task 2: Analog Watchdog thresholds on CH0 */
 #define UMBRAL_ALTO       ((uint32_t) 3000)
 #define UMBRAL_BAJO       ((uint32_t) 1000)
 
-/* Sensor de temperatura interno del F446 (datasheet) */
-#define V25               (0.76f)     /* tension a 25 grados */
-#define AVG_SLOPE         (0.0025f)   /* V por grado         */
+/* ESP: Sensor de temperatura interno del F446 (datasheet)
+ * ENG: F446 internal temperature sensor (datasheet) */
+#define V25               (0.76f)     /* ESP: tension a 25 grados | ENG: voltage at 25 degrees C */
+#define AVG_SLOPE         (0.0025f)   /* ESP: V por grado | ENG: V per degree */
 #define VREF              (3.3f)
 
-#define ZONA_MUERTA       ((uint32_t) 32)   /* histeresis anti ruido del ADC     */
-#define PERIODO_REFRESCO  ((uint32_t) 20)   /* ms entre refrescos, sin HAL_Delay */
-#define REBOTE_MS         ((uint32_t) 250)  /* antirrebote del pulsador          */
+#define ZONA_MUERTA       ((uint32_t) 32)   /* ESP: histeresis anti ruido del ADC | ENG: hysteresis against ADC noise */
+#define PERIODO_REFRESCO  ((uint32_t) 20)   /* ESP: ms entre refrescos, sin HAL_Delay | ENG: ms between updates, no HAL_Delay */
+#define REBOTE_MS         ((uint32_t) 250)  /* ESP: antirrebote del pulsador | ENG: button debounce */
 
 
 /* USER CODE END PD */
@@ -82,17 +96,18 @@ TIM_HandleTypeDef htim2;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
-/* Consigna 1: [0]=CH0 amplitud, [1]=CH1 frecuencia, [2]=sensor de temperatura */
+/* ESP: Consigna 1: [0]=CH0 amplitud, [1]=CH1 frecuencia, [2]=sensor de temperatura
+ * ENG: Task 1: [0]=CH0 amplitude, [1]=CH1 frequency, [2]=temperature sensor */
 uint32_t Vector_ADC[3];
 
-uint16_t Tabla_Base[CANTIDAD_PUNTOS];   /* forma normalizada a fondo de escala */
-uint32_t Vector_DAC[CANTIDAD_PUNTOS];   /* lo que recorre el DMA               */
+uint16_t Tabla_Base[CANTIDAD_PUNTOS];   /* ESP: forma normalizada a fondo de escala | ENG: waveform normalised to full scale */
+uint32_t Vector_DAC[CANTIDAD_PUNTOS];   /* ESP: lo que recorre el DMA | ENG: what the DMA reads */
 
 volatile Forma_Senal_t forma_actual    = SENAL_TRIANGULAR;
 volatile uint8_t       forma_pendiente = 0;
 volatile uint32_t      ultimo_click    = 0;
 
-float    temperatura       = 0.0f;   /* variable global pedida por la consigna */
+float    temperatura       = 0.0f;   /* ESP: variable global pedida por la consigna | ENG: global variable required by the assignment */
 uint32_t frecuencia_actual = 0;
 uint32_t amplitud_actual   = 0;
 uint32_t arr_actual        = 0;
@@ -118,9 +133,11 @@ void     Actualizar_Temperatura(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-/* Consigna 3: carga Tabla_Base con la forma pedida, siempre con
+/* ESP: Consigna 3: carga Tabla_Base con la forma pedida, siempre con
  * CANTIDAD_PUNTOS muestras y siempre a fondo de escala (0..4095).
- * La amplitud se aplica despues, en Aplicar_Amplitud().            */
+ * La amplitud se aplica despues, en Aplicar_Amplitud().
+ * ENG: Task 3: loads Tabla_Base with the selected waveform, always with CANTIDAD_PUNTOS samples and
+ * at full scale (0..4095). The amplitude is applied later, in Aplicar_Amplitud(). */
 void Generar_Tabla_Base(Forma_Senal_t forma)
 {
 	uint32_t i, j;
@@ -129,9 +146,11 @@ void Generar_Tabla_Base(Forma_Senal_t forma)
 	switch(forma)
 	{
 		case SENAL_TRIANGULAR:
-			/* Misma estructura que Generacion_Senales() de DAC_UTN_01:
+			/* ESP: Misma estructura que Generacion_Senales() de DAC_UTN_01:
 			 * rampa creciente y espejo. Divisor corregido para llegar
-			 * efectivamente a 4095.                                    */
+			 * efectivamente a 4095.
+			 * ENG: Same structure as Generacion_Senales() in DAC_UTN_01: rising ramp and mirror.
+			 * Divisor corrected so that it really reaches 4095. */
 			for(i = 0; i < mitad; i++)
 			{
 				Tabla_Base[i] = (uint16_t)((i * DAC_MAX) / (mitad - 1));
@@ -145,7 +164,8 @@ void Generar_Tabla_Base(Forma_Senal_t forma)
 			break;
 
 		case SENAL_SENOIDAL:
-			/* Unipolar: offset a media escala mas media amplitud */
+			/* ESP: Unipolar: offset a media escala mas media amplitud
+			 * ENG: Unipolar: mid-scale offset plus half amplitude */
 			for(i = 0; i < CANTIDAD_PUNTOS; i++)
 			{
 				float angulo = (2.0f * 3.14159265f * (float)i) / (float)CANTIDAD_PUNTOS;
@@ -172,9 +192,11 @@ void Generar_Tabla_Base(Forma_Senal_t forma)
 	}
 }
 
-/* Consigna 4: escala la forma base segun CH0. 0 -> 0 V, 4095 -> 3,3 V.
+/* ESP: Consigna 4: escala la forma base segun CH0. 0 -> 0 V, 4095 -> 3,3 V.
  * Se escribe sobre el buffer que esta leyendo el DMA: el salto dura
- * como mucho una muestra y no se ve en el osciloscopio.               */
+ * como mucho una muestra y no se ve en el osciloscopio.
+ * ENG: Task 4: scales the base waveform with CH0. 0 -> 0 V, 4095 -> 3.3 V. It writes to the buffer
+ * the DMA is reading: the jump lasts one sample at most and cannot be seen on the oscilloscope. */
 void Aplicar_Amplitud(uint32_t amplitud_adc)
 {
 	uint32_t i;
@@ -190,7 +212,8 @@ void Aplicar_Amplitud(uint32_t amplitud_adc)
 	}
 }
 
-/* Consigna 5: CH1 -> frecuencia. El diente de sierra tiene rango propio. */
+/* ESP: Consigna 5: CH1 -> frecuencia. El diente de sierra tiene rango propio.
+ * ENG: Task 5: CH1 -> frequency. The sawtooth has its own range. */
 uint32_t ADC_a_Frecuencia(uint32_t muestra_adc, Forma_Senal_t forma)
 {
 	uint32_t f_min = (forma == SENAL_DIENTE_SIERRA) ? FREC_MIN_DS : FREC_MIN_GENERAL;
@@ -204,8 +227,9 @@ uint32_t ADC_a_Frecuencia(uint32_t muestra_adc, Forma_Senal_t forma)
 	return f_min + ((muestra_adc * (f_max - f_min)) / ADC_MAX);
 }
 
-/* f_senal = f_TIM / ( N * (ARR+1) )  =>  ARR = f_TIM / (N * f_senal) - 1
- * N queda FIJO: la frecuencia se mueve solo con el ARR.                  */
+/* ESP: f_senal = f_TIM / ( N * (ARR+1) )  =>  ARR = f_TIM / (N * f_senal) - 1
+ * N queda FIJO: la frecuencia se mueve solo con el ARR.
+ * ENG: N stays FIXED: the frequency only changes through ARR. */
 uint32_t Frecuencia_a_ARR(uint32_t frecuencia)
 {
 	uint32_t arr;
@@ -225,7 +249,8 @@ uint32_t Frecuencia_a_ARR(uint32_t frecuencia)
 	return arr - 1;
 }
 
-/* Consigna 1: temperatura del sensor interno en variable global */
+/* ESP: Consigna 1: temperatura del sensor interno en variable global
+ * ENG: Task 1: internal sensor temperature in a global variable */
 void Actualizar_Temperatura(void)
 {
 	float tension = ((float)Vector_ADC[2] * VREF) / (float)ADC_MAX;
@@ -271,21 +296,24 @@ int main(void)
   MX_DAC_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  /* Consigna 1: ADC continuo por DMA sobre CH0, CH1 y sensor de temperatura */
+  /* ESP: Consigna 1: ADC continuo por DMA sobre CH0, CH1 y sensor de temperatura
+   * ENG: Task 1: continuous ADC by DMA on CH0, CH1 and temperature sensor */
   HAL_ADC_Start_DMA(&hadc1, Vector_ADC, 3);
 
-  /* Consigna 3: tabla inicial y DAC + DMA armados ANTES del timer */
+  /* ESP: Consigna 3: tabla inicial y DAC + DMA armados ANTES del timer
+   * ENG: Task 3: initial table and DAC + DMA set up BEFORE the timer */
   Generar_Tabla_Base(forma_actual);
   Aplicar_Amplitud(ADC_MAX);
 
   HAL_DAC_Start_DMA(&hdac, DAC_CHANNEL_1, Vector_DAC, CANTIDAD_PUNTOS, DAC_ALIGN_12B_R);
 
-  /* Frecuencia base 100 Hz; el pote de CH1 la corrige en el primer refresco */
+  /* ESP: Frecuencia base 100 Hz; el pote de CH1 la corrige en el primer refresco
+   * ENG: 100 Hz base frequency; the CH1 potentiometer corrects it on the first update */
   frecuencia_actual = 100;
   arr_actual        = Frecuencia_a_ARR(frecuencia_actual);
   __HAL_TIM_SET_AUTORELOAD(&htim2, arr_actual);
 
-  /* Por ultimo el disparador */
+  /* ESP: Por ultimo el disparador | ENG: Finally, the trigger */
   HAL_TIM_Base_Start(&htim2);
 
   marca_refresco = HAL_GetTick();
@@ -302,7 +330,8 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 
-	  /* Planificador por marca de tiempo: el lazo nunca se bloquea, no hay HAL_Delay */
+	  /* ESP: Planificador por marca de tiempo: el lazo nunca se bloquea, no hay HAL_Delay
+	   * ENG: Time-stamp scheduler: the loop never blocks, there is no HAL_Delay */
 	  if((HAL_GetTick() - marca_refresco) >= PERIODO_REFRESCO)
 	  {
 		  uint32_t adc0 = Vector_ADC[0];
@@ -315,7 +344,8 @@ int main(void)
 		  delta0 = (adc0 > adc0_previo) ? (adc0 - adc0_previo) : (adc0_previo - adc0);
 		  delta1 = (adc1 > adc1_previo) ? (adc1 - adc1_previo) : (adc1_previo - adc1);
 
-		  /* Cambio de forma de onda pedido desde el pulsador */
+		  /* ESP: Cambio de forma de onda pedido desde el pulsador
+		   * ENG: Waveform change requested by the button */
 		  if(forma_pendiente != 0)
 		  {
 			  forma_pendiente = 0;
@@ -325,14 +355,15 @@ int main(void)
 			  amplitud_actual = adc0;
 			  adc0_previo     = adc0;
 
-			  /* Al entrar o salir de diente de sierra cambia el rango de frecuencia */
+			  /* ESP: Al entrar o salir de diente de sierra cambia el rango de frecuencia
+			   * ENG: Entering or leaving the sawtooth changes the frequency range */
 			  frecuencia_actual = ADC_a_Frecuencia(adc1, forma_actual);
 			  arr_actual        = Frecuencia_a_ARR(frecuencia_actual);
 			  __HAL_TIM_SET_AUTORELOAD(&htim2, arr_actual);
 			  adc1_previo       = adc1;
 		  }
 
-		  /* Consigna 4: amplitud por CH0 */
+		  /* ESP: Consigna 4: amplitud por CH0 | ENG: Task 4: amplitude from CH0 */
 		  if(delta0 > ZONA_MUERTA)
 		  {
 			  adc0_previo     = adc0;
@@ -340,7 +371,8 @@ int main(void)
 			  Aplicar_Amplitud(adc0);
 		  }
 
-		  /* Consigna 5: frecuencia por CH1. Unica escritura: el ARR. */
+		  /* ESP: Consigna 5: frecuencia por CH1. Unica escritura: el ARR.
+		   * ENG: Task 5: frequency from CH1. Only one write: ARR. */
 		  if(delta1 > ZONA_MUERTA)
 		  {
 			  adc1_previo       = adc1;
@@ -349,7 +381,8 @@ int main(void)
 			  __HAL_TIM_SET_AUTORELOAD(&htim2, arr_actual);
 		  }
 
-		  /* Consigna 1: temperatura en variable global */
+		  /* ESP: Consigna 1: temperatura en variable global
+		   * ENG: Task 1: temperature in a global variable */
 		  Actualizar_Temperatura();
 	  }
   }
@@ -675,8 +708,10 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-/* Consigna 2: Analog Watchdog sobre CH0. Es el callback de ADC_Potenciometros:
- * por encima del High Threshold prende LD2, por debajo del Low Threshold lo apaga. */
+/* ESP: Consigna 2: Analog Watchdog sobre CH0. Es el callback de ADC_Potenciometros:
+ * por encima del High Threshold prende LD2, por debajo del Low Threshold lo apaga.
+ * ENG: Task 2: Analog Watchdog on CH0. It is the ADC_Potenciometros callback: above the High
+ * Threshold it turns LD2 on, below the Low Threshold it turns it off. */
 void HAL_ADC_LevelOutOfWindowCallback(ADC_HandleTypeDef *hadc)
 {
 	if(Vector_ADC[0] > UMBRAL_ALTO)
@@ -689,8 +724,10 @@ void HAL_ADC_LevelOutOfWindowCallback(ADC_HandleTypeDef *hadc)
 	}
 }
 
-/* Pulsador B1: rota entre las 4 formas de onda.
- * Antirrebote por marca de tiempo, sin HAL_Delay dentro de la interrupcion. */
+/* ESP: Pulsador B1: rota entre las 4 formas de onda.
+ * Antirrebote por marca de tiempo, sin HAL_Delay dentro de la interrupcion.
+ * ENG: Button B1: cycles through the 4 waveforms. Time-stamp debounce, no HAL_Delay inside the
+ * interrupt. */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
 	uint32_t ahora;

@@ -43,7 +43,7 @@ The signal from a phone or a generator has enough voltage but not enough strengt
 
 [![Test of the amplifier](Images/Video_1_Amplifier_Test.jpg)](https://youtu.be/KIare6mteYI)
 
-*Laboratory test: adjustment, frequency sweep and power supplies at full power (3:29). Click on the image to open the video on YouTube. The audio is in Spanish.*
+*Laboratory test: adjustment, frequency sweep and power supplies at full power (3:29). Click on the image to open the video on YouTube. The audio is in Spanish; the [English subtitles](Subtitles/ENG_Class_AB_Amplifier_Test.srt) are in this repository.*
 
 ---
 
@@ -113,7 +113,7 @@ The signal from a phone or a generator has enough voltage but not enough strengt
 ---
 
 ## Simulations
-All of them are in [2_LTspice_Simulations](2_LTspice_Simulations). They use standard names; the original names were in Spanish.
+All of them are in [2_LTspice_Simulations](2_LTspice_Simulations). They use standard names; the original names were in Spanish. Each schematic has a note in English and Spanish with what it shows, the command it uses, what to plot and the expected result.
 
 | File | What it shows |
 | :--- | :--- |
@@ -121,7 +121,7 @@ All of them are in [2_LTspice_Simulations](2_LTspice_Simulations). They use stan
 | `02` and `03` | Voltage gain, with and without feedback |
 | `04` and `05` | Frequency response, without and with feedback |
 | `06_Phase_&_Gain_Margin` | Stability |
-| `07_Step_Response` | Same circuit as `01`, starting point for the step test: the source must be changed to a pulse |
+| `07_Step_Response` | Same circuit as `01`, starting point for the step test: the source must be changed to a pulse, as its note explains |
 | `08_Low_Cutoff_Square_Wave_Tilt` | Lower cutoff frequency. It takes about 3 minutes |
 | `09` to `12` | Input and output impedance, without and with feedback |
 | `13_Slew_Rate` | Maximum speed of the output, 3.6 V/µs |
@@ -150,7 +150,8 @@ All of them are in [2_LTspice_Simulations](2_LTspice_Simulations). They use stan
 | :--- | :--- |
 | [1_KiCad_PCB](1_KiCad_PCB) | Schematic, board, Gerber files, own library and 3D models |
 | [2_LTspice_Simulations](2_LTspice_Simulations) | 16 simulations with the CA3086 model |
-| [Report](Report) | [Complete report](Report/ESP_Class_AB_Audio_Amplifier_Report.pdf), 65 pages, in Spanish |
+| [Report](Report) | Complete report, in [English](Report/ENG_Class_AB_Audio_Amplifier_Report.pdf) (64 pages) and [Spanish](Report/ESP_Class_AB_Audio_Amplifier_Report.pdf) (65 pages) |
+| [Subtitles](Subtitles) | Subtitles of the video, in English and Spanish |
 
 ---
 

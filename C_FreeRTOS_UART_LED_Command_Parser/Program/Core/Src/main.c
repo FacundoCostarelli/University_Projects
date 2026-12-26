@@ -15,6 +15,18 @@
   *
   ******************************************************************************
   */
+/* ESP
+ * Intérprete de comandos por UART (9600 8N1) con FreeRTOS.
+ * Comando: "LEDE xxxx LEDA yyyy" + Enter (\r). xxxx = ms encendido, yyyy = ms apagado.
+ * Si es válido devuelve el mismo texto; si no, responde "ERROR" y el LED no cambia.
+ * Interrupción DMA -> Cola_Rx -> Task_Recepcion -> Task_Procesamiento -> Cola_LED -> Task_LED
+ */
+/* ENG
+ * UART command interpreter (9600 8N1) with FreeRTOS.
+ * Command: "LEDE xxxx LEDA yyyy" + Enter (\r). xxxx = ms on, yyyy = ms off.
+ * If valid, it returns the same text; if not, it replies "ERROR" and the LED does not change.
+ * DMA interrupt -> Cola_Rx -> Task_Recepcion -> Task_Procesamiento -> Cola_LED -> Task_LED
+ */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
@@ -30,19 +42,19 @@
 /* USER CODE BEGIN PTD */
 typedef struct
 {
-	uint32_t Tiempo_Encendido;		// xxxx en ms
-	uint32_t Tiempo_Apagado;		// yyyy en ms
+	uint32_t Tiempo_Encendido;		//ESP: xxxx en ms //ENG: xxxx in ms
+	uint32_t Tiempo_Apagado;		//ESP: yyyy en ms //ENG: yyyy in ms
 } Tiempos_LED_t;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define TAM_BUFFER_RX	25		// tamaño del buffer de recepción (pedido por la consigna)
-#define TAM_COLA_RX		32		// cantidad de bytes que puede acumular la cola
-#define FIN_MENSAJE		'\r'	// Carriage Return (0x0D): fin de mensaje
-#define LARGO_TRAMA		20		// "LEDE xxxx LEDA yyyy\r" = 19 caracteres + \r
-#define POS_XXXX		5		// posición del primer dígito de xxxx en la trama
-#define POS_YYYY		15		// posición del primer dígito de yyyy en la trama
+#define TAM_BUFFER_RX	25		//ESP: tamaño del buffer de recepción (pedido por la consigna) //ENG: reception buffer size (required by the assignment)
+#define TAM_COLA_RX		32		//ESP: cantidad de bytes que puede acumular la cola //ENG: number of bytes the queue can hold
+#define FIN_MENSAJE		'\r'	//ESP: Carriage Return (0x0D): fin de mensaje //ENG: end of message
+#define LARGO_TRAMA		20		//ESP: "LEDE xxxx LEDA yyyy\r" = 19 caracteres + \r //ENG: 19 characters + \r
+#define POS_XXXX		5		//ESP: posición del primer dígito de xxxx en la trama //ENG: position of the first digit of xxxx in the frame
+#define POS_YYYY		15		//ESP: posición del primer dígito de yyyy en la trama //ENG: position of the first digit of yyyy in the frame
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -56,19 +68,20 @@ DMA_HandleTypeDef hdma_usart2_rx;
 
 osThreadId defaultTaskHandle;
 /* USER CODE BEGIN PV */
-QueueHandle_t Cola_Rx;						// bytes recibidos: interrupción -> Task_Recepcion
-SemaphoreHandle_t Semaforo_Trama;			// "hay una trama completa en Buffer_Rx"
-SemaphoreHandle_t Semaforo_Buffer_Libre;	// "ya se procesó la trama, se puede reusar el buffer"
-QueueHandle_t Cola_LED;						// tiempos ON/OFF: Task_Procesamiento -> Task_LED
+QueueHandle_t Cola_Rx;						//ESP: bytes recibidos: interrupción -> Task_Recepcion //ENG: received bytes: interrupt -> Task_Recepcion
+SemaphoreHandle_t Semaforo_Trama;			//ESP: "hay una trama completa en Buffer_Rx" //ENG: "there is a complete frame in Buffer_Rx"
+SemaphoreHandle_t Semaforo_Buffer_Libre;	//ESP: "ya se procesó la trama, se puede reusar el buffer" //ENG: "the frame was processed, the buffer can be reused"
+QueueHandle_t Cola_LED;						//ESP: tiempos ON/OFF: Task_Procesamiento -> Task_LED //ENG: ON/OFF times: Task_Procesamiento -> Task_LED
 
-uint8_t Dato_Rx_DMA;					// acá el DMA deja cada byte que llega
-uint8_t Buffer_Rx [TAM_BUFFER_RX];		// trama recibida
-uint32_t Largo_Trama = 0;				// cantidad de bytes guardados en Buffer_Rx (incluye el \r)
-uint32_t Trama_Desbordada = 0;			// 1 si llegaron más de 25 bytes antes del \r
+uint8_t Dato_Rx_DMA;					//ESP: acá el DMA deja cada byte que llega //ENG: the DMA leaves each incoming byte here
+uint8_t Buffer_Rx [TAM_BUFFER_RX];		//ESP: trama recibida //ENG: received frame
+uint32_t Largo_Trama = 0;				//ESP: cantidad de bytes guardados en Buffer_Rx (incluye el \r) //ENG: number of bytes stored in Buffer_Rx (including the \r)
+uint32_t Trama_Desbordada = 0;			//ESP: 1 si llegaron más de 25 bytes antes del \r //ENG: 1 if more than 25 bytes arrived before the \r
 
-// Plantilla de la trama válida: '#' = cualquier dígito '0'..'9', el resto tiene que coincidir exacto
+//ESP: Plantilla de la trama válida: '#' = cualquier dígito '0'..'9', el resto tiene que coincidir exacto
+//ENG: Template of a valid frame: '#' = any digit '0'..'9', everything else must match exactly
 const uint8_t Formato_Trama [] = "LEDE #### LEDA ####\r";
-const uint8_t Mensaje_Error [] = "ERROR\r";		// respuesta ante una trama inválida
+const uint8_t Mensaje_Error [] = "ERROR\r";		//ESP: respuesta ante una trama inválida //ENG: reply to an invalid frame
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -89,128 +102,154 @@ uint32_t ASCII_a_Numero (const uint8_t * Texto);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+//ESP: Interrupción: llegó un byte por la UART
+//ENG: Interrupt: a byte arrived through the UART
 void HAL_UART_RxCpltCallback (UART_HandleTypeDef *huart)
 {
 	BaseType_t xHigherPriorityTaskWoken = pdFALSE;
 
 	if ( huart->Instance == USART2 )
 	{
-		// Se manda el byte recibido a la cola (versión para interrupciones)
+		//ESP: Se manda el byte recibido a la cola (versión para interrupciones)
+		//ENG: Send the received byte to the queue (interrupt-safe version)
 		xQueueSendFromISR( Cola_Rx, &Dato_Rx_DMA, &xHigherPriorityTaskWoken );
 	}
 
-	// Si se despertó una tarea más prioritaria, se cambia de tarea al salir de la interrupción
+	//ESP: Si se despertó una tarea más prioritaria, se cambia de tarea al salir de la interrupción
+	//ENG: If a higher priority task was woken, switch to it when leaving the interrupt
 	portYIELD_FROM_ISR( xHigherPriorityTaskWoken );
 }
 
+//ESP: Tarea que arma la trama byte a byte y avisa cuando llega el \r final
+//ENG: Task that builds the frame byte by byte and notifies when the final \r arrives
 void Task_Recepcion (void * pvParameters)
 {
 	uint8_t Dato;
 
-	// Se arranca la recepción acá y no en USER CODE 2: en este punto la cola ya existe.
+	//ESP: Se arranca la recepción acá y no en USER CODE 2: en este punto la cola ya existe.
 	// DMA circular de 1 byte: el callback salta con cada byte que llega.
+	//ENG: Reception starts here and not in USER CODE 2: at this point the queue already exists.
+	// 1-byte circular DMA: the callback fires with every incoming byte.
 	HAL_UART_Receive_DMA( &huart2, &Dato_Rx_DMA, 1 );
 
 	while (1)
 	{
-		// Espera bloqueada (sin usar CPU) hasta que llegue un byte a la cola
+		//ESP: Espera bloqueada (sin usar CPU) hasta que llegue un byte a la cola
+		//ENG: Blocked wait (no CPU use) until a byte arrives in the queue
 		xQueueReceive( Cola_Rx, &Dato, portMAX_DELAY );
 
-		if ( Largo_Trama < TAM_BUFFER_RX )		// ¿queda lugar en el buffer?
+		if ( Largo_Trama < TAM_BUFFER_RX )		//ESP: ¿queda lugar en el buffer? //ENG: is there room left in the buffer?
 		{
-			Buffer_Rx [Largo_Trama] = Dato;	// sí: se guarda
+			Buffer_Rx [Largo_Trama] = Dato;	//ESP: sí: se guarda //ENG: yes: store it
 			Largo_Trama ++;
 		}
 		else
-			Trama_Desbordada = 1;				// no: se descarta y se marca el desborde
+			Trama_Desbordada = 1;				//ESP: no: se descarta y se marca el desborde //ENG: no: discard it and flag the overflow
 
-		if ( Dato == FIN_MENSAJE )				// llegó el \r: el mensaje terminó
+		if ( Dato == FIN_MENSAJE )				//ESP: llegó el \r: el mensaje terminó //ENG: the \r arrived: end of message
 		{
-			xSemaphoreGive( Semaforo_Trama );						// aviso a Task_Procesamiento
-			xSemaphoreTake( Semaforo_Buffer_Libre, portMAX_DELAY );	// espero que termine de usar el buffer
+			xSemaphoreGive( Semaforo_Trama );						//ESP: aviso a Task_Procesamiento //ENG: notify Task_Procesamiento
+			xSemaphoreTake( Semaforo_Buffer_Libre, portMAX_DELAY );	//ESP: espero que termine de usar el buffer //ENG: wait until it finishes using the buffer
 
-			Largo_Trama = 0;					// buffer vacío para el próximo mensaje
+			Largo_Trama = 0;					//ESP: buffer vacío para el próximo mensaje //ENG: empty buffer for the next message
 			Trama_Desbordada = 0;
 		}
 	}
 }
 
+//ESP: Devuelve 1 si la trama recibida cumple el formato, 0 si no
+//ENG: Returns 1 if the received frame matches the format, 0 otherwise
 uint32_t Validar_Trama (void)
 {
 	uint32_t i;
 
-	if ( Trama_Desbordada == 1 )			// llegaron más de 25 bytes: inválida
+	if ( Trama_Desbordada == 1 )			//ESP: llegaron más de 25 bytes: inválida //ENG: more than 25 bytes arrived: invalid
 		return 0;
 
-	if ( Largo_Trama != LARGO_TRAMA )		// tiene que medir exactamente 20 bytes (con el \r)
+	if ( Largo_Trama != LARGO_TRAMA )		//ESP: tiene que medir exactamente 20 bytes (con el \r) //ENG: it must be exactly 20 bytes long (with the \r)
 		return 0;
 
-	for ( i = 0; i < LARGO_TRAMA; i ++ )	// se compara posición por posición con la plantilla
+	for ( i = 0; i < LARGO_TRAMA; i ++ )	//ESP: se compara posición por posición con la plantilla //ENG: compare with the template, position by position
 	{
-		if ( Formato_Trama [i] == '#' )		// en esta posición va un número
+		if ( Formato_Trama [i] == '#' )		//ESP: en esta posición va un número //ENG: a digit goes in this position
 		{
 			if ( Buffer_Rx [i] < '0' || Buffer_Rx [i] > '9' )
 				return 0;
 		}
-		else if ( Buffer_Rx [i] != Formato_Trama [i] )	// letra, espacio o \r: tiene que ser igual
+		else if ( Buffer_Rx [i] != Formato_Trama [i] )	//ESP: letra, espacio o \r: tiene que ser igual //ENG: letter, space or \r: it must be the same
 			return 0;
 	}
 
-	return 1;								// pasó todos los controles: trama válida
+	return 1;								//ESP: pasó todos los controles: trama válida //ENG: it passed every check: valid frame
 }
 
+//ESP: Pasa los 4 dígitos ASCII a un número entero
+//ENG: Turns the 4 ASCII digits into an integer
 uint32_t ASCII_a_Numero (const uint8_t * Texto)
 {
 	uint32_t i;
 	uint32_t Valor = 0;
 
-	// Convierte 4 caracteres ASCII en número. Ej: "0750" -> 0*1000 + 7*100 + 5*10 + 0*1 = 750
+	//ESP: Convierte 4 caracteres ASCII en número. Ej: "0750" -> 0*1000 + 7*100 + 5*10 + 0*1 = 750
+	//ENG: Converts 4 ASCII characters into a number. E.g. "0750" -> 0*1000 + 7*100 + 5*10 + 0*1 =
+	// 750
 	for ( i = 0; i < 4; i ++ )
 		Valor = Valor * 10 + ( Texto [i] - '0' );	// '7' - '0' = 0x37 - 0x30 = 7
 
 	return Valor;
 }
 
+//ESP: Tarea que valida la trama, responde por UART y envía los tiempos al LED
+//ENG: Task that validates the frame, replies by UART and sends the times to the LED
 void Task_Procesamiento (void * pvParameters)
 {
 	Tiempos_LED_t Tiempos;
 
 	while (1)
 	{
-		// Espera bloqueada hasta que haya una trama completa
+		//ESP: Espera bloqueada hasta que haya una trama completa
+		//ENG: Blocked wait until there is a complete frame
 		xSemaphoreTake( Semaforo_Trama, portMAX_DELAY );
 
 		if ( Validar_Trama() == 1 )
 		{
-			// Recién con la trama validada se extraen los tiempos y se cambia el LED
+			//ESP: Recién con la trama validada se extraen los tiempos y se cambia el LED
+			//ENG: Only after validating the frame are the times extracted and the LED changed
 			Tiempos.Tiempo_Encendido = ASCII_a_Numero( &Buffer_Rx [POS_XXXX] );
 			Tiempos.Tiempo_Apagado   = ASCII_a_Numero( &Buffer_Rx [POS_YYYY] );
-			xQueueOverwrite( Cola_LED, &Tiempos );	// cola de 1 lugar: siempre queda el último comando
+			xQueueOverwrite( Cola_LED, &Tiempos );	//ESP: cola de 1 lugar: siempre queda el último comando //ENG: 1-slot queue: it always keeps the latest command
 
-			Transmitir_UART( Buffer_Rx, Largo_Trama );						// válida: eco del mensaje
+			Transmitir_UART( Buffer_Rx, Largo_Trama );						//ESP: válida: eco del mensaje //ENG: valid: echo the message
 		}
 		else
-			Transmitir_UART( Mensaje_Error, sizeof(Mensaje_Error) - 1 );	// inválida: "ERROR\r" (sin el '\0')
+			Transmitir_UART( Mensaje_Error, sizeof(Mensaje_Error) - 1 );	//ESP: inválida: "ERROR\r" (sin el '\0') //ENG: invalid: "ERROR\r" (without the '\0')
 
-		// Se libera el buffer para que Task_Recepcion arme el próximo mensaje
+		//ESP: Se libera el buffer para que Task_Recepcion arme el próximo mensaje
+		//ENG: Release the buffer so that Task_Recepcion can build the next message
 		xSemaphoreGive( Semaforo_Buffer_Libre );
 	}
 }
 
+//ESP: Envía la respuesta a la PC
+//ENG: Sends the reply to the PC
 void Transmitir_UART (const uint8_t * Datos, uint32_t Cantidad)
 {
 	uint32_t i;
 
-	// Byte a byte y sin DMA: una llamada a HAL_UART_Transmit por cada carácter
+	//ESP: Byte a byte y sin DMA: una llamada a HAL_UART_Transmit por cada carácter
+	//ENG: Byte by byte and without DMA: one call to HAL_UART_Transmit per character
 	for ( i = 0; i < Cantidad; i ++ )
 		HAL_UART_Transmit( &huart2, (uint8_t *) &Datos [i], 1, HAL_MAX_DELAY );
 }
 
+//ESP: Tarea que hace parpadear el LED con los últimos tiempos válidos
+//ENG: Task that blinks the LED with the latest valid times
 void Task_LED (void * pvParameters)
 {
 	Tiempos_LED_t Tiempos;
 
-	// Hasta recibir el primer comando válido, el LED queda apagado
+	//ESP: Hasta recibir el primer comando válido, el LED queda apagado
+	//ENG: The LED stays off until the first valid command is received
 	HAL_GPIO_WritePin( LD2_GPIO_Port, LD2_Pin, GPIO_PIN_RESET );
 	xQueueReceive( Cola_LED, &Tiempos, portMAX_DELAY );
 
@@ -218,20 +257,26 @@ void Task_LED (void * pvParameters)
 	{
 		if ( Tiempos.Tiempo_Encendido == 0 && Tiempos.Tiempo_Apagado == 0 )
 		{
-			// "LEDE 0000 LEDA 0000": no hay ciclo posible, LED apagado hasta un nuevo comando
+			//ESP: "LEDE 0000 LEDA 0000": no hay ciclo posible, LED apagado hasta un nuevo comando
+			//ENG: "LEDE 0000 LEDA 0000": no possible cycle, LED off until a new command
 			HAL_GPIO_WritePin( LD2_GPIO_Port, LD2_Pin, GPIO_PIN_RESET );
 			xQueueReceive( Cola_LED, &Tiempos, portMAX_DELAY );
 		}
 		else
 		{
-			// Fase ENCENDIDO: se espera en la cola con timeout = tiempo encendido.
+			//ESP: Fase ENCENDIDO: se espera en la cola con timeout = tiempo encendido.
 			// pdPASS = llegó un comando nuevo antes de tiempo (Tiempos ya quedó actualizado).
+			//ENG: ON phase: wait on the queue with timeout = on time.
+			// pdPASS = a new command arrived early (Tiempos is already updated).
 			HAL_GPIO_WritePin( LD2_GPIO_Port, LD2_Pin, GPIO_PIN_SET );
 
 			if ( xQueueReceive( Cola_LED, &Tiempos, pdMS_TO_TICKS( Tiempos.Tiempo_Encendido ) ) != pdPASS )
 			{
-				// No llegó nada: venció el tiempo encendido -> fase APAGADO, misma idea.
+				//ESP: No llegó nada: venció el tiempo encendido -> fase APAGADO, misma idea.
 				// Si en esta espera llega un comando, Tiempos se actualiza y el while arranca de nuevo.
+				//ENG: Nothing arrived: the on time expired -> OFF phase, same idea.
+				// If a command arrives during this wait, Tiempos is updated and the while starts
+				// again.
 				HAL_GPIO_WritePin( LD2_GPIO_Port, LD2_Pin, GPIO_PIN_RESET );
 				xQueueReceive( Cola_LED, &Tiempos, pdMS_TO_TICKS( Tiempos.Tiempo_Apagado ) );
 			}
@@ -282,7 +327,7 @@ int main(void)
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   Semaforo_Trama = xSemaphoreCreateBinary();
   Semaforo_Buffer_Libre = xSemaphoreCreateBinary();
-  xSemaphoreTake( Semaforo_Trama, 0 );			// arrancan "vacíos", igual que en el ejemplo del profe
+  xSemaphoreTake( Semaforo_Trama, 0 );			//ESP: arrancan "vacíos", igual que en el ejemplo del profe //ENG: they start "empty", as in the professor's example
   xSemaphoreTake( Semaforo_Buffer_Libre, 0 );
   /* USER CODE END RTOS_SEMAPHORES */
 
@@ -291,8 +336,8 @@ int main(void)
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
-  Cola_Rx = xQueueCreate( TAM_COLA_RX, sizeof(uint8_t) );	// 32 lugares de 1 byte
-  Cola_LED = xQueueCreate( 1, sizeof(Tiempos_LED_t) );		// 1 lugar (necesario para xQueueOverwrite)
+  Cola_Rx = xQueueCreate( TAM_COLA_RX, sizeof(uint8_t) );	//ESP: 32 lugares de 1 byte //ENG: 32 slots of 1 byte
+  Cola_LED = xQueueCreate( 1, sizeof(Tiempos_LED_t) );		//ESP: 1 lugar (necesario para xQueueOverwrite) //ENG: 1 slot (required by xQueueOverwrite)
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -475,7 +520,7 @@ void StartDefaultTask(void const * argument)
 	 /* Infinite loop */
 	  for(;;)
 	  {
-	    osDelay(1);		// sin uso: el LED ahora lo maneja Task_LED
+	    osDelay(1);		//ESP: sin uso: el LED ahora lo maneja Task_LED //ENG: unused: Task_LED now drives the LED
 	  }
   /* USER CODE END 5 */
 }

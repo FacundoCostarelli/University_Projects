@@ -59,7 +59,7 @@ flowchart LR
 | `Task_Procesamiento` | Baja | Compara el mensaje con el formato esperado, responde y envía los tiempos nuevos |
 | `Task_LED` | Alta | Prende y apaga el LED con los últimos tiempos válidos |
 
-El código está en [main.c](Program/Core/Src/main.c), comentado en español.
+El código está en [main.c](Program/Core/Src/main.c), comentado en español e inglés.
 
 ---
 
@@ -104,7 +104,7 @@ Este ejercicio no tiene fotos ni videos: el resultado es un LED que parpadea y e
 | Carpeta | Contenido |
 | :--- | :--- |
 | [Program](Program) | Proyecto completo de STM32CubeIDE |
-| [Documents](Documents) | Consigna de la cátedra |
+| [Documents](Documents) | Consigna de la cátedra, en español e inglés |
 
 ---
 

@@ -1,0 +1,145 @@
+1
+00:00:00,300 --> 00:00:04,000
+Discrete audio amplifier with feedback:
+15 W into 8 Ω, ±24 V supply.
+
+2
+00:00:04,200 --> 00:00:08,000
+1. Adjusting the generator offset.
+
+3
+00:00:08,200 --> 00:00:12,000
+The input is DC coupled:
+the generator offset gets amplified.
+
+4
+00:00:12,200 --> 00:00:16,000
+It is adjusted with the knob until the output
+is centred on the oscilloscope.
+
+5
+00:00:16,300 --> 00:00:19,200
+2. Frequency sweep with a sine wave,
+from 10 Hz to 170 kHz.
+
+6
+00:00:19,500 --> 00:00:29,000
+We start at 10 Hz and go up:
+30, 40, 50 Hz...
+
+7
+00:00:29,500 --> 00:00:37,700
+From the lowest frequency, the output always
+stays between the two cursors.
+
+8
+00:00:38,000 --> 00:00:46,000
+We change the time scale and continue:
+600, 700, 800 Hz.
+
+9
+00:00:46,200 --> 00:00:55,500
+3 kHz, 4 kHz, 10 kHz:
+the amplitude is still the same.
+
+10
+00:00:55,800 --> 00:01:01,500
+We go on with 50, 70 and 80 kHz.
+
+11
+00:01:01,700 --> 00:01:09,500
+Between 120 and 130 kHz the output
+starts to fall.
+
+12
+00:01:09,700 --> 00:01:18,300
+At about 170 kHz it is 3 dB down: the upper
+cut-off frequency (60 kHz was required).
+
+13
+00:01:18,500 --> 00:01:21,500
+3. Reaching maximum power.
+
+14
+00:01:22,000 --> 00:01:27,500
+The board: the heat sinks are already warm,
+but can still be touched.
+
+15
+00:01:27,800 --> 00:01:34,000
+The supplies deliver 0.34 A
+per rail, at about ±24 V.
+
+16
+00:01:34,200 --> 00:01:44,500
+The power meter is the 8 Ω load:
+it reads about 4 W.
+
+17
+00:01:44,800 --> 00:01:52,000
+We increase the
+generator amplitude.
+
+18
+00:01:52,200 --> 00:02:03,000
+The needle gets close to full scale
+and we switch to the 100 W range.
+
+19
+00:02:03,300 --> 00:02:10,000
+The current rises to about 0.51 A per rail.
+
+20
+00:02:10,300 --> 00:02:17,000
+The power meter,
+now on the 100 W range.
+
+21
+00:02:17,200 --> 00:02:22,000
+We bring the input to 1 V peak to peak.
+
+22
+00:02:22,200 --> 00:02:27,500
+The current reaches about 0.63 A per rail.
+
+23
+00:02:27,800 --> 00:02:37,000
+On the oscilloscope, input and output
+at maximum power, with no visible clipping.
+
+24
+00:02:37,300 --> 00:02:44,800
+At this power the tests are kept short,
+because the heat sinks get hot.
+
+25
+00:02:45,000 --> 00:02:48,000
+4. Operation at 15 W.
+
+26
+00:02:48,300 --> 00:02:53,500
+We power up again and raise
+the signal gradually.
+
+27
+00:02:53,800 --> 00:02:58,800
+The amplitude is set on the generator.
+
+28
+00:02:59,000 --> 00:03:05,000
+The power meter reads about 15 W.
+
+29
+00:03:05,200 --> 00:03:16,400
+Output (CH1, 5 V/div): a little over
+30 V peak to peak, at 1 kHz.
+
+30
+00:03:16,600 --> 00:03:22,400
+Input (CH2, 200 mV/div):
+1 V peak to peak.
+
+31
+00:03:22,600 --> 00:03:28,500
+Operation confirmed:
+15 W into 8 Ω.

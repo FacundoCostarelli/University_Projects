@@ -59,7 +59,7 @@ flowchart LR
 | `Task_Procesamiento` | Low | Compares the message with the expected format, answers and sends the new times |
 | `Task_LED` | High | Turns the LED on and off with the last valid times |
 
-The code is in [main.c](Program/Core/Src/main.c), with comments in Spanish.
+The code is in [main.c](Program/Core/Src/main.c), with comments in English and Spanish.
 
 ---
 
@@ -76,7 +76,7 @@ The code is in [main.c](Program/Core/Src/main.c), with comments in Spanish.
 ---
 
 ## Test cases
-Expected behaviour of the program, with the cases of the [assignment](Documents/ESP_Assignment_UART_FreeRTOS.pdf):
+Expected behaviour of the program, with the cases of the [assignment](Documents/ENG_Assignment_UART_FreeRTOS.pdf):
 
 | Command sent | Answer | LED |
 | :--- | :--- | :--- |
@@ -104,7 +104,7 @@ There are no photos or videos of this exercise: the result is a blinking LED and
 | Folder | Contents |
 | :--- | :--- |
 | [Program](Program) | Complete STM32CubeIDE project |
-| [Documents](Documents) | Assignment of the course, in Spanish |
+| [Documents](Documents) | Assignment of the course, in English and Spanish |
 
 ---
 
