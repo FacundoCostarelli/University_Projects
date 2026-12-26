@@ -1,10 +1,9 @@
 # Book Exercises — "How to Program in C" (Deitel & Deitel)
 
-Solved exercises from the textbook **"How to Program in C"** by Paul Deitel and Harvey Deitel, used as the primary reference for **Informática 1** at **UTNBA (2022)**.
+Solved exercises from the textbook **"How to Program in C"** by Paul Deitel and Harvey Deitel, used as the primary reference for **Informática 1** at **UTNBA (2022)**. The book itself is not included in the repository.
 
 ## Contents
 
-- **Deitel_HowToProgramInC.pdf** — The textbook (Spanish edition)
 - **Ex2-03/ through Ex3-23/** — Individual exercise solutions
 
 ## Exercise Index

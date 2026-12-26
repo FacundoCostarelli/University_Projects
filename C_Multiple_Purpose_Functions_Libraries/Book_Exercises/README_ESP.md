@@ -1,10 +1,9 @@
 # Ejercicios del Libro — "Cómo Programar en C" (Deitel & Deitel)
 
-Ejercicios resueltos del libro **"Cómo Programar en C"** de Paul Deitel y Harvey Deitel, utilizado como referencia principal en **Informática 1** en la **UTNBA (2022)**.
+Ejercicios resueltos del libro **"Cómo Programar en C"** de Paul Deitel y Harvey Deitel, utilizado como referencia principal en **Informática 1** en la **UTNBA (2022)**. El libro no se incluye en el repositorio.
 
 ## Contenido
 
-- **Deitel_HowToProgramInC.pdf** — El libro de texto (edición en español)
 - **Ex2-03/ a Ex3-23/** — Soluciones de ejercicios individuales
 
 ## Índice de Ejercicios
