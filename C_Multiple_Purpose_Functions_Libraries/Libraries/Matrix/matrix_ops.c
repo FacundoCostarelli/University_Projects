@@ -18,12 +18,21 @@
  *       4) Multiply matrices   5) Replace matrices   6) Exit
  *       All matrices are created and freed using dynamic memory.
  *
+ * [ESP] Compilación / [ENG] Build:
+ *       Biblioteca con ejemplo / Library with example:
+ *           gcc main.c matrix_ops.c -o matrix
+ *       Menú interactivo (Linux) / Interactive menu (Linux):
+ *           gcc -DMATRIX_MENU matrix_ops.c -o matrix_menu
+ *
  * Materia / Subject: Informática 1 — UTNBA (2022)
  * Autor / Author:    Facundo Costarelli
  * ==========================================================================
  */
 
 #include "matrix_ops.h"
+
+#ifdef MATRIX_MENU
+#include <stdio_ext.h>
 
 //Este programa permite crear matrices dinamicamente ,con datos predeterminadas; y guardarlas en un vector dinamico que se lo recorre con puntero triple. Las matrices seran punteros dobles tal que apuntan y permiten recorrer un array dinamico que almacena las filas. Estas filas a su vez son punteros simples tal que apuntan y permiten recorrer un array dinamico que almacena los datos guardados de cada posicion de la matriz
 
@@ -39,19 +48,22 @@ int main()
     //char **M, char **N;//punteros dobles que poseen la direccion de comienzo del vector de punteros simples
     char decision;
     int cont = 0, cont1 = 0;
-    double ***vectordepunterosdoblesdinamicos;
+    double ***vectordepunterosdoblesdinamicos = NULL;
     //para acceder a cada puntero doble, hay que apuntar a la direccion de cada variable puntero doble a traves de un puntero triple. Es triple porque apunta a direcciones de memoria de variables punteros dobles.
     double ***Punterotemporal;//utilizo Punterotemporal para almacenar lo que devuelve realloc, analizar si es o no NULL y luego asignar lo que almacena Punterotemporal al puntero vectordepunterosdoblesdinamicos
-    char *PunteroaCantidadeFilas;//creo un array dinamico de datos int de filas que lo recorro con un puntero simple, esto para poder distinguir una matriz de otra al liberar la memoria usada, y otros usos
+    char *PunteroaCantidadeFilas = NULL;//creo un array dinamico de datos int de filas que lo recorro con un puntero simple, esto para poder distinguir una matriz de otra al liberar la memoria usada, y otros usos
     char *Punterotemporal1;//mismo uso que Punterotemporal pero para PunteroaCantidadeFilas
-    char *PunteroaCantidadeColumnas;//creo un array dinamico de datos int de columnas que lo recorro con un puntero simple, esto para poder distinguir una matriz de otra al liberar la memoria usada, y otros usos
+    char *PunteroaCantidadeColumnas = NULL;//creo un array dinamico de datos int de columnas que lo recorro con un puntero simple, esto para poder distinguir una matriz de otra al liberar la memoria usada, y otros usos
     char *Punterotemporal2;//mismo uso que Punterotemporal pero para PunteroaCantidadeColumnas
     //creo un array dinamico que almacena 2 matrices las cuales se operaran entre si con suma, resta o multiplicacion segun caseo
     double ***vectordepunterosdoblesdinamicosparaoperacionesmatriciales;
     //creo un array dinamico que alamcena las matrices resultantes de las respectivas operaciones matriciales
-    double ***vectordepunterosdoblesdinamicosmatricesresultantes;
+    double ***vectordepunterosdoblesdinamicosmatricesresultantes = NULL;
+    //creo un array dinamico que almacena la matriz resultante de multiplicar y otro con su cantidad de filas, ambos se liberan al terminar cada multiplicacion
+    double ***vectordepunterosdoblesdinamicosmatricesmultiplicadas = NULL;
+    char *PunteroaCantidadefilasmatricesmultiplicadas = NULL;
     //creo un array dinamico que almacena la cantidad de filas de las matrices resultantes de las respectivas operaciones
-    char *PunteroaCantidadefilasmatricesresultantes;
+    char *PunteroaCantidadefilasmatricesresultantes = NULL;
     //creo un array dinamico que almacena la cantidad de columnas de las matrices resultantes de las respectivas operaciones
     char *PunteroaCantidadecolumnasmatricesresultantes;
     //creo 2 variables que almacenan el "nro de orden de matriz"(es deciri, 1ero,2do,3ero,etc) de acuerdo al vector que almacena matrices
@@ -79,7 +91,7 @@ int main()
     {
         switch(decision)
         {
-            case 1://Creacion de matrices dinamicas A, B, C, D, etc 
+            case '1'://Creacion de matrices dinamicas A, B, C, D, etc 
                 
                 printf("Ingrese la cantidad de filas: ");
                 scanf("%d", &filas);
@@ -211,9 +223,9 @@ int main()
                 
                 break;
                 
-            case 2://Sumatoria de las 2 primeras matrices ingresadas
+            case '2'://Sumatoria de las 2 primeras matrices ingresadas
                 
-                if( cont1 == 1 )
+                if( cont1 < 2 )
                 {
                     printf("No puede operar solo con una matriz cargada. Debe minimamente ingresar una 2da matriz. Por favor, ingrese la opcion 1 nuevamente: ");
                 }
@@ -361,11 +373,11 @@ int main()
                     
                     
                 }
-                break
+                break;
                 
-            case 3://Resta de las 2 primeras matrices ingresadas
+            case '3'://Resta de las 2 primeras matrices ingresadas
                 
-                if( cont1 == 1 )
+                if( cont1 < 2 )
                 {
                     printf("No puede operar solo con una matriz cargada. Debe minimamente ingresar una 2da matriz. Por favor, ingrese la opcion 1 nuevamente: ");
                     
@@ -374,9 +386,9 @@ int main()
                 
                 break;
                 
-            case 4://Multiplicacion de las 2 primeras matrices ingresadas
+            case '4'://Multiplicacion de las 2 primeras matrices ingresadas
                 
-                if( cont1 == 1 )
+                if( cont1 < 2 )
                 {
                     printf("No puede operar solo con una matriz cargada. Debe minimamente ingresar una 2da matriz. Por favor, ingrese la opcion 1 nuevamente: ");
                     
@@ -395,10 +407,10 @@ int main()
                     else
                     {
                         //creo array dinamico que almacena la cantidad de filas de las matrices resultantes de multipliaciones, dicho vector se carga a traves de la funcion multiplicarmatrizes
-                        PunteroaCantidadefilasmatricesresultantes = (char *)malloc(sizeof(char *));
+                        PunteroaCantidadefilasmatricesmultiplicadas = (char *)malloc(sizeof(char *));
                             
                         //proteccion contra NULL de malloc
-                        if( PunteroaCantidadefilasmatricesresultantes == NULL )
+                        if( PunteroaCantidadefilasmatricesmultiplicadas == NULL )
                         {
                             printf("Ha ocurrido un error con la asignacion de memoria, tomar medias necesarias");
                             return 0;
@@ -414,18 +426,18 @@ int main()
                             else
                             {
                                 //realizo multiplicacion de matrices a traves de una funcion, para ello le paso por referencia: la direccion o "cajita" correspondiente del vector dinamico que almacenara la matriz resultante, la direcciones o "cajitas" del vector dinamico que almacena las 2 primeras matrices ingresadas. Le paso ademas las cantidad de filas y columnas de la 1era y 2da matriz ingresada. Y tambien la cajita o direccion que almacena la cantidad de filas de la matriz resultante
-                                multiplicarmatrizes( vectordepunterosdoblesdinamicosmatricesmultiplicadas, vectordepunterosdoblesdinamicos, vectordepunterosdoblesdinamicos + 1, *(PunteroaCantidadeFilas), *(PunteroaCantidadeColumnas), *(PunteroaCantidadeFilas + 1), *(PunteroaCantidadeColumnas + 1), PunteroaCantidadefilasmatricesresultantes );
+                                multiplicarmatrizes( vectordepunterosdoblesdinamicosmatricesmultiplicadas, vectordepunterosdoblesdinamicos, vectordepunterosdoblesdinamicos + 1, *(PunteroaCantidadeFilas), *(PunteroaCantidadeColumnas), *(PunteroaCantidadeFilas + 1), *(PunteroaCantidadeColumnas + 1), PunteroaCantidadefilasmatricesmultiplicadas );
                                     
                                 //Muestro el vector dinamico que contiene la cantidad de filas de la matriz resultante de multiplicar
                                 printf("El vector de cantidad de filas de matrices resultantes de multiplicaciones es: \n");
-                                printf("| %i | ", *(PunteroaCantidadefilasmatricesresultantes) );
+                                printf("| %i | ", *(PunteroaCantidadefilasmatricesmultiplicadas) );
                                 printf("\n");
                             
                                 //libero la memoria dinamica utilizada por la matriz resultante de la multiplicacion
-                                liberarmatriz( vectordepunterosdoblesdinamicosmatricesmultiplicadas, *(PunteroaCantidadefilasmatricesresultantes) );
+                                liberarmatriz( vectordepunterosdoblesdinamicosmatricesmultiplicadas, *(PunteroaCantidadefilasmatricesmultiplicadas) );
                             }
                                 //libero la memoria dinamica usada por el vector de cant de filas de matrices reultantes de multiplicaciones que lo recorria con puntero simple
-                                free(PunteroaCantidadefilasmatricesresultantes);
+                                free(PunteroaCantidadefilasmatricesmultiplicadas);
                                 //libero la memoria dinamica usada por el vector de matrices resultantes de multiplicaciones que lo recorria con un puntero triple
                                 free(vectordepunterosdoblesdinamicosmatricesmultiplicadas);
                         }
@@ -434,9 +446,9 @@ int main()
                 }
                 break;
                 
-            case 5://Cambiar la primera matrix ingresada A por la C resultante de alguna de las operaciones anteriores
+            case '5'://Cambiar la primera matrix ingresada A por la C resultante de alguna de las operaciones anteriores
                 printf("Esta funcion aun no esta disponible");
-                if( cont1 == 1 )
+                if( cont1 < 2 )
                 {
                     printf("No puede operar solo con una matriz cargada. Debe minimamente ingresar una 2da matriz. Por favor, ingrese la opcion 1 nuevamente: ");
                     
@@ -444,7 +456,7 @@ int main()
                 //aca va else
                 break;
                 
-            case 6://caso alternativo al EOF como salida del programa
+            case '6'://caso alternativo al EOF como salida del programa
                 
                 printf("Usted va salir del programa");
                 
@@ -508,7 +520,7 @@ int main()
     //libero el vector dinamico de cant de columnas de matrices ingresadas, que lo recorria con un puntero simple
     free(PunteroaCantidadeColumnas);
     
-    for( cont = 0; cont < contmatrizesresultantes, cont++ )
+    for( cont = 0; cont < contmatrizesresultantes; cont++ )
     {
         
         //printf("Cont antes de liberar una matriz = %d\n",cont);
@@ -533,6 +545,8 @@ int main()
     printf("Gracias por utilizar este software\n");
     return 0;
 }
+
+#endif /* MATRIX_MENU */
 
 
 

@@ -9,7 +9,7 @@ Colección de bibliotecas de funciones reutilizables en C desarrolladas durante 
 | **Strings/** | `my_strings.c/h`, `main.c` | Manipulación de strings: copiar, comparar, tokenizar, longitud, etc. |
 | **Sorting/** | `my_sorting.c/h`, `main.c` | Algoritmos de ordenamiento: burbuja, selección, inserción, etc. |
 | **LinkedLists/** | `lists.h`, `singly_linked.c`, `doubly_linked.c`, `queue.c`, `stack.c`, `factorial_recursive.c` | Listas enlazadas, colas, pilas y funciones recursivas |
-| **Matrix/** | `matrix_ops.c` | Creación, transposición, multiplicación y visualización de matrices |
+| **Matrix/** | `matrix_ops.c` | Creación, suma, multiplicación y visualización de matrices |
 | **FileIO/** | `file_copy.c`, `file_rename.c`, `file_open_filter.c`, `bin_file_rw.c`, `bin_read_int32.c` | Copia, renombrado, lectura/escritura binaria, lectura con filtrado |
 | **Math/** | `math_funcs.c` | Funciones matemáticas utilitarias |
 | **Bitwise/** | `bit_ops.c` | Utilidades de operaciones a nivel de bits |
