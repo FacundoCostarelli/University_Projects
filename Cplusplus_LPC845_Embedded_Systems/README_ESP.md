@@ -136,16 +136,16 @@ Un pulsador inicia y detiene la alarma. Mientras está activa, alterna 10 s de b
 *Diagrama de estados del examen.*
 
 ![Señal del buzzer](Images/Alarm_Buzzer_Timing.png)
-*Señal del buzzer durante la primera vuelta, simulada en una PC. La segunda pulsación detiene la alarma.*
+*Señal del buzzer durante dos vueltas, simulada en una PC. La segunda pulsación detiene la alarma.*
 
-> El examen se resolvió sin los drivers completos. Para que compile, esta versión agrega los archivos de drivers faltantes, la llamada a `InicializarHW()` y los prototipos de los callbacks, corrige dos constantes mal escritas, y reemplaza `SetPin()`, `ClrPin()` y `PinInt::falling_edge` por sus equivalentes en estos drivers. La lógica de la máquina de estados no se modificó.
+> El examen se resolvió sin los drivers completos. Para que compile, esta versión agrega los archivos de drivers faltantes, la llamada a `InicializarHW()` y los prototipos de los callbacks, corrige dos constantes mal escritas, y reemplaza `SetPin()`, `ClrPin()` y `PinInt::falling_edge` por sus equivalentes en estos drivers. La lógica de la máquina de estados se mantuvo, salvo una corrección: el timer de 5 s ahora se detiene al terminar el tono continuo. Antes, ese tono solo se escuchaba en la primera vuelta.
 
 ---
 
 ## Problemas Comunes
 1. **Estado de compilación:** todos los archivos fuente se compilaron con Arm GNU Toolchain 16.2 para Cortex-M0+, con un solo `main` por proyecto. Esta versión no se volvió a compilar en MCUXpresso ni a probar en la placa.
 2. **Orden de los dígitos en el proyecto 6:** el primer dígito recibido es la unidad, por lo que la trama `1 2 3` se muestra como 321. En el proyecto 5 el primero es la centena.
-3. **Tono continuo del proyecto 7:** el timer de 5 s no se detiene al terminar el primer tono continuo. Si la alarma sigue activa, desde la segunda vuelta el tono continuo no se escucha y el buzzer queda intermitente.
+3. **Pulsador justo a los 10 s en el proyecto 7:** si la pulsación se detecta en la misma pasada del lazo principal en que vencen los 10 s, no se cumple ninguna de las dos condiciones de la máquina de estados y la alarma queda encendida hasta un reset. Es muy poco probable.
 4. **Dos definiciones de `main`:** hay más de un ejercicio descomentado.
 
 ---

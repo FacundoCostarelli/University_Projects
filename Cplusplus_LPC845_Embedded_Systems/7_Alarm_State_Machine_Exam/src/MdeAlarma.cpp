@@ -93,6 +93,9 @@ void Mde_Alarma()
 			{
 				flag_t_periodo_final = false;
 				ptr_buzzer->setValor(false);
+				// [ESP] Se recarga solo: si no se detiene, vence durante el ciclo siguiente
+				// [ENG] It reloads itself: if not stopped, it expires during the next cycle
+				ptr_t_periodo_final->stop();
 				ptr_t_periodo_inicial->start();
 				ptr_t_periodo_encendido->start();
 				ptr_buzzer->setValor(true);
