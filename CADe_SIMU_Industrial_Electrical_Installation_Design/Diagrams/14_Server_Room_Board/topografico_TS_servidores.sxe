@@ -1,0 +1,178 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Grupo 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Topográfico TSE"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="725" y="190" f="91,1,0,0,Arial,000000" al="2">Fig. 3 – Tablero de la sala de servidores (TSE) – topográfico – escala 1:8 – cotas en mm</text>
+<text x="581" y="290" f="57,1,0,0,Arial,000000" al="2">Frente (puerta cerrada)</text>
+<rect left="330" top="330" right="1080" bottom="1455" op-lw="5" op-lc="0" op-fd="1" op-fc="15461355"/>
+<rect left="361" top="361" right="1048" bottom="1423" op-lw="3" op-lc="0" op-fd="1" op-fc="14803425"/>
+<rect left="405" top="617" right="1005" bottom="1230" op-lw="3" op-lc="0" op-fd="1" op-fc="15786445"/>
+<text x="652" y="1267" f="31,0,0,0,Arial,000000" al="2">Visor transparente</text>
+<ellipse left="589" top="476" right="621" bottom="508" op-lw="3" op-lc="0" op-fd="1" op-fc="43520"/>
+<text x="600" y="561" f="28,0,0,0,Arial,000000" al="2">L1</text>
+<ellipse left="689" top="476" right="721" bottom="508" op-lw="3" op-lc="0" op-fd="1" op-fc="43520"/>
+<text x="700" y="561" f="28,0,0,0,Arial,000000" al="2">L2</text>
+<ellipse left="789" top="476" right="821" bottom="508" op-lw="3" op-lc="0" op-fd="1" op-fc="43520"/>
+<text x="800" y="561" f="28,0,0,0,Arial,000000" al="2">L3</text>
+<text x="651" y="442" f="28,0,0,0,Arial,000000" al="2">Presencia de tensión</text>
+<rect left="1005" top="805" right="1030" bottom="1030" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<rect left="517" top="1330" right="892" bottom="1405" op-lw="2" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="641" y="1380" f="28,1,0,0,Arial,000000" al="2">TSE – alimentado por UPS</text>
+<dim_line ax="330" ay="1455" bx="1080" by="1455" cx="705" cy="1567" dir="1">
+<label pos_x="705" pos_y="1597" text="600" angle="0"/>
+</dim_line>
+<dim_line ax="330" ay="330" bx="330" by="1455" cx="193" cy="892" dir="2">
+<label pos_x="223" pos_y="892" text="900" angle="900"/>
+</dim_line>
+<text x="1431" y="290" f="57,1,0,0,Arial,000000" al="2">Disposición interna (puerta abierta)</text>
+<rect left="1250" top="330" right="2000" bottom="1455" op-lw="5" op-lc="0" op-fd="1" op-fc="15461355"/>
+<rect left="1300" top="380" right="1950" bottom="617" op-lw="2" op-lc="0" op-fd="1" op-fc="16448250"/>
+<rect left="1325" top="405" right="1456" bottom="605" op-lw="4" op-lc="0" op-fd="1" op-fc="9868950"/>
+<text x="1376" y="492" f="31,1,0,0,Arial,000000" al="2">Q-TSE</text>
+<text x="1373" y="548" f="23,0,0,0,Arial,000000" al="2">NXM-125S</text>
+<text x="1375" y="580" f="23,0,0,0,Arial,000000" al="2">80 A 4P</text>
+<rect left="1500" top="480" right="1522" bottom="586" op-lw="2" op-lc="0" op-fd="1" op-fc="43520"/>
+<rect left="1527" top="480" right="1550" bottom="586" op-lw="2" op-lc="0" op-fd="1" op-fc="43520"/>
+<rect left="1555" top="480" right="1577" bottom="586" op-lw="2" op-lc="0" op-fd="1" op-fc="43520"/>
+<text x="1525" y="461" f="23,0,0,0,Arial,000000" al="2">Pilotos</text>
+<rect left="1625" top="417" right="1925" bottom="592" op-lw="2" op-lc="0" op-fd="1" op-fc="3307720"/>
+<text x="1729" y="517" f="26,0,0,0,Arial,000000" al="2">Repartidor 4P 125 A</text>
+<rect left="1287" top="642" right="1962" bottom="673" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1287" top="761" right="1962" bottom="770" op-lw="2" op-lc="0" op-fd="1" op-fc="7237230"/>
+<rect left="1337" top="705" right="1380" bottom="823" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1353" y="773" f="26,1,0,0,Arial,000000" al="2">ID1</text>
+<rect left="1382" top="705" right="1425" bottom="823" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1401" y="773" f="26,1,0,0,Arial,000000" al="2">F1</text>
+<rect left="1427" top="705" right="1470" bottom="823" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1443" y="773" f="26,1,0,0,Arial,000000" al="2">ID2</text>
+<rect left="1472" top="705" right="1515" bottom="823" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1491" y="773" f="26,1,0,0,Arial,000000" al="2">F2</text>
+<rect left="1517" top="705" right="1560" bottom="823" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1533" y="773" f="26,1,0,0,Arial,000000" al="2">ID3</text>
+<rect left="1562" top="705" right="1605" bottom="823" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1581" y="773" f="26,1,0,0,Arial,000000" al="2">F3</text>
+<rect left="1607" top="705" right="1650" bottom="823" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1626" y="773" f="26,1,0,0,Arial,000000" al="2">F4</text>
+<rect left="1652" top="705" right="1695" bottom="823" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1668" y="773" f="26,1,0,0,Arial,000000" al="2">ID4</text>
+<rect left="1697" top="705" right="1740" bottom="823" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1716" y="773" f="26,1,0,0,Arial,000000" al="2">F5</text>
+<rect left="1742" top="705" right="1785" bottom="823" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1761" y="773" f="26,1,0,0,Arial,000000" al="2">F6</text>
+<text x="1300" y="698" f="26,1,0,0,Arial,000000" al="2">Fase L1</text>
+<rect left="1287" top="855" right="1962" bottom="886" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1287" top="973" right="1962" bottom="982" op-lw="2" op-lc="0" op-fd="1" op-fc="7237230"/>
+<rect left="1337" top="917" right="1380" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1353" y="986" f="26,1,0,0,Arial,000000" al="2">ID5</text>
+<rect left="1382" top="917" right="1425" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1401" y="986" f="26,1,0,0,Arial,000000" al="2">F7</text>
+<rect left="1427" top="917" right="1470" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1443" y="986" f="26,1,0,0,Arial,000000" al="2">ID6</text>
+<rect left="1472" top="917" right="1515" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1491" y="986" f="26,1,0,0,Arial,000000" al="2">F8</text>
+<rect left="1517" top="917" right="1560" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1533" y="986" f="26,1,0,0,Arial,000000" al="2">ID7</text>
+<rect left="1562" top="917" right="1605" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1581" y="986" f="26,1,0,0,Arial,000000" al="2">F9</text>
+<rect left="1607" top="917" right="1650" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1623" y="986" f="26,1,0,0,Arial,000000" al="2">ID8</text>
+<rect left="1652" top="917" right="1695" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1668" y="986" f="26,1,0,0,Arial,000000" al="2">F10</text>
+<rect left="1697" top="917" right="1740" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1713" y="986" f="26,1,0,0,Arial,000000" al="2">ID9</text>
+<rect left="1742" top="917" right="1785" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1758" y="986" f="26,1,0,0,Arial,000000" al="2">F11</text>
+<rect left="1787" top="917" right="1830" bottom="1036" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1803" y="986" f="26,1,0,0,Arial,000000" al="2">F12</text>
+<text x="1300" y="911" f="26,1,0,0,Arial,000000" al="2">Fase L2</text>
+<rect left="1287" top="1067" right="1962" bottom="1098" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1287" top="1186" right="1962" bottom="1195" op-lw="2" op-lc="0" op-fd="1" op-fc="7237230"/>
+<rect left="1337" top="1130" right="1380" bottom="1248" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1351" y="1198" f="26,1,0,0,Arial,000000" al="2">ID10</text>
+<rect left="1382" top="1130" right="1425" bottom="1248" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1398" y="1198" f="26,1,0,0,Arial,000000" al="2">F13</text>
+<rect left="1427" top="1130" right="1470" bottom="1248" op-lw="2" op-lc="0" op-fd="1" op-fc="13170175"/>
+<text x="1441" y="1198" f="26,1,0,0,Arial,000000" al="2">ID11</text>
+<rect left="1472" top="1130" right="1515" bottom="1248" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1488" y="1198" f="26,1,0,0,Arial,000000" al="2">F14</text>
+<rect left="1517" top="1130" right="1560" bottom="1248" op-lw="2" op-lc="0" op-fd="1" op-fc="15790320"/>
+<text x="1534" y="1198" f="17,0,0,0,Arial,000000" al="2">res.</text>
+<rect left="1562" top="1130" right="1605" bottom="1248" op-lw="2" op-lc="0" op-fd="1" op-fc="15790320"/>
+<text x="1579" y="1198" f="17,0,0,0,Arial,000000" al="2">res.</text>
+<rect left="1607" top="1130" right="1650" bottom="1248" op-lw="2" op-lc="0" op-fd="1" op-fc="15790320"/>
+<text x="1624" y="1198" f="17,0,0,0,Arial,000000" al="2">res.</text>
+<rect left="1652" top="1130" right="1695" bottom="1248" op-lw="2" op-lc="0" op-fd="1" op-fc="15790320"/>
+<text x="1669" y="1198" f="17,0,0,0,Arial,000000" al="2">res.</text>
+<text x="1300" y="1123" f="26,1,0,0,Arial,000000" al="2">Fase L3</text>
+<rect left="1287" top="1292" right="1962" bottom="1323" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1300" top="1342" right="1600" bottom="1380" op-lw="3" op-lc="0" op-fd="1" op-fc="13127710"/>
+<text x="1433" y="1417" f="26,0,0,0,Arial,000000" al="2">Barra N</text>
+<rect left="1650" top="1342" right="1950" bottom="1380" op-lw="3" op-lc="0" op-fd="1" op-fc="3975770"/>
+<text x="1781" y="1417" f="26,0,0,0,Arial,000000" al="2">Barra PE</text>
+<text x="2150" y="360" f="57,1,0,0,Arial,000000" al="2">Referencias</text>
+<text x="2150" y="420" f="40,0,0,0,Arial,000000" al="2">Gabinete aislante (clase II) de</text>
+<text x="2150" y="480" f="40,0,0,0,Arial,000000" al="2">  600 × 900 × 200 mm, IP43,</text>
+<text x="2150" y="540" f="40,0,0,0,Arial,000000" al="2">  amurado en la sala técnica de la UPS.</text>
+<text x="2150" y="600" f="40,0,0,0,Arial,000000" al="2">Q-TSE: NXM-125S/4300B 80 A (punto 9).</text>
+<text x="2150" y="660" f="40,0,0,0,Arial,000000" al="2">ID (amarillo): NL1-63 2P 30 mA A-SI.</text>
+<text x="2150" y="720" f="40,0,0,0,Arial,000000" al="2">F (blanco): NXB-63H 2P 10 kA.</text>
+<text x="2150" y="780" f="40,0,0,0,Arial,000000" al="2">Una fila de riel DIN por fase:</text>
+<text x="2150" y="840" f="40,0,0,0,Arial,000000" al="2">  L1: R1, R2, TUG1, TUG3, IUG1, IUG2.</text>
+<text x="2150" y="900" f="40,0,0,0,Arial,000000" al="2">  L2: R3, R4, R5, TUG2, IUG3, IUG4.</text>
+<text x="2150" y="960" f="40,0,0,0,Arial,000000" al="2">  L3: R6, TUE-AA y 4 reservas.</text>
+<text x="2150" y="1020" f="40,0,0,0,Arial,000000" al="2">Canales ranurados entre filas.</text>
+<text x="2150" y="1080" f="40,0,0,0,Arial,000000" al="2">Salidas por la parte superior a la</text>
+<text x="2150" y="1140" f="40,0,0,0,Arial,000000" al="2">  bandeja de la sala de servidores.</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1640" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1640,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1640,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1640,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1820,700,1820,"/>
+<text x="120" y="1690" f="45,0,0,0,Arial,606060" al="2">Entidad</text>
+<text x="120" y="1760" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE «Laboratorio»</text>
+<text x="120" y="1870" f="57,0,0,0,Arial,000000" al="2">Máquinas e Instalaciones Eléctricas</text>
+<text x="720" y="1690" f="45,0,0,0,Arial,606060" al="2">Dibujó / Fecha</text>
+<text x="720" y="1760" f="74,1,0,0,Arial,000000" al="2">Grupo 4 – R4052</text>
+<text x="720" y="1830" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1690" f="45,0,0,0,Arial,606060" al="2">Título</text>
+<text x="1320" y="1770" f="85,1,0,0,Arial,000000" al="2">Tablero sala de servidores (TSE)</text>
+<text x="1320" y="1840" f="62,0,0,0,Arial,000000" al="2">TS Servidores – Punto 14 – Rev. 0</text>
+<text x="2320" y="1690" f="45,0,0,0,Arial,606060" al="2">Escala / Figura</text>
+<text x="2320" y="1770" f="74,1,0,0,Arial,000000" al="2">1:8</text>
+<text x="2320" y="1840" f="62,0,0,0,Arial,000000" al="2">Figura 3 – Hoja 1 de 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

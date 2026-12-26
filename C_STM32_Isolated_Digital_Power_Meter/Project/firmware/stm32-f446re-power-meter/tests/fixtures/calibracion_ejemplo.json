@@ -1,0 +1,23 @@
+{
+  "origen": "ejemplo de prueba, no medido",
+  "informe": "firmware/stm32-f446re-power-meter/tests/fixtures/calibracion_ejemplo.md",
+  "fecha": "2026-10-24",
+  "current_range_id": 1,
+  "reference_voltage": 3.3,
+  "tension": {
+    "0V1": {"gain": 0.060606061, "offset": -0.1, "validado": false},
+    "1V": {"gain": 0.60606061, "offset": -1.0, "validado": false},
+    "10V": {"gain": 6.0606061, "offset": -10.0, "validado": true},
+    "100V": {
+      "gain": 60.606061,
+      "offset": -100.0,
+      "validado": true,
+      "phase_delay_us": 100.0,
+      "fase_validada": true
+    },
+    "220V": {"gain": 242.42424, "offset": -400.0, "validado": false}
+  },
+  "corriente": {
+    "100A_1V": {"gain": 7.5, "offset": -12.375, "validado": true}
+  }
+}

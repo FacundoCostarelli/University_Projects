@@ -2,7 +2,7 @@
 
 [English](README.md) | **Español**
 
-Proyectos desarrollados durante la carrera de Ingeniería Electrónica en la Universidad Tecnológica Nacional, Facultad Regional Buenos Aires (UTN BA): sistemas embebidos, diseño de PCB, FPGA, simulación y análisis de circuitos, procesamiento de señales y programación en C. Cada carpeta tiene su propia documentación en español e inglés.
+Proyectos desarrollados durante la carrera de Ingeniería Electrónica en la Universidad Tecnológica Nacional, Facultad Regional Buenos Aires (UTN BA): sistemas embebidos, diseño de PCB, FPGA, simulación y análisis de circuitos, instalaciones y máquinas eléctricas, procesamiento de señales y programación en C. Cada carpeta tiene su propia documentación en español e inglés.
 
 ---
 
@@ -14,6 +14,10 @@ Proyectos desarrollados durante la carrera de Ingeniería Electrónica en la Uni
 | :--- | :--- | :--- |
 | [Oxímetro de pulso](Cplusplus_Pulse_Oximeter/README_ESP.md) | Medidor de frecuencia cardíaca y SpO₂ con LPC845, MAX30102, ESP8266, placa en KiCad e interfaz Qt | C++, Qt, KiCad |
 | [Sistemas embebidos con LPC845](Cplusplus_LPC845_Embedded_Systems/README_ESP.md) | Timers, interrupciones, displays, teclados, UART y máquinas de estados | C++, MCUXpresso |
+| [Monitor de ECG digital](C_FreeRTOS_Digital_ECG_Monitor/README_ESP.md) | Monitor portátil con filtros en tiempo real, detección de latidos, microSD y aplicación de PC, con videos | C, STM32, FreeRTOS, KiCad, Python |
+| [Vatímetro digital aislado](C_STM32_Isolated_Digital_Power_Meter/README_ESP.md) | Tensión, corriente, potencia y armónicos, comparado con un Fluke 435-II, con firmware, placa, informe y videos | C, STM32, KiCad, Python |
+| [Intérprete de comandos UART para LED](C_FreeRTOS_UART_LED_Command_Parser/README_ESP.md) | Validación de comandos serie con tareas, colas y semáforos | C, STM32, FreeRTOS |
+| [Generador de formas de onda con ADC y DAC](C_STM32_ADC_DAC_Waveform_Generator/README_ESP.md) | Cuatro formas de onda con amplitud y frecuencia ajustables, por DMA | C, STM32 |
 | [Diseño de PCB en Altium](Altium_PCB_Design_Projects/README_ESP.md) | Placas NE555 (through-hole y SMD) y kit de evaluación para Arduino Nano | Altium Designer |
 
 ### Simulación y análisis de circuitos
@@ -21,8 +25,16 @@ Proyectos desarrollados durante la carrera de Ingeniería Electrónica en la Uni
 | Proyecto | Descripción | Herramientas |
 | :--- | :--- | :--- |
 | [Dispositivos semiconductores](LTspice_Semiconductor_Devices_Analysis/README_ESP.md) | Diodos, TBJ, MOSFET y JFET: curvas, amplificadores y medición en laboratorio | LTspice |
+| [Amplificador de audio clase AB](KiCad_LTspice_Class_AB_Audio_Amplifier/README_ESP.md) | Amplificador de 15 W con realimentación negativa, diseñado, simulado, construido y medido, con video | LTspice, KiCad |
 | [Filtros analógicos y amplificadores operacionales](LTspice_Analog_Filters_&_Operational_Amplifiers/README_ESP.md) | Filtros activos y pasivos, y un filtro elimina banda diseñado, construido y medido | LTspice, KiCad, Python |
 | [Circuitos pasivos y cuadripolos](LTspice_Passive_Circuits_&_Two_Port_Networks/README_ESP.md) | Componentes reales, síntesis de redes, atenuador y filtro de impedancia constante | LTspice, Python, MATLAB |
+
+### Instalaciones y máquinas eléctricas
+
+| Proyecto | Descripción | Herramientas |
+| :--- | :--- | :--- |
+| [Instalación eléctrica industrial](CADe_SIMU_Industrial_Electrical_Installation_Design/README_ESP.md) | Diseño completo de una planta de 429 kW, desde la acometida de 13,2 kV hasta iluminación, respaldo y energía solar | CADe_SIMU, ProfiCAD, LaTeX |
+| [Laboratorio de máquinas eléctricas](Electrical_Machines_&_Transformers_Laboratory/README_ESP.md) | Transformadores, inductores, motores asincrónicos y servomotores, con videos | Laboratorio, Excel |
 
 ### Diseño digital (FPGA)
 

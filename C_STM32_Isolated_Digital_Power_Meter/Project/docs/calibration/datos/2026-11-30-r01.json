@@ -1,0 +1,42 @@
+{
+  "origen": "Ensayo de banco UTN Medrano 2026-11-30 — planillas planilla-calibracion-vatimetro-fluke-435II_tension_completa.xlsx y planilla-calibracion-vatimetro-fluke-435II_corriente_completa.xlsx + 78 capturas en software/captures/laboratorio/",
+  "informe": [
+    "docs/calibration/voltage-channel-calibration-report.md",
+    "docs/calibration/current-channel-calibration-report.md",
+    "docs/calibration/phase-compensation-report.md"
+  ],
+  "fecha": "2026-11-30",
+  "current_range_id": "100A_1V",
+  "reference_voltage": 3.299,
+  "tension": {
+    "0V1": {
+      "gain": 0.07317434,
+      "offset": -0.133387,
+      "validado": true
+    },
+    "1V": {
+      "gain": 0.80321886,
+      "offset": -1.445199,
+      "validado": true
+    },
+    "10V": {
+      "gain": 7.86224098,
+      "offset": -14.115647,
+      "validado": true
+    },
+    "100V": {
+      "gain": 79.46014546,
+      "offset": -142.749948,
+      "validado": true,
+      "phase_delay_us": -42.29,
+      "fase_validada": true
+    }
+  },
+  "corriente": {
+    "100A_1V": {
+      "gain": 7.82912787,
+      "offset": -12.202778,
+      "validado": true
+    }
+  }
+}

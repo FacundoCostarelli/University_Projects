@@ -1,0 +1,350 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Grupo 4"/>
+<field name="date" value="18.10.2026"/>
+<field name="name" value="Plano topográfico TS-COMP"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<summary>
+<field name="_sc" value="1:10"/>
+</summary>
+<layers current="0">
+<layer name="0" v="1">
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<text x="449" y="190" f="113,1,0,0,Arial,000000" al="2">Fig. 5 – Plano topográfico del TS-COMP (gabinete 800 × 1000 × 300 mm, IP54) – escala aprox. 1:10</text>
+<text x="391" y="290" f="85,1,0,0,Arial,000000" al="2">Vista de frente (puerta cerrada)</text>
+<rect left="250" top="330" right="1050" bottom="1330" op-lw="8" op-lc="0"/>
+<rect left="265" top="345" right="1035" bottom="1315" op-lw="2" op-lc="7237230"/>
+<rect left="1010" top="760" right="1025" bottom="900" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<rect left="252" top="420" right="264" bottom="480" op-lw="2" op-lc="0" op-fd="1" op-fc="13158600"/>
+<rect left="252" top="1180" right="264" bottom="1240" op-lw="2" op-lc="0" op-fd="1" op-fc="13158600"/>
+<rect left="520" top="390" right="780" bottom="445" op-lw="3" op-lc="0" op-fd="1" op-fc="15461355"/>
+<text x="545" y="426" f="79,1,0,0,Arial,000000" al="2">TS-COMP  400 V</text>
+<rect left="346" top="505" right="456" bottom="615" op-lw="3" op-lc="0" op-fd="1" op-fc="54015"/>
+<ellipse left="363" top="522" right="439" bottom="598" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<polyline op-lw="4" op-lc="0" pts="391,512,411,512,411,608,391,608,391,512,"/>
+<text x="389" y="650" f="68,1,0,0,Arial,000000" al="2">Q0</text>
+<text x="337" y="678" f="45,0,0,0,Arial,000000" al="2">manija rotativa</text>
+<text x="380" y="700" f="45,0,0,0,Arial,000000" al="2">0 - I</text>
+<ellipse left="855" top="515" right="945" bottom="605" op-lw="3" op-lc="0" op-fd="1" op-fc="54015"/>
+<ellipse left="872" top="532" right="928" bottom="588" op-lw="4" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="888" y="650" f="68,1,0,0,Arial,000000" al="2">S0</text>
+<text x="857" y="678" f="45,0,0,0,Arial,000000" al="2">emergencia</text>
+<text x="322" y="780" f="51,1,0,0,Arial,000000" al="2">Compresor 1</text>
+<ellipse left="320" top="835" right="350" bottom="865" op-lw="3" op-lc="0" op-fd="1" op-fc="38400"/>
+<ellipse left="315" top="830" right="355" bottom="870" op-lw="2" op-lc="0"/>
+<text x="327" y="898" f="45,0,0,0,Arial,000000" al="2">H1</text>
+<ellipse left="400" top="835" right="430" bottom="865" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<ellipse left="395" top="830" right="435" bottom="870" op-lw="2" op-lc="0"/>
+<text x="407" y="898" f="45,0,0,0,Arial,000000" al="2">H2</text>
+<ellipse left="315" top="950" right="355" bottom="990" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<ellipse left="322" top="957" right="348" bottom="983" op-lw="3" op-lc="0" op-fd="1" op-fc="38400"/>
+<text x="327" y="1020" f="45,0,0,0,Arial,000000" al="2">S2</text>
+<ellipse left="395" top="950" right="435" bottom="990" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<ellipse left="402" top="957" right="428" bottom="983" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="407" y="1020" f="45,0,0,0,Arial,000000" al="2">S1</text>
+<rect left="320" top="1050" right="430" bottom="1095" op-lw="3" op-lc="0" op-fd="1" op-fc="15461355"/>
+<text x="356" y="1082" f="68,1,0,0,Arial,000000" al="2">C13</text>
+<text x="497" y="780" f="51,1,0,0,Arial,000000" al="2">Compresor 2</text>
+<ellipse left="495" top="835" right="525" bottom="865" op-lw="3" op-lc="0" op-fd="1" op-fc="38400"/>
+<ellipse left="490" top="830" right="530" bottom="870" op-lw="2" op-lc="0"/>
+<text x="502" y="898" f="45,0,0,0,Arial,000000" al="2">H1</text>
+<ellipse left="575" top="835" right="605" bottom="865" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<ellipse left="570" top="830" right="610" bottom="870" op-lw="2" op-lc="0"/>
+<text x="582" y="898" f="45,0,0,0,Arial,000000" al="2">H2</text>
+<ellipse left="490" top="950" right="530" bottom="990" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<ellipse left="497" top="957" right="523" bottom="983" op-lw="3" op-lc="0" op-fd="1" op-fc="38400"/>
+<text x="502" y="1020" f="45,0,0,0,Arial,000000" al="2">S2</text>
+<ellipse left="570" top="950" right="610" bottom="990" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<ellipse left="577" top="957" right="603" bottom="983" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="582" y="1020" f="45,0,0,0,Arial,000000" al="2">S1</text>
+<rect left="495" top="1050" right="605" bottom="1095" op-lw="3" op-lc="0" op-fd="1" op-fc="15461355"/>
+<text x="531" y="1082" f="68,1,0,0,Arial,000000" al="2">C14</text>
+<text x="672" y="780" f="51,1,0,0,Arial,000000" al="2">Compresor 3</text>
+<ellipse left="670" top="835" right="700" bottom="865" op-lw="3" op-lc="0" op-fd="1" op-fc="38400"/>
+<ellipse left="665" top="830" right="705" bottom="870" op-lw="2" op-lc="0"/>
+<text x="677" y="898" f="45,0,0,0,Arial,000000" al="2">H1</text>
+<ellipse left="750" top="835" right="780" bottom="865" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<ellipse left="745" top="830" right="785" bottom="870" op-lw="2" op-lc="0"/>
+<text x="757" y="898" f="45,0,0,0,Arial,000000" al="2">H2</text>
+<ellipse left="665" top="950" right="705" bottom="990" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<ellipse left="672" top="957" right="698" bottom="983" op-lw="3" op-lc="0" op-fd="1" op-fc="38400"/>
+<text x="677" y="1020" f="45,0,0,0,Arial,000000" al="2">S2</text>
+<ellipse left="745" top="950" right="785" bottom="990" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<ellipse left="752" top="957" right="778" bottom="983" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="757" y="1020" f="45,0,0,0,Arial,000000" al="2">S1</text>
+<rect left="670" top="1050" right="780" bottom="1095" op-lw="3" op-lc="0" op-fd="1" op-fc="15461355"/>
+<text x="706" y="1082" f="68,1,0,0,Arial,000000" al="2">C15</text>
+<text x="847" y="780" f="51,1,0,0,Arial,000000" al="2">Compresor 4</text>
+<ellipse left="845" top="835" right="875" bottom="865" op-lw="3" op-lc="0" op-fd="1" op-fc="38400"/>
+<ellipse left="840" top="830" right="880" bottom="870" op-lw="2" op-lc="0"/>
+<text x="852" y="898" f="45,0,0,0,Arial,000000" al="2">H1</text>
+<ellipse left="925" top="835" right="955" bottom="865" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<ellipse left="920" top="830" right="960" bottom="870" op-lw="2" op-lc="0"/>
+<text x="932" y="898" f="45,0,0,0,Arial,000000" al="2">H2</text>
+<ellipse left="840" top="950" right="880" bottom="990" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<ellipse left="847" top="957" right="873" bottom="983" op-lw="3" op-lc="0" op-fd="1" op-fc="38400"/>
+<text x="852" y="1020" f="45,0,0,0,Arial,000000" al="2">S2</text>
+<ellipse left="920" top="950" right="960" bottom="990" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<ellipse left="927" top="957" right="953" bottom="983" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="932" y="1020" f="45,0,0,0,Arial,000000" al="2">S1</text>
+<rect left="845" top="1050" right="955" bottom="1095" op-lw="3" op-lc="0" op-fd="1" op-fc="15461355"/>
+<text x="881" y="1082" f="68,1,0,0,Arial,000000" al="2">C16</text>
+<text x="355" y="1160" f="43,0,0,0,Arial,000000" al="2">H1 verde: en marcha   H2 rojo: falla   S2 verde: marcha   S1 rojo: parada</text>
+<ellipse left="376" top="1276" right="404" bottom="1304" op-lw="2" op-lc="7237230"/>
+<ellipse left="451" top="1276" right="479" bottom="1304" op-lw="2" op-lc="7237230"/>
+<ellipse left="526" top="1276" right="554" bottom="1304" op-lw="2" op-lc="7237230"/>
+<ellipse left="601" top="1276" right="629" bottom="1304" op-lw="2" op-lc="7237230"/>
+<ellipse left="676" top="1276" right="704" bottom="1304" op-lw="2" op-lc="7237230"/>
+<ellipse left="751" top="1276" right="779" bottom="1304" op-lw="2" op-lc="7237230"/>
+<ellipse left="826" top="1276" right="854" bottom="1304" op-lw="2" op-lc="7237230"/>
+<ellipse left="901" top="1276" right="929" bottom="1304" op-lw="2" op-lc="7237230"/>
+<text x="477" y="1265" f="40,0,0,0,Arial,606060" al="2">Prensacables (acometida y salidas por la base)</text>
+<dim_line ax="250" ay="1330" bx="1050" by="1330" cx="650" cy="1400" dir="1">
+<label pos_x="650" pos_y="1430" text="800" angle="0"/>
+</dim_line>
+<dim_line ax="250" ay="330" bx="250" by="1330" cx="170" cy="830" dir="2">
+<label pos_x="200" pos_y="830" text="1000" angle="900"/>
+</dim_line>
+<text x="548" y="1480" f="57,0,0,0,Arial,000000" al="2">Profundidad: 300 mm</text>
+<text x="1433" y="290" f="85,1,0,0,Arial,000000" al="2">Vista interior (placa de montaje)</text>
+<rect left="1300" top="330" right="2100" bottom="1330" op-lw="8" op-lc="0"/>
+<rect left="1325" top="355" right="2075" bottom="1305" op-lw="2" op-lc="7237230" op-fd="1" op-fc="16448250"/>
+<rect left="1340" top="370" right="1380" bottom="1290" op-lw="2" op-lc="7237230" op-fd="1" op-fc="14803425">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="2020" top="370" right="2060" bottom="1290" op-lw="2" op-lc="7237230" op-fd="1" op-fc="14803425">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1380" top="535" right="2020" bottom="575" op-lw="2" op-lc="7237230" op-fd="1" op-fc="14803425">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1380" top="735" right="2020" bottom="775" op-lw="2" op-lc="7237230" op-fd="1" op-fc="14803425">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1380" top="980" right="2020" bottom="1020" op-lw="2" op-lc="7237230" op-fd="1" op-fc="14803425">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1380" top="1125" right="2020" bottom="1165" op-lw="2" op-lc="7237230" op-fd="1" op-fc="14803425">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1395" top="390" right="1497" bottom="520" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1434" y="445" f="68,1,0,0,Arial,000000" al="2">Q0</text>
+<text x="1408" y="473" f="37,0,0,0,Arial,000000" al="2">NXM-125S 4P</text>
+<rect left="1525" top="405" right="1805" bottom="417" op-lw="2" op-lc="0" op-fd="1" op-fc="3307720"/>
+<text x="1812" y="417" f="45,1,0,0,Arial,000000" al="2">L1</text>
+<rect left="1525" top="433" right="1805" bottom="445" op-lw="2" op-lc="0" op-fd="1" op-fc="3307720"/>
+<text x="1812" y="445" f="45,1,0,0,Arial,000000" al="2">L2</text>
+<rect left="1525" top="461" right="1805" bottom="473" op-lw="2" op-lc="0" op-fd="1" op-fc="3307720"/>
+<text x="1812" y="473" f="45,1,0,0,Arial,000000" al="2">L3</text>
+<rect left="1525" top="489" right="1805" bottom="501" op-lw="2" op-lc="0" op-fd="1" op-fc="13127710"/>
+<text x="1812" y="501" f="45,1,0,0,Arial,000000" al="2">N</text>
+<rect left="1534" top="398" right="1546" bottom="508" op-lw="2" op-lc="7237230"/>
+<rect left="1664" top="398" right="1676" bottom="508" op-lw="2" op-lc="7237230"/>
+<rect left="1784" top="398" right="1796" bottom="508" op-lw="2" op-lc="7237230"/>
+<text x="1556" y="522" f="43,0,0,0,Arial,000000" al="2">Barras L1-L2-L3-N (≥ 160 A)</text>
+<polyline op-lw="4" op-lc="7237230" pts="1840,458,1920,458,"/>
+<rect left="1844" top="415" right="1862" bottom="500" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1842" y="463" f="40,1,0,0,Arial,000000" al="2">FU1</text>
+<rect left="1866" top="415" right="1884" bottom="500" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1864" y="463" f="40,1,0,0,Arial,000000" al="2">FC0</text>
+<rect left="1888" top="415" right="1906" bottom="500" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1886" y="463" f="40,1,0,0,Arial,000000" al="2">FC5</text>
+<rect left="1918" top="405" right="2014" bottom="505" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1956" y="445" f="57,1,0,0,Arial,000000" al="2">T1</text>
+<text x="1942" y="473" f="37,0,0,0,Arial,000000" al="2">NDK-250</text>
+<polyline op-lw="4" op-lc="7237230" pts="1390,655,2015,655,"/>
+<rect left="1400" top="610" right="1445" bottom="700" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1413" y="645" f="51,1,0,0,Arial,000000" al="2">Q1</text>
+<text x="1398" y="673" f="37,0,0,0,Arial,000000" al="2">NS2-32H</text>
+<rect left="1450" top="613" right="1468" bottom="698" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1448" y="661" f="40,1,0,0,Arial,000000" al="2">FC1</text>
+<rect left="1495" top="610" right="1540" bottom="700" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1508" y="645" f="51,1,0,0,Arial,000000" al="2">Q2</text>
+<text x="1493" y="673" f="37,0,0,0,Arial,000000" al="2">NS2-32H</text>
+<rect left="1545" top="613" right="1563" bottom="698" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1543" y="661" f="40,1,0,0,Arial,000000" al="2">FC2</text>
+<rect left="1590" top="610" right="1635" bottom="700" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1603" y="645" f="51,1,0,0,Arial,000000" al="2">Q3</text>
+<text x="1588" y="673" f="37,0,0,0,Arial,000000" al="2">NS2-32H</text>
+<rect left="1640" top="613" right="1658" bottom="698" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1638" y="661" f="40,1,0,0,Arial,000000" al="2">FC3</text>
+<rect left="1685" top="610" right="1730" bottom="700" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1698" y="645" f="51,1,0,0,Arial,000000" al="2">Q4</text>
+<text x="1683" y="673" f="37,0,0,0,Arial,000000" al="2">NS2-32H</text>
+<rect left="1735" top="613" right="1753" bottom="698" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1733" y="661" f="40,1,0,0,Arial,000000" al="2">FC4</text>
+<rect left="1785" top="618" right="1815" bottom="693" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1792" y="661" f="45,1,0,0,Arial,000000" al="2">KA</text>
+<rect left="1835" top="590" right="2012" bottom="720" op-lw="1" op-lc="7237230"/>
+<text x="1889" y="660" f="51,0,0,0,Arial,808080" al="2">Reserva</text>
+<polyline op-lw="4" op-lc="7237230" pts="1390,830,2015,830,"/>
+<polyline op-lw="4" op-lc="7237230" pts="1390,920,2015,920,"/>
+<rect left="1392" top="790" right="1437" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1402" y="836" f="43,1,0,0,Arial,000000" al="2">KM1</text>
+<rect left="1442" top="790" right="1487" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1452" y="836" f="43,1,0,0,Arial,000000" al="2">KM3</text>
+<rect left="1488" top="800" right="1495" bottom="860" op-lw="2" op-lc="0" op-fd="1" op-fc="13158600"/>
+<rect left="1496" top="790" right="1541" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1506" y="836" f="43,1,0,0,Arial,000000" al="2">KM2</text>
+<rect left="1392" top="883" right="1437" bottom="958" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1406" y="926" f="43,1,0,0,Arial,000000" al="2">F1</text>
+<text x="1467" y="930" f="45,1,0,0,Arial,000000" al="2">Arr. 1</text>
+<text x="1474" y="952" f="40,0,0,0,Arial,000000" al="2">(C13)</text>
+<rect left="1550" top="790" right="1595" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1560" y="836" f="43,1,0,0,Arial,000000" al="2">KM1</text>
+<rect left="1600" top="790" right="1645" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1610" y="836" f="43,1,0,0,Arial,000000" al="2">KM3</text>
+<rect left="1646" top="800" right="1653" bottom="860" op-lw="2" op-lc="0" op-fd="1" op-fc="13158600"/>
+<rect left="1654" top="790" right="1699" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1664" y="836" f="43,1,0,0,Arial,000000" al="2">KM2</text>
+<rect left="1550" top="883" right="1595" bottom="958" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1564" y="926" f="43,1,0,0,Arial,000000" al="2">F2</text>
+<text x="1625" y="930" f="45,1,0,0,Arial,000000" al="2">Arr. 2</text>
+<text x="1632" y="952" f="40,0,0,0,Arial,000000" al="2">(C14)</text>
+<rect left="1708" top="790" right="1753" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1718" y="836" f="43,1,0,0,Arial,000000" al="2">KM1</text>
+<rect left="1758" top="790" right="1803" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1768" y="836" f="43,1,0,0,Arial,000000" al="2">KM3</text>
+<rect left="1804" top="800" right="1811" bottom="860" op-lw="2" op-lc="0" op-fd="1" op-fc="13158600"/>
+<rect left="1812" top="790" right="1857" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1822" y="836" f="43,1,0,0,Arial,000000" al="2">KM2</text>
+<rect left="1708" top="883" right="1753" bottom="958" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1722" y="926" f="43,1,0,0,Arial,000000" al="2">F3</text>
+<text x="1783" y="930" f="45,1,0,0,Arial,000000" al="2">Arr. 3</text>
+<text x="1790" y="952" f="40,0,0,0,Arial,000000" al="2">(C15)</text>
+<rect left="1866" top="790" right="1911" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1876" y="836" f="43,1,0,0,Arial,000000" al="2">KM1</text>
+<rect left="1916" top="790" right="1961" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1926" y="836" f="43,1,0,0,Arial,000000" al="2">KM3</text>
+<rect left="1962" top="800" right="1969" bottom="860" op-lw="2" op-lc="0" op-fd="1" op-fc="13158600"/>
+<rect left="1970" top="790" right="2015" bottom="870" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1980" y="836" f="43,1,0,0,Arial,000000" al="2">KM2</text>
+<rect left="1866" top="883" right="1911" bottom="958" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1880" y="926" f="43,1,0,0,Arial,000000" al="2">F4</text>
+<text x="1941" y="930" f="45,1,0,0,Arial,000000" al="2">Arr. 4</text>
+<text x="1948" y="952" f="40,0,0,0,Arial,000000" al="2">(C16)</text>
+<polyline op-lw="4" op-lc="7237230" pts="1390,1070,2015,1070,"/>
+<rect left="1400" top="1040" right="1412" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1412" top="1040" right="1424" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1424" top="1040" right="1436" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1436" top="1040" right="1448" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1448" top="1040" right="1460" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1460" top="1040" right="1472" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1472" top="1040" right="1484" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1484" top="1040" right="1496" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1496" top="1040" right="1508" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1508" top="1040" right="1520" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1520" top="1040" right="1532" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1532" top="1040" right="1544" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1544" top="1040" right="1556" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1556" top="1040" right="1568" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1568" top="1040" right="1580" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1580" top="1040" right="1592" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1592" top="1040" right="1604" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1604" top="1040" right="1616" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1616" top="1040" right="1628" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1628" top="1040" right="1640" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1640" top="1040" right="1652" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1652" top="1040" right="1664" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1664" top="1040" right="1676" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1676" top="1040" right="1688" bottom="1100" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="1371" y="1118" f="40,0,0,0,Arial,000000" al="2">X1: bornes de potencia (4 × U1 V1 W1 W2 U2 V2)</text>
+<rect left="1730" top="1045" right="1737" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1737" top="1045" right="1744" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1744" top="1045" right="1751" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1751" top="1045" right="1758" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1758" top="1045" right="1765" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1765" top="1045" right="1772" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1772" top="1045" right="1779" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1779" top="1045" right="1786" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1786" top="1045" right="1793" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1793" top="1045" right="1800" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1800" top="1045" right="1807" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1807" top="1045" right="1814" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1814" top="1045" right="1821" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1821" top="1045" right="1828" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1828" top="1045" right="1835" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1835" top="1045" right="1842" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1842" top="1045" right="1849" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1849" top="1045" right="1856" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1856" top="1045" right="1863" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<rect left="1863" top="1045" right="1870" bottom="1095" op-lw="1" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="1732" y="1118" f="40,0,0,0,Arial,000000" al="2">X2: mando (puerta)</text>
+<rect left="1900" top="1030" right="2012" bottom="1108" op-lw="1" op-lc="7237230"/>
+<text x="1926" y="1075" f="45,0,0,0,Arial,808080" al="2">Reserva</text>
+<rect left="1400" top="1190" right="1630" bottom="1205" op-lw="2" op-lc="0" op-fd="1" op-fc="13127710"/>
+<text x="1439" y="1230" f="43,0,0,0,Arial,000000" al="2">Barra de neutro (N)</text>
+<rect left="1700" top="1190" right="2000" bottom="1205" op-lw="2" op-lc="0" op-fd="1" op-fc="3975770"/>
+<text x="1733" y="1230" f="43,0,0,0,Arial,000000" al="2">Barra de puesta a tierra (PE)</text>
+<text x="1470" y="1275" f="40,0,0,0,Arial,606060" al="2">Acometida (4 × 70/35 + PE 70) y salidas a motores por la base</text>
+<dim_line ax="1300" ay="1330" bx="2100" by="1330" cx="1700" cy="1400" dir="1">
+<label pos_x="1700" pos_y="1430" text="800" angle="0"/>
+</dim_line>
+<dim_line ax="2100" ay="330" bx="2100" by="1330" cx="2170" cy="830" dir="2">
+<label pos_x="2200" pos_y="830" text="1000" angle="900"/>
+</dim_line>
+<dim_line ax="1325" ay="355" bx="2075" by="355" cx="1700" cy="320" dir="1">
+<label pos_x="1700" pos_y="350" text="750 (placa)" angle="0"/>
+</dim_line>
+<dim_line ax="2020" ay="535" bx="2020" by="575" cx="2060" cy="555" dir="2">
+<label pos_x="2090" pos_y="555" text="40" angle="900"/>
+</dim_line>
+<text x="2230" y="360" f="68,1,0,0,Arial,000000" al="2">Referencias</text>
+<text x="2230" y="410" f="45,0,0,0,Arial,000000" al="2">Q0  Interruptor general NXM-125S/4300B 4P 125 A</text>
+<text x="2230" y="450" f="45,0,0,0,Arial,000000" al="2">Q1-Q4  Guardamotor NS2-32H</text>
+<text x="2230" y="490" f="45,0,0,0,Arial,000000" al="2">FC1-FC4  Termomagnética de mando arranc. NXB-63 C2</text>
+<text x="2230" y="530" f="45,0,0,0,Arial,000000" al="2">KM1-KM3, F  Contactores NXC y relé térmico NXR-25</text>
+<text x="2230" y="570" f="45,0,0,0,Arial,000000" al="2">KT  Temporizador neumático F5-T2 (sobre KM1)</text>
+<text x="2230" y="610" f="45,0,0,0,Arial,000000" al="2">T1  Transformador de mando NDK-250 230/24 V</text>
+<text x="2230" y="650" f="45,0,0,0,Arial,000000" al="2">FU1  Fusible primario RT28 4 A gG</text>
+<text x="2230" y="690" f="45,0,0,0,Arial,000000" al="2">FC0  Protección secundario NXB-63 C6</text>
+<text x="2230" y="730" f="45,0,0,0,Arial,000000" al="2">FC5, KA  Protección y relé de bloqueo (NXJ)</text>
+<text x="2230" y="770" f="45,0,0,0,Arial,000000" al="2">X1  Bornes de potencia   X2  Bornes de mando</text>
+<text x="2230" y="810" f="45,0,0,0,Arial,000000" al="2">N / PE  Barra de neutro / barra de tierra</text>
+<text x="2230" y="900" f="68,1,0,0,Arial,000000" al="2">Notas</text>
+<text x="2230" y="950" f="45,0,0,0,Arial,000000" al="2">Franjas rayadas: canal ranurado 40 mm.</text>
+<text x="2230" y="990" f="45,0,0,0,Arial,000000" al="2">Riel DIN 35 mm en cada fila.</text>
+<text x="2230" y="1030" f="45,0,0,0,Arial,000000" al="2">Enclavamiento mecánico NXC-09-38 entre KM3 y KM2.</text>
+<text x="2230" y="1070" f="45,0,0,0,Arial,000000" al="2">Reserva libre aprox. 20 % de la placa.</text>
+<text x="2230" y="1110" f="45,0,0,0,Arial,000000" al="2">Medidas de aparatos aproximadas (catálogo).</text>
+<text x="2230" y="1150" f="45,0,0,0,Arial,000000" al="2">Cotas en mm.</text>
+<rect left="100" top="1640" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1640,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1640,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1640,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1820,700,1820,"/>
+<text x="120" y="1690" f="45,0,0,0,Arial,606060" al="2">Entidad</text>
+<text x="120" y="1760" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE «Laboratorio»</text>
+<text x="120" y="1870" f="57,0,0,0,Arial,000000" al="2">Máquinas e Instalaciones Eléctricas</text>
+<text x="720" y="1690" f="45,0,0,0,Arial,606060" al="2">Dibujó / Fecha</text>
+<text x="720" y="1760" f="74,1,0,0,Arial,000000" al="2">Grupo 4 – R4052</text>
+<text x="720" y="1830" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1690" f="45,0,0,0,Arial,606060" al="2">Título</text>
+<text x="1320" y="1770" f="96,1,0,0,Arial,000000" al="2">Plano topográfico del TS-COMP</text>
+<text x="1320" y="1840" f="62,0,0,0,Arial,000000" al="2">Sala de compresores – Punto 8 – Rev. 3</text>
+<text x="2320" y="1690" f="45,0,0,0,Arial,606060" al="2">Escala / Figura</text>
+<text x="2320" y="1770" f="74,1,0,0,Arial,000000" al="2">1:10 (aprox.)</text>
+<text x="2320" y="1840" f="62,0,0,0,Arial,000000" al="2">Figura 5 – Hoja 1 de 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

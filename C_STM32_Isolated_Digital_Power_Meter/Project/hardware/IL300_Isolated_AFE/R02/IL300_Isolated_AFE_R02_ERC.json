@@ -1,0 +1,43 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-09-28T15:11:51",
+    "ignored_checks": [
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "Symbol doesn't match copy in library",
+            "key": "lib_symbol_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.3",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/2bee6741-e659-4203-ae5c-8f9490e1b2b9",
+            "violations": []
+        },
+        {
+            "path": "/02_current_clamp_afe/",
+            "uuid_path": "/2bee6741-e659-4203-ae5c-8f9490e1b2b9/7c73a861-4295-4475-be45-476628f794ad",
+            "violations": []
+        },
+        {
+            "path": "/03_power_isolation/",
+            "uuid_path": "/2bee6741-e659-4203-ae5c-8f9490e1b2b9/568a7023-0a69-4473-9067-897295ee5b82",
+            "violations": []
+        },
+        {
+            "path": "/04_io_connectors/",
+            "uuid_path": "/2bee6741-e659-4203-ae5c-8f9490e1b2b9/9d70af7a-3e5e-4847-9950-9f988ad94a72",
+            "violations": []
+        }
+    ],
+    "source": "IL300_Isolated_AFE_R02.kicad_sch"
+}

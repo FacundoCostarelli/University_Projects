@@ -1,0 +1,107 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Grupo 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Iluminación sala de reuniones"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="659" y="190" f="85,1,0,0,Arial,000000" al="2">Fig. 1 – Sala de reuniones 1 (7,5 × 3,7 m) – luminarias, encendidos y traza – escala 1:40 – cotas en m</text>
+<rect left="420" top="420" right="2295" bottom="1345" op-lw="8" op-lc="0" op-fd="1" op-fc="16316664"/>
+<rect left="570" top="400" right="2145" bottom="440" op-lw="3" op-lc="0" op-fd="1" op-fc="16112830"/>
+<text x="1720" y="358" f="45,0,0,0,Arial,000000" al="2">Ventanal</text>
+<rect left="2275" top="1070" right="2315" bottom="1295" op-lw="3" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="2345" y="1195" f="45,0,0,0,Arial,000000" al="2">Puerta</text>
+<rect left="820" top="757" right="1895" bottom="1007" op-lw="2" op-lc="7237230" op-fd="1" op-fc="12507110"/>
+<text x="1220" y="907" f="40,0,0,0,Arial,6E6E6E" al="2">Mesa de reuniones</text>
+<rect left="2250" top="987" right="2290" bottom="1027" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<text x="1920" y="1040" f="37,0,0,0,Arial,000000" al="2">Llave 2 puntos</text>
+<rect left="2202" top="477" right="2238" bottom="513" op-lw="3" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1745" y="557" f="37,0,0,0,Arial,000000" al="2">Caja de paso</text>
+<polyline op-lw="4" op-lc="0" pts="2595,495,2220,495,"/>
+<text x="2370" y="457" f="37,0,0,0,Arial,000000" al="2">desde TS-ADM</text>
+<polyline op-lw="3" op-lc="0" pts="2220,495,2220,1007,2270,1007,"/>
+<polyline op-lw="4" op-lc="200" pts="2220,495,2220,546,654,546,"/>
+<rect left="579" top="576" right="729" bottom="726" op-lw="3" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="639" y="671" f="45,1,0,0,Arial,C80000" al="2">A</text>
+<polyline op-lw="3" op-lc="200" pts="654,546,654,576,"/>
+<rect left="1048" top="576" right="1198" bottom="726" op-lw="3" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="1108" y="671" f="45,1,0,0,Arial,C80000" al="2">A</text>
+<polyline op-lw="3" op-lc="200" pts="1123,546,1123,576,"/>
+<rect left="1516" top="576" right="1666" bottom="726" op-lw="3" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="1576" y="671" f="45,1,0,0,Arial,C80000" al="2">A</text>
+<polyline op-lw="3" op-lc="200" pts="1591,546,1591,576,"/>
+<rect left="1985" top="576" right="2135" bottom="726" op-lw="3" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="2045" y="671" f="45,1,0,0,Arial,C80000" al="2">A</text>
+<polyline op-lw="3" op-lc="200" pts="2060,546,2060,576,"/>
+<polyline op-lw="4" op-lc="13127710" pts="2220,495,2195,1218,654,1218,"/>
+<rect left="579" top="1038" right="729" bottom="1188" op-lw="3" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="639" y="1133" f="45,1,0,0,Arial,1E50C8" al="2">B</text>
+<polyline op-lw="3" op-lc="13127710" pts="654,1218,654,1188,"/>
+<rect left="1048" top="1038" right="1198" bottom="1188" op-lw="3" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="1108" y="1133" f="45,1,0,0,Arial,1E50C8" al="2">B</text>
+<polyline op-lw="3" op-lc="13127710" pts="1123,1218,1123,1188,"/>
+<rect left="1516" top="1038" right="1666" bottom="1188" op-lw="3" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="1576" y="1133" f="45,1,0,0,Arial,1E50C8" al="2">B</text>
+<polyline op-lw="3" op-lc="13127710" pts="1591,1218,1591,1188,"/>
+<rect left="1985" top="1038" right="2135" bottom="1188" op-lw="3" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="2045" y="1133" f="45,1,0,0,Arial,1E50C8" al="2">B</text>
+<polyline op-lw="3" op-lc="13127710" pts="2060,1218,2060,1188,"/>
+<dim_line ax="420" ay="1345" bx="2295" by="1345" cx="1357" cy="1470" dir="1">
+<label pos_x="1357" pos_y="1500" text="7,50" angle="0"/>
+</dim_line>
+<dim_line ax="420" ay="420" bx="420" by="1345" cx="195" cy="882" dir="2">
+<label pos_x="225" pos_y="882" text="3,70" angle="900"/>
+</dim_line>
+<dim_line ax="654" ay="651" bx="1123" by="651" cx="888" cy="245" dir="1">
+<label pos_x="888" pos_y="275" text="1,875" angle="0"/>
+</dim_line>
+<dim_line ax="654" ay="651" bx="654" by="1113" cx="345" cy="882" dir="2">
+<label pos_x="375" pos_y="882" text="1,85" angle="900"/>
+</dim_line>
+<text x="420" y="1520" f="51,1,0,0,Arial,000000" al="2">Referencias</text>
+<text x="420" y="1554" f="40,0,0,0,Arial,000000" al="2">Panel LEDVANCE PANEL ECO 600 UGR&lt;19 36 W 6500 K (luz fría), 3600 lm (8 unidades), embutido en el cielorraso de yeso.</text>
+<text x="420" y="1588" f="40,0,0,0,Arial,000000" al="2">Em = 589 lx calculado sobre la mesa (0,75 m); 288 W instalados.</text>
+<text x="420" y="1622" f="40,0,0,0,Arial,000000" al="2">Un circuito IUG desde el TS-ADM: NXB-63H 2P C10 + diferencial 30 mA; cable 2 × 1,5 + PE 1,5 en cañería.</text>
+<text x="420" y="1656" f="40,0,0,0,Arial,000000" al="2">Dos encendidos con llave de 2 puntos: A (rojo), fila junto al ventanal; B (azul), fila interior.</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1700" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1700,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1700,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1700,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1880,700,1880,"/>
+<text x="120" y="1750" f="45,0,0,0,Arial,606060" al="2">Entidad</text>
+<text x="120" y="1820" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE «Laboratorio»</text>
+<text x="120" y="1930" f="57,0,0,0,Arial,000000" al="2">Máquinas e Instalaciones Eléctricas</text>
+<text x="720" y="1750" f="45,0,0,0,Arial,606060" al="2">Dibujó / Fecha</text>
+<text x="720" y="1820" f="74,1,0,0,Arial,000000" al="2">Grupo 4 – R4052</text>
+<text x="720" y="1890" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1750" f="45,0,0,0,Arial,606060" al="2">Título</text>
+<text x="1320" y="1830" f="85,1,0,0,Arial,000000" al="2">Iluminación sala de reuniones 1</text>
+<text x="1320" y="1900" f="62,0,0,0,Arial,000000" al="2">Sala de reuniones – Punto 18 – Rev. 1</text>
+<text x="2320" y="1750" f="45,0,0,0,Arial,606060" al="2">Escala / Figura</text>
+<text x="2320" y="1830" f="74,1,0,0,Arial,000000" al="2">1:40</text>
+<text x="2320" y="1900" f="62,0,0,0,Arial,000000" al="2">Figura 1 – Hoja 1 de 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

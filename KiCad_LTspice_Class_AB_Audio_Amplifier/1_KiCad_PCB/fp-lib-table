@@ -1,0 +1,5 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "mis_componentes_pbc") (type "KiCad") (uri "${KIPRJMOD}/libreria/mis_componentes/mis_componentes_pbc.pretty") (options "") (descr ""))
+	(lib (name "mis_componentes_pbc") (type "KiCad") (uri "${KIPRJMOD}/libreria/mis_componentes/mis_componentes_pbc.pretty") (options "") (descr ""))
+)

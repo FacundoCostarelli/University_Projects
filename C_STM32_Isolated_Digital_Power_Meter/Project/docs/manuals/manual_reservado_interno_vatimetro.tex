@@ -1,0 +1,867 @@
+% ============================================================================
+%  MANUAL RESERVADO INTERNO - VATIMETRO MONOFASICO CON AISLAMIENTO GALVANICO
+%  Medidas Electronicas I (R4053) - Grupo 5 - UTN.BA - 2026
+%  Compilar con pdflatex dos veces (indice). Requiere img/encabezado_utnba.png
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric,calc}
+% hyperref solo se carga si el nucleo de LaTeX es actual (2020-10 o posterior).
+% En instalaciones antiguas se usa el paquete url y el documento compila igual,
+% solo que sin enlaces clicables.
+\makeatletter
+\@ifundefined{AddToHook}%
+  {\usepackage{url}}%
+  {\usepackage[hidelinks]{hyperref}}
+\makeatother
+% Permite cortar las direcciones web largas tambien en guiones y signos
+\makeatletter\@ifundefined{UrlBreaks}{}{\g@addto@macro\UrlBreaks{\do\-\do\_\do\=\do\&\do\%}}\makeatother
+
+% ---------------------------------------------------------------------------
+% Marcadores de pendientes
+% ---------------------------------------------------------------------------
+% El salto elastico previo permite pasar el recuadro a la linea siguiente sin desbordar.
+\newcommand{\dato}[1]{\ifhmode\hskip0pt plus 12em\penalty0\hskip0pt plus -12em\relax\fi\colorbox{yellow!55}{\textsf{\footnotesize\bfseries INSERTAR DATO: #1}}}
+\newcommand{\datocorto}{\colorbox{yellow!55}{\textsf{\scriptsize\bfseries INSERTAR DATO}}}
+\newcommand{\espacioimagen}[2][5cm]{%
+  \fbox{\parbox[c][#1][c]{0.9\linewidth}{\centering
+    \textsf{\bfseries INSERTAR IMAGEN}\\[4pt]\textsf{\small #2}}}}
+\newcommand{\figurarepo}[3][\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\espacioimagen[6.5cm]{#3}}}
+% Valor estimado que hay que confirmar (se imprime en cursiva con un asterisco)
+\newcommand{\est}[1]{\textit{#1}\textsuperscript{*}}
+
+% ---------------------------------------------------------------------------
+% Recuadros (sin tcolorbox, compatibles con instalaciones antiguas)
+% ---------------------------------------------------------------------------
+\newsavebox{\cajaaviso}
+\newenvironment{aviso}[3]{% #1 color del marco, #2 color de fondo, #3 titulo
+  \par\medskip\noindent
+  \def\avisomarco{#1}\def\avisofondo{#2}%
+  \setlength{\fboxsep}{7pt}\setlength{\fboxrule}{1pt}%
+  \begin{lrbox}{\cajaaviso}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \setlength{\parskip}{3pt}%
+  {\sffamily\bfseries\color{#1}#3}\par\smallskip}
+ {\end{minipage}\end{lrbox}%
+  \fcolorbox{\avisomarco}{\avisofondo}{\usebox{\cajaaviso}}\par\medskip}
+\newenvironment{peligro}{\begin{aviso}{red!70!black}{red!6}{PELIGRO}}{\end{aviso}}
+\newenvironment{advertencia}{\begin{aviso}{orange!80!black}{orange!8}{ADVERTENCIA}}{\end{aviso}}
+\newenvironment{nota}{\begin{aviso}{blue!55!black}{blue!4}{NOTA}}{\end{aviso}}
+\newenvironment{destacado}{\begin{aviso}{green!40!black}{green!6}{EN RESUMEN}}{\end{aviso}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\boton}[1]{\textsf{\bfseries #1}}
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\casilla}{$\square$}
+% Simbolos visuales para el manual de usuario
+\newcommand{\paso}[1]{\tikz[baseline=(n.base)]\node[circle,fill=blue!55!black,text=white,font=\sffamily\bfseries\small,inner sep=1.5pt,minimum size=5mm](n){#1};}
+\newcommand{\simarca}{\tikz[baseline=-0.6ex]\node[circle,fill=green!50!black,text=white,font=\sffamily\bfseries\scriptsize,inner sep=0pt,minimum size=4.5mm]{SÍ};}
+\newcommand{\nomarca}{\tikz[baseline=-0.6ex]\node[circle,fill=red!70!black,text=white,font=\sffamily\bfseries\scriptsize,inner sep=0pt,minimum size=4.5mm]{NO};}
+\newcommand{\tecla}[1]{\tikz[baseline=(t.base)]\node[draw,rounded corners=2pt,fill=black!5,font=\sffamily\footnotesize\bfseries,inner sep=2pt](t){#1};}
+
+% Esquema del equipo en perspectiva (gabinete, pantalla, selector, pulsador, bornes)
+% #1 escala
+\newcommand{\dibujoequipo}[1]{%
+\begin{tikzpicture}[scale=#1,line join=round,font=\sffamily\scriptsize]
+  % proyeccion oblicua: x a la derecha, profundidad (y) hacia arriba a la derecha
+  \def\W{7.0}\def\D{4.2}\def\H{2.0}\def\dx{0.55}\def\dy{0.45}
+  % cara frontal
+  \fill[black!12] (0,0) rectangle (\W,\H);
+  \draw[line width=0.9pt] (0,0) rectangle (\W,\H);
+  % cara superior (tapa)
+  \fill[black!5] (0,\H) -- (\W,\H) -- ++(\D*\dx,\D*\dy) -- ++(-\W,0) -- cycle;
+  \draw[line width=0.9pt] (0,\H) -- (\W,\H) -- ++(\D*\dx,\D*\dy) -- ++(-\W,0) -- cycle;
+  % cara lateral derecha
+  \fill[black!20] (\W,0) -- ++(\D*\dx,\D*\dy) -- ++(0,\H) -- (\W,\H) -- cycle;
+  \draw[line width=0.9pt] (\W,0) -- ++(\D*\dx,\D*\dy) -- ++(0,\H) -- (\W,\H) -- cycle;
+  % pantalla en la tapa
+  \fill[blue!30,draw=black] ($(0.6,\H)+(0.6*\dx,0.6*\dy)$) -- ++(2.6,0) -- ++(3.0*\dx,3.0*\dy) -- ++(-2.6,0) -- cycle;
+  \node[font=\sffamily\tiny,text=blue!40!black] at ($(1.9,\H)+(2.1*\dx,2.1*\dy)$) {V\,=\,56,57\,V};
+  % selector
+  \fill[black!75] ($(4.9,\H)+(2.6*\dx,2.6*\dy)$) ellipse (0.55 and 0.32);
+  \draw[white,line width=1pt] ($(4.9,\H)+(2.6*\dx,2.6*\dy)$) -- ++(0.35,0.18);
+  % pulsador
+  \fill[black!45,draw=black] ($(4.9,\H)+(0.9*\dx,0.9*\dy)$) ellipse (0.3 and 0.17);
+  % bornes en el frente
+  \fill[red!75!black] (3.0,\H/2) circle (0.2);
+  \fill[black] (4.0,\H/2) circle (0.2);
+  \node[below=1pt] at (3.0,\H/2-0.2) {V};
+  \node[below=1pt] at (4.0,\H/2-0.2) {COM};
+  % jack de pinza en el lateral derecho
+  \fill[black!70] ($(\W,\H/2)+(1.8*\dx,1.8*\dy)$) circle (0.12);
+\end{tikzpicture}}
+
+% Datos comunes a los tres documentos
+\newcommand{\titulomanual}{Vatímetro monofásico con aislamiento galvánico}
+\newcommand{\fechamanual}{Diciembre de 2026}
+
+% Caratula comun: #1 tipo de documento, #2 subtitulo, #3 version, #4 linea extra
+\newcommand{\caratula}[4]{%
+\begin{titlepage}
+  \centering
+  \IfFileExists{img/logo_utnba.png}%
+    {\includegraphics[width=0.62\linewidth]{img/logo_utnba.png}}%
+    {{\Huge\bfseries UTN.BA}}
+
+  \vspace{0.6cm}
+  {\large Departamento de Ingeniería Electrónica\par}
+  {\large Medidas Electrónicas I (R4053)\par}
+
+  \vspace{1.0cm}
+  \rule{\linewidth}{1.2pt}\par\vspace{0.5cm}
+  {\Huge\bfseries #1\par}
+  \vspace{0.5cm}
+  {\LARGE\bfseries \titulomanual\par}
+  \vspace{0.3cm}
+  {\large #2\par}
+  \vspace{0.5cm}\rule{\linewidth}{1.2pt}\par
+  #4
+
+  \vspace{0.6cm}
+  \dibujoequipo{0.85}
+
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Grupo:}       & 5 \\
+    \textbf{Integrantes:} & Enzo Nicolás Belmonte \\
+                          & Facundo Lautaro Costarelli \\
+                          & Francisco Javier Germaniez \\
+                          & Diego Nicolás González \\
+    \textbf{Docente:}     & Federico Javier Pérez Gunella \\
+    \textbf{JTP:}         & Miguel Rodolfo Hammer \\
+    \textbf{Curso:}       & R4053 -- lunes, turno noche \\
+    \textbf{Versión:}     & #3 \\
+    \textbf{Fecha:}       & \fechamanual \\
+  \end{tabular}
+\end{titlepage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Manual reservado interno -- Vatímetro monofásico}
+\rhead{\small\textcolor{red!70!black}{\textbf{RESERVADO -- USO INTERNO}}}
+\cfoot{\thepage}
+\rfoot{\scriptsize ME1 (R4053) -- Grupo 5}
+
+\begin{document}
+
+\caratula{Manual reservado interno}{Diseño, calibración, incertidumbre y mantenimiento}{1.0}{%
+  \vspace{0.3cm}{\large\bfseries\textcolor{red!70!black}{DOCUMENTO RESERVADO -- USO INTERNO}\par}}
+
+
+\vspace{0.5cm}
+\begin{aviso}{red!70!black}{red!4}{CONFIDENCIALIDAD}
+Contiene diseño, costos internos, procedimientos y resultados de calibración, y problemas
+conocidos.
+\end{aviso}
+
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+\section{Estado de la unidad al 11/12/2026}
+% ============================================================================
+\noindent\begin{tabularx}{\linewidth}{L{3.4cm}L{2.8cm}Y}
+\toprule
+\textbf{Subsistemas} & \textbf{Estado} & \textbf{Evidencia} \\
+\midrule
+Placa analógica (AFE) & R01 \emph{as-built}, calibrada & Relevada el 28/11; difiere de KiCad
+  (sección~\ref{sec:asbuilt}). R02 es la misma placa con nombres de redes estandarizados \\
+Canal de tensión & Calibrado en 4 escalas & 30/11: $R^2 \ge 0{,}99993$; escala de 220~V sin montar \\
+Canal de corriente & Calibrado ($\times$13,5) & 30/11: 7,829~A/V, $R^2 = 0{,}99961$, tope 8~A \\
+Desfasaje V--I & Compensado en 100~V & Etapa A: $-42{,}29~\mu$s; Etapa B (03/12) con cargas
+  reales: $|E_n(P)| \le 0{,}06$, $|E_n(\mathrm{FP})| \le 0{,}39$ \\
+Firmware & Congelado para la defensa & Commit \cod{ae515f8}, ELF Release de 119\,412~B,
+  0 errores y 0 advertencias \\
+Adquisición sostenida & Validada & 01/12: 30~min, 140\,622 bloques sin pérdidas \\
+Pantalla, pulsador y selector & Validados & Ensayos B1--B13 (19/11 y 28/11) \\
+Generador undimotriz & Medido en campo & 10/12, Laboratorio de Ingeniería Civil (Campus) \\
+Protección de entrada & No implementada & Mejora \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Arquitectura}
+% ============================================================================
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  b/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,fill=#1},
+  b/.default=white, f/.style={-{Latex[length=1.6mm]}}]
+  \node[b=red!6] (in) at (0,0) {Bornes\\V / COM};
+  \node[b=red!6] (sa) at (2.1,0) {SR25\\polo A};
+  \node[b=red!6] (div) at (4.3,0) {Divisor\\J18 + R4};
+  \node[b=red!6] (buf) at (6.7,0) {OP77 U1/U2\\servo IL300};
+  \node[b=yellow!15] (il) at (9.1,0) {IL300-D\\U3 / U5};
+  \node[b=blue!6] (out) at (11.7,0) {OP77 U4/U6\\MCP6002 U7\\+1,65~V, LPF};
+  \node[b=blue!10] (mcu) at (11.7,-2.4) {NUCLEO\\F446RE};
+  \node[b=blue!6] (iafe) at (8.3,-2.4) {MCP6002 U11\\+1,65~V, LPF};
+  \node[b=blue!6] (cl) at (4.9,-2.4) {Pinza SCT-013-100\\J19, R\_S2};
+  \node[b=blue!6] (sb) at (0,-2.4) {SR25\\polo B};
+  \node[b=black!5] (pc) at (14.3,-1.5) {USB\\a PC};
+  \node[b=green!8] (tft) at (14.3,-3.1) {TFT\\ILI9341};
+  \node[b=green!8] (pb) at (14.3,-4.6) {Pulsador\\PB8/PB9};
+  \node[b=orange!10] (pw) at (4.9,-4.6) {9--36~V $\to$ J13: 2 $\times$ URA2415YMD $\pm$15~V\\(GND1 y GND2), LM7805, AMS1117};
+  \draw[f] (in) -- (sa); \draw[f] (sa) -- (div); \draw[f] (div) -- (buf);
+  \draw[f] (buf) -- (il); \draw[f] (il) -- (out);
+  \draw[f] (out) -- node[right]{A0 / PA0} (mcu);
+  \draw[f] (cl) -- (iafe); \draw[f] (iafe) -- node[above]{A1} (mcu);
+  \draw[f] (sb.south) -- (0,-3.5) -| node[pos=0.25,below]{D2, D4, D5, D6} ($(mcu.south)+(0.35,0)$);
+  \draw[f] (mcu.east) -- (pc.west); \draw[f] (mcu.east) -- (tft.west); \draw[f] (pb.west) -- (mcu.south east);
+  \draw[f,orange!80!black] (pw.east) -| node[pos=0.75,left]{E5V} ($(mcu.south)+(-0.35,0)$);
+  \draw[dashed,red!70!black] (10.4,0.9) -- (10.4,-0.9) node[below]{barrera};
+\end{tikzpicture}
+\caption{Diagrama en bloques. Rojo: dominio primario (\cod{GND1} = \cod{GND\_HV}, unido al
+generador). Azul: dominio secundario (\cod{GND2} = \cod{GND\_ISO}, unido a la NUCLEO y a la PC).}
+\label{fig:bloques}
+\end{figure}
+
+\noindent\begin{tabularx}{\linewidth}{L{3.6cm}Y}
+\toprule
+\textbf{Red (R01 / R02)} & \textbf{Función} \\
+\midrule
+\cod{GND1} / \cod{GND\_HV} & Masa primaria; es el borne COM (\cod{J18.1}) \\
+\cod{Vcc\_1} / \cod{VDD\_HV}, \cod{VSS\_HV} & $\pm$15~V aislados del primario (PS1): U1, U2 y
+  emisor de los IL300 \\
+\cod{GND2} / \cod{GND\_ISO} & Masa secundaria, unida a la NUCLEO, al USB y a la pinza \\
+\cod{Vcc\_2} / \cod{VDD\_ISO}, \cod{VSS\_ISO} & $\pm$15~V del secundario (PS2): U4, U6 \\
+\cod{Vcc\_3} / \cod{VDD\_LOGIC} & 3,3~V de la AMS1117 para MCP6002 y referencias de 1,65~V \\
+\cod{+9V} & Entrada de alimentación J13 (rótulo histórico; admite 9--36~V) \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Hardware}
+% ============================================================================
+\subsection{Montaje de la placa}\label{sec:asbuilt}
+
+\noindent\begin{tabularx}{\linewidth}{L{3.0cm}L{3.4cm}Y}
+\toprule
+\textbf{Componente} & \textbf{KiCad} & \textbf{Montado} \\
+\midrule
+R1, R2, R3 & 90~k$\Omega$, 900~k$\Omega$, 9~M$\Omega$ & \textbf{100~k$\Omega$, 1~M$\Omega$,
+  10~M$\Omega$}: divisores 1/11, 1/111 y 1/1111 \\
+R9 & 7,5~k$\Omega$ & \textbf{8,2~k$\Omega$} (código 822) \\
+R8, R10 & 3,3~k$\Omega$ y 5~k$\Omega$ & Presets Bourns 3296W de \textbf{5~k$\Omega$}; posición
+  final no registrada \\
+R15 (escala de 220~V) & 30~M$\Omega$ & \textbf{Sin montar}: no hay resistores SMD aptos; el borne
+  2 de \cod{J18} queda abierto \\
+U3, U5 & IL300 & IL300-D (bin D, $K_3$ de 0,765 a 0,859) \\
+U1, U2, U4, U6 & OP77 & OP77FP \\
+U7, U11 & MCP6022 & \textbf{MCP6002}: los MCP6022 comprados eran falsificados \\
+PS1, PS2 & REC10K-2415DAW & URA2415YMD-10WR3 (Hi-Link/PHiNK) \\
+Pasivos & 0805 & 0805, tolerancia estándar, TCR de 100 a 200~ppm/$^\circ$C \\
+Filtro RC en A0 y A1 & --- & No montado \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Canal de tensión: divisor, escalas y selector}
+El divisor tiene una resistencia de serie por toma y una común a masa, $R_4 = 10$~k$\Omega$, en
+el nodo \cod{Vin\_0.1V}, que es la entrada del buffer U1. El polo A del selector SR25 lleva el
+borne V a la toma de \cod{J18}; el polo B pone a masa el GPIO de esa escala en la NUCLEO.
+
+\begin{table}[H]
+\centering
+\caption{Escalas de tensión: diseño y unidad calibrada (30/11/2026).}\label{tab:divisor}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Escala} & \textbf{J18} & \textbf{GPIO} & \textbf{Atenuación} & \textbf{$Z_\text{in}$} &
+  \textbf{Techo pico} & \textbf{Techo eficaz} & \textbf{Aviso 95\,\%} \\
+\midrule
+0,1~V & 6 & D2 / PA10 & 1 & 10~k$\Omega$ & 0,108~V & 76~mV & 73~mV \\
+1~V & 5 & D4 / PB5 & 1/11 & 110~k$\Omega$ & 1,205~V & 0,852~V & 0,810~V \\
+10~V & 4 & D5 / PB4 & 1/111 & 1,01~M$\Omega$ & 11,83~V & 8,365~V & 7,947~V \\
+100~V & 3 & D6 / PB10 & 1/1111 & 10,0~M$\Omega$ & 119,5~V & 84,48~V & 80,25~V \\
+(220~V) & 2 & D7 / PA8 & --- & abierto & \multicolumn{3}{c}{Inactiva: R15 sin montar} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent El techo real lo calcula el firmware con la calibración:
+$V_{p,\text{clip}} = |\text{gain}| \cdot \min(V_\text{rep},\ 3{,}3\,\text{V} - V_\text{rep})$, con
+$V_\text{rep} = -\text{offset}/\text{gain}$; el aviso de sobre-rango (bit 12, rótulo de rango en
+rojo) dispara al 95\,\% de $V_{p,\text{clip}}/\sqrt2$. El máximo de uso en el generador es
+\textbf{80~V eficaces} en la escala de 100~V. Para ondas con factor de cresta mayor que 1,49 el
+primero en saltar es \cod{CLP} (código $\le 4$ o $\ge 4091$).
+
+\paragraph{Selector SR25 (2 polos, 5 posiciones).} Polo A: común al borne V; posiciones a
+\cod{J18.6}, \cod{.5}, \cod{.4} y \cod{.3}; la quinta, sin conectar. Polo B: común a GND de la
+NUCLEO; posiciones a D2, D4, D5 y D6; la quinta, sin conectar. Firmware: antirrebote de 30~ms;
+sin contacto, respaldo lógico a 10~V a los 100~ms (\cod{RANGE\_UNSTABLE}); dos contactos a la
+vez, posición inválida. D3 (PB3) queda libre para SWO.
+
+\paragraph{Sin protección de entrada.} Con 80~V aplicados y el selector en una escala baja, el
+borne queda sobre la toma de 10~k$\Omega$: unos 8~mA directos a la entrada del OP77. Por eso la
+regla de cambiar de escala sin señal y de no aplicar más de 10~V en las escalas de 0,1, 1 y 10~V.
+
+\subsection{Cadena de ganancia y resolución}
+La salida del canal es
+\[
+v_\text{pin} = 13{,}00 \cdot K_3 \cdot \frac{R_9 + R_{10}}{R_6} \cdot \alpha \cdot v_\text{in} + V_\text{rep},
+\]
+donde:
+\begin{itemize}
+  \item $\alpha$ es la atenuación de la toma (tabla~\ref{tab:divisor});
+  \item $K_3$ es la transferencia del IL300-D (de 0,765 a 0,859), y $R_6 = 10$~k$\Omega$;
+  \item $13{,}00$ es la ganancia de la etapa \cod{U7A}, y $V_\text{rep}$ el reposo (1,65~V de
+        diseño, entre 1,795 y 1,823~V medidos).
+\end{itemize}
+Con $R_9 = 8{,}2$~k$\Omega$, aun con $R_{10}$ al máximo ($R_9 + R_{10} = 13{,}2$~k$\Omega$) la
+cadena queda entre el 0,80 y el 0,89 de la ganancia nominal. Por eso las ganancias calibradas
+superan a la nominal ($V_\text{FS}/1{,}65$~V) en un 20,7\,\% (0,1~V) y de 29,7 a 32,5\,\% (1, 10
+y 100~V, que suman el 9 a 10\,\% de los divisores 1/11, 1/111 y 1/1111). Para cargarlas se amplió
+la tolerancia de ganancia de tensión del registro de $\pm$10 a $\pm$40\,\%
+(\cod{VOLTAGE\_GAIN\_TOLERANCE}); la de corriente sigue en $\pm$10\,\%.
+
+\noindent La resolución referida a la entrada es la ganancia calibrada por 1~LSB del ADC
+(3,3~V/4095 = 0,806~mV):
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \textbf{0,1~V} & \textbf{1~V} & \textbf{10~V} & \textbf{100~V} \\
+\midrule
+Ganancia calibrada [V/V] & 0,07317 & 0,8032 & 7,862 & 79,46 \\
+1 LSB referido a la entrada & 59~$\mu$V & 0,65~mV & 6,3~mV & 64~mV \\
+Cuantización, LSB$/\sqrt{12}$ & 17~$\mu$V & 0,19~mV & 1,8~mV & 18~mV \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Ruido de alta frecuencia (19/11).} El MCP6002 (1~MHz de producto ganancia-ancho de
+banda) deja pasar ruido de 0,1 a 1~MHz que el ADC repliega; el filtro Sallen-Key ($f_c =
+4{,}95$~kHz, $Q = 0{,}73$) atenúa 1,6\,\% a 2~kHz. Mejora recomendada: RC de 1~k$\Omega$ /
+10~nF C0G en A0 y A1.
+
+\subsection{Canal de corriente}
+Pinza YHDC SCT-013-100 (100~A / 1~V eficaz, 10~mV/A) en el jack \cod{J19}; y filtro Sallen-Key igual al de tensión.
+
+\noindent\begin{tabularx}{\linewidth}{L{5.0cm}Y}
+\toprule
+Ganancia calibrada & 7,829~A/V (cadena efectiva de 12,77~V/V, sin rework de \cod{U11A}) \\
+Reposo medido & 1,559~V (offset $-12{,}203$~A) \\
+Techo sin recorte & $\pm$12,20~A de pico, 8,63~A eficaces; tope operativo validado 8,0~A \\
+Resolución y ruido & 6,3~mA/LSB; ruido sin carga 0,071~A eficaces \\
+Corrientes pequeñas & $N$ espiras: $I_\text{real} = I_\text{leída}/N$, también para P, Q, S y D \\
+Más de 8~A & Requiere rework de \cod{U11A} ($\times$1: hasta 100~A, 80,6~mA/LSB) y recalibrar \\
+\bottomrule
+\end{tabularx}
+
+\noindent La pinza \textbf{no mide continua} y adelanta la fase: el retardo calibrado es
+$-42{,}29~\mu$s (la corriente adelanta 0,79$^\circ$ a 50~Hz).
+
+\subsection{Alimentación y puente JP5}
+\noindent\begin{tabularx}{\linewidth}{L{4.2cm}Y}
+\toprule
+Entrada J13 & 9--36~V continua; el equipo se entrega con una fuente enchufable de 220~V a 12~V (en el laboratorio se usó una fuente de 24~V) \\
+Fuentes aisladas & 2 $\times$ URA2415YMD-10WR3: 9--36~V a $\pm$15~V, 10~W; PS1 para
+  \cod{GND1} y PS2 para \cod{GND2}; aislamiento funcional de 1,5~kVDC \\
+Lógica & LM7805 a 5~V y AMS1117-3.3 a \cod{Vcc\_3} \\
+NUCLEO & 5~V de la placa al pin E5V, JP5 en E5V; VDDA medido de 3,24 a 3,25~V \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Procedimiento de JP5 (UM1724, NUCLEO-64 MB1136).} JP5 1--2 = U5V (USB), 2--3 = E5V
+(externa). Con E5V, el manual de ST indica alimentar primero la placa y conectar el USB después;
+así se programa y se usa el puerto virtual sin mover el puente. Alternativa para programar sin la
+fuente: todo desconectado, JP5 a U5V, programar, desconectar el USB, JP5 a E5V y recién entonces
+alimentar.
+
+\begin{advertencia}
+Grabar siempre el ELF \textbf{Release}: el Debug (\cod{-O0}) no alcanza a procesar cada bloque,
+desborda la cola y enciende \cod{PM}. Si el LM7805 recibe directamente la tensión de entrada,
+disipa $(V_\text{in} - 5\,\text{V}) \cdot I$: a 24~V y 150~mA son 2,9~W; verificar su temperatura.
+\end{advertencia}
+
+\subsection{Conectores y cableado interno}
+\noindent\begin{tabularx}{\linewidth}{L{2.4cm}Y}
+\toprule
+J13 & Entrada de alimentación (bornera de 2 polos) \\
+J18 & Tomas del divisor: 1 \cod{GND1}, 2 \cod{Vin\_220Vrms} (abierto), 3 \cod{Vin\_100V},
+  4 \cod{Vin\_10V}, 5 \cod{Vin\_1V}, 6 \cod{Vin\_0.1V} \\
+J19 / J14 & Jack de 3,5~mm de la pinza / bornera: punta \cod{J14.2} a R\_IN2, cuerpo \cod{J14.1}
+  a \cod{GND2} \\
+J15 & Salidas a la NUCLEO: \cod{Vout\_ADC\_0} a A0, \cod{Vout\_ADC\_1} a A1, alimentación y masa \\
+Pulsador & SYC PUL-MET-BLUZ-16: NA a D15/PB8, NC a D14/PB9, común a GND (CN5 pin 7); anillo
+  luminoso sin conectar \\
+TFT & SCK PA5/D13, MISO PA6/D12, MOSI PA7/D11, CS PB6/D10, DC PC7/D9, RST PA9/D8, VCC y LED 3V3 \\
+Telemetría & USART2 TX (PA2) al puerto virtual del ST-LINK \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Lista de materiales}
+\noindent\begin{tabularx}{\linewidth}{L{3.2cm}Y}
+\toprule
+Activos & U1, U2, U4, U6 OP77FP; U3, U5 IL300-D; U7, U11 MCP6002; U9 LM7805; U10 AMS1117-3.3;
+  PS1, PS2 URA2415YMD-10WR3; D1 BAV199DW \\
+Divisor & R4 10~k$\Omega$, R1 100~k$\Omega$, R2 1~M$\Omega$, R3 10~M$\Omega$ (R15 sin montar) \\
+Lazo IL300 & R5 1,2~k$\Omega$, R6 10~k$\Omega$, R7 5,6~k$\Omega$, R8 y R10 presets de 5~k$\Omega$,
+  R9 8,2~k$\Omega$, R11 680~$\Omega$, R12 10~k$\Omega$, R13 73,2~k$\Omega$, R14 3,9~k$\Omega$,
+  C1 20~pF, C2 220~pF \\
+Filtros y offset & R\_A/R\_B 10~k$\Omega$, C\_A 4,7~nF, C\_B 2,2~nF, R\_F 25~k$\Omega$, R\_G
+  2~k$\Omega$, R\_IN 1~k$\Omega$, R\_REF 26~k$\Omega$, R\_S 100~$\Omega$, C\_F 1~nF (por canal) \\
+Sistema & NUCLEO-F446RE, TFT ILI9341 de 2,4", pulsador de 16~mm, selector SR25, pinza
+  SCT-013-100, gabinete PETG, fuente enchufable de 220~V a 12~V \\
+Reposición (RoHS 3) & 38 líneas en \cod{purchasing/bom-cotizacion/}: OP77FP $\to$ TI OP07CP,
+  URA2415YMD $\to$ RECOM REC10K-2415DAW/H2, resistencias YAGEO $\pm$1\,\%, alta tensión en R2 y
+  R3; USD 133,89 (DigiKey) y 132,37 (Mouser) al 11/12/2026 \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Firmware}
+% ============================================================================
+\noindent\begin{tabularx}{\linewidth}{L{3.4cm}Y}
+\toprule
+Microcontrolador & STM32F446RE, HSE bypass 8~MHz del ST-LINK, SYSCLK 84~MHz, respaldo HSI \\
+Adquisición & ADC1 (PA0, V) + ADC2 (PA1, I) simultáneos, 12 bits, \cod{TIM2\_TRGO} 10~kS/s,
+  DMA2 Stream0 32 bits, doble búfer de 128 pares, cola de 3 bloques; \cod{TIM5} a 1~MHz para la
+  continuidad temporal \\
+Frecuencia & Pasabajos Butterworth de 150~Hz, cruces con histéresis del 15\,\% del RMS, dispersión
+  entre intervalos $\le$ 5\,\%; dominio válido 30--100~Hz \\
+Potencias & Ventana de 2000 muestras recortada a ciclos enteros; P, S, N, FP en el tiempo;
+  $Q_1$ y FP1 por proyección síncrona a $f_1$ con ventana de Hann (IEEE 1459) \\
+Armónicos & RFFT de 2048 con Hann, integración en $\pm$2 bins, THD hasta $h = 40$, barras de
+  $I_2$ a $I_{15}$ \\
+Umbrales de validez & 2\,\% del fondo eficaz (reactivación 2,5\,\%) para $f$, FC, FP1, $Q_1$ y D;
+  10\,\% (12,5\,\%) para THD y barras \\
+Compensación de fase & Retardo entero de 31 muestras en V y FIR sinc de 63 coeficientes en I,
+  sólo en 100~V ($-42{,}29~\mu$s) \\
+Calibración & Registro v2 por escala desde \cod{docs/calibration/datos/2026-11-30-r01.json},
+  compilado en \cod{calibration\_data.c} \\
+Pantalla & ILI9341 por SPI1 + DMA; 3 páginas; \cod{ADQ}, \cod{CAL}, \cod{SAT}, \cod{CLP},
+  \cod{PM}, página, rango y estado del pulsador \\
+Telemetría & USART2 a 921\,600~baudios, COBS + CRC-16; \cod{MSG\_SAMPLES},
+  \cod{MSG\_POWER\_MEASUREMENTS} v2 (5~Hz) y \cod{MSG\_STATUS} (1~Hz) \\
+Tiempos de CPU & Bloques intermedios 1,69--3,42~ms; cierre de ventana 14,15--14,49~ms (supera
+  los 12,8~ms del bloque y lo absorbe la cola, issue \#40) \\
+Pruebas & 16 suites C en host; 136 pruebas del visor y 102 de herramientas en \cod{--pc-test} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Compilar, grabar y probar}
+{\footnotesize\begin{verbatim}
+python tools/build_firmware.py --info      # verifica el entorno
+python tools/build_firmware.py --build     # compila Debug y Release (0 errores, 0 warnings)
+python tools/build_firmware.py --test      # 16 suites C en host
+python tools/build_firmware.py --pc-test   # visor y herramientas
+python tools/build_firmware.py --flash     # graba el ELF Release por ST-LINK
+python firmware/stm32-f446re-power-meter/tests/board_smoke_test.py COM10 --seconds 5
+\end{verbatim}}
+
+% ============================================================================
+\section{Calibración realizada}\label{sec:calibracion}
+% ============================================================================
+\subsection{Condiciones}
+\noindent\begin{tabularx}{\linewidth}{L{4.0cm}Y}
+\toprule
+Fecha y lugar & 30/11/2026 (tensión, corriente, fase A) y 03/12/2026 (fase B); laboratorio de
+  Medidas Electrónicas I, sede Medrano \\
+Patrones & Fluke 435-II (S/N 26093101, calibrado el 18/11/2013) con pinza i430-Flex; UNI-T
+  UT-61E (S/N H160776194, verificado el 01/07/2016) \\
+Fuentes de señal & SIGLENT SDG1032X (High-Z, 50,00~Hz); autotransformador EL TOROIDE \\
+Ambiente y referencia & 25~$^\circ$C; VREF medida 3,299~V \\
+Firmware & Commit \cod{2fd12dd} al ensayar \\
+Método & Por escala, 5 puntos (P0 a P4) $\times$ 3 repeticiones; ajuste lineal entre la
+  referencia y la lectura con ganancia nominal; $\text{gain} = \text{pendiente} \cdot G_\text{nom}$,
+  $\text{offset} = -\text{gain} \cdot V_\text{rep}$ \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Resultados en tensión y corriente}
+\begin{table}[H]
+\centering
+\caption{Coeficientes cargados en el firmware (\cod{2026-11-30-r01.json}).}\label{tab:coef}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Escala} & \textbf{gain} & \textbf{offset} & \textbf{$V_\text{rep}$ [V]} &
+  \textbf{$R^2$} & \textbf{Máx. $|e_\text{aj}|$} & \textbf{Códigos ADC} \\
+\midrule
+0,1~V & 0,07317434 & $-0{,}133387$ & 1,8229 & 0,999992 & 0,27\,\% & 1360--3274 \\
+1~V & 0,80321886 & $-1{,}445199$ & 1,7993 & 0,999963 & 2,07\,\% & 1390--3200 \\
+10~V & 7,86224098 & $-14{,}115647$ & 1,7954 & 0,999935 & 0,76\,\% & 1383--3122 \\
+100~V & 79,46014546 & $-142{,}749948$ & 1,7965 & 0,999995 & 0,24\,\% & 588--3883 \\
+Corriente & 7,82912787 & $-12{,}202778$ & 1,5586 & 0,999614 & 0,087~A & 50--3907 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Salvedades:} en 0,1~V se excluyó un punto atípico del patrón (P3 r3); en 1~V el
+residuo de 2,07\,\% está en P1 (88~mV), por la dispersión del UT-61E; en 10~V se cambió de
+patrón entre P2 y P3 (UT-61E a Fluke); la escala de 100~V cumple todo sin salvedades. En
+corriente, el Fluke cuantiza de a 0,1~A con una sola espira ($N_F = 1$), lo que explica errores de
+hasta 10\,\% en 0,5~A; de 4 a 8~A el error del ajuste queda entre 0,37 y 1,15\,\%.
+
+\subsection{Desfasaje y potencia}
+\textbf{Etapa A} (carga resistiva, 100~V, 5 capturas): retardo medio $-42{,}29~\mu$s,
+$\sigma = 1{,}215~\mu$s (criterio $\le 3~\mu$s), incertidumbre de la media 0,543~$\mu$s.
+
+\begin{table}[H]
+\centering
+\caption{Etapa B: contraste con cargas reales contra el Fluke 435-II (03/12/2026): amoladora en vacío, bomba de vacío y capacitor de 1500~$\mu$F.}\label{tab:etapab}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Carga} & \textbf{Escala} & \textbf{$P_\text{Fluke}$} & \textbf{$P_\text{vat}$} &
+  \textbf{FP$_\text{Fluke}$} & \textbf{FP$_\text{vat}$} & \textbf{$|E_n(P)|$} & \textbf{$|E_n(\mathrm{FP})|$} \\
+\midrule
+Amoladora (1) & 100~V & 250~W & 254,1~W & 0,995 & 0,997 & 0,03 & 0,21 \\
+Amoladora (2) & 100~V & 260~W & 264,5~W & 0,985 & 0,988 & 0,04 & 0,31 \\
+Bomba de vacío & 100~V & 200~W & 206,6~W & 0,77 & 0,775 & 0,06 & 0,39 \\
+Capacitor & 100~V & --- & 4,19~W & 0,30 & 0,299 & --- & 0,05 \\
+Capacitor (sin comp.) & 10~V & 0--10~W & 0,8--5,2~W & 0,26--0,28 & 0,24--0,25 & 0,04 & 1,1--2,1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Con la compensación activa (100~V), el FP con carga capacitiva de FP 0,30 dio un error
+de 0,001; sin compensación (10~V), de 0,021 a 0,040: la corrección del retardo funciona. Los
+errores de P (+1,7 a +3,3\,\%) están dominados por la resolución de 10~W del Fluke en ese modo.
+No se pudo ensayar una carga inductiva de FP 0,5 por falta de cargas en el laboratorio.
+
+% ============================================================================
+\section{Incertidumbre expandida del instrumento}\label{sec:incertidumbre}
+% ============================================================================
+\subsection{Método y condiciones}
+Se sigue la \textbf{Guía para la expresión de la incertidumbre de medida} (JCGM 100:2008, GUM),
+con los parámetros de la revisión de la incertidumbre del 28/11/2026 (carpeta
+\cod{docs/calibration/} del repositorio) y los datos medidos el 30/11:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Modelo.} Por escala, $V = m_k\, v_\text{pin,ac} + b_k$; la calibración absorbe la
+        atenuación, $K_3$, $R_9 + R_{10}$, la ganancia de \cod{U7A} y la diferencia entre 3,3~V
+        y VDDA. En forma relativa, $u_r(V)^2 = u_r(v_\text{pin,ac})^2 + u_r(m_k)^2$.
+  \item \textbf{Tipo A.} Repetibilidad: desvío de las 3 repeticiones del punto, $s/\sqrt3$, con
+        $\nu = 2$. Residuo del ajuste: $s_r = \sqrt{\sum e_j^2/(n-2)}$, con $\nu = n - 2$.
+  \item \textbf{Tipo B.} Cotas de hojas de datos, rectangulares: $u = a/\sqrt3$.
+  \item \textbf{Combinación.} $u_c = \sqrt{\sum u_i^2}$ (sin correlación); grados de libertad
+        por Welch--Satterthwaite, $\nu_\text{ef} = u_c^4/\sum (u_i^4/\nu_i)$; $U = k\,u_c$ con
+        $k = t_{p}(\nu_\text{ef})$, $p = 95{,}45$\,\%.
+\end{enumerate}
+
+\paragraph{Condiciones de validez.} Senoidal de 50~Hz; diferencia de temperatura con la
+calibración $\Delta T \le 5~^\circ$C; dentro de los 12 meses posteriores a la calibración.
+
+\subsection{Fuentes de incertidumbre}
+\begin{longtable}{L{3.6cm}L{6.6cm}L{2.6cm}}
+\toprule
+\textbf{Fuente} & \textbf{Cota y fundamento} & \textbf{$u$ (relativa)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Fuente} & \textbf{Cota y fundamento} & \textbf{$u$ (relativa)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+No linealidad del IL300 & $\pm$0,25\,\% (Vishay 83622, $\Delta K_3$ típico, usado como cota) & 0,144\,\% \\
+Deriva de $K_3$ & $\pm$0,15\,\%/$^\circ$C máx. $\times$ 5~$^\circ$C (Vishay 83622) & 0,433\,\% \\
+TCR de resistencias & 100~ppm/$^\circ$C, 6 resistencias sin correlación (4 en 0,1~V), 5~$^\circ$C & 0,071\,\% \\
+Coef. de temperatura de R10 & $\pm$100~ppm/$^\circ$C $\times$ 5~$^\circ$C $\times$ 0,38 (Bourns 3296) & 0,011\,\% \\
+Estabilidad de R10 & $\pm$1\,\% $\times$ 0,38 (Bourns 3296, vibración y choque) & 0,219\,\% \\
+INL del ADC & $\pm$3~LSB (ST DS10693) sobre la amplitud de pico en cuentas & según el punto \\
+Respuesta en frecuencia & 49,5 a 50,5~Hz (Sallen-Key y RC) & 0,001\,\% \\
+Patrón, 0,1~V & UT-61E, 220~mV: $\pm$(1,0\,\% + 10 dígitos) & 0,74\,\% \\
+Patrón, 1~V & UT-61E, 2,2~V: $\pm$(0,8\,\% + 10 dígitos) & 0,62\,\% \\
+Patrón, 10~V & UT-61E, 22~V: $\pm$(0,8\,\% + 10 dígitos) & 0,79\,\% \\
+Patrón, 100~V & Fluke 435-II: $\pm$0,1\,\% de $V_\text{nom}$ = 230~V, en 70,7~V & 0,188\,\% \\
+Linealidad SCT-013-100 & $\le$ 0,2\,\% (hoja YHDC) & 0,115\,\% \\
+TCR de R\_F2 y R\_G2 & 100~ppm/$^\circ$C, 2 resistencias, 5~$^\circ$C & 0,041\,\% \\
+Patrón de corriente & Fluke $\pm$(0,5\,\% + 5 cuentas de 0,1~A), i430-Flex $\pm$1\,\% de exactitud
+  y $\pm$2\,\% por posición & según $N_F$ \\
+Retardo calibrado & $u(\Delta t) = 0{,}543~\mu$s (Etapa A) & 0,17~mrad \\
+Fase de la pinza con el nivel & $\pm$0,45$^\circ$, de la Etapa B ($e_\text{FP} = 0{,}005$ con FP
+  0,77) & 4,5~mrad \\
+Resolución del FP & 0,001 en pantalla & 0,0003 \\
+\end{longtable}
+
+\subsection{Tensión}
+\begin{table}[H]
+\centering
+\caption{Presupuesto de la escala de 100~V en el fondo (70,7~V) y en P1 (7,09~V).}\label{tab:presu100}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Fuente} & \textbf{$u_i$ en 70,7~V} & \textbf{$u_i$ en 7,09~V} & \textbf{$\nu_i$} \\
+\midrule
+Repetibilidad (tipo A) & 0,016\,\% & 0,016\,\% & 2 \\
+Residuo del ajuste (tipo A, $s_r = 61{,}8$~mV) & 0,087\,\% & 0,872\,\% & 10 \\
+No linealidad del IL300 & 0,144\,\% & 0,144\,\% & $\infty$ \\
+Deriva de $K_3$ & 0,433\,\% & 0,433\,\% & $\infty$ \\
+TCR de resistencias & 0,071\,\% & 0,071\,\% & $\infty$ \\
+Coef. de temperatura de R10 & 0,011\,\% & 0,011\,\% & $\infty$ \\
+Estabilidad de R10 & 0,219\,\% & 0,219\,\% & $\infty$ \\
+INL del ADC (1648 y 165 cuentas de pico) & 0,105\,\% & 1,048\,\% & $\infty$ \\
+Patrón (Fluke) & 0,188\,\% & 0,188\,\% & $\infty$ \\
+\midrule
+\textbf{Combinada $u_c$} & \textbf{0,562\,\%} & \textbf{1,468\,\%} & \\
+$\nu_\text{ef}$ y $k$ & $> 10^4$; 2,00 & 81; 2,03 & \\
+\textbf{Expandida $U$} & \textbf{1,12\,\%} & \textbf{2,98\,\%} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Incertidumbre expandida de la tensión eficaz por escala, en el punto más alto calibrado
+y en P1.}\label{tab:UV}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Escala} & \textbf{Punto} & \textbf{$u_c$} & \textbf{$\nu_\text{ef}$} & \textbf{$k$} & \textbf{$U$ ($k \approx 2$)} \\
+\midrule
+0,1~V & 35,3~mV & 0,92\,\% & $>10^3$ & 2,00 & 1,84\,\% (0,65~mV) \\
+      & 8,77~mV & 1,22\,\% & 996 & 2,00 & 2,44\,\% (0,21~mV) \\
+1~V   & 0,354~V & 0,85\,\% & $>10^3$ & 2,00 & 1,70\,\% (6,0~mV) \\
+      & 87,5~mV & 1,35\,\% & 101 & 2,02 & 2,74\,\% (2,4~mV) \\
+10~V  & 3,48~V & 0,99\,\% & $>10^3$ & 2,00 & 1,98\,\% (69~mV) \\
+      & 0,891~V & 1,55\,\% & 69 & 2,04 & 3,16\,\% (28~mV) \\
+100~V & 70,7~V & 0,56\,\% & $>10^4$ & 2,00 & \textbf{1,12\,\%} (0,79~V) \\
+      & 7,09~V & 1,47\,\% & 81 & 2,03 & 2,98\,\% (0,21~V) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Dominan la deriva de $K_3$ (cota máxima de la hoja de datos) y el patrón. Con la deriva
+típica (0,005\,\%/$^\circ$C) $U$ en 100~V bajaría a 0,6\,\%; la deriva real se puede medir
+calibrando a dos temperaturas. En las escalas bajas manda el UT-61E: con esa referencia, el
+criterio de 0,5\,\% del protocolo sólo se puede verificar en la escala de 100~V.
+
+\subsection{Corriente}
+\begin{table}[H]
+\centering
+\caption{Incertidumbre de la corriente con $N_V = 1$, según el patrón empleado.}\label{tab:UI}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Componente} & \textbf{7,93~A} & \textbf{3,97~A} & \textbf{0,55~A} \\
+\midrule
+Propia del vatímetro (residuo, linealidad, TCR, INL), $U$ & 1,44\,\% & 2,85\,\% & 20\,\% \\
+Con el patrón usado ($N_F = 1$), $U$ & 8,40\,\% & 15,6\,\% & 107\,\% \\
+Con el patrón en su rango ($N_F = 10$, 80~A), $U$ & 3,24\,\% & 4,13\,\% & 22\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Con una sola espira por la pinza del Fluke, las 5 cuentas de 0,1~A del patrón ($\pm$0,5~A)
+dominan todo; además, la i430-Flex sólo garantiza linealidad desde 60~A. El vatímetro en sí
+(residuo máximo de 0,087~A) es mucho mejor que su patrón. \textbf{Para la próxima calibración:}
+pasar 10 espiras por la pinza del Fluke ($N_F = 10$) o usar una carga resistiva medida como patrón
+de corriente.
+
+\subsection{Fase, potencia y factor de potencia}
+\[
+u(\varphi) = \sqrt{(2\pi f\, u(\Delta t))^2 + u(\varphi_\text{SCT})^2}
+= \sqrt{(0{,}17\,\text{mrad})^2 + (4{,}5\,\text{mrad})^2} = 4{,}5\,\text{mrad} \;(0{,}26^\circ)
+\]
+\[
+\left(\tfrac{u(P)}{P}\right)^2 = \left(\tfrac{u(V)}{V}\right)^2 + \left(\tfrac{u(I)}{I}\right)^2 +
+(\tan\varphi\, u(\varphi))^2, \qquad u(\mathrm{FP}) = \sin\varphi\; u(\varphi)
+\]
+
+\begin{table}[H]
+\centering
+\caption{Incertidumbre expandida ($k = 2$) de P y FP en 100~V al fondo y 7,9~A.}\label{tab:UP}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Caso} & \textbf{FP 1} & \textbf{FP 0,77} & \textbf{FP 0,5} & \textbf{FP 0,3} \\
+\midrule
+$U(P)$, patrón usado ($N_F = 1$) & 8,5\,\% & 8,5\,\% & 8,6\,\% & 9,0\,\% \\
+$U(P)$, patrón en su rango ($N_F = 10$) & 3,4\,\% & 3,5\,\% & 3,8\,\% & 4,5\,\% \\
+$U(P)$, propia del vatímetro & 1,8\,\% & 1,9\,\% & 2,4\,\% & 3,4\,\% \\
+$U(\mathrm{FP})$ & 0,000 & 0,006 & 0,008 & 0,009 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textbf{Coherencia con la Etapa B.} Los errores medidos (+1,7 a +3,3\,\% en P,
+0,005 en FP) caben dentro de estas incertidumbres: de ahí los $|E_n| \le 0{,}39$. Con el Fluke y la
+i430-Flex como referencia, los criterios $|e_P| \le 1$\,\% y $|e_\text{FP}| \le 0{,}010$ a FP 0,5
+\textbf{no se pueden decidir}: la incertidumbre del patrón ya los supera. Con salida rectificada
+la pinza no ve la continua y P pierde $V_\text{DC} I_\text{DC}$: es un error de método, no
+incluido en estas cifras; por eso se mide del lado de alterna.
+
+\subsection{Frecuencia y THD}
+\begin{itemize}
+  \item \textbf{Frecuencia:} base de tiempo medida $-35{,}3$~ppm en 30~min (dentro de $\pm$100~ppm;
+        0,0018~Hz a 50~Hz) y resolución de 0,01~Hz: $U(f) \approx 0{,}01$~Hz en 30--100~Hz.
+  \item \textbf{THD:} indicador diagnóstico. Error del algoritmo $\le$ 0,064~pp en las pruebas de
+        host; cuadrada medida 47,2\,\% contra 47,0\,\% teórico con 40 armónicos; el filtro atenúa
+        1,6\,\% a 2~kHz: $U(\text{THD}) \approx 0{,}3$~pp para THD del orden del 50\,\%.
+\end{itemize}
+
+\subsection{Resumen: exactitud del instrumento}
+\begin{table}[H]
+\centering
+\caption{Incertidumbre expandida ($k \approx 2$, nivel de confianza de alrededor del 95\,\%) en
+condiciones de referencia, con los datos de la calibración del 30/11/2026.}\label{tab:resumenU}
+\small
+\begin{tabular}{@{}L{4.4cm}L{9.4cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Incertidumbre expandida $U$} \\
+\midrule
+Tensión, escala de 100~V & 1,12\,\% en 70,7~V; 2,98\,\% en 7,09~V \\
+Tensión, escalas de 0,1, 1 y 10~V & 1,70 a 1,98\,\% en el punto alto; 2,4 a 3,2\,\% en P1 \\
+Corriente (propia, $\times$13,5) & 1,44\,\% en 8~A; 2,85\,\% en 4~A \\
+Corriente (con el patrón usado) & 8,4\,\% en 8~A (3,2\,\% con $N_F = 10$) \\
+Desfasaje V--I & $\pm$0,52$^\circ$ \\
+Potencia activa (propia) & 1,8\,\% (FP 1) a 2,4\,\% (FP 0,5) en el fondo \\
+Factor de potencia & $\pm$0,006 (FP 0,77) a $\pm$0,009 (FP 0,3) \\
+Frecuencia & $\pm$0,01~Hz (30 a 100~Hz) \\
+THD de V e I & $\pm$0,3~pp (diagnóstico) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ============================================================================
+\section{Ensayos realizados}
+% ============================================================================
+\noindent\begin{tabularx}{\linewidth}{L{3.3cm}YL{1.7cm}}
+\toprule
+\textbf{Ensayo} & \textbf{Resultado} & \textbf{Estado} \\
+\midrule
+ERC KiCad R01 y R02 & 0 violaciones & Aprobado \\
+Dual ADC directo (50~Hz) & $r = 0{,}999997$, $\Delta\varphi = +0{,}0005^\circ$, $\Delta t = +29$~ns & Aprobado \\
+Base de tiempo HSE & 120~s: $-15$~ppm; 30~min con AFE y TFT: $9999{,}65$~Hz ($-35{,}3$~ppm) & Aprobado \\
+Pantalla y pulsador & B1--B13 (19/11 y 28/11); pulsador BT1--BT3 (13/11) & Aprobado \\
+Calibración V, I y fase A & 30/11 (sección~\ref{sec:calibracion}) & Aprobado con salvedades \\
+Etapa B con cargas reales & 03/12: amoladora, bomba de vacío y capacitor; $|E_n| \le 0{,}39$ & Aprobado \\
+Adquisición sostenida (\#14) & 01/12: 1800~s, transformador de 9~V y 2 lámparas, 4 espiras;
+  140\,622 bloques, 0 tramas inválidas, 0 saltos, 0 desbordes; 8,646~V, 1,478~A, 12,75~W, FP
+  0,998, 50,02~Hz & Aprobado \\
+Generador undimotriz & 10/12 (sección~\ref{sec:undimotriz}) & Medido \\
+FP 0,5 inductivo & Sin cargas disponibles en el laboratorio & Pendiente \\
+\bottomrule
+\end{tabularx}
+\noindent Registros, fotos y videos: \cod{docs/status/}, \cod{docs/testing/} y
+\cod{docs/testing/evidencia-banco/}.
+
+\subsection{Campaña en el generador undimotriz}\label{sec:undimotriz}
+\textbf{Banco:} generador de imanes permanentes a escala, trifásico en triángulo sin neutro, con
+rectificador posterior y cargas de lámparas (en serie y en paralelo), en el Laboratorio de
+Ingeniería Civil (sede Campus). \textbf{Método:} vatímetro sin PC, lectura en pantalla y
+multímetro True-RMS en paralelo; medición entre fases, del lado de alterna; potencia total por
+dos vatímetros, $P_{3\phi} = P_1 + P_2$. \textbf{Lecturas en vacío} (escala de 100~V): 30,746~V
+con oleaje medio y 69,812~V con potencia máxima; corriente de 0,095 a 0,100~A (ruido propio del
+canal) y frecuencia con guiones, por estar por debajo de 30~Hz en esos puntos. Las lecturas con
+carga quedaron registradas en video y se transcriben a la planilla
+\cod{planilla-mediciones-generador-undimotriz-campus.xlsx}.
+
+% ============================================================================
+\section{Gabinete}
+% ============================================================================
+\noindent\begin{tabularx}{\linewidth}{L{3.4cm}Y}
+\toprule
+Material y medidas & PETG impreso en 3D, 212,3$\times$127$\times$60,5~mm exteriores \\
+Tapa & TFT de 2,4", pulsador SYC de 16~mm, selector SR25 con perilla \\
+Frente / derecha & Bornes banana V (rojo) y COM (negro) / jack de 3,5~mm de la pinza \\
+Izquierda / atrás & USB mini-B de la NUCLEO / jack de alimentación 5,5$\times$2,1~mm \\
+Archivos & \cod{hardware/enclosure/gabinete\_cuerpo\_final.stl} y \cod{gabinete\_tapa\_final.stl} \\
+Separación & Cableado de bornes y \cod{J18} lejos del lado \cod{GND2}; nada por encima de los IL300 \\
+\bottomrule
+\end{tabularx}
+
+\begin{center}
+\begin{tikzpicture}[x=0.05cm,y=0.05cm,font=\sffamily\scriptsize]
+  \draw[line width=1pt,fill=black!4] (0,0) rectangle (212.3,127);
+  \draw[fill=blue!20] (15,25) rectangle (85,105); \node[align=center] at (50,65) {TFT 2,4 pulg.};
+  \draw[fill=black!70] (150,80) circle (12); \node at (150,58) {Selector SR25};
+  \draw[fill=black!35] (150,28) circle (8); \node at (175,28) {Pulsador};
+  \draw[|-|] (0,-8) -- node[below]{212,3~mm} (212.3,-8);
+  \draw[|-|] (-8,0) -- node[left]{127~mm} (-8,127);
+  \node[anchor=south west] at (0,129) {\textbf{Vista superior}};
+  \begin{scope}[yshift=-120]
+    \draw[line width=1pt,fill=red!4] (0,0) rectangle (212.3,60.5);
+    \fill[red!75!black] (90,30) circle (5); \node at (90,18) {V};
+    \fill[black] (122,30) circle (5); \node at (122,18) {COM};
+    \draw[|-|] (220.3,0) -- node[right]{60,5~mm} (220.3,60.5);
+    \node[anchor=south west] at (0,62.5) {\textbf{Vista frontal}};
+  \end{scope}
+\end{tikzpicture}
+
+{\small Ubicación esquemática de los elementos (no a escala en los detalles).}
+\end{center}
+
+\section{Mejoras para una próxima revisión}
+Protección de entrada (resistencia de serie de alta tensión, resistor fusible y limitación por
+diodos en el nodo); escala de 220~V con una cadena de resistores calificada para red y fusible
+HRC; selector \textbf{break-before-make} o conmutación por relés con selección automática;
+sensor de corriente de efecto Hall de lazo cerrado para medir continua; conversores aislados de
+aislamiento reforzado (RECOM REC10K) y gabinete UL~94 V-0 para aspirar a CAT~II/III bajo
+IEC~61010; microcontrolador en la misma placa.
+
+% ============================================================================
+\section{Mantenimiento}
+% ============================================================================
+\noindent\begin{tabularx}{\linewidth}{L{3.0cm}YL{2.4cm}}
+\toprule
+\textbf{Tarea} & \textbf{Cómo} & \textbf{Frecuencia} \\
+\midrule
+Inspección visual & Bornes firmes, jack sin juego, gabinete sin fisuras & Cada uso \\
+Verificación rápida & 1 punto por escala contra un multímetro; error $<$ 2\,\% & Mensual \\
+Reposo de canales & A0 entre 1,40 y 1,90~V y A1 cerca de 1,56~V con entradas abiertas & Semestral \\
+VDDA & Medir el 3V3 de la NUCLEO (3,24--3,25~V en la calibración) & En cada calibración \\
+Recalibración & Sección~\ref{sec:calibracion}, nuevo JSON en \cod{docs/calibration/datos/},
+  compilar y grabar el Release & Anual o tras reparación \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\noindent\begin{tabularx}{\linewidth}{L{4.0cm}Y}
+\toprule
+\textbf{Síntoma} & \textbf{Revisar} \\
+\midrule
+Tensión siempre en cero & Polo A del SR25, toma de \cod{J18}, U1/U2, $\pm$15~V de PS1 \\
+Tensión con offset grande & R8, reposo de \cod{U7A}, R7 \\
+\cod{Rango: ----} o no coincide & Polo B del SR25, continuidad a D2/D4/D5/D6 \\
+Corriente en cero & Jack \cod{J19}, R\_S2, U11, $\pm$15~V de PS2 \\
+\cod{PM} encendido seguido & Se grabó el Debug: grabar el Release \\
+\cod{CAL: PEND} & Registro de calibración sin cargar o escala de 220~V \\
+Pantalla en blanco & 3V3, cableado SPI, \cod{PC7}/\cod{D9} \\
+NUCLEO apagada & JP5 en E5V, 5~V en E5V, LM7805 \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Ficha de la unidad}
+\noindent\begin{tabularx}{\linewidth}{L{4.2cm}Y}
+\toprule
+Placa AFE & R01 \emph{as-built} (lote JLCPCB de 5 placas, 3 pobladas, 1 unidad completa) \\
+Firmware & Commit \cod{ae515f8}; ELF Release SHA-256 \cod{77027B74...AE993D52} \\
+Calibración & 30/11/2026, \cod{docs/calibration/datos/2026-11-30-r01.json} \\
+Escala de corriente & $\times$13,5 , tope 8~A \\
+Patrones usados & Fluke 435-II S/N 26093101; UNI-T UT-61E S/N H160776194 \\
+\bottomrule
+\end{tabularx}
+
+
+\end{document}

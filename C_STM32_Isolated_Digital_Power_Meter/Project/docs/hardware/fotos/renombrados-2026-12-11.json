@@ -1,0 +1,52 @@
+[
+  {
+    "anterior": "docs/hardware/fotos/WhatsApp Image 2026-10-08 at 14.35.13.jpeg",
+    "actual": "docs/hardware/fotos/2026-10-08_r01_pcb_superior.jpeg",
+    "sha256": "8d7220f195f6d16a1a545f5d5e2875d7141b264ce9e5467f3f9d6122b6c7ed3b"
+  },
+  {
+    "anterior": "docs/hardware/fotos/WhatsApp Image 2026-10-08 at 14.35.13 (1).jpeg",
+    "actual": "docs/hardware/fotos/2026-10-08_r01_pcb_inferior.jpeg",
+    "sha256": "ccb0cf605506304427b8ff1f7b6b41a651bcb108916165081f4f24ea148d6135"
+  },
+  {
+    "anterior": "docs/hardware/fotos/WhatsApp Image 2026-10-08 at 18.38.11.jpeg",
+    "actual": "docs/hardware/fotos/2026-10-08_banco_afe_osciloscopio.jpeg",
+    "sha256": "ae944c21c55b641e073219142a5a33d423b3c1246a84da0eadec3779dc831fcf"
+  },
+  {
+    "anterior": "docs/hardware/fotos/WhatsApp Image 2026-10-08 at 18.38.11 (1).jpeg",
+    "actual": "docs/hardware/fotos/2026-10-08_banco_afe_cableado_detalle.jpeg",
+    "sha256": "65292cf659ef1807ccaaf75f222c7e03c541e9539567acf170eb412657be372a"
+  },
+  {
+    "anterior": "docs/hardware/fotos/WhatsApp Image 2026-10-08 at 18.38.12.jpeg",
+    "actual": "docs/hardware/fotos/2026-10-08_banco_osciloscopio_50hz.jpeg",
+    "sha256": "bf1f2922997b2fd67b704b596150609b8b8dc0b2c58b16596a1486ad1b0aed2d"
+  },
+  {
+    "anterior": "docs/hardware/fotos/WhatsApp Image 2026-10-08 at 18.38.12 (1).jpeg",
+    "actual": "docs/hardware/fotos/2026-10-08_banco_generador_twintex.jpeg",
+    "sha256": "199245f64e6c042e2827b95d24a242ab7a7a1775d0eb630334aa422684fd9281"
+  },
+  {
+    "anterior": "docs/hardware/fotos/WhatsApp Image 2026-10-08 at 18.41.08.jpeg",
+    "actual": "docs/hardware/fotos/2026-10-08_banco_osciloscopio_200hz.jpeg",
+    "sha256": "8dbc725614d6a570e7d4a685fb5798c3495a6dae658901cb05142cd6d7958722"
+  },
+  {
+    "anterior": "docs/hardware/fotos/WhatsApp Image 2026-10-15 at 17.36.29.jpeg",
+    "actual": "docs/hardware/fotos/2026-10-15_banco_variac_carga.jpeg",
+    "sha256": "654804543c5ea941be76afae05c7732eb55839b60f945e80833b4fda8029e323"
+  },
+  {
+    "anterior": "docs/hardware/fotos/WhatsApp Image 2026-10-15 at 17.36.29 (1).jpeg",
+    "actual": "docs/hardware/fotos/2026-10-15_banco_osciloscopio_tension_red.jpeg",
+    "sha256": "8e3782b94d513da2032c181752441ac9c648b55f98f7b5a36ccdfe64d9de95a1"
+  },
+  {
+    "anterior": "docs/hardware/fotos/WhatsApp Image 2026-10-15 at 17.36.30.jpeg",
+    "actual": "docs/hardware/fotos/2026-10-15_banco_afe_prueba_carga.jpeg",
+    "sha256": "8d9ff7b397c7ba58ac87575dd4fea406acb04baaa8340a484a6e6d75ba7e789c"
+  }
+]

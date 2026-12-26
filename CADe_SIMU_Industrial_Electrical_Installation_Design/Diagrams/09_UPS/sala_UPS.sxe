@@ -1,0 +1,101 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Grupo 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Sala técnica de la UPS"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="907" y="190" f="96,1,0,0,Arial,000000" al="2">Fig. 4 – Sala técnica de la UPS (4,00 m × 2,60 m) – escala 1:30</text>
+<rect left="264" top="354" right="1730" bottom="1353" op-lw="4" op-lc="0" op-fd="1" op-fc="13158600"/>
+<rect left="330" top="420" right="1663" bottom="1286" op-lw="3" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="567" y="314" f="51,1,0,0,Arial,000000" al="2">MURO EXTERIOR</text>
+<text x="1063" y="314" f="37,0,0,0,Arial,000000" al="2">alimentador W1 desde la TGE (CT) por la bandeja →</text>
+<rect left="363" top="436" right="1630" bottom="486" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="413" top="503" right="613" bottom="829" op-lw="4" op-lc="0" op-fd="1" op-fc="16768200"/>
+<text x="497" y="626" f="57,1,0,0,Arial,000000" al="2">UPS</text>
+<text x="479" y="693" f="40,0,0,0,Arial,000000" al="2">INVT HT33</text>
+<text x="491" y="746" f="40,0,0,0,Arial,000000" al="2">60 kVA</text>
+<text x="478" y="886" f="34,0,0,0,Arial,000000" al="2">0,60 × 0,98</text>
+<rect left="663" top="503" right="930" bottom="770" op-lw="4" op-lc="0" op-fd="1" op-fc="11856895"/>
+<text x="762" y="603" f="45,1,0,0,Arial,000000" al="2">Baterías</text>
+<text x="751" y="670" f="37,0,0,0,Arial,000000" al="2">20 × 12FGL100</text>
+<text x="745" y="726" f="34,0,0,0,Arial,000000" al="2">±240 V – mitad 1</text>
+<rect left="963" top="503" right="1230" bottom="770" op-lw="4" op-lc="0" op-fd="1" op-fc="11856895"/>
+<text x="1062" y="603" f="45,1,0,0,Arial,000000" al="2">Baterías</text>
+<text x="1051" y="670" f="37,0,0,0,Arial,000000" al="2">20 × 12FGL100</text>
+<text x="1045" y="726" f="34,0,0,0,Arial,000000" al="2">±240 V – mitad 2</text>
+<text x="663" y="819" f="34,0,0,0,Arial,000000" al="2">QB 160 A CC en el gabinete</text>
+<text x="663" y="879" f="34,0,0,0,Arial,000000" al="2">Rayado: bandeja de potencia sobre el muro del fondo (a 2,5 m)</text>
+<rect left="1313" top="503" right="1580" bottom="586" op-lw="4" op-lc="0" op-fd="1" op-fc="14474460"/>
+<text x="1391" y="560" f="34,1,0,0,Arial,000000" al="2">MBP (UIB-UOB-MBB)</text>
+<rect left="1313" top="619" right="1580" bottom="753" op-lw="4" op-lc="0" op-fd="1" op-fc="13168840"/>
+<text x="1434" y="680" f="45,1,0,0,Arial,000000" al="2">TSE</text>
+<text x="1390" y="730" f="31,0,0,0,Arial,000000" al="2">Q-TSE NXM-125S 80 A</text>
+<rect left="413" top="936" right="1580" bottom="1269" op-lw="1" op-lc="13127710"/>
+<text x="880" y="1103" f="45,0,0,0,Arial,1E50C8" al="2">Pasillo de maniobra ≥ 1,0 m</text>
+<rect left="1663" top="920" right="1730" bottom="1219" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1763" y="1053" f="37,0,0,0,Arial,000000" al="2">Puerta 0,90 m</text>
+<text x="1763" y="1103" f="37,0,0,0,Arial,000000" al="2">a la sala de servidores</text>
+<dim_line ax="330" ay="1286" bx="1663" by="1286" cx="996" cy="1436" dir="1">
+<label pos_x="996" pos_y="1466" text="4,00 m" angle="0"/>
+</dim_line>
+<dim_line ax="330" ay="420" bx="330" by="1286" cx="180" cy="853" dir="2">
+<label pos_x="210" pos_y="853" text="2,60 m" angle="900"/>
+</dim_line>
+<dim_line ax="1663" ay="770" bx="1663" by="1286" cx="2130" cy="1028" dir="2">
+<label pos_x="2160" pos_y="1028" text="1,55 m" angle="900"/>
+</dim_line>
+<text x="2160" y="420" f="57,1,0,0,Arial,000000" al="2">Referencias</text>
+<text x="2160" y="480" f="40,0,0,0,Arial,000000" al="2">UPS INVT HT33060X 60 kVA (punto 9).</text>
+<text x="2160" y="540" f="40,0,0,0,Arial,000000" al="2">Baterías: 40 × FIAMM 12FGL100</text>
+<text x="2160" y="600" f="40,0,0,0,Arial,000000" al="2">  en dos gabinetes de 20 (±240 V).</text>
+<text x="2160" y="660" f="40,0,0,0,Arial,000000" al="2">MBP: 3 × CHINT NH40-160/4W.</text>
+<text x="2160" y="720" f="40,0,0,0,Arial,000000" al="2">TSE: tablero de servicios esenciales</text>
+<text x="2160" y="780" f="40,0,0,0,Arial,000000" al="2">  (C45, sala de servidores).</text>
+<text x="2160" y="840" f="40,0,0,0,Arial,000000" al="2">Local climatizado a 20–25 °C.</text>
+<text x="2160" y="900" f="40,0,0,0,Arial,000000" al="2">Ubicación (27,0; 47,0) m.</text>
+<text x="2160" y="960" f="40,0,0,0,Arial,000000" al="2">Cotas en m.</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1640" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1640,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1640,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1640,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1820,700,1820,"/>
+<text x="120" y="1690" f="45,0,0,0,Arial,606060" al="2">Entidad</text>
+<text x="120" y="1760" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE «Laboratorio»</text>
+<text x="120" y="1870" f="57,0,0,0,Arial,000000" al="2">Máquinas e Instalaciones Eléctricas</text>
+<text x="720" y="1690" f="45,0,0,0,Arial,606060" al="2">Dibujó / Fecha</text>
+<text x="720" y="1760" f="74,1,0,0,Arial,000000" al="2">Grupo 4 – R4052</text>
+<text x="720" y="1830" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1690" f="45,0,0,0,Arial,606060" al="2">Título</text>
+<text x="1320" y="1770" f="85,1,0,0,Arial,000000" al="2">Sala técnica de la UPS</text>
+<text x="1320" y="1840" f="62,0,0,0,Arial,000000" al="2">UPS – Punto 9 – Rev. 2</text>
+<text x="2320" y="1690" f="45,0,0,0,Arial,606060" al="2">Escala / Figura</text>
+<text x="2320" y="1770" f="74,1,0,0,Arial,000000" al="2">1:30</text>
+<text x="2320" y="1840" f="62,0,0,0,Arial,000000" al="2">Figura 4 – Hoja 1 de 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

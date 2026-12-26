@@ -1,0 +1,7 @@
+f=30.0 estimated=29.999998 THD=0.0000000 expected=0.1 valid=0
+f=49.0 estimated=49.000259 THD=0.0999782 expected=0.1 valid=1
+f=50.0 estimated=50.000000 THD=0.0999692 expected=0.1 valid=1
+f=51.0 estimated=50.999962 THD=0.1004643 expected=0.1 valid=1
+f=60.0 estimated=60.000221 THD=0.1003161 expected=0.1 valid=1
+f=99.0 estimated=98.999710 THD=0.1001800 expected=0.1 valid=1
+f=100.0 estimated=100.000000 THD=0.1003509 expected=0.1 valid=1

@@ -1,0 +1,11 @@
+f1=  50.000 A1=1.2372 (real 1.0000) A3=0.1236 (real 0.1000) THD=11.175% (real 11.180%)
+f1=  48.828 A1=1.2396 (real 1.0000) A3=0.1240 (real 0.1000) THD=11.180% (real 11.180%)
+f1=  51.300 A1=1.2251 (real 1.0000) A3=0.1226 (real 0.1000) THD=11.191% (real 11.180%)
+f1=  30.000 A1=1.2388 (real 1.0000) A3=0.1229 (real 0.1000) THD=11.110% (real 11.180%)
+f1=  97.000 A1=1.2389 (real 1.0000) A3=0.1231 (real 0.1000) THD=11.116% (real 11.180%)
+
+Casos de validaci�n F08
+fuera_de_bin: f1=48.3 Hz THD_firmware=11.127%
+fuera_de_bin: f1=51.3 Hz THD_firmware=11.191%
+armonico_3: f1=50.0 Hz grupo_3=0.1000 (real 0.1000)
+interarmonico: f1=50.0 Hz THD_firmware=0.123% grupo_75Hz=0.1000

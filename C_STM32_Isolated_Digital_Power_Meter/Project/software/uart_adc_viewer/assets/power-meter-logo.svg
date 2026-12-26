@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Power Meter">
+  <circle cx="64" cy="64" r="53" fill="none" stroke="#12344D" stroke-width="7"/>
+  <path d="M14 64 C24 64 25 44 36 44 S48 84 59 84"
+        fill="none" stroke="#1677B8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M69 64 C79 64 80 44 91 44 S103 84 114 84"
+        fill="none" stroke="#D88716" stroke-width="7" stroke-linecap="round"/>
+  <path d="M59 30 L59 98 M69 30 L69 98"
+        fill="none" stroke="#12344D" stroke-width="7" stroke-linecap="round"/>
+</svg>

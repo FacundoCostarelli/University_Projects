@@ -1,0 +1,681 @@
+% ============================================================================
+%  MANUAL DE USUARIO - VATIMETRO MONOFASICO CON AISLAMIENTO GALVANICO
+%  Medidas Electronicas I (R4053) - Grupo 5 - UTN.BA - 2026
+%  Compilar con pdflatex dos veces (indice). Requiere img/encabezado_utnba.png
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric,calc}
+% hyperref solo se carga si el nucleo de LaTeX es actual (2020-10 o posterior).
+% En instalaciones antiguas se usa el paquete url y el documento compila igual,
+% solo que sin enlaces clicables.
+\makeatletter
+\@ifundefined{AddToHook}%
+  {\usepackage{url}}%
+  {\usepackage[hidelinks]{hyperref}}
+\makeatother
+% Permite cortar las direcciones web largas tambien en guiones y signos
+\makeatletter\@ifundefined{UrlBreaks}{}{\g@addto@macro\UrlBreaks{\do\-\do\_\do\=\do\&\do\%}}\makeatother
+
+% ---------------------------------------------------------------------------
+% Marcadores de pendientes
+% ---------------------------------------------------------------------------
+% El salto elastico previo permite pasar el recuadro a la linea siguiente sin desbordar.
+\newcommand{\dato}[1]{\ifhmode\hskip0pt plus 12em\penalty0\hskip0pt plus -12em\relax\fi\colorbox{yellow!55}{\textsf{\footnotesize\bfseries INSERTAR DATO: #1}}}
+\newcommand{\datocorto}{\colorbox{yellow!55}{\textsf{\scriptsize\bfseries INSERTAR DATO}}}
+\newcommand{\espacioimagen}[2][5cm]{%
+  \fbox{\parbox[c][#1][c]{0.9\linewidth}{\centering
+    \textsf{\bfseries INSERTAR IMAGEN}\\[4pt]\textsf{\small #2}}}}
+\newcommand{\figurarepo}[3][\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\espacioimagen[6.5cm]{#3}}}
+% Valor estimado que hay que confirmar (se imprime en cursiva con un asterisco)
+\newcommand{\est}[1]{\textit{#1}\textsuperscript{*}}
+
+% ---------------------------------------------------------------------------
+% Recuadros (sin tcolorbox, compatibles con instalaciones antiguas)
+% ---------------------------------------------------------------------------
+\newsavebox{\cajaaviso}
+\newenvironment{aviso}[3]{% #1 color del marco, #2 color de fondo, #3 titulo
+  \par\medskip\noindent
+  \def\avisomarco{#1}\def\avisofondo{#2}%
+  \setlength{\fboxsep}{7pt}\setlength{\fboxrule}{1pt}%
+  \begin{lrbox}{\cajaaviso}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \setlength{\parskip}{3pt}%
+  {\sffamily\bfseries\color{#1}#3}\par\smallskip}
+ {\end{minipage}\end{lrbox}%
+  \fcolorbox{\avisomarco}{\avisofondo}{\usebox{\cajaaviso}}\par\medskip}
+\newenvironment{peligro}{\begin{aviso}{red!70!black}{red!6}{PELIGRO}}{\end{aviso}}
+\newenvironment{advertencia}{\begin{aviso}{orange!80!black}{orange!8}{ADVERTENCIA}}{\end{aviso}}
+\newenvironment{nota}{\begin{aviso}{blue!55!black}{blue!4}{NOTA}}{\end{aviso}}
+\newenvironment{destacado}{\begin{aviso}{green!40!black}{green!6}{EN RESUMEN}}{\end{aviso}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\boton}[1]{\textsf{\bfseries #1}}
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\casilla}{$\square$}
+% Simbolos visuales para el manual de usuario
+\newcommand{\paso}[1]{\tikz[baseline=(n.base)]\node[circle,fill=blue!55!black,text=white,font=\sffamily\bfseries\small,inner sep=1.5pt,minimum size=5mm](n){#1};}
+\newcommand{\simarca}{\tikz[baseline=-0.6ex]\node[circle,fill=green!50!black,text=white,font=\sffamily\bfseries\scriptsize,inner sep=0pt,minimum size=4.5mm]{SÍ};}
+\newcommand{\nomarca}{\tikz[baseline=-0.6ex]\node[circle,fill=red!70!black,text=white,font=\sffamily\bfseries\scriptsize,inner sep=0pt,minimum size=4.5mm]{NO};}
+\newcommand{\tecla}[1]{\tikz[baseline=(t.base)]\node[draw,rounded corners=2pt,fill=black!5,font=\sffamily\footnotesize\bfseries,inner sep=2pt](t){#1};}
+
+% Esquema del equipo en perspectiva (gabinete, pantalla, selector, pulsador, bornes)
+% #1 escala
+\newcommand{\dibujoequipo}[1]{%
+\begin{tikzpicture}[scale=#1,line join=round,font=\sffamily\scriptsize]
+  % proyeccion oblicua: x a la derecha, profundidad (y) hacia arriba a la derecha
+  \def\W{7.0}\def\D{4.2}\def\H{2.0}\def\dx{0.55}\def\dy{0.45}
+  % cara frontal
+  \fill[black!12] (0,0) rectangle (\W,\H);
+  \draw[line width=0.9pt] (0,0) rectangle (\W,\H);
+  % cara superior (tapa)
+  \fill[black!5] (0,\H) -- (\W,\H) -- ++(\D*\dx,\D*\dy) -- ++(-\W,0) -- cycle;
+  \draw[line width=0.9pt] (0,\H) -- (\W,\H) -- ++(\D*\dx,\D*\dy) -- ++(-\W,0) -- cycle;
+  % cara lateral derecha
+  \fill[black!20] (\W,0) -- ++(\D*\dx,\D*\dy) -- ++(0,\H) -- (\W,\H) -- cycle;
+  \draw[line width=0.9pt] (\W,0) -- ++(\D*\dx,\D*\dy) -- ++(0,\H) -- (\W,\H) -- cycle;
+  % pantalla en la tapa
+  \fill[blue!30,draw=black] ($(0.6,\H)+(0.6*\dx,0.6*\dy)$) -- ++(2.6,0) -- ++(3.0*\dx,3.0*\dy) -- ++(-2.6,0) -- cycle;
+  \node[font=\sffamily\tiny,text=blue!40!black] at ($(1.9,\H)+(2.1*\dx,2.1*\dy)$) {V\,=\,56,57\,V};
+  % selector
+  \fill[black!75] ($(4.9,\H)+(2.6*\dx,2.6*\dy)$) ellipse (0.55 and 0.32);
+  \draw[white,line width=1pt] ($(4.9,\H)+(2.6*\dx,2.6*\dy)$) -- ++(0.35,0.18);
+  % pulsador
+  \fill[black!45,draw=black] ($(4.9,\H)+(0.9*\dx,0.9*\dy)$) ellipse (0.3 and 0.17);
+  % bornes en el frente
+  \fill[red!75!black] (3.0,\H/2) circle (0.2);
+  \fill[black] (4.0,\H/2) circle (0.2);
+  \node[below=1pt] at (3.0,\H/2-0.2) {V};
+  \node[below=1pt] at (4.0,\H/2-0.2) {COM};
+  % jack de pinza en el lateral derecho
+  \fill[black!70] ($(\W,\H/2)+(1.8*\dx,1.8*\dy)$) circle (0.12);
+\end{tikzpicture}}
+
+% Datos comunes a los tres documentos
+\newcommand{\titulomanual}{Vatímetro monofásico con aislamiento galvánico}
+\newcommand{\fechamanual}{Diciembre de 2026}
+
+% Caratula comun: #1 tipo de documento, #2 subtitulo, #3 version, #4 linea extra
+\newcommand{\caratula}[4]{%
+\begin{titlepage}
+  \centering
+  \IfFileExists{img/logo_utnba.png}%
+    {\includegraphics[width=0.62\linewidth]{img/logo_utnba.png}}%
+    {{\Huge\bfseries UTN.BA}}
+
+  \vspace{0.6cm}
+  {\large Departamento de Ingeniería Electrónica\par}
+  {\large Medidas Electrónicas I (R4053)\par}
+
+  \vspace{1.0cm}
+  \rule{\linewidth}{1.2pt}\par\vspace{0.5cm}
+  {\Huge\bfseries #1\par}
+  \vspace{0.5cm}
+  {\LARGE\bfseries \titulomanual\par}
+  \vspace{0.3cm}
+  {\large #2\par}
+  \vspace{0.5cm}\rule{\linewidth}{1.2pt}\par
+  #4
+
+  \vspace{0.6cm}
+  \dibujoequipo{0.85}
+
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Grupo:}       & 5 \\
+    \textbf{Integrantes:} & Enzo Nicolás Belmonte \\
+                          & Facundo Lautaro Costarelli \\
+                          & Francisco Javier Germaniez \\
+                          & Diego Nicolás González \\
+    \textbf{Docente:}     & Federico Javier Pérez Gunella \\
+    \textbf{JTP:}         & Miguel Rodolfo Hammer \\
+    \textbf{Curso:}       & R4053 -- lunes, turno noche \\
+    \textbf{Versión:}     & #3 \\
+    \textbf{Fecha:}       & \fechamanual \\
+  \end{tabular}
+\end{titlepage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Manual de usuario -- Vatímetro monofásico}
+\rhead{\small ME1 (R4053) -- Grupo 5 -- UTN.BA}
+\cfoot{\thepage}
+
+\begin{document}
+
+\caratula{Manual de usuario}{Para medir tensión, corriente y potencia de un generador undimotriz}{1.0}{}
+
+% ============================================================================
+
+
+\begin{nota}
+El equipo es un \textbf{prototipo académico}, calibrado en el laboratorio de Medidas
+Electrónicas de la UTN.BA el 30/11/2026 contra un Fluke 435-II y un multímetro UNI-T UT-61E.
+Es un instrumento de laboratorio para circuitos de baja tensión aislados: no está certificado
+para conectarse a la red eléctrica.
+\end{nota}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+\section{Precauciones de seguridad}\label{sec:reglas}
+
+\begin{peligro}
+\textbf{Este equipo NO tiene protección de entrada.} Una tensión mayor que la de la
+escala elegida, o un cambio de escala con la señal conectada, puede \textbf{romper la placa}.
+Seguí estas reglas siempre, en cada medición.
+\end{peligro}
+
+\begin{center}
+\begin{tikzpicture}[
+  regla/.style={draw=#1,line width=1pt,rounded corners=3pt,fill=#1!6,
+    text width=0.80\linewidth,inner sep=5pt,font=\sffamily\small},
+  num/.style={circle,fill=#1,text=white,font=\sffamily\bfseries\large,minimum size=9mm}]
+\node[regla=red!70!black] (r1) {\textbf{Nunca más de 80~V eficaces} (113~V de pico) entre los
+  bornes V y COM, y sólo en la escala de \textbf{100~V}. En las escalas de 0,1, 1 y 10~V,
+  \textbf{nunca más de 10~V}.};
+\node[num=red!70!black,left=2mm of r1] {1};
+\node[regla=red!70!black,below=2.5mm of r1] (r2) {\textbf{Empezá siempre por la escala de 100~V}
+  y bajá de a una escala por vez, sólo si la lectura es chica (sección~\ref{sec:escala}).};
+\node[num=red!70!black,left=2mm of r2] {2};
+\node[regla=red!70!black,below=2.5mm of r2] (r3) {\textbf{Girá el selector sólo con la señal
+  desconectada} (generador parado o cable V sacado). Nunca lo dejes entre dos posiciones.};
+\node[num=red!70!black,left=2mm of r3] {3};
+\node[regla=red!70!black,below=2.5mm of r3] (r4) {\textbf{Medí siempre del lado de alterna},
+  antes del rectificador del generador. Del lado de continua la pinza no mide.};
+\node[num=red!70!black,left=2mm of r4] {4};
+\node[regla=orange!80!black,below=2.5mm of r4] (r5) {\textbf{Alimentá con la fuente enchufable de 12~V que viene con el equipo}
+  (o con otra fuente de continua de 9 a 36~V) en la ficha de atrás. Nunca con 220~V directo ni con alterna.};
+\node[num=orange!80!black,left=2mm of r5] {5};
+\node[regla=orange!80!black,below=2.5mm of r5] (r6) {\textbf{La pinza abraza un solo cable} y la
+  corriente leída no pasa de \textbf{8~A}. Si es chica, das varias vueltas y dividís (sección~\ref{sec:espiras}).};
+\node[num=orange!80!black,left=2mm of r6] {6};
+\node[regla=orange!80!black,below=2.5mm of r6] (r7) {\textbf{No muevas el puente JP5 de la NUCLEO}
+  ni abras la tapa. Si hay que reprogramar, lo hace el grupo (sección~\ref{sec:jumper}).};
+\node[num=orange!80!black,left=2mm of r7] {7};
+\node[regla=blue!55!black,below=2.5mm of r7] (r8) {\textbf{Si el rango se pone en rojo o aparece
+  CLP}, desconectá la señal y subí una escala.};
+\node[num=blue!55!black,left=2mm of r8] {8};
+\end{tikzpicture}
+\end{center}
+
+% ============================================================================
+\section{Partes del equipo}
+
+El vatímetro mide al mismo tiempo la \textbf{tensión} (por los bornes V y COM) y la
+\textbf{corriente} (con una pinza que abraza el cable) y calcula las \textbf{potencias}.
+La entrada de tensión está \textbf{aislada galvánicamente}: la masa del generador no se une
+con la de la fuente de alimentación ni con la de la PC.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize,scale=0.95,every node/.style={transform shape}]
+  \draw[line width=1.2pt,fill=black!4] (0,0) rectangle (10.6,6.35);
+  \node[anchor=north west,font=\sffamily\scriptsize,text=black!60] at (0.15,6.25) {TAPA (vista desde arriba)};
+  \draw[fill=blue!20,draw=black,line width=0.8pt] (0.8,1.0) rectangle (4.6,5.4);
+  \node[align=center] at (2.7,3.2) {\textbf{PANTALLA}\\2,4 pulgadas\\(3 páginas)};
+  \draw[fill=black!70] (7.4,3.9) circle (0.75);
+  \draw[white,line width=1.5pt] (7.4,3.9) -- ++(45:0.65);
+  \foreach \a/\t in {180/{0,1\,V},135/{1\,V},90/{10\,V},45/{100\,V},0/{---}}
+     \node at ($(7.4,3.9)+(\a:1.35)$) {\textbf{\t}};
+  \node at (7.4,2.6) {\textbf{SELECTOR DE ESCALA}};
+  \draw[fill=black!35,line width=0.8pt] (7.4,1.45) circle (0.38);
+  \node at (7.4,0.65) {\textbf{PULSADOR} (cambia de página)};
+  \draw[line width=1pt,fill=red!5] (0,-1.3) rectangle (10.6,0);
+  \node[anchor=west,font=\sffamily\scriptsize,text=black!60] at (0.1,-0.25) {FRENTE};
+  \draw[fill=red!75!black] (4.2,-0.55) circle (0.25); \node at (4.2,-1.05) {\textbf{V} (rojo)};
+  \draw[fill=black] (6.4,-0.55) circle (0.25); \node at (6.4,-1.05) {\textbf{COM} (negro)};
+  \draw[line width=1pt,fill=black!8] (0,6.35) rectangle (10.6,7.4);
+  \node[anchor=west,font=\sffamily\scriptsize,text=black!60] at (0.1,7.15) {ATRÁS};
+  \draw[fill=black!60] (3.3,6.85) circle (0.22); \draw[fill=white] (3.3,6.85) circle (0.07);
+  \node[anchor=west] at (3.65,6.85) {\textbf{ALIMENTACIÓN} 9--36\,V continua};
+  \draw[line width=1pt,fill=black!8] (10.6,0) rectangle (11.7,6.35);
+  \node[rotate=-90,font=\sffamily\scriptsize,text=black!60] at (11.45,5.0) {DERECHA};
+  \draw[fill=black!60] (11.0,3.2) circle (0.2);
+  \node[rotate=-90] at (11.45,3.2) {\textbf{PINZA}};
+  \draw[line width=1pt,fill=black!8] (-1.1,0) rectangle (0,6.35);
+  \node[rotate=90,font=\sffamily\scriptsize,text=black!60] at (-0.85,5.0) {IZQUIERDA};
+  \draw[fill=black!60] (-0.45,3.0) rectangle (-0.2,3.5);
+  \node[rotate=90] at (-0.85,3.25) {\textbf{USB}};
+\end{tikzpicture}
+\caption{El gabinete «desplegado» (esquema): la tapa en el centro y las cuatro caras
+alrededor. Medidas exteriores aproximadas: 212$\times$127$\times$61~mm. La ubicación exacta de
+cada elemento puede variar en el gabinete terminado.}\label{fig:gabinete}
+\end{figure}
+
+\noindent\begin{tabularx}{\linewidth}{L{3.7cm}L{2.2cm}Y}
+\toprule
+\textbf{Elemento} & \textbf{Dónde} & \textbf{Para qué} \\
+\midrule
+Bornes V (rojo) y COM (negro) & Frente & Entrada de tensión, hasta 80~V eficaces \\
+Ficha PINZA (3,5~mm) & Derecha & Pinza de corriente SCT-013-100 \\
+Ficha USB (mini-B) & Izquierda & PC: registro de datos (opcional) \\
+Ficha de alimentación & Atrás & Continua de 9 a 36~V \\
+Pantalla & Tapa & Muestra las mediciones en 3 páginas \\
+Selector de escala & Tapa & Elige la escala: 0,1 / 1 / 10 / 100~V \\
+Pulsador & Tapa & Pasa a la página siguiente de la pantalla \\
+\bottomrule
+\end{tabularx}
+
+\subsection{¿Qué viene con el equipo?}
+\noindent\begin{tabularx}{\linewidth}{YY}
+\toprule
+\textbf{Viene con el equipo} & \textbf{No viene con el equipo} \\
+\midrule
+Vatímetro en su gabinete & Dos cables con banana (rojo y negro) \\
+Pinza de corriente SCT-013-100 & PC con el visor y cable USB mini-B (sólo si vas a registrar) \\
+Fuente de alimentación enchufable: transformador de 220~V a 12~V continua, con ficha
+  5,5$\times$2,1~mm & \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Conexión}\label{sec:conectar}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize,
+  caja/.style={draw,line width=1pt,rounded corners=3pt,align=center,minimum height=1.3cm}]
+  \node[caja,fill=green!8,minimum width=2.6cm] (gen) at (0,0) {\textbf{GENERADOR}\\(lado de alterna)};
+  \node[caja,fill=black!4,minimum width=2.4cm] (carga) at (9.6,0) {\textbf{CARGA}\\o rectificador};
+  \draw[line width=1.2pt,red!75!black] (1.3,0.4) -- (8.4,0.4);
+  \draw[line width=1.2pt] (1.3,-0.4) -- (8.4,-0.4);
+  \draw[line width=2pt,orange!85!black] (5.6,0.4) ellipse (0.22 and 0.45);
+  \node[orange!85!black,align=center] at (5.6,1.45) {\textbf{PINZA}\\(un solo cable)};
+  \draw[-{Latex[length=2mm]},line width=1pt,orange!85!black] (6.1,0.75) -- (7.2,0.75);
+  \node[orange!85!black,font=\sffamily\scriptsize,align=left,anchor=west] at (7.25,1.1) {flecha hacia\\la carga};
+  \node[caja,fill=blue!6,minimum width=4.4cm,minimum height=1.6cm] (vat) at (4.6,-3.2) {\\[4mm]\textbf{VATÍMETRO}};
+  \fill[red!75!black] (3.6,-2.65) circle (0.12); \fill[black] (4.6,-2.65) circle (0.12);
+  \node[font=\sffamily\scriptsize] at (3.6,-2.95) {V}; \node[font=\sffamily\scriptsize] at (4.6,-2.95) {COM};
+  \draw[red!75!black,line width=1pt] (3.6,-2.65) -- (3.6,0.4);
+  \fill[red!75!black] (3.6,0.4) circle (0.07);
+  \draw[black,line width=1pt] (4.6,-2.65) -- (4.6,-0.4);
+  \fill (4.6,-0.4) circle (0.07);
+  \draw[orange!85!black,line width=1pt,dashed] (5.6,-0.05) .. controls (6.1,-1.4) .. (6.5,-2.6);
+  \node[orange!85!black,font=\sffamily\scriptsize,anchor=west] at (6.3,-1.6) {a la ficha PINZA};
+  \node[caja,fill=yellow!12,minimum width=2.4cm] (bat) at (-0.2,-3.2) {\textbf{FUENTE}\\9--36\,V continua};
+  \draw[-{Latex[length=2mm]},line width=1pt] (bat) -- node[above,font=\sffamily\scriptsize]{ficha atrás} (vat);
+  \node[caja,fill=black!3,minimum width=2.0cm,dashed] (pc) at (9.6,-3.2) {PC\\(opcional)};
+  \draw[-{Latex[length=2mm]},line width=1pt,dashed] (vat) -- node[above,font=\sffamily\scriptsize]{USB} (pc);
+  \node[font=\sffamily\scriptsize,red!70!black] at (2.2,0.65) {fase 1};
+  \node[font=\sffamily\scriptsize] at (2.2,-0.65) {fase 2};
+\end{tikzpicture}
+\caption{Conexión completa. La tensión se toma en paralelo (V y COM) y la corriente con la
+pinza alrededor de \textbf{un solo} conductor, siempre del lado de alterna.}\label{fig:conexion}
+\end{figure}
+
+Seguí este orden, sin saltear pasos:
+
+\begin{enumerate}[label=\protect\paso{\arabic*},leftmargin=1cm,itemsep=5pt]
+  \item \textbf{Todo apagado.} Generador parado. Fuente apagada.
+  \item \textbf{Selector en 100~V} (regla 2).
+  \item \textbf{Pinza:} enchufala en la ficha PINZA del costado derecho. Abrila, pasá
+        \textbf{un solo cable} y cerrala hasta oír el clic. La flecha o la leyenda «K$\to$L» de
+        la pinza tiene que apuntar hacia la carga. Si la corriente es chica, dale varias vueltas
+        al cable (sección~\ref{sec:espiras}).
+  \item \textbf{Tensión:} cable rojo de V y cable negro de COM a los dos puntos donde querés
+        medir, \textbf{con el generador parado}.
+  \item \textbf{Alimentación:} enchufá la fuente en la ficha de atrás y encendela. La pantalla
+        se prende sola (sección~\ref{sec:encender}).
+  \item \textbf{PC (opcional):} si vas a registrar datos, conectá el USB \textbf{después} de
+        haber encendido la fuente.
+  \item \textbf{Arrancá el generador} y leé la pantalla. Comprobá que diga \cod{ADQ: RUN},
+        \cod{CAL: OK} y el rango en blanco.
+\end{enumerate}
+
+\begin{advertencia}
+\textbf{La pinza no mide corriente continua.} Por eso hay que medir del lado de alterna,
+\textbf{antes} del rectificador. La pantalla muestra siempre los valores eficaces de
+\textbf{alterna} de la tensión y de la corriente.
+\end{advertencia}
+
+\subsection{Corrientes pequeñas}\label{sec:espiras}
+
+Si la corriente es menor que 1~A, pasá el cable $N$ veces por la ventana de la pinza (las
+vueltas siempre en el mismo sentido). El equipo lee $N$ veces la corriente real, así que:
+\[
+I_\text{real} = \frac{I_\text{leída}}{N}, \qquad P_\text{real} = \frac{P_\text{leída}}{N}
+\qquad \text{(lo mismo para Q, S y D).}
+\]
+Ejemplo: con 4 vueltas la pantalla marca 1,48~A y 12,75~W; la carga toma 0,37~A y 3,19~W.
+\textbf{Lo leído no puede pasar de 8~A}: $N \cdot I_\text{real} \le 8$~A.
+
+\subsection{Generador trifásico sin neutro: dos tomas}\label{sec:trifasico}
+
+El generador undimotriz del laboratorio es \textbf{trifásico en triángulo, sin neutro}
+(cables R, S y T). Para la potencia total se usa el Teorema de Aaron. Se
+hacen dos tomas seguidas, en régimen estable, y se suman.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  \foreach \y/\f in {1.2/R,0/S,-1.2/T} {\draw[line width=1.2pt] (0,\y) node[left]{\textbf{\f}} -- (7,\y);}
+  \node[draw,rounded corners=3pt,fill=green!8,minimum height=3cm,minimum width=1.4cm,align=center] at (-1.3,0) {GEN.};
+  \node[draw,rounded corners=3pt,fill=black!4,minimum height=3cm,minimum width=1.6cm,align=center] at (8.0,0) {Rectif.\\y carga};
+  % toma 1
+  \draw[line width=2pt,orange!85!black] (2.4,1.2) ellipse (0.18 and 0.35);
+  \fill[red!75!black] (1.6,1.2) circle (0.08); \fill (1.6,-1.2) circle (0.08);
+  \draw[red!75!black,dashed] (1.6,1.2) -- (1.6,2.2) node[above]{V};
+  \draw[dashed] (1.6,-1.2) -- (1.6,-2.2) node[below]{COM};
+  \node[orange!85!black,align=left,anchor=west] at (2.8,2.0) {\textbf{Toma 1}: V en R, COM en T,\\pinza en R $\to$ $P_1$};
+  % toma 2
+  \draw[line width=2pt,blue!70!black] (5.0,0) ellipse (0.18 and 0.35);
+  \fill[blue!70!black] (4.4,0) circle (0.08); \fill (4.4,-1.2) circle (0.08);
+  \node[blue!70!black,align=center] at (5.4,-2.15) {\textbf{Toma 2}: V en S, COM en T,\\pinza en S $\to$ $P_2$};
+\end{tikzpicture}
+\caption{Método de los dos vatímetros en el generador trifásico: $P_{3\phi} = P_1 + P_2$.}
+\label{fig:dosvatimetros}
+\end{figure}
+
+\begin{itemize}
+  \item Todas las tensiones son \textbf{entre fases}: no multipliques una lectura por 3.
+  \item Una de las dos tomas puede dar potencia baja o negativa con factor de potencia bajo:
+        es normal; la suma es la potencia total.
+  \item Cambiá de toma con el generador parado (regla 3).
+\end{itemize}
+
+% ============================================================================
+\section{Elegir la escala}\label{sec:escala}
+
+La escala se elige \textbf{a mano} con el selector de la tapa. Cada escala lleva el nombre de
+su tensión de pico nominal; la tabla da lo que admite de verdad la unidad calibrada.
+
+\begin{table}[H]
+\centering
+\caption{Escalas de tensión de la unidad calibrada (30/11/2026).}\label{tab:escalas}
+\small
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+\textbf{Posición} & \textbf{Máx. pico} & \textbf{Máx. eficaz} & \textbf{Aviso (rojo)} & \textbf{Resolución} & \textbf{Típico para} \\
+\midrule
+100~V & 119,5~V & 84,5~V & 80,3~V & 64~mV & Undimotriz \\
+10~V  & 11,8~V  & 8,37~V & 7,95~V & 6,3~mV & Gen. de funciones \\
+1~V   & 1,21~V  & 0,85~V & 0,81~V & 0,65~mV & Señales chicas \\
+0,1~V & 0,108~V & 76~mV  & 73~mV  & 59~$\mu$V & Señales muy chicas \\
+---   & \multicolumn{5}{l}{Posición sin uso (escala de 220~V no instalada): no la elijas.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize,node distance=5mm,
+  acc/.style={draw,rounded corners=3pt,fill=blue!6,align=center,text width=4.4cm,minimum height=8mm},
+  dec/.style={draw,diamond,aspect=2.6,fill=yellow!12,align=center,inner sep=0pt,text width=2.9cm},
+  fin/.style={draw,rounded corners=8pt,fill=green!10,align=center,text width=3.0cm,minimum height=8mm}]
+  \node[acc] (s0) {Señal desconectada.\\Selector en \textbf{100~V}};
+  \node[acc,below=of s0] (s1) {Conectá y leé la tensión\\(página 1)};
+  \node[dec,below=of s1] (d1) {¿Marca menos\\de 7~V?};
+  \node[fin,right=1.2cm of d1] (f100) {Quedate en \textbf{100~V}};
+  \node[acc,below=of d1] (s2) {Desconectá la señal\\y pasá a \textbf{10~V}};
+  \node[dec,below=of s2] (d2) {¿Marca menos\\de 0,7~V?};
+  \node[fin,right=1.2cm of d2] (f10) {Quedate en \textbf{10~V}};
+  \node[acc,below=of d2] (s3) {Desconectá y pasá a \textbf{1~V}\\(a 0,1~V sólo si marca\\menos de 60~mV)};
+  \draw[-{Latex[length=2mm]}] (s0) -- (s1);
+  \draw[-{Latex[length=2mm]}] (s1) -- (d1);
+  \draw[-{Latex[length=2mm]}] (d1) -- node[above]{NO} (f100);
+  \draw[-{Latex[length=2mm]}] (d1) -- node[right]{SÍ} (s2);
+  \draw[-{Latex[length=2mm]}] (s2) -- (d2);
+  \draw[-{Latex[length=2mm]}] (d2) -- node[above]{NO} (f10);
+  \draw[-{Latex[length=2mm]}] (d2) -- node[right]{SÍ} (s3);
+\end{tikzpicture}
+\caption{Cómo elegir la escala: siempre de la más grande a la más chica.}\label{fig:flujo-escala}
+\end{figure}
+
+\begin{nota}
+\textbf{Ondas que no son senoidales} (por ejemplo, con el rectificador conectado): mirá el
+factor de cresta FC en la página 3. Si pasa de 1,5, el pico manda: quedate en la escala más
+grande que no encienda \cod{CLP}. Cuanto más chica la escala (sin recortar), mejor la exactitud.
+\end{nota}
+
+% ============================================================================
+\section{Pantalla}\label{sec:encender}
+
+Al encender, la pantalla muestra \cod{ADQ: INIT} y enseguida \cod{ADQ: RUN}: el equipo ya
+está midiendo. Los valores se actualizan cinco veces por segundo. Cada vez que tocás el
+\textbf{pulsador}, la pantalla pasa a la página siguiente (1$\to$2$\to$3$\to$1).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+  \foreach \x/\tit/\cont in {
+     0/{Página 1: principal}/{Tensión [V]\\Corriente [A]\\Potencia activa [W]\\FP (ind/cap)\\f [Hz]},
+     4.6/{Página 2: potencias}/{P activa [W]\\Q reactiva [var]\\S aparente [VA]\\D distorsión [var]\\FP (ind/cap)},
+     9.2/{Página 3: calidad}/{THDu (tensión) [\%]\\THDi (corriente) [\%]\\FP1 desplazamiento\\FC factor de cresta\\Barras de armónicos\\H2 a H15 de corriente}} {
+    \draw[line width=1pt,fill=blue!4] (\x,0) rectangle ++(4,-4.6);
+    \fill[black!12] (\x,0) rectangle ++(4,-0.45);
+    \node[font=\sffamily\tiny] at (\x+2,-0.22) {ADQ:RUN CAL:OK SAT CLP PM};
+    \node[font=\sffamily\scriptsize\bfseries,text=blue!50!black] at (\x+2,-0.75) {\tit};
+    \node[align=left,anchor=north west] at (\x+0.2,-1.05) {\cont};
+    \fill[black!12] (\x,-4.6) rectangle ++(4,0.45);
+    \node[font=\sffamily\tiny] at (\x+2,-4.38) {Pag n/3 \ Rango: 100V \ Boton: pagina};
+  }
+  \draw[-{Latex[length=2mm]},line width=1pt] (4.05,-2.3) -- (4.55,-2.3);
+  \draw[-{Latex[length=2mm]},line width=1pt] (8.65,-2.3) -- (9.15,-2.3);
+\end{tikzpicture}
+\caption{Las tres páginas de la pantalla (esquema). Arriba y abajo de cada página están las
+barras de estado.}\label{fig:paginas}
+\end{figure}
+
+\paragraph{¿Qué significa cada valor?}
+\begin{itemize}
+  \item \textbf{Tensión y corriente:} valor eficaz de la parte alterna.
+  \item \textbf{P} es la potencia que se transforma en trabajo o calor; \textbf{S} la aparente
+        ($V\cdot I$); \textbf{Q} la reactiva de la fundamental; \textbf{D} la que se debe a la
+        distorsión.
+  \item \textbf{FP} $= P/S$ es el factor de potencia total, y \textbf{FP1} el de la fundamental
+        (el «coseno de fi»). \cod{ind} o \cod{cap} dice si la carga es inductiva o capacitiva.
+  \item \textbf{THD} es la distorsión armónica total; \textbf{FC} el factor de cresta (pico
+        dividido eficaz; 1,41 en una senoidal).
+\end{itemize}
+
+\paragraph{Guiones en lugar de números.} Es normal en estos casos:
+\begin{itemize}
+  \item la frecuencia del generador es menor que \textbf{30~Hz} (olas lentas): no hay ciclos
+        suficientes, y f, Q, D, FP1 y THD se muestran con guiones;
+  \item la señal es muy chica para la escala: menos del 2\,\% del fondo para f, FC, FP1, Q y D,
+        y menos del 10\,\% para THD y barras (en 100~V: 1,9~V y 9,3~V);
+  \item hay recorte (\cod{CLP}) en ese canal.
+\end{itemize}
+
+\subsection{Las barras de estado}
+\noindent\begin{tabularx}{\linewidth}{L{2.7cm}L{3.6cm}Y}
+\toprule
+\textbf{Indicador} & \textbf{Qué significa} & \textbf{Qué hacer} \\
+\midrule
+\cod{ADQ: RUN} & Está midiendo & Nada \\
+\cod{ADQ: INIT} & Arrancando & Esperá un instante \\
+\cod{ADQ: ----} (rojo) & No llegan mediciones & Apagá y volvé a encender \\
+\cod{CAL: OK} & Usa la calibración de esa escala & Nada \\
+\cod{CAL: PEND} & Escala sin calibración & No uses esa posición \\
+\cod{SAT} & Saturación (sin detector) & Se ve con guiones; ignoralo \\
+\cod{CLP} en rojo & La señal se recorta: es \textbf{demasiado grande} & Desconectá y
+  \textbf{subí} una escala, o usá menos vueltas en la pinza \\
+\cod{Rango: 100V} en rojo & La tensión pasó el 95\,\% de la escala & Desconectá y
+  \textbf{subí} una escala \\
+\cod{Rango: ----} & El selector está entre dos posiciones & Girá la perilla hasta el «clic» \\
+\cod{PM} & Se perdieron muestras un instante & Si aparece seguido, apagá y encendé \\
+\cod{Pag 2/3} & Página que estás viendo & Tocá el pulsador para pasar \\
+\cod{BOTON: CABLE} o \cod{BOTON: CORTO} & Falla en el cableado del pulsador & Avisá al grupo;
+  el equipo sigue midiendo \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Desconexión}
+\begin{enumerate}[label=\protect\paso{\arabic*},leftmargin=1cm]
+  \item Pará el generador.
+  \item Sacá los cables V y COM.
+  \item Desconectá el USB (si lo usaste) y después apagá la fuente.
+  \item Abrí la pinza y sacala del cable. Dejá el selector en \textbf{100~V} para la próxima vez.
+\end{enumerate}
+
+% ============================================================================
+\section{Registrar con la PC (opcional)}
+
+El equipo envía las mediciones y las formas de onda por el USB. El visor del grupo
+(\cod{uart\_adc\_viewer}) las grafica y las guarda.
+\begin{enumerate}[label=\protect\paso{\arabic*},leftmargin=1cm]
+  \item Encendé la fuente del vatímetro y \textbf{después} conectá el USB.
+  \item Abrí el visor y elegí el puerto COM que aparece (por ejemplo \cod{COM10}). La
+        velocidad (921\,600~baudios) la configura el visor.
+  \item Si la tensión pasa de 30~V eficaces, el visor muestra una advertencia: es un
+        recordatorio de seguridad, no una protección.
+  \item Para terminar, cerrá el visor antes de desconectar el cable.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+  \draw[line width=1pt,fill=white] (0,0) rectangle (13,6.4);
+  \fill[blue!55!black] (0,6.0) rectangle (13,6.4);
+  \node[white,anchor=west,font=\sffamily\scriptsize\bfseries] at (0.15,6.2) {Visor del vatímetro};
+  \fill[black!6] (0,5.4) rectangle (13,6.0);
+  \draw[fill=white] (0.3,5.5) rectangle (2.6,5.9); \node[anchor=west] at (0.35,5.7) {Puerto: COM10 $\blacktriangledown$};
+  \draw[fill=green!15] (2.9,5.5) rectangle (4.5,5.9); \node at (3.7,5.7) {\textbf{Conectar}};
+  \draw[black!40] (0.4,0.4) rectangle (8.6,5.1);
+  \draw[black!25] (0.4,2.75) -- (8.6,2.75);
+  \draw[red!70!black,line width=1pt,domain=0:8.2,samples=120] plot (0.4+\x,{2.75+1.8*sin(\x*157)});
+  \draw[blue!70!black,line width=1pt,domain=0:8.2,samples=120] plot (0.4+\x,{2.75+1.1*sin(\x*157-25)});
+  \node[anchor=north west,red!70!black] at (0.5,5.05) {tensión};
+  \node[anchor=north west,blue!70!black] at (1.6,5.05) {corriente};
+  \node[anchor=south] at (4.5,0.0) {tiempo};
+  \draw[black!40,fill=black!3] (8.9,0.4) rectangle (12.7,5.1);
+  \node[anchor=north west,align=left,text width=3.3cm] at (9.0,5.0) {\textbf{Mediciones}\\[3pt]
+     V\textsubscript{ef} \hfill 8,646 V\\ I\textsubscript{ef} \hfill 1,478 A\\ f \hfill 50,02 Hz\\[3pt]
+     P \hfill 12,75 W\\ FP \hfill 0,998\\[3pt] P, S, Q1, N, D\\ y espectro armónico};
+\end{tikzpicture}
+\caption{Esquema del visor en la PC, con los valores del ensayo del 01/12/2026 (transformador
+de 9~V y dos lámparas, 4 vueltas en la pinza).}\label{fig:visor}
+\end{figure}
+
+% ============================================================================
+\section{El puente JP5 de la NUCLEO (sólo personal del grupo)}\label{sec:jumper}
+
+Dentro del gabinete, la placa NUCLEO tiene un puente (\textbf{JP5}) que elige de dónde toma
+sus 5~V. En el uso normal está en \textbf{E5V}: la NUCLEO se alimenta desde la placa del
+vatímetro. \textbf{El usuario no tiene que tocarlo.}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  \foreach \x/\tit/\a/\b/\col in {0/{USO NORMAL}/1/2/green!50!black, 6.5/{PROGRAMAR SIN LA FUENTE}/0/1/orange!80!black} {
+    \node[font=\sffamily\bfseries\small,text=\col] at (\x+1.4,1.0) {\tit};
+    \draw[line width=3pt,\col,rounded corners=2pt] (\x+\a*1.4-0.3,-0.3) rectangle (\x+\b*1.4+0.3,0.3);
+    \foreach \i/\l in {0/{1: U5V},1/{2},2/{3: E5V}} {
+      \draw[fill=black!70] (\x+\i*1.4,0) circle (0.15);
+      \node at (\x+\i*1.4,-0.6) {\l};}
+  }
+  \node[align=center] at (1.4,-1.4) {JP5 en \textbf{E5V} (pines 2--3):\\la NUCLEO toma 5~V del vatímetro};
+  \node[align=center] at (7.9,-1.4) {JP5 en \textbf{U5V} (pines 1--2):\\la NUCLEO toma 5~V del USB};
+\end{tikzpicture}
+\caption{Posiciones del puente JP5 de la NUCLEO-F446RE (placa MB1136).}\label{fig:jp5}
+\end{figure}
+
+\begin{advertencia}
+Para reprogramar, lo más simple es dejar JP5 en E5V, \textbf{encender primero la fuente del
+vatímetro y recién después conectar el USB}: es la secuencia que indica el manual de la
+NUCLEO (UM1724). Si se prefiere programar sin la fuente, se pasa JP5 a U5V \textbf{con todo
+desconectado}, se programa, se desconecta el USB y se vuelve JP5 a E5V \textbf{antes} de
+encender la fuente. Así nunca quedan unidas la fuente de la placa y la del USB de la PC.
+\end{advertencia}
+
+% ============================================================================
+\section{Solución de problemas}\label{sec:problemas}
+
+\noindent\begin{tabularx}{\linewidth}{L{4.2cm}Y}
+\toprule
+\textbf{Lo que ves} & \textbf{Qué hacer} \\
+\midrule
+La pantalla no se prende & ¿La fuente está encendida y entrega 9 a 36~V? ¿La ficha está bien
+  enchufada atrás? ¿Positivo al centro? Si sigue apagada, avisá al grupo. \\
+Pantalla en blanco o con rayas & Apagá, esperá 5~s y volvé a encender. \\
+\cod{Rango} no coincide con la perilla & Girá la perilla hasta el «clic» de la posición. No uses
+  la posición «---». \\
+\cod{CLP} o el rango en rojo & Señal demasiado grande: desconectá y subí una escala. \\
+La tensión marca casi cero & ¿Cables en V y COM bien ajustados? ¿Escala demasiado grande? Bajá
+  una escala siguiendo la figura~\ref{fig:flujo-escala}. \\
+La corriente marca unos 0,07~A sin carga & Es el ruido propio del canal: con corrientes chicas
+  usá vueltas en la pinza. \\
+La corriente marca cero & ¿Pinza enchufada? ¿Abraza un solo cable? ¿Está bien cerrada? ¿Estás
+  del lado de alterna? \\
+La potencia sale negativa & La pinza está al revés (flecha hacia la carga), o es la toma con FP
+  bajo del método de dos vatímetros. \\
+f, THD y FP1 con guiones & Generador por debajo de 30~Hz, o señal muy chica: es normal. \\
+La PC no ve el equipo & Encendé la fuente antes del USB. Probá otro cable USB (que sea de
+  datos). \\
+\cod{ADQ: ----} o \cod{PM} seguido & Apagá y volvé a encender. Si se repite, avisá al grupo. \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Precauciones}
+
+\noindent\begin{tabularx}{\linewidth}{cY}
+\nomarca & Conectar más de 80~V eficaces, o enchufar los bornes a la red de 220~V. \\
+\nomarca & Aplicar más de 10~V en las escalas de 0,1, 1 y 10~V. \\
+\nomarca & Girar el selector con la señal conectada. \\
+\nomarca & Medir del lado de continua (después del rectificador). \\
+\nomarca & Alimentar con alterna, con más de 36~V o con la polaridad invertida. \\
+\nomarca & Abrir el gabinete con el equipo alimentado o con señal en los bornes. \\
+\nomarca & Mojar el equipo o dejarlo al sol. \\
+\simarca & Guardarlo con el selector en 100~V, la pinza cerrada y los cables aparte. \\
+\end{tabularx}
+
+% ============================================================================
+\section{Datos técnicos resumidos}\label{sec:datos}
+
+\noindent\begin{tabularx}{\linewidth}{L{4.6cm}Y}
+\toprule
+Magnitudes & Tensión y corriente eficaces de alterna, frecuencia, P, Q$_1$, S, N, D, FP,
+  FP1 (ind/cap), THD de V e I, factor de cresta, armónicos 2 a 15 de I \\
+Escalas de tensión & 0,1 -- 1 -- 10 -- 100~V (selección manual); máximo de uso 80~V eficaces \\
+Impedancia de entrada & 10~k$\Omega$ (0,1~V), 110~k$\Omega$ (1~V), 1,01~M$\Omega$ (10~V),
+  10,0~M$\Omega$ (100~V) \\
+Corriente & Pinza SCT-013-100, sólo alterna; hasta 8~A eficaces leídos (12,2~A de pico),
+  resolución 6,3~mA, ruido sin carga 0,07~A \\
+Frecuencia & Mediciones completas de 30 a 100~Hz; calibrado a 50~Hz \\
+Aislamiento & Optoacopladores lineales IL300 y dos conversores aislados \\
+Muestreo & 10\,000 muestras por segundo y por canal, simultáneas \\
+Exactitud (incertidumbre expandida, $k=2$) & Tensión: $\pm$1,1\,\% en el fondo de 100~V y
+  $\pm$1,7 a 2,0\,\% en las demás escalas; corriente y potencia: limitadas por el patrón de la
+  calibración (detalle en el manual reservado interno) \\
+Alimentación & Fuente enchufable incluida, de 220~V a 12~V continua; admite de 9 a 36~V
+  continua, al menos 1~A; ficha 5,5$\times$2,1~mm, positivo al centro \\
+Interfaz & Pantalla de 2,4 pulgadas (3 páginas), pulsador, USB a la PC (921\,600~baudios) \\
+Gabinete & PETG impreso en 3D, 212$\times$127$\times$61~mm aprox. \\
+Uso & Interior, seco, 10 a 35~$^\circ$C; circuitos de baja tensión aislados (sin categoría de
+  medición certificada) \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.4cm}
+\noindent\textbf{Contacto:} Grupo 5, cátedra de Medidas Electrónicas I (R4053), UTN.BA.\\
+\textbf{Repositorio:} \url{https://github.com/ebelmonteutn/power-meter}
+
+\end{document}

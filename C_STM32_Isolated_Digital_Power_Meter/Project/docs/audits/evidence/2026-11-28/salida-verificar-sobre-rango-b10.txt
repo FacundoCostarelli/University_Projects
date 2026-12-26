@@ -1,0 +1,18 @@
+Captura: capture_sine_b10_gen_20261128_180834_power.csv
+Ventanas: 349; sin contar, por posición inválida o RANGE_UNSTABLE: 0
+
+## Rango de 10 V: umbral 6.7175 V
+- ventanas: 305; V de 4.267 a 6.851 V
+- con VOLTAGE_OVER_RANGE: 49; con V sobre el umbral: 49; a menos de 1 mV del umbral, sin contar: 0
+- con VOLTAGE_CLIPPED (CLP): 25
+- V sobre el umbral sin la bandera: 0
+- bandera con V debajo del umbral: 0
+
+## Rango de 100 V: umbral 67.1751 V
+- ventanas: 44; V de 42.685 a 42.902 V
+- con VOLTAGE_OVER_RANGE: 0; con V sobre el umbral: 0; a menos de 1 mV del umbral, sin contar: 0
+- con VOLTAGE_CLIPPED (CLP): 0
+- V sobre el umbral sin la bandera: 0
+- bandera con V debajo del umbral: 0
+
+Resultado: la bandera coincide con «V llega al umbral» en todas las ventanas contadas.

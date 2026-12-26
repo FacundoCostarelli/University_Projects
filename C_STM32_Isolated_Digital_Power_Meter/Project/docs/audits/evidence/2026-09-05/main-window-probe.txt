@@ -1,0 +1,5 @@
+measurement=1 start_us=0 voltage_clipped=1 flags=80000019
+measurement=2 start_us=200000 voltage_clipped=0 flags=80000018
+Clipping input was only global sample 2000 (first sample of window 2).
+measurement=1 start_us=400000 voltage_clipped=0 flags=8000001c
+After reset input starts at 1000000 us, resets=1.

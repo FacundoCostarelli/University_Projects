@@ -1,0 +1,4 @@
+exit=2
+make: Entering directory '/mnt/d/Proyectos/power-meter/firmware/stm32-f446re-power-meter/Debug'
+make: Leaving directory '/mnt/d/Proyectos/power-meter/firmware/stm32-f446re-power-meter/Debug'
+makefile:66: *** multiple target patterns.  Stop.

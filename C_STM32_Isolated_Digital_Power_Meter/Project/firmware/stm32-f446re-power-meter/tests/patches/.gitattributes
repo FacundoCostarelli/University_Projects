@@ -1,0 +1,4 @@
+# Los parches de ensayo se guardan byte a byte. main.c es CRLF en el índice,
+# así que sus líneas en el parche llevan el CR; si git convirtiera los finales
+# de línea del parche, git apply no lo encontraría en main.c.
+*.patch -text

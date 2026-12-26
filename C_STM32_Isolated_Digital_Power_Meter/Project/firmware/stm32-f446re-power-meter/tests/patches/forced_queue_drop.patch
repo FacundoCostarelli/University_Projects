@@ -1,0 +1,25 @@
+diff --git a/firmware/stm32-f446re-power-meter/Core/Src/main.c b/firmware/stm32-f446re-power-meter/Core/Src/main.c
+index 5790e32..cda428f 100644
+--- a/firmware/stm32-f446re-power-meter/Core/Src/main.c
++++ b/firmware/stm32-f446re-power-meter/Core/Src/main.c
+@@ -525,6 +525,20 @@ int main(void)
+ 
+     /* USER CODE BEGIN 3 */
+ 
++    /* PARCHE DE ENSAYO del descarte forzado (#12), no commitear: demora
++       el lazo 60 ms una sola vez, a los 30 s del arranque. La cola de
++       tres bloques se llena y el productor descarta uno o dos. Se quita
++       con git apply -R. Guía: docs/testing/2026-11-05-guia-continuidad-pr29.md */
++    {
++      static bool forced_drop_done = false;
++
++      if (!forced_drop_done && (HAL_GetTick() >= 30000U))
++      {
++        forced_drop_done = true;
++        HAL_Delay(60U);
++      }
++    }
++
+     poll_range_selector();
+ 
+     AdcAcquisitionBlock adc_block;

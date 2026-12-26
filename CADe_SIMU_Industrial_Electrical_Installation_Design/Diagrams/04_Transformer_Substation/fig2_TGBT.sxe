@@ -1,0 +1,200 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Grupo 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Frente TGBT"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="769" y="190" f="96,1,0,0,Arial,000000" al="2">Fig. 2 – Frente del TGBT y de la TGE (sin puertas) – escala 1:20 – cotas en mm</text>
+<rect left="300" top="1330" right="1400" bottom="1380" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<rect left="300" top="330" right="600" bottom="1330" op-lw="6" op-lc="0"/>
+<rect left="312" top="342" right="587" bottom="1317" op-lw="1" op-lc="7237230"/>
+<text x="374" y="310" f="43,1,0,0,Arial,000000" al="2">Columna 1 – Entrada</text>
+<rect left="600" top="330" right="900" bottom="1330" op-lw="6" op-lc="0"/>
+<rect left="612" top="342" right="887" bottom="1317" op-lw="1" op-lc="7237230"/>
+<text x="674" y="310" f="43,1,0,0,Arial,000000" al="2">Columna 2 – Salidas</text>
+<rect left="900" top="330" right="1200" bottom="1330" op-lw="6" op-lc="0"/>
+<rect left="912" top="342" right="1187" bottom="1317" op-lw="1" op-lc="7237230"/>
+<text x="974" y="310" f="43,1,0,0,Arial,000000" al="2">Columna 3 – Salidas</text>
+<rect left="1200" top="330" right="1400" bottom="1330" op-lw="6" op-lc="0"/>
+<rect left="1212" top="342" right="1387" bottom="1317" op-lw="1" op-lc="7237230"/>
+<text x="1236" y="310" f="43,1,0,0,Arial,000000" al="2">Col. 4 – Reserva</text>
+<rect left="312" top="360" right="1387" bottom="480" op-lw="1" op-lc="7237230"/>
+<rect left="320" top="375" right="1380" bottom="386" op-lw="2" op-lc="0" op-fd="1" op-fc="3307720"/>
+<text x="1350" y="384" f="34,1,0,0,Arial,000000" al="2">L1</text>
+<rect left="320" top="400" right="1380" bottom="411" op-lw="2" op-lc="0" op-fd="1" op-fc="3307720"/>
+<text x="1350" y="409" f="34,1,0,0,Arial,000000" al="2">L2</text>
+<rect left="320" top="425" right="1380" bottom="436" op-lw="2" op-lc="0" op-fd="1" op-fc="3307720"/>
+<text x="1350" y="434" f="34,1,0,0,Arial,000000" al="2">L3</text>
+<rect left="320" top="450" right="1380" bottom="461" op-lw="2" op-lc="0" op-fd="1" op-fc="13127710"/>
+<text x="1350" y="459" f="34,1,0,0,Arial,000000" al="2">N</text>
+<text x="633" y="475" f="37,0,0,0,Arial,000000" al="2">Juego de barras de cobre L1-L2-L3-N (1000 A; cresta ≥ 47,8 kA)</text>
+<rect left="375" top="520" right="525" bottom="575" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="408" y="545" f="37,1,0,0,Arial,000000" al="2">Multimedidor</text>
+<text x="405" y="562" f="28,0,0,0,Arial,000000" al="2">U, I, P, Q, cos φ</text>
+<rect left="369" top="640" right="531" bottom="799" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="429" y="717" f="37,1,0,0,Arial,000000" al="2">Q-GRAL</text>
+<text x="450" y="734" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="400" y="750" f="31,0,0,0,Arial,000000" al="2">NXA-16N 1000 A 4P</text>
+<text x="403" y="770" f="31,0,0,0,Arial,000000" al="2">LSI, Ir = 1000 A</text>
+<rect left="340" top="930" right="560" bottom="1280" op-lw="1" op-lc="7237230"/>
+<text x="379" y="1080" f="34,0,0,0,Arial,000000" al="2">Llegada desde el trafo</text>
+<text x="412" y="1110" f="34,0,0,0,Arial,000000" al="2">5 × 4×185/95</text>
+<text x="397" y="1140" f="31,0,0,0,Arial,000000" al="2">(entrada inferior)</text>
+<rect left="645" top="530" right="705" bottom="607" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="651" y="566" f="37,1,0,0,Arial,000000" al="2">TS-COMP</text>
+<text x="675" y="583" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="630" y="630" f="28,0,0,0,Arial,000000" al="2">NXMS-160F 125A 4P</text>
+<rect left="795" top="530" right="855" bottom="607" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="804" y="566" f="37,1,0,0,Arial,000000" al="2">TS C33</text>
+<text x="825" y="583" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="782" y="630" f="28,0,0,0,Arial,000000" al="2">NXMS-160F 63A 4P</text>
+<rect left="645" top="720" right="705" bottom="797" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="651" y="756" f="37,1,0,0,Arial,000000" al="2">TS-PROD</text>
+<text x="675" y="773" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="630" y="820" f="28,0,0,0,Arial,000000" al="2">NXMS-160F 160A 4P</text>
+<rect left="795" top="720" right="855" bottom="797" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="804" y="756" f="37,1,0,0,Arial,000000" al="2">TS-ADM</text>
+<text x="825" y="773" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="780" y="820" f="28,0,0,0,Arial,000000" al="2">NXMS-160F 160A 4P</text>
+<rect left="652" top="910" right="697" bottom="987" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="654" y="946" f="37,1,0,0,Arial,000000" al="2">TS-DEP</text>
+<text x="675" y="963" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="632" y="1010" f="28,0,0,0,Arial,000000" al="2">NXMS-160F 32A 3P</text>
+<rect left="802" top="910" right="847" bottom="987" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="797" y="946" f="37,1,0,0,Arial,000000" al="2">Incendio</text>
+<text x="825" y="963" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="782" y="1010" f="28,0,0,0,Arial,000000" al="2">NXMS-160F 32A 3P</text>
+<rect left="950" top="530" right="1020" bottom="612" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="961" y="568" f="37,1,0,0,Arial,000000" al="2">TS-PROC</text>
+<text x="985" y="586" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="940" y="635" f="28,0,0,0,Arial,000000" al="2">NXMS-250F 250A 4P</text>
+<rect left="1080" top="530" right="1150" bottom="612" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1098" y="568" f="37,1,0,0,Arial,000000" al="2">Q-ATS</text>
+<text x="1115" y="586" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="1070" y="635" f="28,0,0,0,Arial,000000" al="2">NXMS-250F 250A 4P</text>
+<rect left="1015" top="730" right="1085" bottom="858" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1033" y="791" f="37,1,0,0,Arial,000000" al="2">Q-CAP</text>
+<text x="1050" y="809" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="1007" y="880" f="28,0,0,0,Arial,000000" al="2">NXM-630S 630A 3P</text>
+<text x="1015" y="1080" f="34,0,0,0,Arial,000000" al="2">Salidas por</text>
+<text x="995" y="1110" f="34,0,0,0,Arial,000000" al="2">la parte inferior</text>
+<rect left="1265" top="530" right="1335" bottom="612" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1286" y="568" f="37,1,0,0,Arial,000000" al="2">Q-CF</text>
+<text x="1300" y="586" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="1255" y="635" f="28,0,0,0,Arial,000000" al="2">NXMS-160F 160A 4P</text>
+<text x="1232" y="655" f="26,0,0,0,Arial,000000" al="2">Cámara frigorífica (pto. 13)</text>
+<rect left="1220" top="680" right="1380" bottom="830" op-lw="1" op-lc="7237230"/>
+<text x="1274" y="760" f="40,0,0,0,Arial,808080" al="2">Reserva</text>
+<text x="1275" y="700" f="34,0,0,0,Arial,808080" al="2">(≈ 20 %)</text>
+<rect left="1225" top="870" right="1375" bottom="950" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1283" y="907" f="37,1,0,0,Arial,000000" al="2">X-CMD</text>
+<text x="1260" y="925" f="28,0,0,0,Arial,000000" al="2">bornes de mando</text>
+<rect left="1220" top="1180" right="1380" bottom="1195" op-lw="2" op-lc="0" op-fd="1" op-fc="13127710"/>
+<text x="1280" y="1175" f="31,0,0,0,Arial,000000" al="2">Barra N</text>
+<rect left="1220" top="1240" right="1380" bottom="1255" op-lw="2" op-lc="0" op-fd="1" op-fc="3975770"/>
+<text x="1277" y="1235" f="31,0,0,0,Arial,000000" al="2">Barra PE</text>
+<rect left="1525" top="330" right="1925" bottom="1330" op-lw="6" op-lc="0"/>
+<rect left="1525" top="1330" right="1925" bottom="1380" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<rect left="1537" top="342" right="1912" bottom="1317" op-lw="1" op-lc="7237230"/>
+<text x="1624" y="310" f="43,1,0,0,Arial,000000" al="2">TGE – Barra de emergencia</text>
+<rect left="1600" top="480" right="1850" bottom="645" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1715" y="560" f="37,1,0,0,Arial,000000" al="2">ATS</text>
+<text x="1725" y="577" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="1678" y="590" f="31,0,0,0,Arial,000000" al="2">NXZ-250/4B 250 A</text>
+<text x="1671" y="615" f="28,0,0,0,Arial,000000" al="2">Red ↔ Grupo, 4 polos</text>
+<rect left="1545" top="690" right="1905" bottom="760" op-lw="1" op-lc="7237230"/>
+<rect left="1555" top="700" right="1895" bottom="707" op-lw="1" op-lc="0" op-fd="1" op-fc="3307720"/>
+<rect left="1555" top="714" right="1895" bottom="721" op-lw="1" op-lc="0" op-fd="1" op-fc="3307720"/>
+<rect left="1555" top="728" right="1895" bottom="735" op-lw="1" op-lc="0" op-fd="1" op-fc="3307720"/>
+<rect left="1555" top="742" right="1895" bottom="749" op-lw="1" op-lc="0" op-fd="1" op-fc="13127710"/>
+<text x="1654" y="780" f="31,0,0,0,Arial,000000" al="2">Barras de la TGE (250 A)</text>
+<rect left="1585" top="820" right="1645" bottom="897" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1601" y="856" f="37,1,0,0,Arial,000000" al="2">Q-TE</text>
+<text x="1615" y="873" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="1570" y="920" f="28,0,0,0,Arial,000000" al="2">NXMS-160F 160A 4P</text>
+<rect left="1805" top="820" right="1865" bottom="897" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="1818" y="856" f="37,1,0,0,Arial,000000" al="2">Q-UPS</text>
+<text x="1835" y="873" f="28,0,0,0,Arial,000000" al="2"></text>
+<text x="1790" y="920" f="28,0,0,0,Arial,000000" al="2">NXMS-160F 160A 4P</text>
+<rect left="1565" top="1005" right="1885" bottom="1280" op-lw="1" op-lc="7237230"/>
+<text x="1616" y="1080" f="31,0,0,0,Arial,000000" al="2">Entradas: red (desde Q-ATS, 4×185/95)</text>
+<text x="1636" y="1110" f="31,0,0,0,Arial,000000" al="2">y grupo electrógeno (punto 10)</text>
+<text x="1625" y="1150" f="31,0,0,0,Arial,000000" al="2">Salidas: TE (4×150/70) y UPS → TSE</text>
+<dim_line ax="300" ay="1380" bx="600" by="1380" cx="450" cy="1455" dir="1">
+<label pos_x="450" pos_y="1485" text="600" angle="0"/>
+</dim_line>
+<dim_line ax="600" ay="1380" bx="900" by="1380" cx="750" cy="1455" dir="1">
+<label pos_x="750" pos_y="1485" text="600" angle="0"/>
+</dim_line>
+<dim_line ax="900" ay="1380" bx="1200" by="1380" cx="1050" cy="1455" dir="1">
+<label pos_x="1050" pos_y="1485" text="600" angle="0"/>
+</dim_line>
+<dim_line ax="1200" ay="1380" bx="1400" by="1380" cx="1300" cy="1455" dir="1">
+<label pos_x="1300" pos_y="1485" text="400" angle="0"/>
+</dim_line>
+<dim_line ax="300" ay="1380" bx="1400" by="1380" cx="850" cy="1540" dir="1">
+<label pos_x="850" pos_y="1570" text="2200" angle="0"/>
+</dim_line>
+<dim_line ax="1525" ay="1380" bx="1925" by="1380" cx="1725" cy="1455" dir="1">
+<label pos_x="1725" pos_y="1485" text="800" angle="0"/>
+</dim_line>
+<dim_line ax="300" ay="330" bx="300" by="1380" cx="225" cy="855" dir="2">
+<label pos_x="255" pos_y="855" text="2100" angle="900"/>
+</dim_line>
+<text x="2000" y="330" f="57,1,0,0,Arial,000000" al="2">Composición (punto 6)</text>
+<text x="2000" y="368" f="40,0,0,0,Arial,000000" al="2">Q-GRAL: interruptor principal NXA-16N 1000 A 4P</text>
+<text x="2000" y="406" f="40,0,0,0,Arial,000000" al="2">Una salida por tablero seccional: TS-COMP,</text>
+<text x="2000" y="444" f="40,0,0,0,Arial,000000" al="2">   TS C33, TS-PROD, TS-PROC, TS-ADM, TS-DEP</text>
+<text x="2000" y="482" f="40,0,0,0,Arial,000000" al="2">Incendio: salida a la red de incendio</text>
+<text x="2000" y="520" f="40,0,0,0,Arial,000000" al="2">Q-ATS: salida a la transferencia (TGE)</text>
+<text x="2000" y="558" f="40,0,0,0,Arial,000000" al="2">Q-CAP: banco de capacitores (punto 11)</text>
+<text x="2000" y="596" f="40,0,0,0,Arial,000000" al="2">TGE: ATS NXZ-250/4B, salidas al TE y a la</text>
+<text x="2000" y="634" f="40,0,0,0,Arial,000000" al="2">   UPS del TSE (respaldo del grupo)</text>
+<text x="2000" y="672" f="40,0,0,0,Arial,000000" al="2">X-CMD: bornes del mando de la transferencia</text>
+<text x="2000" y="710" f="40,0,0,0,Arial,000000" al="2">Q-CF (cámara frigorífica) y reserva en la columna 4</text>
+<text x="2000" y="748" f="40,0,0,0,Arial,000000" al="2">Entradas y salidas de cables por abajo,</text>
+<text x="2000" y="786" f="40,0,0,0,Arial,000000" al="2">   sobre la trinchera del CT (Fig. 1)</text>
+<text x="2000" y="824" f="40,0,0,0,Arial,000000" al="2">Profundidad 600 mm; forma 2b; IP31</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1640" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1640,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1640,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1640,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1820,700,1820,"/>
+<text x="120" y="1690" f="45,0,0,0,Arial,606060" al="2">Entidad</text>
+<text x="120" y="1760" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE «Laboratorio»</text>
+<text x="120" y="1870" f="57,0,0,0,Arial,000000" al="2">Máquinas e Instalaciones Eléctricas</text>
+<text x="720" y="1690" f="45,0,0,0,Arial,606060" al="2">Dibujó / Fecha</text>
+<text x="720" y="1760" f="74,1,0,0,Arial,000000" al="2">Grupo 4 – R4052</text>
+<text x="720" y="1830" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1690" f="45,0,0,0,Arial,606060" al="2">Título</text>
+<text x="1320" y="1770" f="85,1,0,0,Arial,000000" al="2">Frente del TGBT y de la TGE</text>
+<text x="1320" y="1840" f="62,0,0,0,Arial,000000" al="2">CT – Punto 4 – Rev. 1 (aparatos del punto 6)</text>
+<text x="2320" y="1690" f="45,0,0,0,Arial,606060" al="2">Escala / Figura</text>
+<text x="2320" y="1770" f="74,1,0,0,Arial,000000" al="2">1:20</text>
+<text x="2320" y="1840" f="62,0,0,0,Arial,000000" al="2">Figura 2 – Hoja 1 de 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

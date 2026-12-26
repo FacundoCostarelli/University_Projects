@@ -1,0 +1,536 @@
+% ============================================================================
+%  MANUAL COMERCIAL - VATIMETRO MONOFASICO CON AISLAMIENTO GALVANICO
+%  Medidas Electronicas I (R4053) - Grupo 5 - UTN.BA - 2026
+%  Compilar con pdflatex dos veces (indice). Requiere img/encabezado_utnba.png
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric,calc}
+% hyperref solo se carga si el nucleo de LaTeX es actual (2020-10 o posterior).
+% En instalaciones antiguas se usa el paquete url y el documento compila igual,
+% solo que sin enlaces clicables.
+\makeatletter
+\@ifundefined{AddToHook}%
+  {\usepackage{url}}%
+  {\usepackage[hidelinks]{hyperref}}
+\makeatother
+% Permite cortar las direcciones web largas tambien en guiones y signos
+\makeatletter\@ifundefined{UrlBreaks}{}{\g@addto@macro\UrlBreaks{\do\-\do\_\do\=\do\&\do\%}}\makeatother
+
+% ---------------------------------------------------------------------------
+% Marcadores de pendientes
+% ---------------------------------------------------------------------------
+% El salto elastico previo permite pasar el recuadro a la linea siguiente sin desbordar.
+\newcommand{\dato}[1]{\ifhmode\hskip0pt plus 12em\penalty0\hskip0pt plus -12em\relax\fi\colorbox{yellow!55}{\textsf{\footnotesize\bfseries INSERTAR DATO: #1}}}
+\newcommand{\datocorto}{\colorbox{yellow!55}{\textsf{\scriptsize\bfseries INSERTAR DATO}}}
+\newcommand{\espacioimagen}[2][5cm]{%
+  \fbox{\parbox[c][#1][c]{0.9\linewidth}{\centering
+    \textsf{\bfseries INSERTAR IMAGEN}\\[4pt]\textsf{\small #2}}}}
+\newcommand{\figurarepo}[3][\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\espacioimagen[6.5cm]{#3}}}
+% Valor estimado que hay que confirmar (se imprime en cursiva con un asterisco)
+\newcommand{\est}[1]{\textit{#1}\textsuperscript{*}}
+
+% ---------------------------------------------------------------------------
+% Recuadros (sin tcolorbox, compatibles con instalaciones antiguas)
+% ---------------------------------------------------------------------------
+\newsavebox{\cajaaviso}
+\newenvironment{aviso}[3]{% #1 color del marco, #2 color de fondo, #3 titulo
+  \par\medskip\noindent
+  \def\avisomarco{#1}\def\avisofondo{#2}%
+  \setlength{\fboxsep}{7pt}\setlength{\fboxrule}{1pt}%
+  \begin{lrbox}{\cajaaviso}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \setlength{\parskip}{3pt}%
+  {\sffamily\bfseries\color{#1}#3}\par\smallskip}
+ {\end{minipage}\end{lrbox}%
+  \fcolorbox{\avisomarco}{\avisofondo}{\usebox{\cajaaviso}}\par\medskip}
+\newenvironment{peligro}{\begin{aviso}{red!70!black}{red!6}{PELIGRO}}{\end{aviso}}
+\newenvironment{advertencia}{\begin{aviso}{orange!80!black}{orange!8}{ADVERTENCIA}}{\end{aviso}}
+\newenvironment{nota}{\begin{aviso}{blue!55!black}{blue!4}{NOTA}}{\end{aviso}}
+\newenvironment{destacado}{\begin{aviso}{green!40!black}{green!6}{EN RESUMEN}}{\end{aviso}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\boton}[1]{\textsf{\bfseries #1}}
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\casilla}{$\square$}
+% Simbolos visuales para el manual de usuario
+\newcommand{\paso}[1]{\tikz[baseline=(n.base)]\node[circle,fill=blue!55!black,text=white,font=\sffamily\bfseries\small,inner sep=1.5pt,minimum size=5mm](n){#1};}
+\newcommand{\simarca}{\tikz[baseline=-0.6ex]\node[circle,fill=green!50!black,text=white,font=\sffamily\bfseries\scriptsize,inner sep=0pt,minimum size=4.5mm]{SÍ};}
+\newcommand{\nomarca}{\tikz[baseline=-0.6ex]\node[circle,fill=red!70!black,text=white,font=\sffamily\bfseries\scriptsize,inner sep=0pt,minimum size=4.5mm]{NO};}
+\newcommand{\tecla}[1]{\tikz[baseline=(t.base)]\node[draw,rounded corners=2pt,fill=black!5,font=\sffamily\footnotesize\bfseries,inner sep=2pt](t){#1};}
+
+% Esquema del equipo en perspectiva (gabinete, pantalla, selector, pulsador, bornes)
+% #1 escala
+\newcommand{\dibujoequipo}[1]{%
+\begin{tikzpicture}[scale=#1,line join=round,font=\sffamily\scriptsize]
+  % proyeccion oblicua: x a la derecha, profundidad (y) hacia arriba a la derecha
+  \def\W{7.0}\def\D{4.2}\def\H{2.0}\def\dx{0.55}\def\dy{0.45}
+  % cara frontal
+  \fill[black!12] (0,0) rectangle (\W,\H);
+  \draw[line width=0.9pt] (0,0) rectangle (\W,\H);
+  % cara superior (tapa)
+  \fill[black!5] (0,\H) -- (\W,\H) -- ++(\D*\dx,\D*\dy) -- ++(-\W,0) -- cycle;
+  \draw[line width=0.9pt] (0,\H) -- (\W,\H) -- ++(\D*\dx,\D*\dy) -- ++(-\W,0) -- cycle;
+  % cara lateral derecha
+  \fill[black!20] (\W,0) -- ++(\D*\dx,\D*\dy) -- ++(0,\H) -- (\W,\H) -- cycle;
+  \draw[line width=0.9pt] (\W,0) -- ++(\D*\dx,\D*\dy) -- ++(0,\H) -- (\W,\H) -- cycle;
+  % pantalla en la tapa
+  \fill[blue!30,draw=black] ($(0.6,\H)+(0.6*\dx,0.6*\dy)$) -- ++(2.6,0) -- ++(3.0*\dx,3.0*\dy) -- ++(-2.6,0) -- cycle;
+  \node[font=\sffamily\tiny,text=blue!40!black] at ($(1.9,\H)+(2.1*\dx,2.1*\dy)$) {V\,=\,56,57\,V};
+  % selector
+  \fill[black!75] ($(4.9,\H)+(2.6*\dx,2.6*\dy)$) ellipse (0.55 and 0.32);
+  \draw[white,line width=1pt] ($(4.9,\H)+(2.6*\dx,2.6*\dy)$) -- ++(0.35,0.18);
+  % pulsador
+  \fill[black!45,draw=black] ($(4.9,\H)+(0.9*\dx,0.9*\dy)$) ellipse (0.3 and 0.17);
+  % bornes en el frente
+  \fill[red!75!black] (3.0,\H/2) circle (0.2);
+  \fill[black] (4.0,\H/2) circle (0.2);
+  \node[below=1pt] at (3.0,\H/2-0.2) {V};
+  \node[below=1pt] at (4.0,\H/2-0.2) {COM};
+  % jack de pinza en el lateral derecho
+  \fill[black!70] ($(\W,\H/2)+(1.8*\dx,1.8*\dy)$) circle (0.12);
+\end{tikzpicture}}
+
+% Datos comunes a los tres documentos
+\newcommand{\titulomanual}{Vatímetro monofásico con aislamiento galvánico}
+\newcommand{\fechamanual}{Diciembre de 2026}
+
+% Caratula comun: #1 tipo de documento, #2 subtitulo, #3 version, #4 linea extra
+\newcommand{\caratula}[4]{%
+\begin{titlepage}
+  \centering
+  \IfFileExists{img/logo_utnba.png}%
+    {\includegraphics[width=0.62\linewidth]{img/logo_utnba.png}}%
+    {{\Huge\bfseries UTN.BA}}
+
+  \vspace{0.6cm}
+  {\large Departamento de Ingeniería Electrónica\par}
+  {\large Medidas Electrónicas I (R4053)\par}
+
+  \vspace{1.0cm}
+  \rule{\linewidth}{1.2pt}\par\vspace{0.5cm}
+  {\Huge\bfseries #1\par}
+  \vspace{0.5cm}
+  {\LARGE\bfseries \titulomanual\par}
+  \vspace{0.3cm}
+  {\large #2\par}
+  \vspace{0.5cm}\rule{\linewidth}{1.2pt}\par
+  #4
+
+  \vspace{0.6cm}
+  \dibujoequipo{0.85}
+
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Grupo:}       & 5 \\
+    \textbf{Integrantes:} & Enzo Nicolás Belmonte \\
+                          & Facundo Lautaro Costarelli \\
+                          & Francisco Javier Germaniez \\
+                          & Diego Nicolás González \\
+    \textbf{Docente:}     & Federico Javier Pérez Gunella \\
+    \textbf{JTP:}         & Miguel Rodolfo Hammer \\
+    \textbf{Curso:}       & R4053 -- lunes, turno noche \\
+    \textbf{Versión:}     & #3 \\
+    \textbf{Fecha:}       & \fechamanual \\
+  \end{tabular}
+\end{titlepage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Manual comercial -- Vatímetro monofásico}
+\rhead{\small ME1 (R4053) -- Grupo 5 -- UTN.BA}
+\cfoot{\thepage}
+
+\begin{document}
+
+\caratula{Manual comercial}{Presentación del producto, mercado y análisis económico}{1.0}{}
+
+% ============================================================================
+
+\vspace{0.5cm}
+\begin{nota}
+Los importes están en \textbf{pesos argentinos de diciembre de 2026} (moneda constante) y,
+como referencia, en dólares al tipo de cambio oficial de \textbf{\$1650 por dólar} (Banco
+Nación, 10/12/2026). Los valores con asterisco (\est{valor}) son \textbf{estimaciones} del
+grupo; el resto sale de facturas archivadas y de cotizaciones de distribuidores autorizados.
+\end{nota}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+\section{Resumen ejecutivo}
+% ============================================================================
+\begin{destacado}
+\textbf{Producto:} vatímetro monofásico con entrada de tensión aislada galvánicamente, pensado
+para ensayar generadores de baja potencia y frecuencia variable (30 a 100~Hz), como el generador
+undimotriz de la UTN.BA. Mide tensión, corriente, potencias según IEEE Std~1459, factor de
+potencia y armónicos; muestra en pantalla propia y registra en PC.
+
+\textbf{Estado:} prototipo calibrado el 30/11/2026, validado con cargas reales (03/12),
+con 30 minutos de adquisición continua sin pérdidas (01/12) y usado en el generador
+undimotriz del laboratorio (10/12).
+\end{destacado}
+
+% ============================================================================
+\section{El producto}
+% ============================================================================
+\subsection{Necesidad que atiende}
+Un generador undimotriz convierte el movimiento de las olas en energía eléctrica. Su tensión
+y su frecuencia \textbf{varían con el oleaje}; el del laboratorio de la UTN.BA es trifásico,
+de imanes permanentes, con un rectificador a la salida, de modo que la corriente es pulsada y
+con armónicos. Para evaluarlo hace falta medir potencia en esas condiciones, con la entrada
+aislada para no unir masas entre el generador, el instrumento y la PC. Los analizadores de
+calidad de energía resuelven el problema pero están orientados a redes de 50/60~Hz y cuestan
+miles de dólares; un multímetro con pinza no calcula potencia ni armónicos; un osciloscopio no
+aísla la entrada sin puntas diferenciales.
+
+\subsection{Características y beneficios}
+\noindent\begin{tabularx}{\linewidth}{L{5.6cm}Y}
+\toprule
+\textbf{Característica} & \textbf{Beneficio para el cliente} \\
+\midrule
+Entrada de tensión aislada (optoacopladores lineales IL300 y dos fuentes aisladas) & Se puede
+  conectar a la PC sin unir la masa del generador \\
+Cuatro escalas: 0,1 / 1 / 10 / 100~V, hasta 80~V eficaces & Mide desde señales de ensayo hasta
+  la salida del generador \\
+Frecuencia fundamental de 30 a 100~Hz & Apto para generadores de velocidad variable \\
+Potencias según IEEE Std 1459 (P, S, Q$_1$, N, D, FP, FP1) & Resultados comparables con la
+  bibliografía y con instrumentos comerciales \\
+THD hasta el armónico 40 y barras de armónicos 2 a 15 & Evalúa la corriente pulsada de
+  rectificadores \\
+Pantalla propia con 3 páginas y registro en PC & Uso autónomo en banco o registro continuo \\
+Alimentación de 9 a 36~V continua, con fuente enchufable de 220~V a 12~V incluida & Se enchufa a la red sin accesorios extra; también funciona con fuente de laboratorio o batería \\
+Firmware, visor y documentación abiertos al laboratorio & El usuario puede adaptarlo y
+  mantenerlo; componentes de reposición documentados \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Especificaciones medidas}
+\noindent\begin{tabularx}{\linewidth}{L{5.0cm}Y}
+\toprule
+Escalas de tensión & 0,1 -- 1 -- 10 -- 100~V (techo real 119,5~V de pico, 84,5~V eficaces) \\
+Corriente & Pinza SCT-013-100, sólo alterna, hasta 8~A eficaces (más con espiras) \\
+Muestreo & 10~kS/s por canal, simultáneo (desfase entre canales de 29~ns), 12 bits \\
+Exactitud, tensión ($k=2$) & $\pm$1,1\,\% en el fondo de 100~V; $\pm$1,7 a 2,0\,\% en las otras
+  escalas \\
+Calibración (30/11/2026) & Linealidad $R^2 \ge 0{,}99993$ en tensión y $0{,}99961$ en corriente \\
+Contraste con cargas reales & $|E_n| \le 0{,}06$ en potencia y $\le 0{,}39$ en FP contra el
+  Fluke 435-II \\
+Estabilidad de adquisición & 30~min continuos: 140\,622 bloques sin pérdidas ni errores \\
+Alimentación & 9--36~V continua; se entrega con fuente enchufable de 220~V a 12~V \\
+Gabinete & PETG impreso en 3D, 212$\times$127$\times$61~mm \\
+\bottomrule
+\end{tabularx}
+
+\begin{center}
+\dibujoequipo{1.0}\\[2pt]
+{\small Esquema del equipo: pantalla, selector de escala y pulsador en la tapa; bornes V y COM
+al frente; pinza al costado.}
+\end{center}
+
+% ============================================================================
+\section{Mercado}
+% ============================================================================
+\subsection{Método}
+No hay estudios publicados del mercado de este tipo de instrumento en la Argentina, de modo
+que se aplicó el procedimiento habitual de los estudios de mercado de la formulación de
+proyectos: segmentar los clientes posibles, estimar la
+demanda del segmento objetivo con supuestos explícitos y contrastar el precio con la
+oferta existente (sección~\ref{sec:competencia}). La demanda resultante es una
+\textbf{hipótesis a validar} con encuestas o cartas de intención.
+
+\subsection{Segmentos de clientes}
+\noindent\begin{tabularx}{\linewidth}{L{4.6cm}YL{2.2cm}}
+\toprule
+\textbf{Segmento} & \textbf{Necesidad} & \textbf{Prioridad} \\
+\midrule
+Laboratorios de energías renovables de universidades (UTN, UNLP, UBA, etc.) y organismos
+  (INTI, CONICET) & Ensayo de generadores y convertidores de baja potencia; la bibliografía
+  undimotriz del repositorio reúne grupos de la UTN (FRBA, FRCH, FRT, FRBB) y la UNLP & Alta \\
+Cátedras de medidas, máquinas y electrónica de potencia & Instrumento didáctico aislado y
+  abierto & Alta \\
+Escuelas técnicas & Prácticas de potencia y armónicos con bajo riesgo & Media \\
+Desarrolladores de microgeneración (eólica, hidro, undimotriz) & Medición en banco con
+  frecuencia variable & Media \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Demanda estimada}
+La UTN tiene más de 30 facultades regionales y existen en el país \est{60} unidades
+académicas con carreras de ingeniería eléctrica o electrónica. Suponiendo que \est{25\,\%}
+de ellas compra en promedio \est{2} equipos en un horizonte de tres años, más \est{10}
+equipos anuales de escuelas técnicas y desarrolladores, la demanda del segmento objetivo
+es de unos \textbf{20 a 40 equipos por año}. El caso base del análisis económico usa
+\textbf{30 equipos por año} y la sensibilidad cubre 20 y 40.
+
+% ============================================================================
+\section{Competencia}\label{sec:competencia}
+% ============================================================================
+\begin{longtable}{L{3.1cm}L{2.0cm}L{2.9cm}L{2.0cm}L{2.6cm}}
+\caption{Alternativas relevadas (precios de lista en el exterior, sin impuestos de
+importación).}\label{tab:competencia}\\
+\toprule
+\textbf{Equipo} & \textbf{Tipo} & \textbf{Puntos fuertes} & \textbf{Precio} & \textbf{Frente a este equipo} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Equipo} & \textbf{Tipo} & \textbf{Puntos fuertes} & \textbf{Precio} & \textbf{Frente a este equipo} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Fluke 435-II & Analizador de calidad, trifásico & Clase A (IEC 61000-4-30), registro,
+  certificado & USD 9643 & 18 veces más caro; orientado a red \\
+Yokogawa WT310E & Medidor de potencia de banco & Exactitud de 0,1\,\%, CA y CC hasta 600~V
+  & £2230 + IVA (\est{USD 2830}) & 5 veces más caro \\
+B\&K Precision 5335C & Medidor de potencia de banco & CA/CC, armónicos & USD 3050 & 6 veces más caro \\
+GW Instek GPM-8213 & Medidor de potencia de banco & CA/CC, 600~V, 20~A & USD 959 & 1,8 veces más caro; sin aislamiento de la PC ni foco en 30--100~Hz \\
+Hioki PW3335 & Medidor de potencia de banco & 0,1\,\% básico & A cotizar &
+  Similar al WT310E \\
+Multímetro + pinza & Dos equipos sueltos & Barato, disponible & \est{USD 200} & No calcula P,
+  FP ni armónicos \\
+\textbf{Este vatímetro} & Medidor dedicado, aislado & Frecuencia variable, abierto, soporte
+  local & \textbf{USD 539} & --- \\
+\end{longtable}
+
+En la Argentina, a esos precios se suman flete, derechos de importación, tasa de
+estadística, IVA y percepciones, por lo que el precio local puede superar en \est{50 a
+100\,\%} el de lista. El producto no compite en exactitud ni en certificación con los
+medidores de banco: compite en \textbf{precio, aislamiento, aptitud para frecuencia variable y
+corriente pulsada, y disponibilidad local}.
+
+\subsection{Análisis FODA}
+\noindent\begin{tabularx}{\linewidth}{YY}
+\toprule
+\textbf{Fortalezas} & \textbf{Debilidades} \\
+\midrule
+Precio bajo; entrada aislada; calibrado con presupuesto de incertidumbre; validado con cargas
+  reales y en el generador undimotriz; adquisición sin pérdidas en 30~min; diseño y código
+  documentados; soporte local & Sin trazabilidad acreditada (patrones del laboratorio de 2013 y
+  2016); sin protección de entrada; escala manual; la pinza no mide continua; tope de 8~A;
+  gabinete PETG sin clasificación ignífuga \\
+\midrule
+\textbf{Oportunidades} & \textbf{Amenazas} \\
+\midrule
+Crecimiento de las energías renovables y de los laboratorios universitarios; costo de
+  importación alto; vínculo con el proyecto undimotriz de la UTN.BA; BOM de reposición RoHS 3
+  disponible en distribuidores autorizados & Baja de aranceles de importación; instrumentos
+  asiáticos de bajo costo; variación del tipo de cambio sobre componentes importados;
+  obsolescencia de componentes (OP77, ya reemplazado por OP07 en la BOM) \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================================
+\section{Marco normativo}
+% ============================================================================
+El instrumento \textbf{se diseñó tomando como referencia} las normas de la tabla; ninguna
+de ellas se declara cumplida ni certificada. La última columna dice qué haría falta para un
+producto comercial.
+
+\begin{longtable}{L{3.0cm}L{6.2cm}L{4.4cm}}
+\toprule
+\textbf{Norma o ley} & \textbf{Qué regula y cómo aplica} & \textbf{Estado / brecha} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Norma o ley} & \textbf{Qué regula y cómo aplica} & \textbf{Estado / brecha} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+IEEE Std 1459-2010 & Definiciones de potencia con señales no senoidales. El firmware calcula
+  P, S, Q$_1$, N, D, FP y FP1 según esta norma & Alineación alta (D derivada de N y Q$_1$) \\
+IEC 61000-4-7 & Medición de armónicos & Sin conformidad: estimador diagnóstico (FFT de 2048
+  con ventana de Hann, sin PLL) \\
+IEC 61000-4-30 & Métodos de calidad de energía (clases A y S) & No cumple: sin sincronismo UTC,
+  agregaciones de 3~s/10~min ni marcado de eventos; la incertidumbre de tensión supera la de
+  clase S \\
+IEC 61010-1, -2-030, -2-032 & Seguridad de instrumentos de medida, categorías CAT y pinzas &
+  Sin ensayo dieléctrico; uso en circuitos de baja tensión aislados (tipo CAT I, sin categoría
+  declarada) \\
+JCGM 100 (GUM) e IRAM-ISO/IEC 17025 & Incertidumbre y trazabilidad de la calibración &
+  Presupuesto GUM aplicado; sin acreditación OAA ni trazabilidad vigente al INTI \\
+RoHS 3, EN IEC 63000, REACH, RAEE & Sustancias restringidas y residuos & BOM de reposición
+  38/38 en distribuidores autorizados, con declaraciones de fabricantes archivadas; falta el
+  legajo técnico EN IEC 63000 \\
+Resolución 16/2025 SIC & Seguridad eléctrica para comercializar en la Argentina & No aplica al
+  prototipo (menos de 50~V); para un producto de 50 a 1000~V~CA: declaración jurada y código QR \\
+Ley 24.240, art.~11 & Garantía legal mínima de \textbf{6 meses} para cosas muebles nuevas &
+  Se adopta 6 meses \\
+Ley 24.051 & Residuos peligrosos (descarte de electrónica con metales pesados) & Disposición
+  final por operador habilitado \\
+Ley 19.511 & Metrología legal en transacciones comerciales & No aplica: equipo de laboratorio \\
+\end{longtable}
+
+\subsection{Objetivos de Desarrollo Sostenible}
+El proyecto se vincula con evidencia técnica con los \textbf{ODS 7} (energía asequible y no
+contaminante: apoyo a la generación undimotriz y medición de 30 a 100~Hz), \textbf{ODS 9}
+(industria e innovación: instrumentación local de bajo costo), \textbf{ODS 12} (producción
+responsable: BOM RoHS 3, diseño modular, sin baterías descartables) y \textbf{ODS 4}
+(educación de calidad: documentación y guías de ensayo para docencia). La contribución al ODS
+13 (acción por el clima) es indirecta.
+
+% ============================================================================
+\section{Análisis económico}\label{sec:economico}
+% ============================================================================
+\subsection{Supuestos}
+\noindent\begin{tabularx}{\linewidth}{L{5.2cm}Y}
+\toprule
+\textbf{Supuesto} & \textbf{Valor y fundamento} \\
+\midrule
+Moneda & Pesos constantes de diciembre de 2026 (sin inflación en el flujo) \\
+Tipo de cambio de referencia & \$1650 por dólar, oficial, Banco Nación, 10/12/2026 \\
+Horizonte & 3 años (vida comercial razonable de un diseño electrónico antes de rediseñar) \\
+Tasa de descuento real & \est{15\,\%} anual: tasa libre de riesgo en dólares más prima de
+  mercado y riesgo país, criterio CAPM; se sensibiliza en 10 y 25\,\% \\
+Volumen & 30 equipos por año (sección de mercado); sensibilidad 20 y 40 \\
+Precio & \$890.000 + IVA por equipo \\
+Impuesto a las ganancias & No se modela (análisis antes de impuestos, prototipo académico) \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Costos}
+Según los comprobantes archivados, el grupo pagó \textbf{\$267.915,82 + USD
+136,26} (unos \textbf{\$492.745} en total) por un lote de 5 placas fabricadas, 3 pobladas y
+\textbf{una unidad funcional completa}, incluidos repuestos y envíos.
+
+\begin{table}[H]
+\centering
+\caption{Compras del prototipo (comprobantes del repositorio).}\label{tab:compras}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.2cm}YR{3.9cm}@{}}
+\toprule
+\textbf{Proveedor} & \textbf{Qué} & \textbf{Total} \\
+\midrule
+Mouser Electronics & NUCLEO-F446RE, pasivos y borneras + impuestos & USD 31,53 + \$13.500,00 \\
+Duaitek (Todomicro) & Pantalla TFT ILI9341 de 2,4" & \$16.443,00 \\
+G.M. Electrónica & 5 OP77FP y 3 IL300 & \$95.507,36 \\
+Electrónica Elemon & 2 MCP6002, material de la placa de prueba y envío & \$30.080,39 \\
+Compra internacional & 2 conversores aislados URA2415YMD-10WR3 + impuestos & \$54.767,06 \\
+JLCPCB & 5 placas de circuito impreso + envío & USD 104,73 \\
+Microelectrónica & Pasivos SMD, presets 3296W, jack de 3,5~mm & \$17.816,26 \\
+SYC & Pulsador metálico de 16~mm & \$5.811,75 \\
+HobbyTronica & Pinza SCT-013-100 & \$18.990,00 \\
+Impresión 3D & Gabinete (cuerpo y tapa) & \$15.000,00 \\
+\midrule
+\textbf{Total} & & \textbf{\$267.915,82 + USD 136,26} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Costo por equipo individual}
+Para una serie se usa la \textbf{BOM de reposición} cotizada el 11/12/2026 en distribuidores
+autorizados
+
+\begin{table}[H]
+\centering
+\caption{Materiales por equipo.}\label{tab:materiales}
+\small
+\begin{tabular}{@{}L{9.4cm}R{3.0cm}@{}}
+\toprule
+\textbf{Componente} & \textbf{[\$ por equipo]} \\
+\midrule
+Componentes de la placa y del sistema (cotización DigiKey, USD 133,89) & 220.918 \\
+Placa de circuito impreso (1/5 del lote real de JLCPCB, USD 20,95) & 34.561 \\
+Flete internacional e impuestos de importación (\est{35\,\%} de lo anterior) & 89.418 \\
+Pinza SCT-013-100 (precio real) & 18.990 \\
+Gabinete impreso en 3D (precio real) & 15.000 \\
+Fuente enchufable de 220~V a 12~V incluida con el equipo & \est{10.000} \\
+Selector SR25, bornes banana, jacks, cables y tornillería & \est{15.000} \\
+\midrule
+\textbf{Total de materiales} & \textbf{403.887} \\
+ & (USD 244,78) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Costo variable unitario, precio y margen}
+\begin{table}[H]
+\centering
+\caption{Costo variable unitario y margen de contribución.}\label{tab:cvu}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Concepto} & \textbf{[\$ por equipo]} \\
+\midrule
+Materiales (tabla~\ref{tab:materiales}) & 403.887 \\
+Mano de obra: armado y ensayo 5~h + calibración 2~h a \est{\$10.000/h} & 70.000 \\
+Embalaje, manual impreso y etiqueta & \est{12.000} \\
+\textbf{Costo variable de fabricación} & \textbf{485.887} \\
+Garantía (provisión 3\,\% del precio) & 26.700 \\
+Ingresos brutos (\est{3,5\,\%} del precio) & 31.150 \\
+Comisión de venta (\est{5\,\%} del precio) & 44.500 \\
+\textbf{Costo variable unitario (CVu)} & \textbf{588.237} \\
+\midrule
+\textbf{Precio de venta sin IVA (p)} & \textbf{890.000} \\
+Precio con IVA 21\,\% & 1.076.900 \\
+\textbf{Margen de contribución unitario (p -- CVu)} & \textbf{301.763} \\
+Margen de contribución porcentual & 33,9\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El precio se fijó por \textbf{referencia a la competencia}: queda en el 56\,\% del medidor de
+banco más barato relevado (USD~959 = \$1.582.350, sin impuestos de importación) y deja un margen
+de contribución superior al 30\,\%, habitual en instrumental de pequeña serie. La tarifa
+horaria es una estimación del costo empresa de un técnico electrónico; debe actualizarse con
+la escala salarial vigente del convenio que corresponda.
+
+\subsection{Conclusión del análisis económico}
+\begin{destacado}
+Como producto de pequeña serie para laboratorios, el vatímetro es \textbf{viable si el
+desarrollo se considera ya pagado} (escenario A) y se venden al menos 14 equipos por año
+para cubrir costos fijos; el caso base de 30 equipos da positivo y recupero en menos de un
+año. Para \textbf{recuperar además las horas de desarrollo} (escenario B) hay que vender 36
+equipos anuales o subir el precio, lo que exige antes una calibración trazable ante un
+laboratorio acreditado y protección de entrada que justifiquen el valor. Las acciones que más
+mejoran el resultado son bajar el costo de importación, integrar el microcontrolador en la
+placa (sin la NUCLEO) y validar la demanda con cartas de intención.
+\end{destacado}
+
+% ============================================================================
+\section{Garantía, soporte y servicio}
+% ============================================================================
+\begin{itemize}
+  \item \textbf{Garantía:} 6 meses desde la entrega (mínimo legal del art.~11 de la Ley
+        24.240), por defectos de fabricación. Excluye daños por sobretensión en la entrada,
+        alimentación fuera de 9--36~V y apertura del gabinete.
+  \item \textbf{Qué incluye la compra:} el vatímetro en su gabinete, la pinza SCT-013-100 y la
+        fuente de alimentación enchufable (transformador de 220~V a 12~V).
+  \item \textbf{Calibración:} inicial incluida, con informe y presupuesto de incertidumbre;
+        recalibración recomendada cada 12 meses.
+  \item \textbf{Soporte:} a través del grupo de desarrollo; actualizaciones de firmware y del
+        visor desde el repositorio.
+  \item \textbf{Reparabilidad:} todos los componentes tienen reemplazo documentado en
+        distribuidores autorizados; la placa analógica y la NUCLEO se cambian por separado.
+  \item \textbf{Mejoras previstas:} protección de entrada, escala de 220~V con resistores de
+        alta tensión, selección automática de escala, sensor de corriente de efecto Hall para
+        medir continua y corriente mayor que 8~A.
+\end{itemize}
+
+
+\end{document}

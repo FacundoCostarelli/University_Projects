@@ -1,0 +1,120 @@
+# Build outputs
+build/
+*.elf
+*.hex
+*.bin
+*.map
+*.o
+*.d
+
+# IDE/Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.vs/
+
+# STM32CubeIDE
+Debug/
+Release/
+*.launch
+# CubeIDE la reescribe al compilar con el env-hash del entorno del
+# compilador de cada PC, distinto en cada maquina (deja de versionarse
+# desde el 20/10/2026).
+firmware/stm32-f446re-power-meter/.settings/language.settings.xml
+
+# KiCad
+*.kicad_pcb-bak
+*.sch-bak
+*-backup.*
+*-backups/
+backups/
+fp-lib-table
+sym-lib-table
+!hardware/IL300_Isolated_AFE/R01/fp-lib-table
+!hardware/IL300_Isolated_AFE/R01/sym-lib-table
+!hardware/IL300_Isolated_AFE/R02/fp-lib-table
+!hardware/IL300_Isolated_AFE/R02/sym-lib-table
+fp-info-cache
+*.pretty/
+*.3dshapes/
+
+# Simulation/EDA
+*.raw
+*.log
+*.tmp
+*.bak
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# MATLAB
+*.asv
+*.mat
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large data files
+measurements/raw-data/*.csv
+measurements/raw-data/*.dat
+measurements/raw-data/*.bin
+measurements/processed-data/*.csv
+measurements/processed-data/*.dat
+software/captures/
+
+# Purchasing sensitive
+purchasing/invoices/
+purchasing/quotations/*confidential*
+purchasing/sponsors/*confidential*
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Artefactos locales del prototipo
+firmware/host/bin/
+*.kicad_prl
+*.kicad_pro.lck
+
+# Copias locales espejadas de skills para editores (canónico en .agents/)
+.claude/
+.grok/
+.windsurf/
+/skills/
+
+
+
+# Worktrees aislados y workspace de subagent-driven-development
+.worktrees/
+.superpowers/
+
+# Avisos locales de licencias generados por skills
+.licenses/
+
+# LaTeX auxiliares
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.out
+*.bbl
+*.blg

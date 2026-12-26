@@ -1,0 +1,75 @@
+* ============================================================
+*  VATIMETRO - Cadena completa (Fig. 24) - op-amps ideales
+*  IL300.lib debe estar en la misma carpeta.
+* ============================================================
+
+* ---- Op-amp ideal: gan 1e6, GBW 1MHz, recorte a rieles ----
+.subckt OAIDEAL np nn vp vn out
+Gm 0 a np nn 1m
+Rp a 0 1e9
+Cp a 0 159p
+Bo out 0 V=max(min(V(a),V(vp)-0.2),V(vn)+0.2)
+.ends
+
+.lib IL300.lib
+
+* ---- Atenuador multirango (10 MOhm) ----
+R3 10 Vsig 9Meg
+R2 1 10 900k
+R1 0.1 1 90k
+R4 0.1 0 10k
+
+* ---- Aislamiento: canal señal (U3+U1+U5) ----
+XU3 0.1 N007 Vcc_1 -Vcc_1 N005 OAIDEAL
+R5 N006 N005 470
+C1 N005 N007 20p
+XU1 N006 Vcc_1 N007 -Vcc_1 NC_01 NC_02 Vcc_2 N001 IL300 K1=0.012 K3=1
+R6 N007 +Vref1 10k
+XU5 +Vref2 N001 Vcc_2 -Vcc_2 Vout_1 OAIDEAL
+R9 N002 N001 7.5k
+R10 Vout_1 N002 5k
+
+* ---- Referencia tracking (U6+U2+U4) ----
+XU6 N013 +Vref2 Vcc_2 -Vcc_2 N012 OAIDEAL
+R11 N012 N011 470
+C2 +Vref2 N012 220p
+R12 0 +Vref2 10k
+R13 Vcc_2 N013 73.2k
+R14 0 N013 1k
+XU2 0 N011 Vcc_2 +Vref2 NC_03 NC_04 Vcc_1 N010 IL300 K1=0.012 K3=1
+XU4 N010 +Vref1 Vcc_1 -Vcc_1 +Vref1 OAIDEAL
+R7 N010 N014 4.7k
+R8 N014 0 3.3k
+
+* ---- Level shifter a 0-3.3V (U7) ----
+XU7 N009 N003 Vcc_3 0 Vout_2 OAIDEAL
+R_IN N009 Vout_1 1k
+R_REF Vcc_3 N009 26k
+R_G 0 N003 2k
+R_F Vout_2 N003 25k
+
+* ---- Filtro antialiasing + RC final (U8) ----
+XU8 N008 Vout_3 Vcc_3 0 Vout_3 OAIDEAL
+R_A N004 Vout_2 10k
+R_B N008 N004 10k
+C_A Vout_3 N004 4.7n
+C_B 0 N008 2.2n
+R_S Vout_ADC Vout_3 100
+C_F Vout_ADC 0 1n
+
+* ---- Alimentaciones y señal ----
+V1 Vcc_1 0 15
+V2 -Vcc_1 0 -15
+V3 Vcc_2 0 15
+V4 -Vcc_2 0 -15
+V5 Vcc_3 0 3.3
+V6 Vsig 0 SINE(0 80 50) AC 1
+
+* ---- Analisis: descomentar UNO ----
+.op
+;.tran 0 100m 0 10u
+;.dc V6 -100 100 0.5
+;.ac dec 100 1 1Meg
+;.four 50 20 -1 V(Vout_ADC)
+
+.end

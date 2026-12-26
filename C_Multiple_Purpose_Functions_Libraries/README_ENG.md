@@ -29,7 +29,7 @@ It serves as a professional portfolio of C programming skills covering data stru
 | `Strings/` | Custom string manipulation functions (copy, compare, tokenize, etc.) |
 | `Sorting/` | Sorting algorithms (bubble sort, selection sort, insertion sort, etc.) |
 | `LinkedLists/` | Singly/doubly linked lists, queues, stacks, and recursive algorithms |
-| `Matrix/` | Matrix operations (creation, addition, multiplication, etc.) |
+| `Matrix/` | Matrix operations (creation, addition, subtraction, multiplication) and interactive menu |
 | `FileIO/` | File handling utilities: binary read/write, copy, rename, filtering |
 | `Math/` | Mathematical functions |
 | `Bitwise/` | Bitwise operation utilities |

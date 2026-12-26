@@ -1,0 +1,109 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Grupo 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Instalación fotovoltaica"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="717" y="190" f="91,1,0,0,Arial,000000" al="2">Fig. 2 – Instalación fotovoltaica sobre el techo del depósito – planta 1:300 y corte 1:75</text>
+<rect left="560" top="400" right="2560" bottom="1000" op-lw="6" op-lc="0" op-fd="1" op-fc="15461355"/>
+<text x="1426" y="720" f="51,0,0,0,Arial,6E6E6E" al="2">Techo del depósito (60 × 18 m)</text>
+<rect left="693" top="500" right="731" bottom="562" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="731" top="500" right="769" bottom="562" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="770" top="500" right="808" bottom="562" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="808" top="500" right="846" bottom="562" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="847" top="500" right="885" bottom="562" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="885" top="500" right="923" bottom="562" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="924" top="500" right="961" bottom="562" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="693" top="632" right="731" bottom="694" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="731" top="632" right="769" bottom="694" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="770" top="632" right="808" bottom="694" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="808" top="632" right="846" bottom="694" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="847" top="632" right="885" bottom="694" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="885" top="632" right="923" bottom="694" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<rect left="924" top="632" right="961" bottom="694" op-lw="2" op-lc="0" op-fd="1" op-fc="9193000"/>
+<text x="693" y="473" f="40,1,0,0,Arial,000000" al="2">2 filas de 7 paneles (14 × 550 W = 7,7 kWp)</text>
+<polyline op-lw="4" op-lc="0" pts="2293,866,2293,733,"/>
+<polyline op-lw="4" op-lc="0" pts="2293,733,2273,773,"/>
+<polyline op-lw="4" op-lc="0" pts="2293,733,2313,773,"/>
+<text x="2280" y="713" f="62,1,0,0,Arial,000000" al="2">N</text>
+<text x="2026" y="926" f="37,0,0,0,Arial,000000" al="2">Paneles orientados al norte</text>
+<rect left="550" top="600" right="580" bottom="653" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="177" y="620" f="37,1,0,0,Arial,000000" al="2">Inversor Growatt</text>
+<text x="177" y="653" f="37,0,0,0,Arial,000000" al="2">MOD 8000TL3-X</text>
+<polyline op-lw="4" op-lc="200" pts="693,516,610,516,610,626,580,626,"/>
+<text x="620" y="586" f="34,0,0,0,Arial,C80000" al="2">CC: 2 × (1 × 4) H1Z2Z2-K</text>
+<polyline op-lw="4" op-lc="13127710" pts="550,640,360,640,360,950,"/>
+<text x="177" y="913" f="34,0,0,0,Arial,1E50C8" al="2">CA: 4 × 10 + PE 10</text>
+<text x="177" y="946" f="34,0,0,0,Arial,1E50C8" al="2">al TGBT (82 m)</text>
+<dim_line ax="560" ay="1000" bx="2560" by="1000" cx="1560" cy="1050" dir="1">
+<label pos_x="1560" pos_y="1080" text="60,00" angle="0"/>
+</dim_line>
+<dim_line ax="2560" ay="400" bx="2560" by="1000" cx="2610" cy="700" dir="2">
+<label pos_x="2640" pos_y="700" text="18,00" angle="900"/>
+</dim_line>
+<polyline op-lw="5" op-lc="0" pts="480,1500,1426,1500,"/>
+<polyline op-lw="8" op-lc="13127710" pts="520,1467,768,1293,"/>
+<polyline op-lw="3" op-lc="0" pts="520,1500,520,1467,"/>
+<polyline op-lw="3" op-lc="0" pts="768,1500,768,1293,"/>
+<polyline op-lw="8" op-lc="13127710" pts="1048,1467,1296,1293,"/>
+<polyline op-lw="3" op-lc="0" pts="1048,1500,1048,1467,"/>
+<polyline op-lw="3" op-lc="0" pts="1296,1500,1296,1293,"/>
+<polyline op-lw="2" op-lc="54015" pts="768,1293,1047,1467,"/>
+<text x="733" y="1267" f="40,0,0,0,Arial,A08000" al="2">Sol a mediodía del 21 de junio: 32°</text>
+<text x="494" y="1240" f="45,1,0,0,Arial,000000" al="2">Corte A-A – inclinación 35°</text>
+<dim_line ax="520" ay="1500" bx="1048" by="1500" cx="784" cy="1560" dir="1">
+<label pos_x="784" pos_y="1590" text="3,96" angle="0"/>
+</dim_line>
+<dim_line ax="768" ay="1500" bx="768" by="1293" cx="815" cy="1396" dir="2">
+<label pos_x="845" pos_y="1396" text="1,56" angle="900"/>
+</dim_line>
+<text x="1850" y="1270" f="51,1,0,0,Arial,000000" al="2">Referencias</text>
+<text x="1850" y="1304" f="37,0,0,0,Arial,000000" al="2">Paneles JA Solar JAM72S30-550/MR (2278 × 1134 mm, 28,1 kg)</text>
+<text x="1850" y="1338" f="37,0,0,0,Arial,000000" al="2">  en vertical, inclinados 35° y orientados al norte.</text>
+<text x="1850" y="1372" f="37,0,0,0,Arial,000000" al="2">Paso entre filas 3,96 m: sin sombra a mediodía en invierno.</text>
+<text x="1850" y="1406" f="37,0,0,0,Arial,000000" al="2">Superficie ocupada: 8,1 × 5,8 m ≈ 47 m² (el techo tiene 1080 m²).</text>
+<text x="1850" y="1440" f="37,0,0,0,Arial,000000" al="2">Carga sobre el techo: unos 12 kg/m² (paneles y estructura).</text>
+<text x="1850" y="1474" f="37,0,0,0,Arial,000000" al="2">Inversor en el muro oeste del depósito, junto al TID.</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1700" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1700,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1700,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1700,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1880,700,1880,"/>
+<text x="120" y="1750" f="45,0,0,0,Arial,606060" al="2">Entidad</text>
+<text x="120" y="1820" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE «Laboratorio»</text>
+<text x="120" y="1930" f="57,0,0,0,Arial,000000" al="2">Máquinas e Instalaciones Eléctricas</text>
+<text x="720" y="1750" f="45,0,0,0,Arial,606060" al="2">Dibujó / Fecha</text>
+<text x="720" y="1820" f="74,1,0,0,Arial,000000" al="2">Grupo 4 – R4052</text>
+<text x="720" y="1890" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1750" f="45,0,0,0,Arial,606060" al="2">Título</text>
+<text x="1320" y="1830" f="85,1,0,0,Arial,000000" al="2">Instalación fotovoltaica</text>
+<text x="1320" y="1900" f="62,0,0,0,Arial,000000" al="2">Paneles solares – Punto 20 – Rev. 0</text>
+<text x="2320" y="1750" f="45,0,0,0,Arial,606060" al="2">Escala / Figura</text>
+<text x="2320" y="1830" f="74,1,0,0,Arial,000000" al="2">1:300 / 1:75</text>
+<text x="2320" y="1900" f="62,0,0,0,Arial,000000" al="2">Figura 2 – Hoja 1 de 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

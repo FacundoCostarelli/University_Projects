@@ -1,0 +1,141 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Grupo 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Puente grúa funcional"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="768" y="190" f="91,1,0,0,Arial,000000" al="2">Fig. 3 – Puente grúa: diagrama funcional (botonera, finales de carrera y secuencia)</text>
+<text x="260" y="330" f="57,1,0,0,Arial,000000" al="2">Botonera colgante (24 V)</text>
+<rect left="300" top="370" right="620" bottom="1450" op-lw="5" op-lc="0" op-fd="1" op-fc="55295"/>
+<ellipse left="405" top="395" right="515" bottom="505" op-lw="4" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="395" y="545" f="40,1,0,0,Arial,000000" al="2">S0 Emergencia</text>
+<ellipse left="350" top="590" right="410" bottom="650" op-lw="3" op-lc="0" op-fd="1" op-fc="38400"/>
+<text x="425" y="628" f="37,0,0,0,Arial,000000" al="2">P1 Marcha</text>
+<ellipse left="350" top="690" right="410" bottom="750" op-lw="3" op-lc="0" op-fd="1" op-fc="0"/>
+<text x="425" y="728" f="37,0,0,0,Arial,000000" al="2">P0 Parada</text>
+<ellipse left="350" top="790" right="410" bottom="850" op-lw="3" op-lc="0" op-fd="1" op-fc="13127710"/>
+<text x="425" y="828" f="37,0,0,0,Arial,000000" al="2">P2 Subir</text>
+<ellipse left="350" top="890" right="410" bottom="950" op-lw="3" op-lc="0" op-fd="1" op-fc="13127710"/>
+<text x="425" y="928" f="37,0,0,0,Arial,000000" al="2">P3 Bajar</text>
+<ellipse left="350" top="990" right="410" bottom="1050" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="425" y="1028" f="37,0,0,0,Arial,000000" al="2">P4 Carro adelante</text>
+<ellipse left="350" top="1090" right="410" bottom="1150" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="425" y="1128" f="37,0,0,0,Arial,000000" al="2">P5 Carro atrás</text>
+<ellipse left="350" top="1190" right="410" bottom="1250" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="425" y="1228" f="37,0,0,0,Arial,000000" al="2">P6 Puente adelante</text>
+<ellipse left="350" top="1290" right="410" bottom="1350" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="425" y="1328" f="37,0,0,0,Arial,000000" al="2">P7 Puente atrás</text>
+<text x="320" y="1420" f="31,0,0,0,Arial,000000" al="2">H1: en servicio (tablero)</text>
+<text x="900" y="360" f="57,1,0,0,Arial,000000" al="2">Ubicación de los finales de carrera (planta)</text>
+<rect left="900" top="420" right="1900" bottom="940" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<polyline op-lw="6" op-lc="7237230" pts="900,450,1900,450,"/>
+<polyline op-lw="6" op-lc="7237230" pts="900,910,1900,910,"/>
+<text x="1280" y="440" f="34,0,0,0,Arial,000000" al="2">Carril de rodadura</text>
+<rect left="1320" top="450" right="1420" bottom="910" op-lw="4" op-lc="0" op-fd="1" op-fc="14474460"/>
+<text x="1430" y="680" f="37,1,0,0,Arial,000000" al="2">Puente (M3, M4)</text>
+<rect left="1325" top="630" right="1415" bottom="710" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="1200" y="670" f="37,1,0,0,Arial,000000" al="2">Carro (M2)</text>
+<text x="1200" y="700" f="37,1,0,0,Arial,000000" al="2">Polipasto (M1)</text>
+<rect left="915" top="875" right="945" bottom="905" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="952" y="898" f="37,1,0,0,Arial,000000" al="2">FC6</text>
+<rect left="1825" top="875" right="1855" bottom="905" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="1862" y="898" f="37,1,0,0,Arial,000000" al="2">FC5</text>
+<rect left="1325" top="475" right="1355" bottom="505" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="1362" y="498" f="37,1,0,0,Arial,000000" al="2">FC4</text>
+<rect left="1325" top="845" right="1355" bottom="875" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="1362" y="868" f="37,1,0,0,Arial,000000" al="2">FC3</text>
+<text x="900" y="1000" f="37,0,0,0,Arial,000000" al="2">FC1: final de carrera superior del gancho (elevación); FC2: inferior.</text>
+<text x="900" y="1040" f="37,0,0,0,Arial,000000" al="2">FC3 / FC4: extremos del carro; FC5 / FC6: extremos del puente.</text>
+<text x="900" y="1080" f="57,1,0,0,Arial,000000" al="2">Tabla de funcionamiento</text>
+<rect left="900" top="1110" right="1200" bottom="1165" op-lw="2" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="912" y="1146" f="34,1,0,0,Arial,000000" al="2">Orden</text>
+<rect left="1200" top="1110" right="1670" bottom="1165" op-lw="2" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="1212" y="1146" f="34,1,0,0,Arial,000000" al="2">Condición</text>
+<rect left="1670" top="1110" right="1990" bottom="1165" op-lw="2" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="1682" y="1146" f="34,1,0,0,Arial,000000" al="2">Contactor</text>
+<rect left="1990" top="1110" right="2510" bottom="1165" op-lw="2" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="2002" y="1146" f="34,1,0,0,Arial,000000" al="2">Bloqueo</text>
+<rect left="900" top="1165" right="1200" bottom="1220" op-lw="2" op-lc="0"/>
+<text x="912" y="1201" f="34,0,0,0,Arial,000000" al="2">P1 Marcha</text>
+<rect left="1200" top="1165" right="1670" bottom="1220" op-lw="2" op-lc="0"/>
+<text x="1212" y="1201" f="34,0,0,0,Arial,000000" al="2">S0, P0, Q1-Q3 cerrados</text>
+<rect left="1670" top="1165" right="1990" bottom="1220" op-lw="2" op-lc="0"/>
+<text x="1682" y="1201" f="34,0,0,0,Arial,000000" al="2">KM0 (se retiene)</text>
+<rect left="1990" top="1165" right="2510" bottom="1220" op-lw="2" op-lc="0"/>
+<text x="2002" y="1201" f="34,0,0,0,Arial,000000" al="2">S0, P0 o falla de guardamotor</text>
+<rect left="900" top="1220" right="1200" bottom="1275" op-lw="2" op-lc="0"/>
+<text x="912" y="1256" f="34,0,0,0,Arial,000000" al="2">P2 Subir</text>
+<rect left="1200" top="1220" right="1670" bottom="1275" op-lw="2" op-lc="0"/>
+<text x="1212" y="1256" f="34,0,0,0,Arial,000000" al="2">KM0 y FC1 cerrados</text>
+<rect left="1670" top="1220" right="1990" bottom="1275" op-lw="2" op-lc="0"/>
+<text x="1682" y="1256" f="34,0,0,0,Arial,000000" al="2">KM1</text>
+<rect left="1990" top="1220" right="2510" bottom="1275" op-lw="2" op-lc="0"/>
+<text x="2002" y="1256" f="34,0,0,0,Arial,000000" al="2">KM2 (eléctrico y mecánico)</text>
+<rect left="900" top="1275" right="1200" bottom="1330" op-lw="2" op-lc="0"/>
+<text x="912" y="1311" f="34,0,0,0,Arial,000000" al="2">P3 Bajar</text>
+<rect left="1200" top="1275" right="1670" bottom="1330" op-lw="2" op-lc="0"/>
+<text x="1212" y="1311" f="34,0,0,0,Arial,000000" al="2">KM0 y FC2 cerrados</text>
+<rect left="1670" top="1275" right="1990" bottom="1330" op-lw="2" op-lc="0"/>
+<text x="1682" y="1311" f="34,0,0,0,Arial,000000" al="2">KM2</text>
+<rect left="1990" top="1275" right="2510" bottom="1330" op-lw="2" op-lc="0"/>
+<text x="2002" y="1311" f="34,0,0,0,Arial,000000" al="2">KM1</text>
+<rect left="900" top="1330" right="1200" bottom="1385" op-lw="2" op-lc="0"/>
+<text x="912" y="1366" f="34,0,0,0,Arial,000000" al="2">P4 / P5 Carro</text>
+<rect left="1200" top="1330" right="1670" bottom="1385" op-lw="2" op-lc="0"/>
+<text x="1212" y="1366" f="34,0,0,0,Arial,000000" al="2">KM0 y FC3 / FC4</text>
+<rect left="1670" top="1330" right="1990" bottom="1385" op-lw="2" op-lc="0"/>
+<text x="1682" y="1366" f="34,0,0,0,Arial,000000" al="2">KM3 / KM4</text>
+<rect left="1990" top="1330" right="2510" bottom="1385" op-lw="2" op-lc="0"/>
+<text x="2002" y="1366" f="34,0,0,0,Arial,000000" al="2">KM4 / KM3</text>
+<rect left="900" top="1385" right="1200" bottom="1440" op-lw="2" op-lc="0"/>
+<text x="912" y="1421" f="34,0,0,0,Arial,000000" al="2">P6 / P7 Puente</text>
+<rect left="1200" top="1385" right="1670" bottom="1440" op-lw="2" op-lc="0"/>
+<text x="1212" y="1421" f="34,0,0,0,Arial,000000" al="2">KM0 y FC5 / FC6</text>
+<rect left="1670" top="1385" right="1990" bottom="1440" op-lw="2" op-lc="0"/>
+<text x="1682" y="1421" f="34,0,0,0,Arial,000000" al="2">KM5 / KM6</text>
+<rect left="1990" top="1385" right="2510" bottom="1440" op-lw="2" op-lc="0"/>
+<text x="2002" y="1421" f="34,0,0,0,Arial,000000" al="2">KM6 / KM5</text>
+<text x="900" y="1480" f="37,0,0,0,Arial,000000" al="2">Al soltar el pulsador el contactor abre y el freno de M1 (normalmente cerrado) retiene la carga.</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1700" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1700,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1700,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1700,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1880,700,1880,"/>
+<text x="120" y="1750" f="45,0,0,0,Arial,606060" al="2">Entidad</text>
+<text x="120" y="1820" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE «Laboratorio»</text>
+<text x="120" y="1930" f="57,0,0,0,Arial,000000" al="2">Máquinas e Instalaciones Eléctricas</text>
+<text x="720" y="1750" f="45,0,0,0,Arial,606060" al="2">Dibujó / Fecha</text>
+<text x="720" y="1820" f="74,1,0,0,Arial,000000" al="2">Grupo 4 – R4052</text>
+<text x="720" y="1890" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1750" f="45,0,0,0,Arial,606060" al="2">Título</text>
+<text x="1320" y="1830" f="85,1,0,0,Arial,000000" al="2">Puente grúa – diagrama funcional</text>
+<text x="1320" y="1900" f="62,0,0,0,Arial,000000" al="2">Puente grúa – Punto 23 – Rev. 0</text>
+<text x="2320" y="1750" f="45,0,0,0,Arial,606060" al="2">Escala / Figura</text>
+<text x="2320" y="1830" f="74,1,0,0,Arial,000000" al="2">sin escala</text>
+<text x="2320" y="1900" f="62,0,0,0,Arial,000000" al="2">Figura 3 – Hoja 1 de 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

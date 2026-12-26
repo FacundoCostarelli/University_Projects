@@ -1,0 +1,133 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Grupo 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Celdas MT"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="668" y="190" f="96,1,0,0,Arial,000000" al="2">Fig. 3 – Frente de las celdas de MT 13,2 kV CHINT NGH7-24 2.0 – escala 1:15 – cotas en mm</text>
+<rect left="450" top="380" right="716" bottom="1313" op-lw="6" op-lc="0" op-fd="1" op-fc="16773355"/>
+<rect left="463" top="426" right="703" bottom="833" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="519" y="354" f="40,1,0,0,Arial,000000" al="2">Celda 1 – ENTRADA</text>
+<text x="477" y="1353" f="34,0,0,0,Arial,000000" al="2">Unidad C: interruptor-seccionador</text>
+<polyline op-lw="4" op-lc="0" pts="583,446,583,540,"/>
+<polyline op-lw="4" op-lc="0" pts="583,540,543,600,"/>
+<polyline op-lw="4" op-lc="0" pts="583,613,583,653,"/>
+<ellipse left="557" top="564" right="569" bottom="576" op-lw="2" op-lc="0"/>
+<polyline op-lw="4" op-lc="0" pts="583,653,583,813,"/>
+<polyline op-lw="2" op-lc="0" pts="583,766,630,766,630,743,"/>
+<polyline op-lw="2" op-lc="0" pts="620,780,640,780,"/>
+<polyline op-lw="2" op-lc="0" pts="623,788,636,788,"/>
+<ellipse left="538" top="861" right="628" bottom="951" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<text x="570" y="960" f="28,0,0,0,Arial,000000" al="2">mando</text>
+<ellipse left="642" top="888" right="678" bottom="924" op-lw="2" op-lc="0" op-fd="1" op-fc="38400"/>
+<text x="643" y="946" f="26,0,0,0,Arial,000000" al="2">presión</text>
+<ellipse left="516" top="999" right="544" bottom="1027" op-lw="2" op-lc="0" op-fd="1" op-fc="54015"/>
+<ellipse left="569" top="999" right="597" bottom="1027" op-lw="2" op-lc="0" op-fd="1" op-fc="54015"/>
+<ellipse left="622" top="999" right="650" bottom="1027" op-lw="2" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="530" y="1050" f="26,0,0,0,Arial,000000" al="2">indicadores de tensión</text>
+<rect left="470" top="1086" right="696" bottom="1293" op-lw="2" op-lc="0" op-fd="1" op-fc="14474460"/>
+<text x="521" y="1180" f="28,0,0,0,Arial,000000" al="2">Compartimento de cables</text>
+<text x="556" y="1213" f="28,0,0,0,Arial,000000" al="2">MT (abajo)</text>
+<rect left="716" top="380" right="993" bottom="1313" op-lw="6" op-lc="0" op-fd="1" op-fc="16773355"/>
+<rect left="730" top="426" right="980" bottom="833" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="757" y="354" f="40,1,0,0,Arial,000000" al="2">Celda 2 – PROTECCIÓN TRAFO</text>
+<text x="736" y="1353" f="34,0,0,0,Arial,000000" al="2">Unidad F: int.-seccionador + fusibles</text>
+<polyline op-lw="4" op-lc="0" pts="855,446,855,540,"/>
+<polyline op-lw="4" op-lc="0" pts="855,540,815,600,"/>
+<polyline op-lw="4" op-lc="0" pts="855,613,855,653,"/>
+<ellipse left="829" top="564" right="841" bottom="576" op-lw="2" op-lc="0"/>
+<rect left="843" top="653" right="867" bottom="720" op-lw="3" op-lc="0" op-fd="1" op-fc="16777215"/>
+<polyline op-lw="2" op-lc="0" pts="855,653,855,720,"/>
+<polyline op-lw="4" op-lc="0" pts="855,720,855,813,"/>
+<text x="875" y="693" f="31,0,0,0,Arial,000000" al="2">HH</text>
+<polyline op-lw="2" op-lc="0" pts="855,766,901,766,901,743,"/>
+<polyline op-lw="2" op-lc="0" pts="891,780,911,780,"/>
+<polyline op-lw="2" op-lc="0" pts="895,788,908,788,"/>
+<ellipse left="810" top="861" right="900" bottom="951" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<text x="842" y="960" f="28,0,0,0,Arial,000000" al="2">mando</text>
+<ellipse left="913" top="888" right="949" bottom="924" op-lw="2" op-lc="0" op-fd="1" op-fc="38400"/>
+<text x="914" y="946" f="26,0,0,0,Arial,000000" al="2">presión</text>
+<ellipse left="787" top="999" right="815" bottom="1027" op-lw="2" op-lc="0" op-fd="1" op-fc="54015"/>
+<ellipse left="841" top="999" right="869" bottom="1027" op-lw="2" op-lc="0" op-fd="1" op-fc="54015"/>
+<ellipse left="894" top="999" right="922" bottom="1027" op-lw="2" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="802" y="1050" f="26,0,0,0,Arial,000000" al="2">indicadores de tensión</text>
+<rect left="736" top="1086" right="973" bottom="1293" op-lw="2" op-lc="0" op-fd="1" op-fc="14474460"/>
+<text x="793" y="1180" f="28,0,0,0,Arial,000000" al="2">Compartimento de cables</text>
+<text x="828" y="1213" f="28,0,0,0,Arial,000000" al="2">MT (abajo)</text>
+<text x="397" y="486" f="31,0,0,0,Arial,000000" al="2">Barras</text>
+<text x="397" y="513" f="31,0,0,0,Arial,000000" al="2">630 A</text>
+<polyline op-lw="6" op-lc="200" pts="450,446,993,446,"/>
+<dim_line ax="450" ay="1313" bx="716" by="1313" cx="583" cy="1433" dir="1">
+<label pos_x="583" pos_y="1463" text="400" angle="0"/>
+</dim_line>
+<dim_line ax="716" ay="1313" bx="993" by="1313" cx="854" cy="1433" dir="1">
+<label pos_x="854" pos_y="1463" text="415" angle="0"/>
+</dim_line>
+<dim_line ax="450" ay="380" bx="450" by="1313" cx="330" cy="846" dir="2">
+<label pos_x="360" pos_y="846" text="1400" angle="900"/>
+</dim_line>
+<text x="655" y="1533" f="37,0,0,0,Arial,000000" al="2">Profundidad: 780 mm</text>
+<text x="1520" y="380" f="62,1,0,0,Arial,000000" al="2">Características asignadas (CHINT NGH7-24 2.0)</text>
+<text x="1520" y="422" f="43,0,0,0,Arial,000000" al="2">Tensión asignada: 24 kV (red 13,2 kV; Um = 14,5 kV)</text>
+<text x="1520" y="464" f="43,0,0,0,Arial,000000" al="2">Corriente asignada: 630 A (C) / 200 A (F)</text>
+<text x="1520" y="506" f="43,0,0,0,Arial,000000" al="2">Corta duración: 21 kA – 3 s (≥ 13,12 kA, punto 7)</text>
+<text x="1520" y="548" f="43,0,0,0,Arial,000000" al="2">Cresta admisible: 54,6 kA (≥ 32,4 kA, punto 7)</text>
+<text x="1520" y="590" f="43,0,0,0,Arial,000000" al="2">Aislación en aire seco (sin SF6), envolvente metálica,</text>
+<text x="1520" y="632" f="43,0,0,0,Arial,000000" al="2">   IEC 62271-200; arco interno AFLR 21 kA 1 s</text>
+<text x="1520" y="674" f="43,0,0,0,Arial,000000" al="2"></text>
+<text x="1520" y="716" f="43,1,0,0,Arial,000000" al="2">Celda 1 – unidad C (entrada)</text>
+<text x="1520" y="758" f="43,0,0,0,Arial,000000" al="2">   interruptor-seccionador 630 A + seccionador de</text>
+<text x="1520" y="800" f="43,0,0,0,Arial,000000" al="2">   puesta a tierra; cierra y abre con carga,</text>
+<text x="1520" y="842" f="43,0,0,0,Arial,000000" al="2">   no corta cortocircuitos (los despeja la distribuidora)</text>
+<text x="1520" y="884" f="43,0,0,0,Arial,000000" al="2"></text>
+<text x="1520" y="926" f="43,1,0,0,Arial,000000" al="2">Celda 2 – unidad F (protección del transformador)</text>
+<text x="1520" y="968" f="43,0,0,0,Arial,000000" al="2">   interruptor-seccionador combinado con fusibles HH</text>
+<text x="1520" y="1010" f="43,0,0,0,Arial,000000" al="2">   limitadores 24 kV 50 A (IEC 60282-1), con disparo por</text>
+<text x="1520" y="1052" f="43,0,0,0,Arial,000000" al="2">   percutor: abre las tres fases al fundir un fusible</text>
+<text x="1520" y="1094" f="43,0,0,0,Arial,000000" al="2">   (IEC 62271-105). Seccionador de puesta a tierra</text>
+<text x="1520" y="1136" f="43,0,0,0,Arial,000000" al="2">   a ambos lados de los fusibles.</text>
+<text x="1520" y="1178" f="43,0,0,0,Arial,000000" al="2"></text>
+<text x="1520" y="1220" f="43,0,0,0,Arial,000000" al="2">Ancho total de las dos celdas: 815 mm.</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1640" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1640,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1640,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1640,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1820,700,1820,"/>
+<text x="120" y="1690" f="45,0,0,0,Arial,606060" al="2">Entidad</text>
+<text x="120" y="1760" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE «Laboratorio»</text>
+<text x="120" y="1870" f="57,0,0,0,Arial,000000" al="2">Máquinas e Instalaciones Eléctricas</text>
+<text x="720" y="1690" f="45,0,0,0,Arial,606060" al="2">Dibujó / Fecha</text>
+<text x="720" y="1760" f="74,1,0,0,Arial,000000" al="2">Grupo 4 – R4052</text>
+<text x="720" y="1830" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1690" f="45,0,0,0,Arial,606060" al="2">Título</text>
+<text x="1320" y="1770" f="85,1,0,0,Arial,000000" al="2">Celdas de MT del CT</text>
+<text x="1320" y="1840" f="62,0,0,0,Arial,000000" al="2">CT – Punto 4 – Rev. 1</text>
+<text x="2320" y="1690" f="45,0,0,0,Arial,606060" al="2">Escala / Figura</text>
+<text x="2320" y="1770" f="74,1,0,0,Arial,000000" al="2">1:15</text>
+<text x="2320" y="1840" f="62,0,0,0,Arial,000000" al="2">Figura 3 – Hoja 1 de 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

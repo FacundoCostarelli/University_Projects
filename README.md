@@ -2,7 +2,7 @@
 
 **English** | [Español](README_ESP.md)
 
-Projects developed during the Electronic Engineering degree at the National Technological University, Buenos Aires (UTN BA): embedded systems, PCB design, FPGA, circuit simulation and analysis, signal processing and C programming. Every folder has its own documentation in English and Spanish.
+Projects developed during the Electronic Engineering degree at the National Technological University, Buenos Aires (UTN BA): embedded systems, PCB design, FPGA, circuit simulation and analysis, electrical installations and machines, signal processing and C programming. Every folder has its own documentation in English and Spanish.
 
 ---
 
@@ -14,6 +14,10 @@ Projects developed during the Electronic Engineering degree at the National Tech
 | :--- | :--- | :--- |
 | [Pulse oximeter](Cplusplus_Pulse_Oximeter/README_ENG.md) | Heart rate and SpO₂ meter with LPC845, MAX30102, ESP8266, KiCad board and Qt interface | C++, Qt, KiCad |
 | [LPC845 embedded systems](Cplusplus_LPC845_Embedded_Systems/README_ENG.md) | Timers, interrupts, displays, keypads, UART and state machines | C++, MCUXpresso |
+| [Digital ECG monitor](C_FreeRTOS_Digital_ECG_Monitor/README_ENG.md) | Portable monitor with real-time filters, beat detection, microSD and PC application, with videos | C, STM32, FreeRTOS, KiCad, Python |
+| [Isolated digital power meter](C_STM32_Isolated_Digital_Power_Meter/README_ENG.md) | Voltage, current, power and harmonics, compared with a Fluke 435-II, with firmware, board, report and videos | C, STM32, KiCad, Python |
+| [UART LED command parser](C_FreeRTOS_UART_LED_Command_Parser/README_ENG.md) | Validation of serial commands with tasks, queues and semaphores | C, STM32, FreeRTOS |
+| [ADC and DAC waveform generator](C_STM32_ADC_DAC_Waveform_Generator/README_ENG.md) | Four waveforms with adjustable amplitude and frequency, by DMA | C, STM32 |
 | [PCB design in Altium](Altium_PCB_Design_Projects/README_ENG.md) | NE555 boards (through-hole and SMD) and Arduino Nano evaluation kit | Altium Designer |
 
 ### Circuit simulation and analysis
@@ -21,8 +25,16 @@ Projects developed during the Electronic Engineering degree at the National Tech
 | Project | Description | Tools |
 | :--- | :--- | :--- |
 | [Semiconductor devices](LTspice_Semiconductor_Devices_Analysis/README_ENG.md) | Diodes, BJT, MOSFET and JFET: curves, amplifiers and laboratory measurement | LTspice |
+| [Class AB audio amplifier](KiCad_LTspice_Class_AB_Audio_Amplifier/README_ENG.md) | 15 W amplifier with negative feedback, designed, simulated, built and measured, with video | LTspice, KiCad |
 | [Analog filters and operational amplifiers](LTspice_Analog_Filters_&_Operational_Amplifiers/README_ENG.md) | Active and passive filters, and a band-stop filter designed, built and measured | LTspice, KiCad, Python |
 | [Passive circuits and two-port networks](LTspice_Passive_Circuits_&_Two_Port_Networks/README_ENG.md) | Real components, network synthesis, attenuator and constant-impedance filter | LTspice, Python, MATLAB |
+
+### Electrical installations and machines
+
+| Project | Description | Tools |
+| :--- | :--- | :--- |
+| [Industrial electrical installation](CADe_SIMU_Industrial_Electrical_Installation_Design/README_ENG.md) | Complete design of a 429 kW plant, from the 13.2 kV supply to lighting, backup and solar energy | CADe_SIMU, ProfiCAD, LaTeX |
+| [Electrical machines laboratory](Electrical_Machines_&_Transformers_Laboratory/README_ENG.md) | Transformers, inductors, induction motors and servomotors, with videos | Laboratory, Excel |
 
 ### Digital design (FPGA)
 

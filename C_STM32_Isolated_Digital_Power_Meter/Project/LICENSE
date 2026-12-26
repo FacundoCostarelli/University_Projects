@@ -1,0 +1,51 @@
+LICENCIA EDUCATIVA PRIVADA
+
+Copyright (c) 2026 Grupo 5 — Medidas Electrónicas I (R4053), UTN FRBA.
+Todos los derechos reservados.
+
+1. Alcance
+
+Este repositorio y sus contenidos propios constituyen, por ahora, un proyecto
+educativo privado desarrollado para actividades académicas de la Universidad
+Tecnológica Nacional — Facultad Regional Buenos Aires.
+
+Se exceptúa de esta licencia el visor de escritorio ubicado en
+`software/uart_adc_viewer/`, el cual se distribuye de forma independiente bajo
+los términos de la licencia GNU General Public License v3.0 (véase
+`software/uart_adc_viewer/LICENSE`). El firmware, los diseños de hardware y la
+documentación restante del repositorio permanecen alcanzados por la presente
+licencia.
+
+2. Permiso limitado
+
+Se permite a los integrantes del equipo, docentes y colaboradores autorizados
+acceder, estudiar, ejecutar y modificar los contenidos exclusivamente con
+fines educativos y de evaluación del proyecto.
+
+3. Restricciones
+
+Sin autorización previa y por escrito de los titulares del proyecto, no se
+permite:
+
+- redistribuir, publicar o sublicenciar los contenidos propios del proyecto;
+- utilizar los contenidos con fines comerciales;
+- presentar los contenidos o trabajos derivados como propios;
+- incorporar los contenidos en otro proyecto público o privado distribuido a
+  terceros.
+
+4. Componentes de terceros
+
+Los componentes, bibliotecas, documentos, modelos, símbolos y demás materiales
+de terceros incluidos o referenciados en el repositorio no están cubiertos por
+esta licencia. Se mantienen sujetos a sus respectivas licencias y condiciones,
+que deben consultarse antes de utilizarlos o redistribuirlos.
+
+5. Sin garantía
+
+Los contenidos se proporcionan para fines educativos y de investigación, "tal
+cual", sin garantías de funcionamiento, exactitud, seguridad eléctrica,
+aptitud para un propósito particular ni autorización para su uso en
+instalaciones reales.
+
+Esta licencia podrá ser reemplazada o modificada cuando el proyecto adopte una
+política de distribución diferente.

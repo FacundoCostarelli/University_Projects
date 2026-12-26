@@ -1,0 +1,114 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Grupo 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Recinto del grupo electrógeno"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="843" y="190" f="96,1,0,0,Arial,000000" al="2">Fig. 4 – Recinto del grupo electrógeno (3,10 m × 4,80 m) – escala 1:50</text>
+<rect left="710" top="350" right="1430" bottom="1400" op-lw="4" op-lc="0" op-fd="1" op-fc="13158600"/>
+<rect left="760" top="400" right="1380" bottom="1360" op-lw="3" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="964" y="320" f="51,1,0,0,Arial,000000" al="2">PARED EXTERIOR (NORTE)</text>
+<text x="470" y="859" f="40,0,0,0,Arial,000000" al="2">Muro RF90 –</text>
+<text x="470" y="890" f="40,0,0,0,Arial,000000" al="2">recinto del trafo</text>
+<text x="800" y="1440" f="40,0,0,0,Arial,000000" al="2">Muro RF90 – sala de maniobra (ATS y TGE)</text>
+<rect left="890" top="350" right="1250" bottom="400" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<text x="931" y="450" f="34,0,0,0,Arial,000000" al="2">Salida de aire del radiador ≥ 1,0 m² libres</text>
+<rect left="1380" top="980" right="1430" bottom="1280" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<text x="1450" y="1120" f="37,0,0,0,Arial,000000" al="2">Entrada de aire</text>
+<text x="1450" y="1156" f="37,0,0,0,Arial,000000" al="2">≥ 1,3 m² libres</text>
+<rect left="1380" top="520" right="1430" bottom="880" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1450" y="690" f="37,0,0,0,Arial,000000" al="2">Portón acústico</text>
+<text x="1450" y="726" f="37,0,0,0,Arial,000000" al="2">1,80 m</text>
+<rect left="970" top="629" right="1172" bottom="1132" op-lw="4" op-lc="0" op-fd="1" op-fc="13170120"/>
+<rect left="970" top="629" right="1172" bottom="690" op-lw="3" op-lc="0" op-fd="1" op-fc="13158600"/>
+<text x="1046" y="672" f="34,0,0,0,Arial,000000" al="2">radiador</text>
+<text x="1033" y="800" f="45,1,0,0,Arial,000000" al="2">FG Wilson</text>
+<text x="1046" y="840" f="45,1,0,0,Arial,000000" al="2">P218-3</text>
+<text x="1026" y="890" f="37,0,0,0,Arial,000000" al="2">180 kVA prime</text>
+<text x="1047" y="930" f="37,0,0,0,Arial,000000" al="2">abierto</text>
+<text x="1029" y="980" f="34,0,0,0,Arial,000000" al="2">2,51 × 1,01 m</text>
+<rect left="1172" top="1040" right="1219" bottom="1110" op-lw="3" op-lc="0" op-fd="1" op-fc="14474460"/>
+<text x="1230" y="1084" f="40,1,0,0,Arial,000000" al="2">QG</text>
+<ellipse left="845" top="1225" right="895" bottom="1275" op-lw="3" op-lc="0"/>
+<text x="904" y="1250" f="34,0,0,0,Arial,000000" al="2">Escape con silenciador,</text>
+<text x="904" y="1284" f="34,0,0,0,Arial,000000" al="2">salida por el techo</text>
+<rect left="1200" top="1110" right="1240" bottom="1360" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1200" top="1360" right="1240" bottom="1400" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<text x="1260" y="1290" f="34,0,0,0,Arial,000000" al="2">W-GE → ATS</text>
+<rect left="950" top="610" right="1192" bottom="1152" op-lw="1" op-lc="7237230"/>
+<text x="776" y="1150" f="34,0,0,0,Arial,000000" al="2">Platea de hormigón con</text>
+<text x="776" y="1184" f="34,0,0,0,Arial,000000" al="2">amortiguadores antivibratorios</text>
+<dim_line ax="760" ay="1360" bx="1380" by="1360" cx="1070" cy="1510" dir="1">
+<label pos_x="1070" pos_y="1540" text="3,10 m" angle="0"/>
+</dim_line>
+<dim_line ax="760" ay="400" bx="760" by="1360" cx="420" cy="880" dir="2">
+<label pos_x="450" pos_y="880" text="4,80 m" angle="900"/>
+</dim_line>
+<dim_line ax="970" ay="629" bx="1172" by="629" cx="1071" cy="550" dir="1">
+<label pos_x="1071" pos_y="580" text="1,01" angle="0"/>
+</dim_line>
+<dim_line ax="970" ay="400" bx="970" by="629" cx="930" cy="514" dir="2">
+<label pos_x="960" pos_y="514" text="1,15" angle="900"/>
+</dim_line>
+<text x="2200" y="420" f="57,1,0,0,Arial,000000" al="2">Referencias</text>
+<text x="2200" y="480" f="40,0,0,0,Arial,000000" al="2">Grupo FG Wilson P218-3 (punto 10):</text>
+<text x="2200" y="540" f="40,0,0,0,Arial,000000" al="2">  Perkins 1106A-70TAG3 + WEG.</text>
+<text x="2200" y="600" f="40,0,0,0,Arial,000000" al="2">QG: CHINT NXMS-250F/3300 250 A.</text>
+<text x="2200" y="660" f="40,0,0,0,Arial,000000" al="2">W-GE: SINTENAX VALIO 4×185/95</text>
+<text x="2200" y="720" f="40,0,0,0,Arial,000000" al="2">  + PE 95, ≈ 8 m, por trinchera.</text>
+<text x="2200" y="780" f="40,0,0,0,Arial,000000" al="2">Radiador: 309 m³/min.</text>
+<text x="2200" y="840" f="40,0,0,0,Arial,000000" al="2">Calor radiado: 25,9 kW.</text>
+<text x="2200" y="900" f="40,0,0,0,Arial,000000" al="2">Escape: 29,4 m³/min a 498 °C,</text>
+<text x="2200" y="960" f="40,0,0,0,Arial,000000" al="2">  contrapresión ≤ 10 kPa.</text>
+<text x="2200" y="1020" f="40,0,0,0,Arial,000000" al="2">Cotas en m.</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1640" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1640,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1640,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1640,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1820,700,1820,"/>
+<text x="120" y="1690" f="45,0,0,0,Arial,606060" al="2">Entidad</text>
+<text x="120" y="1760" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE «Laboratorio»</text>
+<text x="120" y="1870" f="57,0,0,0,Arial,000000" al="2">Máquinas e Instalaciones Eléctricas</text>
+<text x="720" y="1690" f="45,0,0,0,Arial,606060" al="2">Dibujó / Fecha</text>
+<text x="720" y="1760" f="74,1,0,0,Arial,000000" al="2">Grupo 4 – R4052</text>
+<text x="720" y="1830" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1690" f="45,0,0,0,Arial,606060" al="2">Título</text>
+<text x="1320" y="1770" f="85,1,0,0,Arial,000000" al="2">Recinto del grupo electrógeno</text>
+<text x="1320" y="1840" f="62,0,0,0,Arial,000000" al="2">GE – Punto 10 – Rev. 2</text>
+<text x="2320" y="1690" f="45,0,0,0,Arial,606060" al="2">Escala / Figura</text>
+<text x="2320" y="1770" f="74,1,0,0,Arial,000000" al="2">1:50</text>
+<text x="2320" y="1840" f="62,0,0,0,Arial,000000" al="2">Figura 4 – Hoja 1 de 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

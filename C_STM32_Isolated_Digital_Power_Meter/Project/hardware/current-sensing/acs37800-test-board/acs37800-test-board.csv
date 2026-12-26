@@ -1,0 +1,6 @@
+"Reference","Qty","Value","DNP","Exclude from BOM","Exclude from Board","Footprint","Datasheet"
+"C1","1","0.1 uF","","","","Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder","~"
+"IC1","1","ACS37800KMACTR-030B3-I2C","","","","Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm","https://www.allegromicro.com/-/media/files/datasheets/acs37800-datasheet.ashx?sc_lang=en&hash=1C7B0351F268B7F35F9A980074E4AA62"
+"J1,J3,J4","3","Screw_Terminal_01x02","","","","TerminalBlock_RND:TerminalBlock_RND_205-00012_1x02_P5.00mm_Horizontal","~"
+"J2","1","Conn_01x04_Pin","","","","Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical","~"
+"R1,R2,R3,R4,R5,R6,R7,R8,R9","9","4.7K","","","","Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","~"
