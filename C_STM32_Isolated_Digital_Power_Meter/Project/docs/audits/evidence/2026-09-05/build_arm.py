@@ -1,4 +1,7 @@
-"""Reproducción de auditoría; genera artefactos temporales, sin modificar el diseño."""
+"""Reproducción de auditoría; genera artefactos temporales, sin modificar el diseño.
+
+English: Audit reproduction; creates temporary files, without changing the design.
+"""
 from pathlib import Path
 import subprocess,concurrent.futures,json
 root=Path(__file__).resolve().parents[4]/'firmware/stm32-f446re-power-meter';out=Path('/tmp/power-meter-arm-audit');out.mkdir(exist_ok=True)

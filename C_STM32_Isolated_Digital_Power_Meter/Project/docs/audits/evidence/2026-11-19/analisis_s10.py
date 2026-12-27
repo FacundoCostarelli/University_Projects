@@ -4,6 +4,11 @@ Para cada captura: el ruido que ve el ADC (residuo después de ajustar la
 fundamental y 40 armónicos), su espectro, los picos, y una réplica del
 estimador de f, del THD y del FC del firmware, ventana por ventana, contra
 lo que mandó la placa en _power.csv.
+
+English: analysis of the 19/11 laboratory captures. For each one: ADC noise
+(residual after fitting the fundamental and 40 harmonics), its spectrum, its
+spikes, and a copy of the firmware's f, THD and CF estimator, window by window,
+against the values sent by the board in _power.csv.
 """
 import csv
 import os
@@ -14,6 +19,8 @@ from scipy.signal import welch
 
 # Las capturas no se versionan: por defecto, software/captures/laboratorio del
 # repositorio, o la carpeta de la variable de entorno CAPTURAS_LABORATORIO.
+# Captures are not versioned: by default, software/captures/laboratorio of the
+# repository, or the folder in the CAPTURAS_LABORATORIO variable.
 DIR = os.environ.get("CAPTURAS_LABORATORIO", os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..",
     "software", "captures", "laboratorio"))
@@ -25,7 +32,7 @@ RADIUS = 2
 HMAX = 40
 VREF = 3.3
 FULL = 4095.0
-V_GAIN_10V = 10.0 / 1.65          # nominal del rango de 10 V
+V_GAIN_10V = 10.0 / 1.65          # nominal del rango de 10 V / nominal of the 10 V range
 COUNT_V = VREF / FULL
 
 CAPS = [
@@ -197,7 +204,7 @@ def main():
                 flat=flat, low=band_fraction(fr, psd, 5, 500),
                 tones=[(round(float(fr[i]), 1), round(float(psd[i] / floor), 1)) for i in top],
                 resid=r)
-        # réplica del firmware, ventana por ventana, sobre V
+        # réplica del firmware, ventana por ventana, sobre V / firmware copy, window by window, on V
         nwin = len(ch0) // N
         v_pin = ch0 * COUNT_V
         i_pin = ch1 * COUNT_V

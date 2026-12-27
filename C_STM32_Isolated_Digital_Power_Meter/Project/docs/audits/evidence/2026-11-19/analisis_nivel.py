@@ -3,6 +3,10 @@
 Si viene de la referencia del ADC (VDDA = VREF+ en la NUCLEO), el error de
 cada muestra es proporcional al código: ΔVref · código / VREF. Si se suma en
 el pin (cables, masa de la AFE), no depende del nivel.
+
+English: does the noise depend on the instantaneous signal level? If it comes from
+the ADC reference, the error is proportional to the code; if it is added at the
+pin (cables, AFE ground), it does not depend on the level.
 """
 import os
 import sys

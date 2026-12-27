@@ -10,6 +10,11 @@
 4. Umbral de corriente: una corriente senoidal sintética de amplitud k del
    fondo de escala sumada al ruido real del canal I con la AFE (A, C, D1,
    D2: el sensor estaba sin cable), por el mismo cálculo del firmware.
+
+English: second pass over the 19/11 captures: 1. noise shape (spike length and
+sample-to-sample correlation); 2. spike periodicity; 3. THD floor with the
+correct f; 4. current threshold, with a synthetic sine added to the real noise
+of channel I.
 """
 import os
 import sys
@@ -108,7 +113,7 @@ def main():
             x = seg - seg.mean() + amp * np.sin(2 * np.pi * 50 * t + ph)
             h = harmonics(x, 50.0)
             thd.append(np.sqrt(np.sum(h[1:] ** 2)) / h[0])
-            # fase de la fundamental contra la referencia limpia
+            # fase de la fundamental contra la referencia limpia / fundamental phase against the clean reference
             ref = np.fft.rfft(np.concatenate([np.sin(2 * np.pi * 50 * t + ph) * np.hanning(N), np.zeros(48)]))
             got = np.fft.rfft(np.concatenate([x * np.hanning(N), np.zeros(48)]))
             b = int(50 * 2048 / FS + 0.5)

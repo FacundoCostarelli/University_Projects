@@ -1,4 +1,7 @@
-"""Reproducción de auditoría; genera artefactos temporales, sin modificar el diseño."""
+"""Reproducción de auditoría; genera artefactos temporales, sin modificar el diseño.
+
+English: Audit reproduction; creates temporary files, without changing the design.
+"""
 from pathlib import Path
 import subprocess
 root=Path(__file__).resolve().parents[4];fw=root/'firmware/stm32-f446re-power-meter';out=root/'docs/audits/evidence/2026-09-05';tmp=Path('/tmp/power-meter-main-probe');tmp.mkdir(exist_ok=True)
@@ -9,7 +12,7 @@ def function(name):
  while depth:
   depth+=(s[i]=='{')-(s[i]=='}');i+=1
  return s[start:i]
-# Seleccionar las definiciones, después de los prototipos.
+# Seleccionar las definiciones, después de los prototipos. / Select the definitions, after the prototypes.
 s=s[s.index('/* USER CODE BEGIN 0 */'):]
 functions=function('uint32_t base_measurement_flags(void)')+'\n'+function('void process_adc_block(const AdcAcquisitionBlock *block)')
 original=(fw/'Core/Src/main.c').read_text();defines=original[original.index('#define ADC_CHANNEL_COUNT'):original.index('/* USER CODE END PD */')];pv=original.split('/* USER CODE BEGIN PV */')[1].split('/* USER CODE END PV */')[0]

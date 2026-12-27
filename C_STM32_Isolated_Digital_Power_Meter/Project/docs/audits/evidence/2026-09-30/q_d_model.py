@@ -10,6 +10,10 @@ recursivo renormalizado) y lo compara con valores analíticos de
     D  = sqrt(max(0, N^2 - Q1^2)) (§2.2)
 
 No usa el firmware ni datos adquiridos: no acredita validación metrológica.
+
+English: reproducible model of the firmware's Q1, N and D calculation. It copies
+the `signal_tools.c` algorithm in float32 and compares it with analytical values.
+It uses neither the firmware nor acquired data: it is not a metrological validation.
 """
 import numpy as np
 
@@ -19,7 +23,10 @@ F32 = np.float32
 
 
 def _advance(cosine, sine, step_cosine, step_sine):
-    """Oscilador en cuadratura con renormalización, como oscillator_advance()."""
+    """Oscilador en cuadratura con renormalización, como oscillator_advance().
+
+    Quadrature oscillator with renormalization.
+    """
     next_cosine = F32(cosine * step_cosine - sine * step_sine)
     next_sine = F32(sine * step_cosine + cosine * step_sine)
     correction = F32(F32(0.5) * (F32(3.0) - (next_cosine * next_cosine + next_sine * next_sine)))
@@ -27,7 +34,10 @@ def _advance(cosine, sine, step_cosine, step_sine):
 
 
 def fundamental_phasors(voltage, current, fundamental_hz):
-    """Réplica float32 de fundamental_phasors_estimate(); devuelve fasores RMS."""
+    """Réplica float32 de fundamental_phasors_estimate(); devuelve fasores RMS.
+
+    float32 copy; returns RMS phasors.
+    """
     count = len(voltage)
     step = F32(2.0 * np.pi) * F32(fundamental_hz) / F32(SAMPLE_RATE_HZ)
     window_step = F32(2.0 * np.pi) / F32(count - 1)
@@ -51,7 +61,10 @@ def fundamental_phasors(voltage, current, fundamental_hz):
 
 
 def powers(voltage, current, fundamental_hz):
-    """Calcula P, S, N, Q1 y D como el firmware (señales ya sin DC)."""
+    """Calcula P, S, N, Q1 y D como el firmware (señales ya sin DC).
+
+    Computes them like the firmware (DC already removed).
+    """
     voltage = voltage.astype(F32)
     current = current.astype(F32)
     active = F32(np.dot(voltage, current) / F32(len(voltage)))
@@ -66,7 +79,10 @@ def powers(voltage, current, fundamental_hz):
 
 def synthetic(fundamental_hz, phase, voltage_harmonics=(), current_harmonics=(),
               voltage_rms=230.0, current_rms=5.0, noise_rms=0.0, seed=1):
-    """v e i con armónicos [(h, rms, fase)]; phase = theta_v1 - theta_i1."""
+    """v e i con armónicos [(h, rms, fase)]; phase = theta_v1 - theta_i1.
+
+    v and i with harmonics [(h, rms, phase)].
+    """
     t = np.arange(WINDOW_SAMPLES) / SAMPLE_RATE_HZ
     w = 2.0 * np.pi * fundamental_hz * t
     v = np.sqrt(2) * voltage_rms * np.cos(w)
@@ -84,7 +100,10 @@ def synthetic(fundamental_hz, phase, voltage_harmonics=(), current_harmonics=(),
 
 def expected(phase, voltage_harmonics=(), current_harmonics=(),
              voltage_rms=230.0, current_rms=5.0):
-    """Valores analíticos de Q1 y D para ventanas de ciclos completos."""
+    """Valores analíticos de Q1 y D para ventanas de ciclos completos.
+
+    Analytical Q1 and D for whole-cycle windows.
+    """
     vh = {h: (r, a) for h, r, a in voltage_harmonics}
     ih = {h: (r, a) for h, r, a in current_harmonics}
     v2 = voltage_rms**2 + sum(r**2 for r, _ in vh.values())
@@ -98,7 +117,7 @@ def expected(phase, voltage_harmonics=(), current_harmonics=(),
 
 
 CASES = [
-    # nombre, f1, fase, armónicos V, armónicos I, ruido relativo
+    # nombre, f1, fase, armónicos V, armónicos I, ruido relativo / name, f1, phase, V harmonics, I harmonics, relative noise
     ("resistiva", 50.0, 0.0, (), (), 0.0),
     ("inductiva_+30", 50.0, np.pi / 6, (), (), 0.0),
     ("capacitiva_-30", 50.0, -np.pi / 6, (), (), 0.0),
@@ -114,7 +133,10 @@ CASES = [
 
 
 def run_validation():
-    """Devuelve filas (caso, calculado, esperado) y verifica tolerancias."""
+    """Devuelve filas (caso, calculado, esperado) y verifica tolerancias.
+
+    Returns (case, computed, expected) rows and checks tolerances.
+    """
     rows = []
     for name, f1, phase, vh, ih, noise in CASES:
         v, i = synthetic(f1, phase, vh, ih, noise_rms=noise)

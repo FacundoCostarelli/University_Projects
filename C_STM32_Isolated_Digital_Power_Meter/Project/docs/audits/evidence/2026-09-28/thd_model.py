@@ -3,6 +3,10 @@
 Evidencia del hallazgo F08, auditoría 2026-09-28. No demuestra conformidad
 IEC: compara el algoritmo vigente con una agrupación de 5 Hz/7 bins para
 hacer visibles las diferencias de resolución, agrupación e interarmónicos.
+
+English: reproducible model of the THD estimator and of a grouped reference.
+It does not prove IEC compliance: it compares the current algorithm with a
+5 Hz/7-bin grouping to show resolution, grouping and interharmonic differences.
 """
 import numpy as np
 
@@ -14,7 +18,10 @@ IEC_BIN_HZ = 5.0
 
 
 def estimate(signal, fundamental_hz):
-    """Devuelve amplitudes estimadas de los armónicos 1..HARMONIC_COUNT."""
+    """Devuelve amplitudes estimadas de los armónicos 1..HARMONIC_COUNT.
+
+    Returns estimated amplitudes of harmonics 1..HARMONIC_COUNT.
+    """
     n = np.arange(WINDOW_SAMPLES)
     window = 0.5 * (1.0 - np.cos(2.0 * np.pi * n / (WINDOW_SAMPLES - 1)))
     window_sum = 0.5 * (WINDOW_SAMPLES - 1)
@@ -29,7 +36,10 @@ def estimate(signal, fundamental_hz):
 
 
 def grouped_rms(signal, frequency_hz):
-    """Calcula RMS de una agrupación de bins de 5 Hz con bordes a media energía."""
+    """Calcula RMS de una agrupación de bins de 5 Hz con bordes a media energía.
+
+    RMS of a group of 5 Hz bins with half-energy edges.
+    """
     n = np.arange(WINDOW_SAMPLES)
     weights = np.ones(7)
     weights[[0, -1]] = 0.5
@@ -45,7 +55,10 @@ def grouped_rms(signal, frequency_hz):
 
 
 def run_validation():
-    """Devuelve casos deterministas para el informe de F08."""
+    """Devuelve casos deterministas para el informe de F08.
+
+    Returns deterministic cases for the F08 report.
+    """
     n = np.arange(WINDOW_SAMPLES)
     cases = []
     for fundamental_hz in (48.3, 51.3):

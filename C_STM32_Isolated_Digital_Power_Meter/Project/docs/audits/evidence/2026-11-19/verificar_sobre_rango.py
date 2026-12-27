@@ -16,6 +16,12 @@ Uso, desde esta carpeta:
 
 <captura> es la ruta del _power.csv, o la misma ruta sin el _power.csv
 final.
+
+English: checks the over-range threshold window by window, without a generator. It
+compares the VOLTAGE_OVER_RANGE flag (bit 12) in _power.csv with the AC RMS of V.
+Threshold with nominal calibration: 0.95 · V_FS / √2. Usage, from this folder:
+
+    python -X utf8 verificar_sobre_rango.py <capture>
 """
 import csv
 import math
@@ -23,13 +29,13 @@ import os
 import sys
 
 SUFIJO = "_power.csv"
-FONDO_DE_ESCALA = {1: 0.10, 2: 1.0, 3: 10.0, 4: 100.0, 5: 400.0}   # V de pico, range_selector.h
+FONDO_DE_ESCALA = {1: 0.10, 2: 1.0, 3: 10.0, 4: 100.0, 5: 400.0}   # V de pico, range_selector.h / peak V
 NOMBRE_RANGO = {1: "0,1 V", 2: "1 V", 3: "10 V", 4: "100 V", 5: "220 V"}
 FRACCION = 0.95            # RANGE_OVER_RANGE_FRACTION
 BIT_V_CLIP = 1 << 0        # MEAS_FLAG_VOLTAGE_CLIPPED
 BIT_RANGO_INESTABLE = 1 << 11
 BIT_SOBRE_RANGO = 1 << 12  # MEAS_FLAG_VOLTAGE_OVER_RANGE
-BORDE_V = 1e-3             # ventanas a menos de 1 mV del umbral: redondeo, no se cuentan
+BORDE_V = 1e-3             # ventanas a menos de 1 mV del umbral: redondeo, no se cuentan / windows within 1 mV of the threshold: rounding, not counted
 MOSTRAR = 5
 
 

@@ -1,4 +1,7 @@
-"""Reproducción de auditoría; genera artefactos temporales, sin modificar el diseño."""
+"""Reproducción de auditoría; genera artefactos temporales, sin modificar el diseño.
+
+English: Audit reproduction; creates temporary files, without changing the design.
+"""
 from pathlib import Path
 import subprocess,sys,os,json,math,tempfile
 repo=Path(__file__).resolve().parents[4];out=repo/'docs/audits/evidence/2026-09-05';sys.path.insert(0,str(repo/'software/uart_adc_viewer'));os.environ['QT_QPA_PLATFORM']='offscreen'
