@@ -67,7 +67,7 @@ Los datos crudos de medición y documentos de compra pueden quedar excluidos por
 
 Se integraron los aportes documentales únicos provenientes del paquete de trabajo de Facundo (descartando duplicados exactos por SHA-256, diferencias de fin de línea, salidas LTspice, revisiones anteriores de datasheets ya vigentes y videos `.mp4` de gran tamaño):
 
-- **Informes y presentaciones (`reports/` y `reports/presentaciones/`):** versión en español del anteproyecto (`AnteProyecto - ME1 - 2026.pdf`/`.docx`), fuentes editables `.docx` de `PreProjectReport` y de la primera entrega (`1era_Entrega_Proyecto_ME1_G5_2026.docx`), y presentaciones (`1er_Presentación_Vatimetro_2026.pptx`, `Gemini_Vatímetro de Precisión (Extendido).pptx`, `V2_Final_Vatimetro_Undimotriz.pptx.pdf`).
+- **Informes y presentaciones (`reports/` y `reports/presentaciones/`):** versión en español del anteproyecto (`AnteProyecto - ME1 - 2026.pdf`/`.docx`), fuentes editables `.docx` de `PreProjectReport` y de la primera entrega (`1era_Entrega_Proyecto_ME1_G5_2026.docx`), y presentaciones (`Gemini_Vatímetro de Precisión (Extendido).pptx`, `V2_Final_Vatimetro_Undimotriz.pptx.pdf`).
 - **Referencias técnicas y notas de aplicación (`references/`):** `00682D.pdf`, `00699b.pdf`, `00722a.pdf`, `Aislador analógico.pdf`, `Basics of Power MUX.pdf`, `IL 300 Appnote 1.pdf` y `Technical Article - Split Voltage Rail.pdf` (normalizados el 11/12/2026 según references/renombrados-2026-12-11.json).
 - **Fotografías de montaje (`hardware/fotos/`):** 10 imágenes JPEG del 08/10 y 15/10/2026 (verificadas sin metadatos EXIF/GPS).
 - **Documentación de compras:** resumen sin datos personales en [purchasing/resumen-compras.md](../purchasing/resumen-compras.md); los 4 comprobantes PDF originales se archivaron únicamente en `purchasing/invoices/`, ignorado por `.gitignore`.
@@ -103,3 +103,10 @@ Se organizó el paquete `bench_testing.zip` dentro de [`testing/evidencia-banco/
 
 - **Informe final académico (`reports/`):** actualización a versión final de 144 páginas en [`reports/Informe_Final_Proyecto_ME1_G5_2026.pdf`](reports/Informe_Final_Proyecto_ME1_G5_2026.pdf) (SHA-256 `422a17b70b45dae1aec02ce43f869bdaf8594ea1fc72efc0be1c5686b9e3f60f`) junto con su fuente editable `reports/Informe_Final_Proyecto_ME1_G5_2026.docx`.
 - **Manuales (`manuals/`):** actualización de los tres PDF finales (`manual_usuario_vatimetro.pdf`, 12 págs.; `manual_comercial_vatimetro.pdf`, 11 págs.; `manual_reservado_interno_vatimetro.pdf`, 17 págs.), enlace directo del manual de usuario desde el `README.md` raíz y sincronización de las tres fuentes `.tex` definitivas en versión `1.0` (diciembre de 2026).
+
+## Presentación final — 27/12/2026
+
+- **Nuevas:** `reports/presentaciones/Presentacion_Final_Vatimetro_2026` y `ENG_Final_Presentation_Power_Meter_2026`, en `.pptx` y `.pdf`. Resumen el informe final, los manuales y el artículo.
+- **Presentación extendida:** se completaron con fotos del proyecto las diapositivas 27, 34 y 35, en los dos idiomas.
+- **Eliminada:** `1er_Presentación_Vatimetro_2026.pptx`, que tenía una sola diapositiva en blanco.
+- **Manual comercial:** el costo de materiales por equipo quedó en $405.017 (USD 245,46), igual que en el artículo.

@@ -179,8 +179,9 @@ Aplicación en Python y PyQt6 que muestra las formas de onda y las mediciones en
 | Primera entrega, versión 1 | [48 páginas](Project/docs/reports/1era_Entrega_Proyecto_ME1_G5_2026.pdf) | [48 páginas](Project/docs/reports/ENG_1st_Delivery_ME1_G5_2026.pdf) |
 | Primera entrega, versión 2 | [59 páginas](Project/docs/reports/1era_Entrega_Proyecto_ME1_G5_2026_v2.pdf) | [55 páginas](Project/docs/reports/ENG_1st_Delivery_ME1_G5_2026_v2.pdf) |
 | Documentación preliminar de la placa R01 | [Word](Project/docs/reports/Documentacion_Preliminar_PCB_R01.docx) | [Word](Project/docs/reports/ENG_Preliminary_Documentation_PCB_R01.docx) |
+| **Presentación final, diciembre de 2026** | [31 diapositivas](Project/docs/reports/presentaciones/Presentacion_Final_Vatimetro_2026.pdf) y [PowerPoint](Project/docs/reports/presentaciones/Presentacion_Final_Vatimetro_2026.pptx) | [31 diapositivas](Project/docs/reports/presentaciones/ENG_Final_Presentation_Power_Meter_2026.pdf) y [PowerPoint](Project/docs/reports/presentaciones/ENG_Final_Presentation_Power_Meter_2026.pptx) |
 | Presentación del proyecto, septiembre de 2026 | [55 diapositivas](Project/docs/reports/presentaciones/V2_Final_Vatimetro_Undimotriz.pptx.pdf) | [55 diapositivas](Project/docs/reports/presentaciones/ENG_V2_Power_Meter_Presentation_Undimotriz.pdf) |
-| Presentación extendida, borrador | [43 diapositivas](Project/docs/reports/presentaciones/Gemini_Vat%C3%ADmetro%20de%20Precisi%C3%B3n%20%28Extendido%29.pptx) | [43 diapositivas](Project/docs/reports/presentaciones/ENG_Precision_Power_Meter_Extended.pptx) |
+| Presentación extendida, versión anterior | [43 diapositivas](Project/docs/reports/presentaciones/Gemini_Vat%C3%ADmetro%20de%20Precisi%C3%B3n%20%28Extendido%29.pptx) | [43 diapositivas](Project/docs/reports/presentaciones/ENG_Precision_Power_Meter_Extended.pptx) |
 | Esquemático de la placa R01 | [4 páginas](Project/hardware/IL300_Isolated_AFE/R01/IL300_Isolated_AFE_R01.pdf) | Mismo archivo |
 
 Los comentarios del código están en español e inglés. La bitácora y las notas internas de trabajo están solo en español.

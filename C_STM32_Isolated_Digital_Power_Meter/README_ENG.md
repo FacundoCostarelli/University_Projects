@@ -179,8 +179,9 @@ Application in Python and PyQt6 that shows the waveforms and the measurements in
 | First delivery, version 1 | [48 pages](Project/docs/reports/ENG_1st_Delivery_ME1_G5_2026.pdf) | [48 pages](Project/docs/reports/1era_Entrega_Proyecto_ME1_G5_2026.pdf) |
 | First delivery, version 2 | [55 pages](Project/docs/reports/ENG_1st_Delivery_ME1_G5_2026_v2.pdf) | [59 pages](Project/docs/reports/1era_Entrega_Proyecto_ME1_G5_2026_v2.pdf) |
 | Preliminary documentation of the R01 board | [Word](Project/docs/reports/ENG_Preliminary_Documentation_PCB_R01.docx) | [Word](Project/docs/reports/Documentacion_Preliminar_PCB_R01.docx) |
+| **Final presentation, December 2026** | [31 slides](Project/docs/reports/presentaciones/ENG_Final_Presentation_Power_Meter_2026.pdf) and [PowerPoint](Project/docs/reports/presentaciones/ENG_Final_Presentation_Power_Meter_2026.pptx) | [31 slides](Project/docs/reports/presentaciones/Presentacion_Final_Vatimetro_2026.pdf) and [PowerPoint](Project/docs/reports/presentaciones/Presentacion_Final_Vatimetro_2026.pptx) |
 | Project presentation, September 2026 | [55 slides](Project/docs/reports/presentaciones/ENG_V2_Power_Meter_Presentation_Undimotriz.pdf) | [55 slides](Project/docs/reports/presentaciones/V2_Final_Vatimetro_Undimotriz.pptx.pdf) |
-| Extended presentation, draft | [43 slides](Project/docs/reports/presentaciones/ENG_Precision_Power_Meter_Extended.pptx) | [43 slides](Project/docs/reports/presentaciones/Gemini_Vat%C3%ADmetro%20de%20Precisi%C3%B3n%20%28Extendido%29.pptx) |
+| Extended presentation, earlier version | [43 slides](Project/docs/reports/presentaciones/ENG_Precision_Power_Meter_Extended.pptx) | [43 slides](Project/docs/reports/presentaciones/Gemini_Vat%C3%ADmetro%20de%20Precisi%C3%B3n%20%28Extendido%29.pptx) |
 | Schematic of the R01 board | [4 pages](Project/hardware/IL300_Isolated_AFE/R01/IL300_Isolated_AFE_R01.pdf) | Same file |
 
 The code comments are in Spanish and English. The progress log and the internal working notes are only in Spanish.
