@@ -1,0 +1,141 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Group 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Overhead crane, functional"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="761" y="190" f="91,1,0,0,Arial,000000" al="2">Fig. 3 – Overhead crane: functional diagram (pendant, limit switches and sequence)</text>
+<text x="260" y="330" f="57,1,0,0,Arial,000000" al="2">Pendant (24 V)</text>
+<rect left="300" top="370" right="620" bottom="1450" op-lw="5" op-lc="0" op-fd="1" op-fc="55295"/>
+<ellipse left="405" top="395" right="515" bottom="505" op-lw="4" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="395" y="545" f="40,1,0,0,Arial,000000" al="2">S0 Emergency</text>
+<ellipse left="350" top="590" right="410" bottom="650" op-lw="3" op-lc="0" op-fd="1" op-fc="38400"/>
+<text x="433" y="628" f="37,0,0,0,Arial,000000" al="2">P1 Start</text>
+<ellipse left="350" top="690" right="410" bottom="750" op-lw="3" op-lc="0" op-fd="1" op-fc="0"/>
+<text x="433" y="728" f="37,0,0,0,Arial,000000" al="2">P0 Stop</text>
+<ellipse left="350" top="790" right="410" bottom="850" op-lw="3" op-lc="0" op-fd="1" op-fc="13127710"/>
+<text x="432" y="828" f="37,0,0,0,Arial,000000" al="2">P2 Up</text>
+<ellipse left="350" top="890" right="410" bottom="950" op-lw="3" op-lc="0" op-fd="1" op-fc="13127710"/>
+<text x="424" y="928" f="37,0,0,0,Arial,000000" al="2">P3 Down</text>
+<ellipse left="350" top="990" right="410" bottom="1050" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="425" y="1028" f="37,0,0,0,Arial,000000" al="2">P4 Trolley forward</text>
+<ellipse left="350" top="1090" right="410" bottom="1150" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="422" y="1128" f="37,0,0,0,Arial,000000" al="2">P5 Trolley back</text>
+<ellipse left="350" top="1190" right="410" bottom="1250" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="425" y="1228" f="37,0,0,0,Arial,000000" al="2">P6 Bridge forward</text>
+<ellipse left="350" top="1290" right="410" bottom="1350" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="428" y="1328" f="37,0,0,0,Arial,000000" al="2">P7 Bridge back</text>
+<text x="320" y="1420" f="31,0,0,0,Arial,000000" al="2">H1: in service (board)</text>
+<text x="900" y="360" f="57,1,0,0,Arial,000000" al="2">Location of the limit switches (plan)</text>
+<rect left="900" top="420" right="1900" bottom="940" op-lw="3" op-lc="0" op-fd="1" op-fc="16119285"/>
+<polyline op-lw="6" op-lc="7237230" pts="900,450,1900,450,"/>
+<polyline op-lw="6" op-lc="7237230" pts="900,910,1900,910,"/>
+<text x="1280" y="440" f="34,0,0,0,Arial,000000" al="2">Runway rail</text>
+<rect left="1320" top="450" right="1420" bottom="910" op-lw="4" op-lc="0" op-fd="1" op-fc="14474460"/>
+<text x="1430" y="680" f="37,1,0,0,Arial,000000" al="2">Bridge (M3, M4)</text>
+<rect left="1325" top="630" right="1415" bottom="710" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="1200" y="670" f="37,1,0,0,Arial,000000" al="2">Trolley (M2)</text>
+<text x="1200" y="700" f="37,1,0,0,Arial,000000" al="2">Hoist (M1)</text>
+<rect left="915" top="875" right="945" bottom="905" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="952" y="898" f="37,1,0,0,Arial,000000" al="2">FC6</text>
+<rect left="1825" top="875" right="1855" bottom="905" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="1862" y="898" f="37,1,0,0,Arial,000000" al="2">FC5</text>
+<rect left="1325" top="475" right="1355" bottom="505" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="1362" y="498" f="37,1,0,0,Arial,000000" al="2">FC4</text>
+<rect left="1325" top="845" right="1355" bottom="875" op-lw="3" op-lc="0" op-fd="1" op-fc="200"/>
+<text x="1362" y="868" f="37,1,0,0,Arial,000000" al="2">FC3</text>
+<text x="900" y="1000" f="37,0,0,0,Arial,000000" al="2">FC1: upper limit switch of the hook (hoisting); FC2: lower.</text>
+<text x="900" y="1040" f="37,0,0,0,Arial,000000" al="2">FC3 / FC4: ends of the trolley; FC5 / FC6: ends of the bridge.</text>
+<text x="900" y="1080" f="57,1,0,0,Arial,000000" al="2">Operation table</text>
+<rect left="900" top="1110" right="1200" bottom="1165" op-lw="2" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="912" y="1146" f="34,1,0,0,Arial,000000" al="2">Command</text>
+<rect left="1200" top="1110" right="1670" bottom="1165" op-lw="2" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="1212" y="1146" f="34,1,0,0,Arial,000000" al="2">Condition</text>
+<rect left="1670" top="1110" right="1990" bottom="1165" op-lw="2" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="1682" y="1146" f="34,1,0,0,Arial,000000" al="2">Contactor</text>
+<rect left="1990" top="1110" right="2510" bottom="1165" op-lw="2" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="2002" y="1146" f="34,1,0,0,Arial,000000" al="2">Interlock</text>
+<rect left="900" top="1165" right="1200" bottom="1220" op-lw="2" op-lc="0"/>
+<text x="912" y="1201" f="34,0,0,0,Arial,000000" al="2">P1 Start</text>
+<rect left="1200" top="1165" right="1670" bottom="1220" op-lw="2" op-lc="0"/>
+<text x="1212" y="1201" f="34,0,0,0,Arial,000000" al="2">S0, P0, Q1-Q3 closed</text>
+<rect left="1670" top="1165" right="1990" bottom="1220" op-lw="2" op-lc="0"/>
+<text x="1682" y="1201" f="34,0,0,0,Arial,000000" al="2">KM0 (seals in)</text>
+<rect left="1990" top="1165" right="2510" bottom="1220" op-lw="2" op-lc="0"/>
+<text x="2002" y="1201" f="34,0,0,0,Arial,000000" al="2">S0, P0 or motor breaker fault</text>
+<rect left="900" top="1220" right="1200" bottom="1275" op-lw="2" op-lc="0"/>
+<text x="912" y="1256" f="34,0,0,0,Arial,000000" al="2">P2 Up</text>
+<rect left="1200" top="1220" right="1670" bottom="1275" op-lw="2" op-lc="0"/>
+<text x="1212" y="1256" f="34,0,0,0,Arial,000000" al="2">KM0 and FC1 closed</text>
+<rect left="1670" top="1220" right="1990" bottom="1275" op-lw="2" op-lc="0"/>
+<text x="1682" y="1256" f="34,0,0,0,Arial,000000" al="2">KM1</text>
+<rect left="1990" top="1220" right="2510" bottom="1275" op-lw="2" op-lc="0"/>
+<text x="2002" y="1256" f="34,0,0,0,Arial,000000" al="2">KM2 (electrical and mechanical)</text>
+<rect left="900" top="1275" right="1200" bottom="1330" op-lw="2" op-lc="0"/>
+<text x="912" y="1311" f="34,0,0,0,Arial,000000" al="2">P3 Down</text>
+<rect left="1200" top="1275" right="1670" bottom="1330" op-lw="2" op-lc="0"/>
+<text x="1212" y="1311" f="34,0,0,0,Arial,000000" al="2">KM0 and FC2 closed</text>
+<rect left="1670" top="1275" right="1990" bottom="1330" op-lw="2" op-lc="0"/>
+<text x="1682" y="1311" f="34,0,0,0,Arial,000000" al="2">KM2</text>
+<rect left="1990" top="1275" right="2510" bottom="1330" op-lw="2" op-lc="0"/>
+<text x="2002" y="1311" f="34,0,0,0,Arial,000000" al="2">KM1</text>
+<rect left="900" top="1330" right="1200" bottom="1385" op-lw="2" op-lc="0"/>
+<text x="912" y="1366" f="34,0,0,0,Arial,000000" al="2">P4 / P5 Trolley</text>
+<rect left="1200" top="1330" right="1670" bottom="1385" op-lw="2" op-lc="0"/>
+<text x="1212" y="1366" f="34,0,0,0,Arial,000000" al="2">KM0 and FC3 / FC4</text>
+<rect left="1670" top="1330" right="1990" bottom="1385" op-lw="2" op-lc="0"/>
+<text x="1682" y="1366" f="34,0,0,0,Arial,000000" al="2">KM3 / KM4</text>
+<rect left="1990" top="1330" right="2510" bottom="1385" op-lw="2" op-lc="0"/>
+<text x="2002" y="1366" f="34,0,0,0,Arial,000000" al="2">KM4 / KM3</text>
+<rect left="900" top="1385" right="1200" bottom="1440" op-lw="2" op-lc="0"/>
+<text x="912" y="1421" f="34,0,0,0,Arial,000000" al="2">P6 / P7 Bridge</text>
+<rect left="1200" top="1385" right="1670" bottom="1440" op-lw="2" op-lc="0"/>
+<text x="1212" y="1421" f="34,0,0,0,Arial,000000" al="2">KM0 and FC5 / FC6</text>
+<rect left="1670" top="1385" right="1990" bottom="1440" op-lw="2" op-lc="0"/>
+<text x="1682" y="1421" f="34,0,0,0,Arial,000000" al="2">KM5 / KM6</text>
+<rect left="1990" top="1385" right="2510" bottom="1440" op-lw="2" op-lc="0"/>
+<text x="2002" y="1421" f="34,0,0,0,Arial,000000" al="2">KM6 / KM5</text>
+<text x="900" y="1480" f="37,0,0,0,Arial,000000" al="2">When the push button is released, the contactor opens and the brake of M1 (normally closed) holds the load.</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1700" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1700,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1700,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1700,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1880,700,1880,"/>
+<text x="120" y="1750" f="45,0,0,0,Arial,606060" al="2">Entity</text>
+<text x="120" y="1820" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE “Laboratorio”</text>
+<text x="120" y="1930" f="57,0,0,0,Arial,000000" al="2">Electrical Machines and Installations</text>
+<text x="720" y="1750" f="45,0,0,0,Arial,606060" al="2">Drawn / Date</text>
+<text x="720" y="1820" f="74,1,0,0,Arial,000000" al="2">Group 4 – R4052</text>
+<text x="720" y="1890" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1750" f="45,0,0,0,Arial,606060" al="2">Title</text>
+<text x="1320" y="1830" f="85,1,0,0,Arial,000000" al="2">Overhead crane – functional diagram</text>
+<text x="1320" y="1900" f="62,0,0,0,Arial,000000" al="2">Overhead crane – Chapter 23 – Rev. 0</text>
+<text x="2320" y="1750" f="45,0,0,0,Arial,606060" al="2">Scale / Figure</text>
+<text x="2320" y="1830" f="74,1,0,0,Arial,000000" al="2">not to scale</text>
+<text x="2320" y="1900" f="62,0,0,0,Arial,000000" al="2">Figure 3 – Sheet 1 of 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

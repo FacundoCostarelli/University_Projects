@@ -9,7 +9,7 @@ Proyecto eléctrico completo de una planta industrial llamada "Laboratorio", des
 
 *Diagrama unifilar: la energía entra en 13,2 kV arriba, pasa por el transformador y se reparte desde el tablero general a cada sector.*
 
-**Informe:** [PDF, 250 páginas](Report/ESP_Industrial_Electrical_Installation_Report.pdf)
+**Informe:** [español (PDF, 250 páginas)](Report/ESP_Industrial_Electrical_Installation_Report.pdf) | [inglés (PDF, 248 páginas)](Report/ENG_Industrial_Electrical_Installation_Report.pdf)
 
 ---
 
@@ -122,8 +122,8 @@ flowchart TD
 
 | Carpeta | Contenido |
 | :--- | :--- |
-| [Report](Report) | Informe completo sin anexos |
-| [Diagrams](Diagrams) | Planos por capítulo: CADe_SIMU (`.cad`), ProfiCAD (`.sxe`), PDF y PNG |
+| [Report](Report) | Informe completo sin anexos, en español (`ESP_`) y en inglés (`ENG_`) |
+| [Diagrams](Diagrams) | Planos por capítulo: CADe_SIMU (`.cad`), ProfiCAD (`.sxe`), PDF y PNG. Los archivos terminados en `_ENG` están en inglés; los demás, en español |
 
 No se incluyen los catálogos de fabricantes ni las páginas de libros usados como anexos, porque pertenecen a sus autores. El informe no tiene videos.
 

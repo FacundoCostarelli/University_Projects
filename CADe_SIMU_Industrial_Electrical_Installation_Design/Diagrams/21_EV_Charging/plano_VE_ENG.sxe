@@ -1,0 +1,93 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Group 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Electric vehicle charging"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="708" y="190" f="85,1,0,0,Arial,000000" al="2">Fig. 2 – Electric vehicle charging points – partial plan – scale 1:200 – dimensions in m</text>
+<rect left="520" top="355" right="1620" bottom="730" op-lw="6" op-lc="0" op-fd="1" op-fc="14803425"/>
+<text x="967" y="449" f="45,0,0,0,Arial,6E6E6E" al="2">Building (CT and TGBT room)</text>
+<rect left="890" top="567" right="950" bottom="603" op-lw="3" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="960" y="593" f="40,1,0,0,Arial,000000" al="2">TGBT</text>
+<rect left="570" top="780" right="820" bottom="905" op-lw="2" op-lc="0" op-fd="1" op-fc="14479580"/>
+<text x="635" y="830" f="45,1,0,0,Arial,009600" al="2">VE 1</text>
+<rect left="823" top="822" right="847" bottom="862" op-lw="3" op-lc="0" op-fd="1" op-fc="13127710"/>
+<rect left="570" top="905" right="820" bottom="1030" op-lw="2" op-lc="0" op-fd="1" op-fc="14479580"/>
+<text x="635" y="955" f="45,1,0,0,Arial,009600" al="2">VE 2</text>
+<rect left="823" top="947" right="847" bottom="987" op-lw="3" op-lc="0" op-fd="1" op-fc="13127710"/>
+<rect left="570" top="1030" right="820" bottom="1155" op-lw="2" op-lc="0" op-fd="1" op-fc="14479580"/>
+<text x="635" y="1080" f="45,1,0,0,Arial,009600" al="2">VE 3</text>
+<rect left="823" top="1072" right="847" bottom="1112" op-lw="3" op-lc="0" op-fd="1" op-fc="13127710"/>
+<rect left="570" top="1155" right="820" bottom="1280" op-lw="2" op-lc="0" op-fd="1" op-fc="14479580"/>
+<text x="635" y="1205" f="45,1,0,0,Arial,009600" al="2">VE 4</text>
+<rect left="823" top="1197" right="847" bottom="1237" op-lw="3" op-lc="0" op-fd="1" op-fc="13127710"/>
+<rect left="570" top="1280" right="820" bottom="1405" op-lw="2" op-lc="0" op-fd="1" op-fc="16119285"/>
+<rect left="570" top="1405" right="820" bottom="1530" op-lw="2" op-lc="0" op-fd="1" op-fc="16119285"/>
+<text x="879" y="1510" f="40,0,0,0,Arial,6E6E6E" al="2">Driveway</text>
+<rect left="825" top="720" right="875" bottom="755" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<text x="885" y="750" f="40,1,0,0,Arial,000000" al="2">TS-VE</text>
+<polyline op-lw="5" op-lc="200" pts="920,599,920,680,850,680,850,710,"/>
+<text x="940" y="655" f="34,0,0,0,Arial,C80000" al="2">W-VE 4×50/25 + PE 25, 12 m</text>
+<polyline op-lw="3" op-lc="13127710" pts="850,749,870,749,870,842,845,842,"/>
+<polyline op-lw="3" op-lc="13127710" pts="854,749,882,749,882,967,845,967,"/>
+<polyline op-lw="3" op-lc="13127710" pts="860,749,895,749,895,1092,845,1092,"/>
+<polyline op-lw="3" op-lc="13127710" pts="864,749,907,749,907,1217,845,1217,"/>
+<text x="940" y="1030" f="34,0,0,0,Arial,1E50C8" al="2">4 × (4×6 + PE 6) in conduit</text>
+<text x="940" y="1070" f="34,0,0,0,Arial,1E50C8" al="2">buried under the pavement</text>
+<dim_line ax="570" ay="780" bx="820" by="780" cx="695" cy="735" dir="1">
+<label pos_x="695" pos_y="765" text="5.00" angle="0"/>
+</dim_line>
+<dim_line ax="570" ay="780" bx="570" by="905" cx="530" cy="842" dir="2">
+<label pos_x="560" pos_y="842" text="2.50" angle="900"/>
+</dim_line>
+<text x="1650" y="470" f="54,1,0,0,Arial,000000" al="2">Key</text>
+<text x="1650" y="510" f="40,0,0,0,Arial,000000" al="2">VE 1 to VE 4: parking spaces with charging point (green).</text>
+<text x="1650" y="550" f="40,0,0,0,Arial,000000" al="2">ABB Terra AC TAC-W11-G5-R-0 charger, 11 kW, 3 × 16 A,</text>
+<text x="1650" y="590" f="40,0,0,0,Arial,000000" al="2">  5 m Type 2 cable, on a pedestal (blue) in front of each space.</text>
+<text x="1650" y="630" f="40,0,0,0,Arial,000000" al="2">TS-VE: charging board on the facade, next to the TGBT room;</text>
+<text x="1650" y="670" f="40,0,0,0,Arial,000000" al="2">  QV (NXB-63H 4P C20) and IDV (NL1-63 4P 30 mA class A) per point.</text>
+<text x="1650" y="710" f="40,0,0,0,Arial,000000" al="2">The spaces closest to the TGBT are chosen: short cables (6 to 18 m)</text>
+<text x="1650" y="750" f="40,0,0,0,Arial,000000" al="2">  and direct access from the internal road.</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1700" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1700,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1700,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1700,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1880,700,1880,"/>
+<text x="120" y="1750" f="45,0,0,0,Arial,606060" al="2">Entity</text>
+<text x="120" y="1820" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE “Laboratorio”</text>
+<text x="120" y="1930" f="57,0,0,0,Arial,000000" al="2">Electrical Machines and Installations</text>
+<text x="720" y="1750" f="45,0,0,0,Arial,606060" al="2">Drawn / Date</text>
+<text x="720" y="1820" f="74,1,0,0,Arial,000000" al="2">Group 4 – R4052</text>
+<text x="720" y="1890" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1750" f="45,0,0,0,Arial,606060" al="2">Title</text>
+<text x="1320" y="1830" f="85,1,0,0,Arial,000000" al="2">Electric vehicle charging</text>
+<text x="1320" y="1900" f="62,0,0,0,Arial,000000" al="2">EV charging – Chapter 21 – Rev. 0</text>
+<text x="2320" y="1750" f="45,0,0,0,Arial,606060" al="2">Scale / Figure</text>
+<text x="2320" y="1830" f="74,1,0,0,Arial,000000" al="2">1:200</text>
+<text x="2320" y="1900" f="62,0,0,0,Arial,000000" al="2">Figure 2 – Sheet 1 of 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

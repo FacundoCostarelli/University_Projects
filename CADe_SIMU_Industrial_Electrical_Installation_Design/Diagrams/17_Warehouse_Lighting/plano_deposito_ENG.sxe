@@ -1,0 +1,128 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Group 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="Warehouse lighting"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="670" y="190" f="91,1,0,0,Arial,000000" al="2">Fig. 1 – Warehouse 60 × 18 m – luminaires, circuits and route – scale 1:300 – dimensions in m</text>
+<rect left="520" top="600" right="2520" bottom="1200" op-lw="8" op-lc="0" op-fd="1" op-fc="16119285"/>
+<rect left="514" top="866" right="536" bottom="933" op-lw="4" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="287" y="846" f="51,1,0,0,Arial,000000" al="2">TID</text>
+<text x="287" y="880" f="34,0,0,0,Arial,000000" al="2">Warehouse</text>
+<text x="287" y="906" f="34,0,0,0,Arial,000000" al="2">lighting board</text>
+<polyline op-lw="4" op-lc="200" pts="536,890,546,890,546,720,1520,720,"/>
+<polyline op-lw="3" op-lc="200" pts="536,893,555,893,555,733,2377,733,"/>
+<ellipse left="640" top="678" right="684" bottom="722" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="200" pts="662,718,662,720,"/>
+<ellipse left="926" top="678" right="970" bottom="722" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="200" pts="948,718,948,720,"/>
+<ellipse left="1212" top="678" right="1256" bottom="722" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="200" pts="1234,718,1234,720,"/>
+<ellipse left="1498" top="678" right="1542" bottom="722" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="200" pts="1520,718,1520,720,"/>
+<ellipse left="1783" top="678" right="1827" bottom="722" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="200" pts="1805,718,1805,733,"/>
+<ellipse left="2069" top="678" right="2113" bottom="722" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="200" pts="2091,718,2091,733,"/>
+<ellipse left="2355" top="678" right="2399" bottom="722" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="200" pts="2377,718,2377,733,"/>
+<text x="948" y="660" f="37,1,0,0,Arial,C80000" al="2">IUG1 (L1) – 4 × 147 W</text>
+<text x="2091" y="660" f="37,1,0,0,Arial,C80000" al="2">IUG2 (L1) – 3 × 147 W</text>
+<polyline op-lw="4" op-lc="38400" pts="536,900,563,900,563,920,1520,920,"/>
+<polyline op-lw="3" op-lc="38400" pts="536,904,571,904,571,933,2377,933,"/>
+<ellipse left="640" top="878" right="684" bottom="922" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="38400" pts="662,918,662,920,"/>
+<ellipse left="926" top="878" right="970" bottom="922" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="38400" pts="948,918,948,920,"/>
+<ellipse left="1212" top="878" right="1256" bottom="922" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="38400" pts="1234,918,1234,920,"/>
+<ellipse left="1498" top="878" right="1542" bottom="922" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="38400" pts="1520,918,1520,920,"/>
+<ellipse left="1783" top="878" right="1827" bottom="922" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="38400" pts="1805,918,1805,933,"/>
+<ellipse left="2069" top="878" right="2113" bottom="922" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="38400" pts="2091,918,2091,933,"/>
+<ellipse left="2355" top="878" right="2399" bottom="922" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="38400" pts="2377,918,2377,933,"/>
+<text x="948" y="860" f="37,1,0,0,Arial,009600" al="2">IUG3 (L2) – 4 × 147 W</text>
+<text x="2091" y="860" f="37,1,0,0,Arial,009600" al="2">IUG4 (L2) – 3 × 147 W</text>
+<polyline op-lw="4" op-lc="13127710" pts="536,910,580,910,580,1120,1520,1120,"/>
+<polyline op-lw="3" op-lc="13127710" pts="536,914,588,914,588,1133,2377,1133,"/>
+<ellipse left="640" top="1078" right="684" bottom="1122" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="13127710" pts="662,1118,662,1120,"/>
+<ellipse left="926" top="1078" right="970" bottom="1122" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="13127710" pts="948,1118,948,1120,"/>
+<ellipse left="1212" top="1078" right="1256" bottom="1122" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="13127710" pts="1234,1118,1234,1120,"/>
+<ellipse left="1498" top="1078" right="1542" bottom="1122" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="13127710" pts="1520,1118,1520,1120,"/>
+<ellipse left="1783" top="1078" right="1827" bottom="1122" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="13127710" pts="1805,1118,1805,1133,"/>
+<ellipse left="2069" top="1078" right="2113" bottom="1122" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="13127710" pts="2091,1118,2091,1133,"/>
+<ellipse left="2355" top="1078" right="2399" bottom="1122" op-lw="4" op-lc="0" op-fd="1" op-fc="54015"/>
+<polyline op-lw="3" op-lc="13127710" pts="2377,1118,2377,1133,"/>
+<text x="948" y="1060" f="37,1,0,0,Arial,1E50C8" al="2">IUG5 (L3) – 4 × 147 W</text>
+<text x="2091" y="1060" f="37,1,0,0,Arial,1E50C8" al="2">IUG6 (L3) – 3 × 147 W</text>
+<dim_line ax="520" ay="1200" bx="2520" by="1200" cx="1520" cy="1273" dir="1">
+<label pos_x="1520" pos_y="1303" text="60.00" angle="0"/>
+</dim_line>
+<dim_line ax="2520" ay="600" bx="2520" by="1200" cx="2636" cy="900" dir="2">
+<label pos_x="2666" pos_y="900" text="18.00" angle="900"/>
+</dim_line>
+<dim_line ax="662" ay="700" bx="948" by="700" cx="805" cy="640" dir="1">
+<label pos_x="805" pos_y="670" text="8.57" angle="0"/>
+</dim_line>
+<dim_line ax="662" ay="700" bx="662" by="900" cx="593" cy="800" dir="2">
+<label pos_x="623" pos_y="800" text="6.00" angle="900"/>
+</dim_line>
+<text x="340" y="1330" f="51,1,0,0,Arial,000000" al="2">Key</text>
+<text x="340" y="1362" f="37,0,0,0,Arial,000000" al="2">LEDVANCE HIGH BAY GEN 4 HB P 147 W 4000 K, 22 000 lm, 150 lm/W, 70° beam, IP65 (21 units),</text>
+<text x="340" y="1394" f="37,0,0,0,Arial,000000" al="2">  suspended 7.6 m above the floor; working plane at 0.85 m.</text>
+<text x="340" y="1426" f="37,0,0,0,Arial,000000" al="2">Em = 210 lx calculated (total flux method); 3.09 kW installed.</text>
+<text x="340" y="1458" f="37,0,0,0,Arial,000000" al="2">Circuits IUG1 to IUG6, two per row (max. 6 high bays per C16), NXB-63H 2P C16; one 30 mA RCD per row;</text>
+<text x="340" y="1490" f="37,0,0,0,Arial,000000" al="2">  SINTENAX VALIO 2 × 2.5 + PE 2.5 cable on perforated tray over the trusses.</text>
+<text x="340" y="1522" f="37,0,0,0,Arial,000000" al="2">TID: warehouse lighting board, fed from the TS-ADM (circuit C41).</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1700" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1700,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1700,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1700,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1880,700,1880,"/>
+<text x="120" y="1750" f="45,0,0,0,Arial,606060" al="2">Entity</text>
+<text x="120" y="1820" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE “Laboratorio”</text>
+<text x="120" y="1930" f="57,0,0,0,Arial,000000" al="2">Electrical Machines and Installations</text>
+<text x="720" y="1750" f="45,0,0,0,Arial,606060" al="2">Drawn / Date</text>
+<text x="720" y="1820" f="74,1,0,0,Arial,000000" al="2">Group 4 – R4052</text>
+<text x="720" y="1890" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1750" f="45,0,0,0,Arial,606060" al="2">Title</text>
+<text x="1320" y="1830" f="85,1,0,0,Arial,000000" al="2">Warehouse lighting</text>
+<text x="1320" y="1900" f="62,0,0,0,Arial,000000" al="2">Warehouse – Chapter 17 – Rev. 0</text>
+<text x="2320" y="1750" f="45,0,0,0,Arial,606060" al="2">Scale / Figure</text>
+<text x="2320" y="1830" f="74,1,0,0,Arial,000000" al="2">1:300</text>
+<text x="2320" y="1900" f="62,0,0,0,Arial,000000" al="2">Figure 1 – Sheet 1 of 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>

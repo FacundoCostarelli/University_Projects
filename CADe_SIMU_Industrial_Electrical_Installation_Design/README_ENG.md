@@ -5,11 +5,11 @@
 **Brief Description:**
 Complete electrical design of an industrial plant called "Laboratorio", from the medium-voltage supply to the last lamp: transformer, conductors, protections, control boards, backup generation, lighting, solar energy and electric vehicle charging. It is a 250-page report with 23 chapters and its diagrams. Integrating group project of Electrical Machines and Installations, Electronic Engineering, UTN BA, 2026.
 
-![Single-line diagram of the plant](Diagrams/16_Complete_Single_Line_Diagram/unifilar_general_1.png)
+![Single-line diagram of the plant](Diagrams/16_Complete_Single_Line_Diagram/unifilar_general_1_ENG.png)
 
 *Single-line diagram: the energy enters at 13.2 kV at the top, goes through the transformer and is distributed from the main board to each sector.*
 
-**Report (Spanish):** [PDF, 250 pages](Report/ESP_Industrial_Electrical_Installation_Report.pdf)
+**Report:** [English (PDF, 248 pages)](Report/ENG_Industrial_Electrical_Installation_Report.pdf) | [Spanish (PDF, 250 pages)](Report/ESP_Industrial_Electrical_Installation_Report.pdf)
 
 ---
 
@@ -96,13 +96,13 @@ flowchart TD
 
 | Substation layout | Compressors board |
 | :---: | :---: |
-| ![Substation layout](Diagrams/04_Transformer_Substation/fig1_CT.png) | ![Compressors board](Diagrams/08_Compressors_Board/fig5.png) |
+| ![Substation layout](Diagrams/04_Transformer_Substation/fig1_CT_ENG.png) | ![Compressors board](Diagrams/08_Compressors_Board/fig5_ENG.png) |
 | **Star-delta starting control** | **Control of the fire pumps** |
-| ![Star-delta starting control](Diagrams/08_Compressors_Board/fig4_cs.png) | ![Control of the fire pumps](Diagrams/22_Fire_Fighting_Network/mando_TBI.png) |
+| ![Star-delta starting control](Diagrams/08_Compressors_Board/fig4_cs_ENG.png) | ![Control of the fire pumps](Diagrams/22_Fire_Fighting_Network/mando_TBI_ENG.png) |
 | **Warehouse lighting** | **Solar panels on the roof** |
-| ![Warehouse lighting](Diagrams/17_Warehouse_Lighting/plano_deposito.png) | ![Solar panels on the roof](Diagrams/20_Solar_Installation/plano_FV.png) |
+| ![Warehouse lighting](Diagrams/17_Warehouse_Lighting/plano_deposito_ENG.png) | ![Solar panels on the roof](Diagrams/20_Solar_Installation/plano_FV_ENG.png) |
 
-![Average power throughout the day](Diagrams/19_Annual_Energy_Demand/curva_diaria.png)
+![Average power throughout the day](Diagrams/19_Annual_Energy_Demand/curva_diaria_ENG.png)
 
 *Average power by hour: working day in blue and weekend in orange.*
 
@@ -122,8 +122,8 @@ flowchart TD
 
 | Folder | Contents |
 | :--- | :--- |
-| [Report](Report) | Complete report without annexes, in Spanish |
-| [Diagrams](Diagrams) | Diagrams by chapter: CADe_SIMU (`.cad`), ProfiCAD (`.sxe`), PDF and PNG |
+| [Report](Report) | Complete report without annexes, in English (`ENG_`) and Spanish (`ESP_`) |
+| [Diagrams](Diagrams) | Diagrams by chapter: CADe_SIMU (`.cad`), ProfiCAD (`.sxe`), PDF and PNG. The files ending in `_ENG` are in English; the others, in Spanish |
 
 The manufacturers' catalogues and the book pages used as annexes are not included, because they belong to their authors. The report has no videos.
 
@@ -140,13 +140,13 @@ git clone https://github.com/FacundoCostarelli/University_Projects.git
 cd "University_Projects/CADe_SIMU_Industrial_Electrical_Installation_Design"
 ```
 
-2. Open the [report](Report/ESP_Industrial_Electrical_Installation_Report.pdf). The index leads to each chapter.
-3. To see a control circuit working, open `Diagrams/08_Compressors_Board/fig4_simulacion.cad` in CADe_SIMU and start the simulation.
+2. Open the [report](Report/ENG_Industrial_Electrical_Installation_Report.pdf). The index leads to each chapter.
+3. To see a control circuit working, open `Diagrams/08_Compressors_Board/fig4_simulacion_ENG.cad` in CADe_SIMU and start the simulation.
 
 ---
 
 ## Common Issues
-1. **GitHub does not show the whole report:** download the PDF, its size is 13 MB.
+1. **GitHub does not show the whole report:** download the PDF, its size is about 12 MB.
 2. **The `.cad` files do not open in AutoCAD:** they belong to CADe_SIMU, which uses the same extension with another format.
 
 ---

@@ -1,0 +1,179 @@
+<document type="ProfiCAD sxe" version="14">
+<fonts letter="125,0,0,0,Arial,000000" text="90,0,0,0,Arial,000000" type="65,0,0,0,Arial,000000" refs="65,0,0,0,Arial,000000" wire_names="70,0,0,0,Tahoma,000000" cross_refs="70,0,0,0,Tahoma,000000" outlets="70,0,0,0,Tahoma,000000" reports="70,0,0,0,Tahoma,000000"/>
+<PrintSettings PrinterName="" PaperSize="9" FormName="A4" SheetSizeX="297" SheetSizeY="210" WantsCustom="0" CustomSizeX="297" CustomSizeY="210"/>
+<PrintReportSettings paper_size_enum="9" sheet_size_x="210" sheet_size_y="297" color_bg_even="15727333" color_bg_header="8454143" color_grid="16777215"/>
+<PrinterSettings PaperSizeX="2970" PaperSizeY="2100" PhysicalOffestTenthMm_X="0" PhysicalOffestTenthMm_Y="0"/>
+<tb use="0" name=""/>
+<PageSettings bgColor="FFFFFF" zoom="35" frame="NO" showT="YES" showV="YES"/>
+<RefGridSettings FieldSize="50"/>
+<summary>
+<field name="author" value="Group 4"/>
+<field name="date" value="27.10.2026"/>
+<field name="name" value="CT floor plan"/>
+</summary>
+<repo>
+<DimStyle name="Cotas" arrow="1" flel="0" off_ori="10" lbl_pos="0" align_text="1" f="62,0,0,0,Arial,000000" unit="1" num-digits="0" suppress-zeros="0">
+<DimLine op-lw="2" op-lc="0"/>
+<ExtLine op-lw="1" op-lc="8421504"/>
+</DimStyle>
+</repo>
+<pages current="0">
+<page name="1" dim_style_name="Cotas">
+<PageSizeSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210" source="0" margins="0, 0, 0, 0"/>
+<PagePrintSettings paper_size_enum="9" sheet_size_x="297" sheet_size_y="210"/>
+<tb use="0"/>
+<layers current="0">
+<layer name="0" v="1">
+<text x="728" y="190" f="96,1,0,0,Arial,000000" al="2">Fig. 1 – Transformer Substation floor plan (7.00 m × 6.00 m = 42.0 m²) – scale 1:60</text>
+<rect left="339" top="399" right="1588" bottom="1481" op-lw="4" op-lc="0" op-fd="1" op-fc="13158600"/>
+<rect left="380" top="440" right="1546" bottom="1440" op-lw="3" op-lc="0" op-fd="1" op-fc="16777215"/>
+<rect left="988" top="440" right="1030" bottom="1273" op-lw="2" op-lc="0" op-fd="1" op-fc="7237230"/>
+<rect left="380" top="873" right="988" bottom="906" op-lw="2" op-lc="0" op-fd="1" op-fc="7237230"/>
+<rect left="1030" top="1239" right="1546" bottom="1273" op-lw="2" op-lc="0" op-fd="1" op-fc="7237230"/>
+<text x="562" y="365" f="57,1,0,0,Arial,000000" al="2">OUTER WALL (NORTH)</text>
+<text x="399" y="489" f="48,1,0,0,Arial,000000" al="2">TRANSFORMER ROOM</text>
+<text x="399" y="526" f="43,0,0,0,Arial,000000" al="2">3.65 m × 2.60 m = 9.5 m²</text>
+<rect left="521" top="548" right="846" bottom="765" op-lw="1" op-lc="200"/>
+<text x="526" y="806" f="37,0,0,0,Arial,C00000" al="2">Oil retention pit (≥ 450 L)</text>
+<rect left="548" top="573" right="820" bottom="738" op-lw="4" op-lc="0" op-fd="1" op-fc="11197695"/>
+<text x="597" y="626" f="45,1,0,0,Arial,000000" al="2">DITRA transf. 630 kVA</text>
+<text x="596" y="661" f="34,0,0,0,Arial,000000" al="2">13.2/0.400–0.231 kV – Dyn11</text>
+<text x="609" y="693" f="34,0,0,0,Arial,000000" al="2">1.63 × 0.99 m – 1800 kg</text>
+<rect left="530" top="399" right="830" bottom="440" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="622" y="473" f="34,0,0,0,Arial,000000" al="2">RF90 gate 1.80 m</text>
+<rect left="413" top="399" right="463" bottom="440" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="896" top="399" right="946" bottom="440" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<text x="1046" y="489" f="48,1,0,0,Arial,000000" al="2">GENERATOR SET</text>
+<text x="1046" y="523" f="48,1,0,0,Arial,000000" al="2">ROOM</text>
+<text x="1046" y="559" f="43,0,0,0,Arial,000000" al="2">3.10 m × 4.80 m = 14.9 m²</text>
+<rect left="1205" top="631" right="1373" bottom="1050" op-lw="4" op-lc="0" op-fd="1" op-fc="13172680"/>
+<text x="1257" y="698" f="37,1,0,0,Arial,000000" al="2">FG Wilson</text>
+<text x="1267" y="740" f="37,1,0,0,Arial,000000" al="2">P218-3</text>
+<text x="1264" y="781" f="37,0,0,0,Arial,000000" al="2">180 kVA</text>
+<text x="1271" y="823" f="37,0,0,0,Arial,000000" al="2">prime</text>
+<text x="1267" y="864" f="37,0,0,0,Arial,000000" al="2">2.51 ×</text>
+<text x="1267" y="906" f="37,0,0,0,Arial,000000" al="2">1.01 m</text>
+<rect left="1205" top="631" right="1373" bottom="673" op-lw="2" op-lc="0" op-fd="1" op-fc="13158600"/>
+<text x="1388" y="660" f="31,0,0,0,Arial,000000" al="2">radiator</text>
+<rect left="1179" top="399" right="1396" bottom="440" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<text x="1202" y="382" f="31,0,0,0,Arial,000000" al="2">Radiator air outlet ≥ 1.0 m²</text>
+<rect left="1546" top="973" right="1588" bottom="1190" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<text x="1604" y="1056" f="34,0,0,0,Arial,000000" al="2">Air inlet</text>
+<text x="1604" y="1086" f="34,0,0,0,Arial,000000" al="2">≥ 1.3 m²</text>
+<rect left="1546" top="556" right="1588" bottom="856" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1604" y="690" f="34,0,0,0,Arial,000000" al="2">Acoustic gate</text>
+<text x="1604" y="720" f="34,0,0,0,Arial,000000" al="2">1.80 m</text>
+<text x="1054" y="1123" f="31,0,0,0,Arial,606060" al="2">1.15 m clear at each end</text>
+<text x="1054" y="1153" f="31,0,0,0,Arial,606060" al="2">1.05 m on each side</text>
+<text x="555" y="948" f="48,1,0,0,Arial,000000" al="2">SWITCHGEAR ROOM</text>
+<text x="555" y="985" f="37,0,0,0,Arial,000000" al="2">3.65 × 3.20 + 3.35 × 1.00 = 15.0 m²</text>
+<rect left="380" top="940" right="510" bottom="1076" op-lw="4" op-lc="0" op-fd="1" op-fc="16765640"/>
+<polyline op-lw="2" op-lc="0" pts="380,1006,510,1006,"/>
+<text x="388" y="1098" f="37,1,0,0,Arial,000000" al="2">MV cells</text>
+<text x="388" y="1128" f="34,0,0,0,Arial,000000" al="2">CHINT C + F</text>
+<rect left="510" top="940" right="759" bottom="1076" op-lw="1" op-lc="7237230"/>
+<text x="555" y="1040" f="31,0,0,0,Arial,606060" al="2">MV aisle 1.50 m</text>
+<rect left="429" top="1340" right="796" bottom="1440" op-lw="4" op-lc="0" op-fd="1" op-fc="16757940"/>
+<text x="598" y="1386" f="40,1,0,0,Arial,000000" al="2">TGBT</text>
+<text x="575" y="1419" f="31,0,0,0,Arial,000000" al="2">2.20 × 0.60 m</text>
+<rect left="813" top="1340" right="946" bottom="1440" op-lw="4" op-lc="0" op-fd="1" op-fc="10547455"/>
+<text x="858" y="1386" f="34,1,0,0,Arial,000000" al="2">TGE+ATS</text>
+<text x="851" y="1419" f="28,0,0,0,Arial,000000" al="2">0.80 × 0.60</text>
+<rect left="888" top="940" right="988" bottom="1073" op-lw="4" op-lc="0" op-fd="1" op-fc="15132390"/>
+<text x="779" y="1098" f="34,1,0,0,Arial,000000" al="2">Capacitors</text>
+<text x="779" y="1128" f="31,0,0,0,Arial,000000" al="2">0.80 × 0.60 m</text>
+<rect left="429" top="1140" right="946" bottom="1340" op-lw="1" op-lc="7237230"/>
+<text x="446" y="1239" f="34,0,0,0,Arial,606060" al="2">LV operating aisle 1.20 m</text>
+<rect left="438" top="639" right="479" bottom="940" op-lw="1" op-lc="7237230">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="438" top="639" right="548" bottom="681" op-lw="1" op-lc="7237230">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="820" top="690" right="871" bottom="731" op-lw="1" op-lc="7237230">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="830" top="690" right="871" bottom="1340" op-lw="1" op-lc="7237230">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="1268" top="1050" right="1310" bottom="1315" op-lw="1" op-lc="7237230">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<rect left="880" top="1273" right="1310" bottom="1315" op-lw="1" op-lc="7237230">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<text x="880" y="1206" f="28,0,0,0,Arial,000000" al="2"></text>
+<rect left="339" top="956" right="380" bottom="1040" op-lw="1" op-lc="0">
+<hatch type="2" penSize="1" spacing="8" offSetX="0" offSetY="0"/>
+</rect>
+<text x="214" y="981" f="34,0,0,0,Arial,606060" al="2">MV</text>
+<text x="214" y="1011" f="34,0,0,0,Arial,606060" al="2">entry</text>
+<rect left="1546" top="1281" right="1588" bottom="1431" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="1604" y="1348" f="34,0,0,0,Arial,000000" al="2">Door 0.90 m</text>
+<text x="1604" y="1378" f="31,0,0,0,Arial,000000" al="2">(panic bar)</text>
+<rect left="339" top="1156" right="380" bottom="1306" op-lw="2" op-lc="0" op-fd="1" op-fc="16777215"/>
+<text x="172" y="1223" f="34,0,0,0,Arial,000000" al="2">Door</text>
+<text x="172" y="1253" f="34,0,0,0,Arial,000000" al="2">0.90 m</text>
+<text x="662" y="1515" f="51,1,0,0,Arial,000000" al="2">SOUTH WALL – next to the Compressor Room</text>
+<dim_line ax="380" ay="1440" bx="1546" by="1440" cx="963" cy="1543" dir="1">
+<label pos_x="963" pos_y="1573" text="7.00 m" angle="0"/>
+</dim_line>
+<dim_line ax="380" ay="440" bx="380" by="1440" cx="114" cy="940" dir="2">
+<label pos_x="144" pos_y="940" text="6.00 m" angle="900"/>
+</dim_line>
+<dim_line ax="380" ay="440" bx="988" by="440" cx="684" cy="299" dir="1">
+<label pos_x="684" pos_y="329" text="3.65 m" angle="0"/>
+</dim_line>
+<dim_line ax="1030" ay="440" bx="1546" by="440" cx="1288" cy="299" dir="1">
+<label pos_x="1288" pos_y="329" text="3.10 m" angle="0"/>
+</dim_line>
+<dim_line ax="1546" ay="440" bx="1546" by="1239" cx="1880" cy="839" dir="2">
+<label pos_x="1910" pos_y="839" text="4.80 m" angle="900"/>
+</dim_line>
+<dim_line ax="380" ay="440" bx="380" by="873" cx="247" cy="656" dir="2">
+<label pos_x="277" pos_y="656" text="2.60 m" angle="900"/>
+</dim_line>
+<text x="2270" y="380" f="62,1,0,0,Arial,000000" al="2">Key</text>
+<text x="2270" y="420" f="43,0,0,0,Arial,000000" al="2">Walls: 0.25 m; between rooms, RF90.</text>
+<text x="2270" y="460" f="43,0,0,0,Arial,000000" al="2">MV cells CHINT NGH7-24: C (incoming) + F</text>
+<text x="2270" y="500" f="43,0,0,0,Arial,000000" al="2">   (transf. protection), see Fig. 3.</text>
+<text x="2270" y="540" f="43,0,0,0,Arial,000000" al="2">TGBT and TGE: see Fig. 2.</text>
+<text x="2270" y="580" f="43,0,0,0,Arial,000000" al="2">Generator: FG Wilson P218-3 open (chapter 10).</text>
+<text x="2270" y="620" f="43,0,0,0,Arial,000000" al="2">UPS and batteries: in the technical room next</text>
+<text x="2270" y="660" f="43,0,0,0,Arial,000000" al="2">   to the servers (chapter 9), outside the CT.</text>
+<text x="2270" y="700" f="43,0,0,0,Arial,000000" al="2">Hatched: cable trenches and grilles.</text>
+<text x="2270" y="740" f="43,0,0,0,Arial,000000" al="2">Pit: retains the transformer oil (450 L).</text>
+<text x="2270" y="780" f="43,0,0,0,Arial,000000" al="2">Clear aisles: 1.50 m in front of the cells</text>
+<text x="2270" y="820" f="43,0,0,0,Arial,000000" al="2">   and 1.20 m in front of the TGBT.</text>
+<text x="2270" y="860" f="43,0,0,0,Arial,000000" al="2">Dimensions in m.</text>
+<rect left="100" top="100" right="2870" bottom="2000" op-lw="6" op-lc="0"/>
+<rect left="100" top="1640" right="2870" bottom="2000" op-lw="5" op-lc="0"/>
+<polyline op-lw="3" op-lc="0" pts="700,1640,700,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="1300,1640,1300,2000,"/>
+<polyline op-lw="3" op-lc="0" pts="2300,1640,2300,2000,"/>
+<polyline op-lw="2" op-lc="0" pts="100,1820,700,1820,"/>
+<text x="120" y="1690" f="45,0,0,0,Arial,606060" al="2">Entity</text>
+<text x="120" y="1760" f="74,1,0,0,Arial,000000" al="2">UTN FRBA – PGIE “Laboratorio”</text>
+<text x="120" y="1870" f="57,0,0,0,Arial,000000" al="2">Electrical Machines and Installations</text>
+<text x="720" y="1690" f="45,0,0,0,Arial,606060" al="2">Drawn / Date</text>
+<text x="720" y="1760" f="74,1,0,0,Arial,000000" al="2">Group 4 – R4052</text>
+<text x="720" y="1830" f="62,0,0,0,Arial,000000" al="2">27/10/2026</text>
+<text x="1320" y="1690" f="45,0,0,0,Arial,606060" al="2">Title</text>
+<text x="1320" y="1770" f="85,1,0,0,Arial,000000" al="2">Transformer Substation floor plan</text>
+<text x="1320" y="1840" f="62,0,0,0,Arial,000000" al="2">CT – Chapter 4 – Rev. 1</text>
+<text x="2320" y="1690" f="45,0,0,0,Arial,606060" al="2">Scale / Figure</text>
+<text x="2320" y="1770" f="74,1,0,0,Arial,000000" al="2">1:60</text>
+<text x="2320" y="1840" f="62,0,0,0,Arial,000000" al="2">Figure 1 – Sheet 1 of 1</text>
+</layer>
+</layers>
+</page>
+</pages>
+</document>
