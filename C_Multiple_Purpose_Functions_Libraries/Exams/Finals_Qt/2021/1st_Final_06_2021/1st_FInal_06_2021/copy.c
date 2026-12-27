@@ -8,6 +8,8 @@
  * @course  Informática 1 — UTNBA
  */
 
+#include <stdio.h>
+
 /**
  * @brief [ESP] Función principal de prueba limpia de comentarios.
  *        [ENG] Main test block parsed clean from comments.

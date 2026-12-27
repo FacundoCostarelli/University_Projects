@@ -121,9 +121,16 @@ Ctrl+D              <- terminar y guardar / finish and save
 4. **Issues With The Tangent Graph:**
    - Description: The shape of the tangent graph depends on several factors:
      - If the graph starts from -89 to 89 degrees.
-     - The number of terms where a very large number beyond 30 results in "nan" in some values of the points vector.
-     - The number of points, generally with 10<=n<=20 should work without problems and with a number of points between 10 to 20.
+     - The number of terms and points. In general, 10 to 20 terms with 10 to 20 points work without problems.
    - Solution: Adjust the graph parameters as necessary.
+
+5. **"nan" Values In The Sine And Cosine:**
+   - Description: With x from -360 to 360 degrees, the sine from 25 terms and the cosine from 26 give "nan" at the ends, because the powers exceed the maximum of a `float`. The larger the x range, the fewer terms it takes.
+   - Solution: Use 10 to 20 terms in that range.
+
+6. **Tangent Line In Other Functions:**
+   - Description: The tangent line is only available for the quadratic. In the other functions, if you answer `S`, the program says so and continues without it.
+   - Solution: Answer `N`.
 
 ---
 

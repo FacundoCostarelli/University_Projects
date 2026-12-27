@@ -1,6 +1,6 @@
 /* [ESP] Programa principal de la resolución del 2do final 03-2023.
  * [ENG] Main program of the solution to the 2nd final exam, 03-2023. */
-#include funciones.h
+#include "functions.h"
 
 int main(int argc, char *argv[])
 {

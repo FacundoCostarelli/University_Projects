@@ -10,6 +10,8 @@
 
 /*Programa de prueba*/
 
+#include <stdio.h>
+
 /**
  * @brief [ESP] Función principal de prueba con comentarios intactos.
  *        [ENG] Test main function carrying some comments intact.

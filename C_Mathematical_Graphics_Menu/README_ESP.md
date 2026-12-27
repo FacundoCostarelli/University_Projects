@@ -123,9 +123,16 @@ Ctrl+D              <- terminar y guardar / finish and save
 4. **Problemas Con La Gráfica De La Tangente:**
    - Descripción: La forma de la gráfica de la tangente depende de varios factores:
      - Si comienza la gráfica en -89 a 89 grados.
-     - La cantidad de términos donde una cantidad muy grande pasados de los 30, arroja "nan" en algunos valores del vector de puntos.
-     - La cantidad de puntos que en general con un 10<=n<=20 debería funcionar sin problema y con una cantidad de puntos de entre 10 a 20.
+     - La cantidad de términos y de puntos. En general, entre 10 y 20 términos con 10 a 20 puntos funciona sin problema.
    - Solución: Ajustar los parámetros de la gráfica según sea necesario.
+
+5. **Valores "nan" En El Seno Y El Coseno:**
+   - Descripción: Con x de -360 a 360 grados, el seno desde 25 términos y el coseno desde 26 dan "nan" en los extremos, porque las potencias superan el máximo de un `float`. Cuanto más grande es el rango de x, menos términos hacen falta para que ocurra.
+   - Solución: Usar entre 10 y 20 términos en ese rango.
+
+6. **Recta Tangente En Otras Funciones:**
+   - Descripción: La recta tangente solo está disponible para la cuadrática. En las demás funciones, si se responde `S`, el programa lo avisa y continúa sin ella.
+   - Solución: Responder `N`.
    
 ---
 

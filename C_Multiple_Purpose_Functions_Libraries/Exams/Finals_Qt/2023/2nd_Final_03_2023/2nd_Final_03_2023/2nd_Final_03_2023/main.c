@@ -13,7 +13,7 @@ int main(int argc, char **argv)
     }
 
     printf("Ingrese el nro de barrio a filtrar: ");
-    scanf("%ud", &barrio_a_filtrar);
+    scanf("%u", &barrio_a_filtrar);
     __fpurge(stdin);
 
     // [ESP] Abro el archivo de entrada / [ENG] Open the input file

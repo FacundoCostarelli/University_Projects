@@ -299,7 +299,7 @@ void Imprimir_Lista_Simplemente_Enlazada_PILA_O_COLA(LISTAENERGIA **ptr1erElemen
     while(Nodo_Actual != NULL)
     {
         printf("Nombre y apellido del cliente: %s\n", Nodo_Actual->cliente.nombreyapellido);
-        printf("Codigo del cliente: %ud\n", Nodo_Actual->cliente.codigoCliente);
+        printf("Codigo del cliente: %u\n", Nodo_Actual->cliente.codigoCliente);
         printf("Consumo en kws: %.2f\n", Nodo_Actual->cliente.kws);
         Nodo_Actual = Nodo_Actual->sig;
     }

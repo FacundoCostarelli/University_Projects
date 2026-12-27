@@ -16,6 +16,13 @@
  *       2. Complex: sigaction() + select() to exit by keyboard or signal
  */
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <signal.h>
+#include <unistd.h>
+#include <sys/select.h>
+#include <termios.h>
+
 /* ===========================================================================
  * [ESP] PATRÓN 1 — SIMPLE: SALIR POR TEMPORIZADOR CON SIGALRM
  * [ENG] PATTERN 1 — SIMPLE: EXIT BY TIMER WITH SIGALRM
@@ -84,13 +91,6 @@ void misenal(int a)
  *       simultaneously monitor the keyboard and a timer.
  *       select() blocks until there is activity on stdin or the timer expires.
  * =========================================================================== */
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <signal.h>
-#include <unistd.h>
-#include <sys/select.h>
-#include <termios.h>
 
 volatile sig_atomic_t flag2 = 0;
 

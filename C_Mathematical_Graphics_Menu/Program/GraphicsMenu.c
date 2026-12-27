@@ -13,8 +13,8 @@
  * 
  * Es posible graficar una recta tangente derivada en un punto "a" interior del dominio
  * de una funcion original seleccionada previamente. Sin embargo, actualmente esto último solo está 
- * disponible para la función Cuadratica. Por lo que se le pide al usuario que en todos los demas casos, 
- * elija la opcion "N"(NO) a la pregunta de graficar recta tg derivada.
+ * disponible para la función Cuadratica. En todos los demas casos, si el usuario elige "S"(SI), 
+ * el programa lo avisa y continua sin graficar la recta tg derivada.
  * Además, no siempre sucede pero puede pasar que si el octave al abrir multiples ventanas, no grafica 
  * inmediatamente la Cuadratica con su recta tg, entonces debmos dar algunos cliks con el mouse como 
  * tratando de "arrastrar" esos clicks en dicha ventana, luego aparece correctamente el grafico. 
@@ -27,10 +27,10 @@
  * se podrá leer ni graficar.
  * El grafico de la tang, su forma depende de: 
  *  - Si comienza la gráfica en -89 a 89 grados. 
- *  - La cantidad de términos donde una cantidad muy grande pasados de los 30, arroja "nan" 
- *    en algunos valores del vector de puntos. 
- *  - La cantidad de puntos que en general con un 10<=n<=20 deberia funcionar sin problema 
- *    y con una cant de puntos de entre 10 a 20. 
+ *  - La cantidad de términos y de puntos: en general, con 10<=n<=20 y entre 10 y 20 puntos
+ *    deberia funcionar sin problema. 
+ * Con x de -360 a 360 grados, el seno desde 25 términos y el coseno 
+ * desde 26 arrojan "nan" en los extremos, porque las potencias superan el máximo de un float. Con 10<=n<=20 no ocurre.
  */
 
 /*ENG
@@ -48,8 +48,8 @@
  * 
  * It is possible to graph a tangent line derived at a point "a" within the domain
  * of a previously selected original function. However, currently, this is only 
- * available for the Quadratic function. Therefore, the user is asked to choose the option "N"(NO) 
- * for the question of graphing the derived tangent line in all other cases.
+ * available for the Quadratic function. In all other cases, if the user chooses "S"(YES), 
+ * the program says so and continues without graphing the derived tangent line.
  * Additionally, it does not always happen, but it may occur that if Octave opens multiple windows, 
  * it does not immediately graph the Quadratic with its tangent line, then we must give some clicks with the mouse 
  * as if trying to "drag" those clicks in that window, then the graph appears correctly. 
@@ -62,10 +62,10 @@
  * be read or graphed.
  * The graph of the tangent depends on: 
  *  - If the graph starts from -89 to 89 degrees. 
- *  - The number of terms where a very large number exceeding 30, throws "nan" 
- *    in some values of the point vector. 
- *  - The number of points that generally with a 10<=n<=20 should work without problems 
- *    and with a number of points between 10 to 20 it should be also fine. 
+ *  - The number of terms and points: in general, 10<=n<=20 with 10 to 20 points
+ *    should work without problems. 
+ * With x from -360 to 360 degrees, the sine from 25 terms and the cosine 
+ * from 26 throw "nan" at the ends, because the powers exceed the maximum of a float. With 10<=n<=20 this does not happen.
  */
 
 
@@ -111,6 +111,7 @@ void VectorpuntoCuadratica( int *fd, char *M, int *cantvectores, float coef1, fl
 float Cuadratica( float coef1, float coef2, float coef3, float x1 );
 void VectorDatosyPuntosRectaTangenteEnUnPuntoDeCuadratica( int *fd, char *M, float *Xmin, float *Xmax, float coef1, float coef2, float coef3 );
 float RectaTgDerivada( float xrtg, float a, float pendiente_en_a, float imagen_en_a );
+char RectaTangenteSoloEnCuadratica( char decision );
 
 void DatosPolinomio( float Coeficientes[], int *n );
 void VectorPuntosPolinomio( float *VectorCoefPolinomio, int n, int *fd, char *M, int *cantvectores );
@@ -341,6 +342,10 @@ int main(void)
 
                         }while( decision != 'S' && decision != 'N' );
                         
+                        //ESP: La recta tangente solo está disponible para la cuadrática.
+                        //ENG: The tangent line is only available for the quadratic.
+                        decision = RectaTangenteSoloEnCuadratica( decision );
+
                         //ESP: Almaceno la decisión asociada con el caracter ´S´ o ´N´ en el vector decisionrectaderivada.	
                         //ENG: Store the decision associated with the character ´S´ or ´N´ in the decisionrectaderivada vector.
                         decisionrectaderivada[contdecision] = decision;
@@ -363,6 +368,10 @@ int main(void)
 
                         }while( decision != 'S' && decision != 'N' );
                         
+                        //ESP: La recta tangente solo está disponible para la cuadrática.
+                        //ENG: The tangent line is only available for the quadratic.
+                        decision = RectaTangenteSoloEnCuadratica( decision );
+
                         //ESP: Almaceno la decisión asociada con el caracter ´S´ o ´N´ en el vector decisionrectaderivada.	
                         //ENG: Store the decision associated with the character ´S´ or ´N´ in the decisionrectaderivada vector.
                         decisionrectaderivada[contdecision] = decision;
@@ -444,6 +453,10 @@ int main(void)
 
                     }while( decision != 'S' && decision != 'N' );
                     
+                    //ESP: La recta tangente solo está disponible para la cuadrática.
+                    //ENG: The tangent line is only available for the quadratic.
+                    decision = RectaTangenteSoloEnCuadratica( decision );
+
                     //ESP: Almaceno la decisión asociada con el caracter ´S´ o ´N´ en el vector decisionrectaderivada.	
                     //ENG: Store the decision associated with the character ´S´ or ´N´ in the decisionrectaderivada vector.
                     decisionrectaderivada[contdecision] = decision;
@@ -473,6 +486,10 @@ int main(void)
 
                     }while( decision != 'S' && decision != 'N' );
                     
+                    //ESP: La recta tangente solo está disponible para la cuadrática.
+                    //ENG: The tangent line is only available for the quadratic.
+                    decision = RectaTangenteSoloEnCuadratica( decision );
+
                     //ESP: Almaceno la decisión asociada con el caracter ´S´ o ´N´ en el vector decisionrectaderivada.	
                     //ENG: Store the decision associated with the character ´S´ or ´N´ in the decisionrectaderivada vector.
                     decisionrectaderivada[contdecision] = decision;
@@ -502,6 +519,10 @@ int main(void)
 
                     }while( decision != 'S' && decision != 'N' );
                     
+                    //ESP: La recta tangente solo está disponible para la cuadrática.
+                    //ENG: The tangent line is only available for the quadratic.
+                    decision = RectaTangenteSoloEnCuadratica( decision );
+
                     //ESP: Almaceno la decisión asociada con el caracter ´S´ o ´N´ en el vector decisionrectaderivada.	
                     //ENG: Store the decision associated with the character ´S´ or ´N´ in the decisionrectaderivada vector.
                     decisionrectaderivada[contdecision] = decision;
@@ -537,6 +558,10 @@ int main(void)
 
                     }while( decision != 'S' && decision != 'N' );
                     
+                    //ESP: La recta tangente solo está disponible para la cuadrática.
+                    //ENG: The tangent line is only available for the quadratic.
+                    decision = RectaTangenteSoloEnCuadratica( decision );
+
                     //ESP: Almaceno la decisión asociada con el caracter ´S´ o ´N´ en el vector decisionrectaderivada.	
                     //ENG: Store the decision associated with the character ´S´ or ´N´ in the decisionrectaderivada vector.
                     decisionrectaderivada[contdecision] = decision;
@@ -572,6 +597,10 @@ int main(void)
 
                     }while( decision != 'S' && decision != 'N' );
                     
+                    //ESP: La recta tangente solo está disponible para la cuadrática.
+                    //ENG: The tangent line is only available for the quadratic.
+                    decision = RectaTangenteSoloEnCuadratica( decision );
+
                     //ESP: Almaceno la decisión asociada con el caracter ´S´ o ´N´ en el vector decisionrectaderivada.	
                     //ENG: Store the decision associated with the character ´S´ or ´N´ in the decisionrectaderivada vector.
                     decisionrectaderivada[contdecision] = decision;
@@ -607,6 +636,10 @@ int main(void)
 
                     }while( decision != 'S' && decision != 'N' );
                     
+                    //ESP: La recta tangente solo está disponible para la cuadrática.
+                    //ENG: The tangent line is only available for the quadratic.
+                    decision = RectaTangenteSoloEnCuadratica( decision );
+
                     //ESP: Almaceno la decisión asociada con el caracter ´S´ o ´N´ en el vector decisionrectaderivada.	
                     //ENG: Store the decision associated with the character ´S´ or ´N´ in the decisionrectaderivada vector.
                     decisionrectaderivada[contdecision] = decision;
@@ -642,6 +675,10 @@ int main(void)
 
                     }while( decision != 'S' && decision != 'N' );
                     
+                    //ESP: La recta tangente solo está disponible para la cuadrática.
+                    //ENG: The tangent line is only available for the quadratic.
+                    decision = RectaTangenteSoloEnCuadratica( decision );
+
                     //ESP: Almaceno la decisión asociada con el caracter ´S´ o ´N´ en el vector decisionrectaderivada.	
                     //ENG: Store the decision associated with the character ´S´ or ´N´ in the decisionrectaderivada vector.
                     decisionrectaderivada[contdecision] = decision;
@@ -1265,6 +1302,29 @@ float RectaTgDerivada( float xrtg, float a, float pendiente_en_a, float imagen_e
     float recta;
 
     return  recta = pendiente_en_a * ( xrtg - a ) + imagen_en_a; 
+}
+
+
+
+
+/* ESP
+ * @brief Avisa que la recta tangente solo está disponible para la cuadrática.
+ *
+ * @param decision Respuesta del usuario: 'S' (si) o 'N' (no).
+ * @return Siempre 'N', para no graficar una recta que no se calculó.
+ */
+/* ENG
+ * @brief Warns that the tangent line is only available for the quadratic.
+ *
+ * @param decision User's answer: 'S' (yes) or 'N' (no).
+ * @return Always 'N', so that a line that was not calculated is not plotted.
+ */
+char RectaTangenteSoloEnCuadratica( char decision )
+{
+    if( decision == 'S' )
+        printf("La recta tangente solo esta disponible para la cuadratica. Se continua sin ella.\n");
+
+    return 'N';
 }
 
 

@@ -161,10 +161,10 @@ void  CargaDeDatos_ListaSimplementeEnlazada( productos **ptrFirstElement, int *C
             scanf("%hhd", &(current->codigo));
             __fpurge(stdin);
 
-            if((current->codigo) < 1 && (current->codigo) > 10)
+            if((current->codigo) < 1 || (current->codigo) > 10)
                 printf("Ha ingresado mal su codigo. Vuelva a intentarlo\n");
 
-        } while((current->codigo) < 1 && (current->codigo) > 10);
+        } while((current->codigo) < 1 || (current->codigo) > 10);
 
 	    current = current->sig;
 	}
