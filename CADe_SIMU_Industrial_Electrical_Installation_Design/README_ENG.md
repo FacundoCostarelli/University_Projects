@@ -38,7 +38,7 @@ A plant has 46 loads: compressors, a cold room, servers, laboratories, an overhe
 | **Supply** | 13.2 kV, with a 630 kVA transformer |
 | **Low voltage** | 3 × 400/220 V, TT earthing scheme |
 | **Backup** | 60 kVA UPS and 180 kVA generator set |
-| **Annual energy** | 1383 MWh, with a load factor of 0.30 |
+| **Annual energy** | 1385 MWh, with a load factor of 0.30 |
 
 It is an academic exercise: the plant was not built, and the equipment was selected from manufacturers' catalogues.
 
@@ -66,7 +66,7 @@ flowchart TD
 
 | No. | Topic | Main result | Diagrams |
 | :---: | :--- | :--- | :--- |
-| 1 | Load centre | Load centre of the 46 loads at (23.6, 42.9) m; main board at (8.0, 32.9) m, next to the transformer | In the report |
+| 1 | Load centre | Position of the main board from 46 loads: (23.6, 42.9) m | In the report |
 | 2 | Transformer | 630 kVA, 13.2/0.4 kV, Dyn11 | In the report |
 | 3 | Load grouping | Distribution among section boards | In the report |
 | 4 | Transformer substation | Room, cells and main board layout | [View](Diagrams/04_Transformer_Substation) |
@@ -84,7 +84,7 @@ flowchart TD
 | 16 | Complete single-line diagram | The whole installation on two sheets | [View](Diagrams/16_Complete_Single_Line_Diagram) |
 | 17 | Warehouse lighting | 21 LED luminaires, 234 lx | [View](Diagrams/17_Warehouse_Lighting) |
 | 18 | Meeting room lighting | 8 LED panels, 589 lx | [View](Diagrams/18_Meeting_Room_Lighting) |
-| 19 | Annual energy | 1383 MWh per year | [View](Diagrams/19_Annual_Energy_Demand) |
+| 19 | Annual energy | 1385 MWh per year | [View](Diagrams/19_Annual_Energy_Demand) |
 | 20 | Solar installation | 14 panels, 7.7 kWp, 10,610 kWh per year | [View](Diagrams/20_Solar_Installation) |
 | 21 | Electric vehicle charging | 4 chargers of 11 kW | [View](Diagrams/21_EV_Charging) |
 | 22 | Fire-fighting network | 22 kW pumps and a 3 HP jockey pump | [View](Diagrams/22_Fire_Fighting_Network) |

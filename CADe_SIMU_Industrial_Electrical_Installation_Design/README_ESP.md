@@ -38,7 +38,7 @@ Una planta tiene 46 cargas: compresores, una cámara frigorífica, servidores, l
 | **Alimentación** | 13,2 kV, con un transformador de 630 kVA |
 | **Baja tensión** | 3 × 400/220 V, esquema de puesta a tierra TT |
 | **Respaldo** | UPS de 60 kVA y grupo electrógeno de 180 kVA |
-| **Energía anual** | 1383 MWh, con un factor de carga de 0,30 |
+| **Energía anual** | 1385 MWh, con un factor de carga de 0,30 |
 
 Es un ejercicio académico: la planta no se construyó y los equipos se eligieron de catálogos de fabricantes.
 
@@ -66,7 +66,7 @@ flowchart TD
 
 | N.º | Tema | Resultado principal | Planos |
 | :---: | :--- | :--- | :--- |
-| 1 | Centro de carga | Centro de las 46 cargas en (23,6; 42,9) m; tablero general en (8,0; 32,9) m, junto al transformador | En el informe |
+| 1 | Centro de carga | Ubicación del tablero general a partir de 46 cargas: (23,6; 42,9) m | En el informe |
 | 2 | Transformador | 630 kVA, 13,2/0,4 kV, Dyn11 | En el informe |
 | 3 | Agrupamiento de cargas | Reparto en tableros seccionales | En el informe |
 | 4 | Centro de transformación | Local, celdas y disposición del tablero general | [Ver](Diagrams/04_Transformer_Substation) |
@@ -84,7 +84,7 @@ flowchart TD
 | 16 | Unifilar completo | Toda la instalación en dos hojas | [Ver](Diagrams/16_Complete_Single_Line_Diagram) |
 | 17 | Iluminación del depósito | 21 luminarias LED, 234 lx | [Ver](Diagrams/17_Warehouse_Lighting) |
 | 18 | Iluminación de la sala de reuniones | 8 paneles LED, 589 lx | [Ver](Diagrams/18_Meeting_Room_Lighting) |
-| 19 | Energía anual | 1383 MWh por año | [Ver](Diagrams/19_Annual_Energy_Demand) |
+| 19 | Energía anual | 1385 MWh por año | [Ver](Diagrams/19_Annual_Energy_Demand) |
 | 20 | Instalación solar | 14 paneles, 7,7 kWp, 10 610 kWh por año | [Ver](Diagrams/20_Solar_Installation) |
 | 21 | Recarga de vehículos eléctricos | 4 cargadores de 11 kW | [Ver](Diagrams/21_EV_Charging) |
 | 22 | Red de incendio | Bombas de 22 kW y bomba jockey de 3 HP | [Ver](Diagrams/22_Fire_Fighting_Network) |
