@@ -23,7 +23,7 @@
 ---
 
 ## Works
-Each folder contains `ENG` and `ESP`, with the same work in English and Spanish. `ENG/Solutions` has the exercises solved by hand, typeset in English, with the corrections marked in each document. `ESP/Resoluciones` has the original handwritten sheets.
+Each folder contains `ENG` and `ESP`, with the same work in English and Spanish. `ENG/Solutions` has the exercises solved by hand, typeset in English, with the corrections marked in each document. `ESP/Resoluciones` has the original handwritten sheets. The complete reports in English include these typeset solutions.
 
 | Folder | Topic | Report | Other files |
 | :--- | :--- | :--- | :--- |

@@ -23,7 +23,7 @@
 ---
 
 ## Trabajos
-Cada carpeta contiene `ENG` y `ESP`, con el mismo trabajo en inglés y español. `ESP/Resoluciones` tiene las hojas originales de los ejercicios resueltos a mano. `ENG/Solutions` tiene esas mismas resoluciones tipeadas en inglés, con las correcciones marcadas en cada documento.
+Cada carpeta contiene `ENG` y `ESP`, con el mismo trabajo en inglés y español. `ESP/Resoluciones` tiene las hojas originales de los ejercicios resueltos a mano. `ENG/Solutions` tiene esas mismas resoluciones tipeadas en inglés, con las correcciones marcadas en cada documento. Los informes completos en inglés incluyen estas resoluciones tipeadas.
 
 | Carpeta | Tema | Informe | Otros archivos |
 | :--- | :--- | :--- | :--- |
