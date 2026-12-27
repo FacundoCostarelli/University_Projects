@@ -145,7 +145,7 @@ GeeksforGeeks main page and help other Geeks.
 Please write comments if you find anything incorrect, or if you want to
 ▲Diﬀerence between Structure and Union in C - Geeksfo... https://www.geeksforgeeks.org/diﬀerence-structure-union-c/
 7 of 11 8/6/22, 17:09
-Horoscope CompatibilityAre you compatible with your pa�ner &other people? Take the test - Find out the answer!NebulaLearn More
+Horoscope CompatibilityAre you compatible with your partner &other people? Take the test - Find out the answer!NebulaLearn More
 RECOMMENDED ARTICLES Page : 12 3share more information about the topic discussed above.
 Next
 Union in CLike 87

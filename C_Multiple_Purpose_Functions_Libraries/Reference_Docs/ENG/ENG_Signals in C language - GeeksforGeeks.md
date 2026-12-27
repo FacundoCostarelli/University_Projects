@@ -80,12 +80,12 @@ Similar Reads
 1. Program error signals
 2. Control Signals in 8155 Microprocessor
 3. Communication between two processes using signals in C
-4. Di�erence Between C Language and LISP Language
+4. Difference Between C Language and LISP Language
 5. A C Programming Language Puzzle
 6. Convert C/C++ code to assembly language
-7. Di�erence between %d and %i format specifier in C language
+7. Difference between %d and %i format specifier in C language
 8. lvalue and rvalue in C language
-9. Di�erence between while(1) and while(0) in C language
+9. Difference between while(1) and while(0) in C language
 10. kbhit in C languagecounter = 3 //(child’s handler) 
 counter = 5 //(parent's main) 
 Last Updated: 08 Feb, 2018 25

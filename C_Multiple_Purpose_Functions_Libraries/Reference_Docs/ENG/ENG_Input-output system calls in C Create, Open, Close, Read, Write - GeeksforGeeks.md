@@ -248,7 +248,7 @@ system callNext
 Mutex vs Semaphore
 ▲Input-output system calls in C | Create, Open, Close, Re... https://www.geeksforgeeks.org/input-output-system-call...
 13 of 17 8/14/22, 11:18 PM
-NetSuiteLatamDojo's #1 Pa�ner, NetSuite E-Learning for the Entire Region: We are +13 years old
+NetSuiteLatamDojo's #1 Partner, NetSuite E-Learning for the Entire Region: We are +13 years old
 NetSuite experience.LatamReadyOpen
 RECOMMENDED ARTICLES Page : 12 3
 lseek() in C/C++ to read the
