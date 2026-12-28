@@ -376,7 +376,7 @@ Para mayor información y detalles se sugiere consultar los siguientes enlaces. 
 - [Procesamiento De Imágenes En C - Segunda Edición - Dwayne Phillips](https://homepages.inf.ed.ac.uk/rbf/BOOKS/PHILLIPS/cips2ed.pdf)
 - [BMP File Format](https://gibberlings3.github.io/iesdp/file_formats/ie_formats/bmp.htm)
 - [RGB To Grayscale Image Using C - Explicación Y Código De Ejemplo](https://abhijitnathwani.github.io/blog/2018/01/08/rgbtogray-Image-using-C)
-- [Fórmula De Conversión RGB A Grayscale](https://www.tutorialspoint.com/dip/grayscale_to_rgb_conversion)
+- [Fórmula De Conversión RGB A Grayscale](https://www.tutorialspoint.com/dip/grayscale_to_rgb_conversion.htm)
 - [Fórmula De Conversión RGB A Grayscale](https://www.dynamsoft.com/blog/insights/image-processing/image-processing-101-color-space-conversion/)
 - [Solución Al Problema De Padding - Conversión RBG A Grayscale](https://stackoverflow.com/questions/54173733/convert-rgb-to-grayscale-in-bare-c)
 - [Grayscale To Black And white Image Using C - Explicación Y Código De Ejemplo](https://abhijitnathwani.github.io/blog/2018/01/07/Black-and-White-Image-using-C)
