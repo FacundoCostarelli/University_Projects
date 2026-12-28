@@ -203,7 +203,8 @@ el prefijo automático de los ejes. Se cambia en el perfil
 contradicen: cuando el eje pasa a mV o a mA usa el mismo factor que la tarjeta,
 y el rótulo del eje en el lugar del valor medido da el mismo número. La
 exportación quedó en el
-[issue #38](https://github.com/ebelmonteutn/power-meter/issues/38).
+[issue #38](https://github.com/ebelmonteutn/power-meter/issues/38). (Los
+issues están en el repositorio privado del grupo: solo los abre el equipo.)
 
 Los JSON exportados contienen versión de esquema, fecha, versión de aplicación,
 perfil y preferencias validadas. Campos desconocidos se ignoran y el archivo

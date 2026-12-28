@@ -2,7 +2,7 @@
 
 [English](README_ENG.md) | **Español**
 
-> **Nota de publicación (26/12/2026):** copia del proyecto publicada en University_Projects con autorización del Grupo 5. La licencia no cambia: leer el proyecto es libre, y reutilizarlo requiere permiso del grupo. No se incluyen los PDF de terceros, los videos que ya están en YouTube ni los archivos de configuración del repositorio original.
+> **Nota de publicación (26/12/2026):** copia del proyecto publicada en University_Projects con autorización del Grupo 5. La licencia no cambia: leer el proyecto es libre, y reutilizarlo requiere permiso del grupo. No se incluyen los PDF de terceros, los videos que ya están en YouTube ni los archivos de configuración del repositorio original. Los enlaces a `github.com/ebelmonteutn/power-meter` (issues, pull requests y avisos de seguridad) llevan al repositorio privado del grupo: solo los abre el equipo.
 
 Proyecto de **Medidas Electrónicas I (R4053), Grupo 5**, Departamento de Ingeniería Electrónica, **Universidad Tecnológica Nacional — Facultad Regional Buenos Aires (UTN FRBA)**, vinculado al laboratorio de energía undimotriz.
 

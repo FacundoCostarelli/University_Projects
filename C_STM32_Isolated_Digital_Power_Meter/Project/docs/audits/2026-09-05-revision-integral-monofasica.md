@@ -165,7 +165,7 @@ ERC/DRC/netlist se generaron con KiCad 10.0.3 mediante CLI, `--severity-all`, DR
 
 ## Fuentes primarias consultadas
 
-- [S1: AMS1117, datasheet de Advanced Monolithic Systems, copia alojada por tercero](https://datasheet4u.com/pdf-down/A/M/S/AMS1117_AdvancedMonolithicSystems.pdf). El enlace del fabricante incluido en el esquema no respondió; la identidad de la variante física debe confirmarse.
+- [S1: AMS1117, datasheet de Advanced Monolithic Systems, copia alojada por tercero](https://datasheet4u.com/pdf-down/A/M/S/AMS1117_AdvancedMonolithicSystems.pdf). El enlace del fabricante incluido en el esquema no respondió; la identidad de la variante física debe confirmarse. (28/12/2026: esa copia ya no está disponible; el [datasheet del fabricante](http://www.advanced-monolithic.com/pdf/ds1117.pdf) volvió a responder.)
 - [S2: Vishay IL300](https://www.vishay.com/docs/83622/il300.pdf).
 - [S3: RECOM REC10K-AW](https://recom-power.com/pdf/Econoline/REC10K-AW.pdf). Pinout del convertidor consistente con netlist; CTRL a 9 V está dentro del intervalo de encendido declarado. No extender la alimentación del conjunto a 24 V sin revisar CTRL y reguladores.
 - [S4: CLI oficial KiCad 10](https://docs.kicad.org/10.0/en/cli/cli.html).

@@ -2,7 +2,7 @@
 
 **English** | [Español](README.md)
 
-> **Publication note (26/12/2026):** copy of the project published in University_Projects with the authorization of Group 5. The license does not change: anyone may read the project, and reusing it requires the group's permission. Third-party PDFs, the videos already on YouTube and the configuration files of the original repository are not included.
+> **Publication note (26/12/2026):** copy of the project published in University_Projects with the authorization of Group 5. The license does not change: anyone may read the project, and reusing it requires the group's permission. Third-party PDFs, the videos already on YouTube and the configuration files of the original repository are not included. Links to `github.com/ebelmonteutn/power-meter` (issues, pull requests and security advisories) lead to the group's private repository: only the team can open them.
 
 Project of **Electronic Measurements I (R4053), Group 5**, Department of Electronic Engineering, **National Technological University, Buenos Aires Regional Faculty (UTN FRBA)**, linked to the wave-energy laboratory.
 

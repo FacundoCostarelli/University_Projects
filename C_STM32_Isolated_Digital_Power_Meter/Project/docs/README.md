@@ -1,5 +1,7 @@
 # Documentación del proyecto
 
+> Los enlaces a `github.com/ebelmonteutn/power-meter` (issues y pull requests) que aparecen en estas notas llevan al repositorio privado del grupo: solo los abre el equipo.
+
 ## Punto de entrada
 
 - [Estado verificado y actualización posterior](status/2026-09-05-estado-proyecto.md).
