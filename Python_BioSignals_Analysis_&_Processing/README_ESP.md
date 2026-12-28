@@ -31,7 +31,7 @@
 | [2_ECG_Evaluation_&_Pathology_Determination](2_ECG_Evaluation_&_Pathology_Determination) | Filtrado, detección de puntos del ECG e intervalos clínicos |
 | [3_Sistemic_Circulation_Modelling_by_Windkessel_Circuit_Model](3_Sistemic_Circulation_Modelling_by_Windkessel_Circuit_Model) | Modelos de dos y tres elementos del sistema arterial |
 
-Las carpetas 2 y 3 tienen los notebooks en español (`ESP`) e inglés (`ENG`), las consignas en ambos idiomas (`Instructions_In_Spanish`, `Instructions_In_English`) y los notebooks de referencia del curso.
+Las carpetas 2 y 3 tienen los notebooks en español (`ESP`) e inglés (`ENG`), las consignas en ambos idiomas (`Instructions_In_Spanish`, `Instructions_In_English`) y los notebooks de referencia del curso, también con una versión en inglés (`ENG_`).
 
 ---
 
