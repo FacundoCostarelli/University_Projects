@@ -14,7 +14,7 @@ Projects developed during the Electronic Engineering degree at the National Tech
 | :--- | :--- | :--- |
 | [Pulse oximeter](Cplusplus_Pulse_Oximeter/README_ENG.md) | Heart rate and SpO₂ meter with LPC845, MAX30102, ESP8266, KiCad board and Qt interface | C++, Qt, KiCad |
 | [LPC845 embedded systems](Cplusplus_LPC845_Embedded_Systems/README_ENG.md) | Timers, interrupts, displays, keypads, UART and state machines | C++, MCUXpresso |
-| [Digital ECG monitor](C_FreeRTOS_Digital_ECG_Monitor/README_ENG.md) | Portable monitor with real-time filters, beat detection, microSD and PC application, with videos | C, STM32, FreeRTOS, KiCad, Python |
+| [Digital ECG monitor](C_STM32_Digital_ECG_Monitor/README_ENG.md) | Portable monitor with real-time filters, beat detection, microSD and PC application, with videos | C, STM32, FreeRTOS, KiCad, Python |
 | [Isolated digital power meter](C_STM32_Isolated_Digital_Power_Meter/README_ENG.md) | Voltage, current, power and harmonics, compared with a Fluke 435-II, with firmware, board, report and videos | C, STM32, KiCad, Python |
 | [UART LED command parser](C_FreeRTOS_UART_LED_Command_Parser/README_ENG.md) | Validation of serial commands with tasks, queues and semaphores | C, STM32, FreeRTOS |
 | [ADC and DAC waveform generator](C_STM32_ADC_DAC_Waveform_Generator/README_ENG.md) | Four waveforms with adjustable amplitude and frequency, by DMA | C, STM32 |

@@ -196,7 +196,7 @@ La señal tiene la prioridad más alta: ni una tarjeta lenta ni un menú interru
 
 ```bash
 git clone https://github.com/FacundoCostarelli/University_Projects.git
-cd "University_Projects/C_FreeRTOS_Digital_ECG_Monitor"
+cd "University_Projects/C_STM32_Digital_ECG_Monitor"
 ```
 
 2. Probá la aplicación de PC **sin ningún hardware**. Reproduce un registro real:

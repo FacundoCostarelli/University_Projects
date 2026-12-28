@@ -14,7 +14,7 @@ Proyectos desarrollados durante la carrera de Ingeniería Electrónica en la Uni
 | :--- | :--- | :--- |
 | [Oxímetro de pulso](Cplusplus_Pulse_Oximeter/README_ESP.md) | Medidor de frecuencia cardíaca y SpO₂ con LPC845, MAX30102, ESP8266, placa en KiCad e interfaz Qt | C++, Qt, KiCad |
 | [Sistemas embebidos con LPC845](Cplusplus_LPC845_Embedded_Systems/README_ESP.md) | Timers, interrupciones, displays, teclados, UART y máquinas de estados | C++, MCUXpresso |
-| [Monitor de ECG digital](C_FreeRTOS_Digital_ECG_Monitor/README_ESP.md) | Monitor portátil con filtros en tiempo real, detección de latidos, microSD y aplicación de PC, con videos | C, STM32, FreeRTOS, KiCad, Python |
+| [Monitor de ECG digital](C_STM32_Digital_ECG_Monitor/README_ESP.md) | Monitor portátil con filtros en tiempo real, detección de latidos, microSD y aplicación de PC, con videos | C, STM32, FreeRTOS, KiCad, Python |
 | [Vatímetro digital aislado](C_STM32_Isolated_Digital_Power_Meter/README_ESP.md) | Tensión, corriente, potencia y armónicos, comparado con un Fluke 435-II, con firmware, placa, informe y videos | C, STM32, KiCad, Python |
 | [Intérprete de comandos UART para LED](C_FreeRTOS_UART_LED_Command_Parser/README_ESP.md) | Validación de comandos serie con tareas, colas y semáforos | C, STM32, FreeRTOS |
 | [Generador de formas de onda con ADC y DAC](C_STM32_ADC_DAC_Waveform_Generator/README_ESP.md) | Cuatro formas de onda con amplitud y frecuencia ajustables, por DMA | C, STM32 |

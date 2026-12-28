@@ -202,7 +202,7 @@ The texts on the screen of the device and in the PC application are in Spanish. 
 
 ```bash
 git clone https://github.com/FacundoCostarelli/University_Projects.git
-cd "University_Projects/C_FreeRTOS_Digital_ECG_Monitor"
+cd "University_Projects/C_STM32_Digital_ECG_Monitor"
 ```
 
 2. Try the PC application **without any hardware**. It plays a real recording:
