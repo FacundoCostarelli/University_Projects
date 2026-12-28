@@ -69,8 +69,8 @@ This section establishes the basis for numerical calculus, covering complex numb
 | Euler Validation (`script_a6`) | Roots Visualization (`script_a4`) |
 | :---: | :---: |
 | **Numerical Approximation** | **Complex Plane and Phasors** |
-| [View Full Report](Scripts/Part_A/publish_script_a6/script_a6.html) | [View Full Report](Scripts/Part_A/publish_script_a4/script_a4.html) |
-| *(Console: e_aprox vs e_real)* | [![Roots Graph](Scripts/Part_A/publish_script_a4/script_a4_01.png)](Scripts/Part_A/publish_script_a4/script_a4.html) |
+| [View Full Report](Scripts/Part_A/publish_script_a6/ENG_script_a6.html) | [View Full Report](Scripts/Part_A/publish_script_a4/ENG_script_a4.html) |
+| *(Console: e_aprox vs e_real)* | [![Roots Graph](Scripts/Part_A/publish_script_a4/script_a4_01.png)](Scripts/Part_A/publish_script_a4/ENG_script_a4.html) |
 
 ---
 
@@ -97,8 +97,8 @@ Delves into signal generation, symmetry properties, and the response of LTI syst
 | Impulse Response and Convolution (`script_b5`) |
 | :---: |
 | **Input, Impulse Response h(t), and Output y(t)** |
-| [View Full Report](Scripts/Part_B/publish_script_b5/script_b5.html) |
-| [![Convolution Graph](Scripts/Part_B/publish_script_b5/script_b5_01.png)](Scripts/Part_B/publish_script_b5/script_b5.html) |
+| [View Full Report](Scripts/Part_B/publish_script_b5/ENG_script_b5.html) |
+| [![Convolution Graph](Scripts/Part_B/publish_script_b5/ENG_script_b5_01.png)](Scripts/Part_B/publish_script_b5/ENG_script_b5.html) |
 | *The graph shows the output dynamics calculated via the convolution integral.* |
 
 ---
@@ -125,8 +125,8 @@ Resolution of Ordinary Differential Equations (ODE) to model electrical circuits
 | ![RL Derivation](Scripts/Part_C/publish_script_c2/Obtención%20EDO%20script_c2.jpeg) | ![RLC Derivation](Scripts/Part_C/publish_script_c4/Obtención%20EDO%20script_c4.jpeg) |
 | Full solution: [English](ENG_Matrix_ODE_Solution_script_c2.pdf), [handwritten in Spanish](EDO_matricial_resolución_script_c2.pdf) | Full solution: [English](ENG_Matrix_ODE_Solution_script_c4.pdf), [handwritten in Spanish](EDO_matricial_resolucion_script_c4.pdf) |
 | **Pulse Response** | **Underdamped Response** |
-| [View Full Report](Scripts/Part_C/publish_script_c2/script_c2.html) | [View Full Report](Scripts/Part_C/publish_script_c4/script_c4.html) |
-| [![RL Graph](Scripts/Part_C/publish_script_c2/script_c2_01.png)](Scripts/Part_C/publish_script_c2/script_c2.html) | [![RLC Graph](Scripts/Part_C/publish_script_c4/script_c4_03.png)](Scripts/Part_C/publish_script_c4/script_c4.html) |
+| [View Full Report](Scripts/Part_C/publish_script_c2/ENG_script_c2.html) | [View Full Report](Scripts/Part_C/publish_script_c4/ENG_script_c4.html) |
+| [![RL Graph](Scripts/Part_C/publish_script_c2/script_c2_01.png)](Scripts/Part_C/publish_script_c2/ENG_script_c2.html) | [![RLC Graph](Scripts/Part_C/publish_script_c4/ENG_script_c4_03.png)](Scripts/Part_C/publish_script_c4/ENG_script_c4.html) |
 
 ---
 

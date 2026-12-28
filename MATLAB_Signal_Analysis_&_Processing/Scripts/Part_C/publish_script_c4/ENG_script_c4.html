@@ -1,0 +1,169 @@
+
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head>
+      <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+   <!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      --><title>script_c4</title><meta name="generator" content="MATLAB 9.0"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2023-11-02"><meta name="DC.source" content="script_c4.m"><style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; } 
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style></head><body><div class="content"><h2>Contents</h2><div><ul><li><a href="#1">Script_c4</a></li><li><a href="#2">Program to solve the 2nd-order ODE</a></li></ul></div><h2>Script_c4<a name="1"></a></h2><pre class="codeinput">clc; <span class="comment">% Clears the Command Window</span>
+clear; <span class="comment">% Clears the Workspace by freeing memory (variables)</span>
+close <span class="string">all</span>; <span class="comment">% Closes all figures</span>
+</pre><h2>Program to solve the 2nd-order ODE<a name="2"></a></h2><pre class="codeinput">dt = 0.01; <span class="comment">% Creates the time differential</span>
+ti = -1; tf=15; <span class="comment">% Creates the start and end time variables</span>
+t = ti: dt : tf; <span class="comment">% Creates a time vector</span>
+
+x = @(t) esc(t); <span class="comment">% Defines an anonymous function for the signal x, with t as input parameter</span>
+
+<span class="comment">% Case 1: Critically damped</span>
+R = 4;  L = 2;  C = 0.5; <span class="comment">% Defines the constants of the series RLC circuit</span>
+[t_caso1, vc_caso1] = f_resRLC(R, L, C, t, x); <span class="comment">% Calculates t and vc with the function f_resRLC</span>
+
+max_vc_caso1 = max(vc_caso1); <span class="comment">% Creates variables that store the maximum and minimum, so the axis limits can be set automatically for a better plot</span>
+min_vc_caso1 = min(vc_caso1);
+
+figure;
+plot(t, x(t), t_caso1, vc_caso1); grid <span class="string">on</span>; axis([t(1) t(end) min_vc_caso1-1 max_vc_caso1+1]); <span class="comment">% Case 1 plot of the signals vc(t) and x(t)</span>
+title(<span class="string">'Capacitor voltage and input signal'</span>);
+xlabel(<span class="string">'t[s]'</span>); legend(<span class="string">'x_{(t)}'</span>, <span class="string">'v_c'</span>);
+
+
+<span class="comment">% Case 2: Overdamped</span>
+R = 6;  L = 2;  C = 0.5; <span class="comment">% Defines the constants of the series RLC circuit</span>
+[t_caso2, vc_caso2] = f_resRLC(R, L, C, t, x); <span class="comment">% Calculates t and vc with the function f_resRLC</span>
+
+max_vc_caso2 = max(vc_caso2); <span class="comment">% Creates variables that store the maximum and minimum, so the axis limits can be set automatically for a better plot</span>
+min_vc_caso2 = min(vc_caso2);
+
+figure;
+plot(t, x(t), t_caso2, vc_caso2); grid <span class="string">on</span>; axis([t(1) t(end) min_vc_caso2-1 max_vc_caso2+1]); <span class="comment">% Case 2 plot of the signals vc(t) and x(t)</span>
+title(<span class="string">'Capacitor voltage and input signal'</span>);
+xlabel(<span class="string">'t[s]'</span>); legend(<span class="string">'x_{(t)}'</span>, <span class="string">'v_c'</span>);
+
+<span class="comment">% Case 3: Underdamped</span>
+R = 2;  L = 2;  C = 0.5; <span class="comment">% Defines the constants of the series RLC circuit</span>
+[t_caso3, vc_caso3] = f_resRLC(R, L, C, t, x); <span class="comment">% Calculates t and vc with the function f_resRLC</span>
+
+max_vc_caso3 = max(vc_caso3); <span class="comment">% Creates variables that store the maximum and minimum, so the axis limits can be set automatically for a better plot</span>
+min_vc_caso3 = min(vc_caso3);
+
+figure;
+plot(t, x(t), t_caso3, vc_caso3); grid <span class="string">on</span>; axis([t(1) t(end) min_vc_caso3-1 max_vc_caso3+1]); <span class="comment">% Case 3 plot of the signals vc(t) and x(t)</span>
+title(<span class="string">'Capacitor voltage and input signal'</span>);
+xlabel(<span class="string">'t[s]'</span>); legend(<span class="string">'x_{(t)}'</span>, <span class="string">'v_c'</span>);
+</pre><img vspace="5" hspace="5" src="ENG_script_c4_01.png" style="width:560px;height:420px;" alt=""> <img vspace="5" hspace="5" src="ENG_script_c4_02.png" style="width:560px;height:420px;" alt=""> <img vspace="5" hspace="5" src="ENG_script_c4_03.png" style="width:560px;height:420px;" alt=""> <p class="footer"><br><a href="http://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2016a</a><br></p></div><!--
+##### SOURCE BEGIN #####
+%% Script_c4
+clc; % Clears the Command Window
+clear; % Clears the Workspace by freeing memory (variables)
+close all; % Closes all figures
+
+%% Program to solve the 2nd-order ODE
+
+dt = 0.01; % Creates the time differential
+ti = -1; tf=15; % Creates the start and end time variables
+t = ti: dt : tf; % Creates a time vector  
+
+x = @(t) esc(t); % Defines an anonymous function for the signal x, with t as input parameter
+
+% Case 1: Critically damped
+R = 4;  L = 2;  C = 0.5; % Defines the constants of the series RLC circuit 
+[t_caso1, vc_caso1] = f_resRLC(R, L, C, t, x); % Calculates t and vc with the function f_resRLC
+
+max_vc_caso1 = max(vc_caso1); % Creates variables that store the maximum and minimum, so the axis limits can be set automatically for a better plot
+min_vc_caso1 = min(vc_caso1);
+
+figure;
+plot(t, x(t), t_caso1, vc_caso1); grid on; axis([t(1) t(end) min_vc_caso1-1 max_vc_caso1+1]); % Case 1 plot of the signals vc(t) and x(t)
+title('Capacitor voltage and input signal'); 
+xlabel('t[s]'); legend('x_{(t)}', 'v_c');
+
+
+% Case 2: Overdamped
+R = 6;  L = 2;  C = 0.5; % Defines the constants of the series RLC circuit 
+[t_caso2, vc_caso2] = f_resRLC(R, L, C, t, x); % Calculates t and vc with the function f_resRLC
+
+max_vc_caso2 = max(vc_caso2); % Creates variables that store the maximum and minimum, so the axis limits can be set automatically for a better plot
+min_vc_caso2 = min(vc_caso2);
+
+figure;
+plot(t, x(t), t_caso2, vc_caso2); grid on; axis([t(1) t(end) min_vc_caso2-1 max_vc_caso2+1]); % Case 2 plot of the signals vc(t) and x(t)
+title('Capacitor voltage and input signal'); 
+xlabel('t[s]'); legend('x_{(t)}', 'v_c');
+
+% Case 3: Underdamped
+R = 2;  L = 2;  C = 0.5; % Defines the constants of the series RLC circuit  
+[t_caso3, vc_caso3] = f_resRLC(R, L, C, t, x); % Calculates t and vc with the function f_resRLC
+
+max_vc_caso3 = max(vc_caso3); % Creates variables that store the maximum and minimum, so the axis limits can be set automatically for a better plot
+min_vc_caso3 = min(vc_caso3);
+
+figure;
+plot(t, x(t), t_caso3, vc_caso3); grid on; axis([t(1) t(end) min_vc_caso3-1 max_vc_caso3+1]); % Case 3 plot of the signals vc(t) and x(t)  
+title('Capacitor voltage and input signal'); 
+xlabel('t[s]'); legend('x_{(t)}', 'v_c');
+
+
+
+##### SOURCE END #####
+--></body></html>
