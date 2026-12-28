@@ -163,7 +163,7 @@ The signal has the highest priority: a slow card or a menu never interrupts the 
 
 ## Skills
 - Real-time firmware in C: FreeRTOS tasks, queues, priorities and stack measurement.
-- Peripherals: ADC with timer and DMA, SPI, parallel bus, USB CDC and FatFs file system.
+- Peripherals: ADC with timer and DMA, SPI, parallel bus, USB (HID and CDC) and FatFs file system.
 - Digital signal processing: FIR and IIR filters, decimation and beat detection with CMSIS-DSP.
 - Validation of an algorithm with real and synthetic data in Python.
 - Schematic and PCB design in KiCad, assembly and fault finding.
@@ -181,6 +181,8 @@ The signal has the highest priority: a slow card or a menu never interrupts the 
 | [3_Hardware](3_Hardware) | KiCad shield, FreeCAD enclosure and wiring diagrams |
 | [Documents](Documents) | Report and manuals, in English and Spanish |
 | [Subtitles](Subtitles) | Subtitles of the videos, in English and Spanish |
+
+> **Version in development:** the USB changed from a COM port (CDC) to HID (Human Interface Device). It builds and was checked with a simulation, but it has not been tested on the board yet. The report, manuals, videos and screenshots belong to the [version with a COM port](https://github.com/FacundoCostarelli/University_Projects/tree/2b4afdf/C_FreeRTOS_Digital_ECG_Monitor), already tested.
 
 **Documents:** [final report](Documents/ENG_01_Final_Report_ECG.pdf) · [code annex](Documents/ENG_02_Code_Annex_ECG.pdf) · [engineering manual](Documents/ENG_03_Engineering_Manual_ECG.pdf) · [repair manual](Documents/ENG_04_Repair_Manual_ECG.pdf) · [user manual](Documents/ENG_05_User_Manual_ECG.pdf) · [summary](Documents/ENG_06_Summary_ECG.pdf)
 

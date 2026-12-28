@@ -6,8 +6,8 @@ Two uses in the same window:
 
 - **Live:** it shows on the PC, in real time, the ECG and the parameters that the
   device shows on its screen. The device is connected through its own USB (USB OTG
-  FS, full speed) and Windows sees it as a serial port, **USB Serial Device (COMx)**,
-  without installing drivers.
+  FS, full speed) and Windows sees it as an **HID device** (Human Interface Device),
+  without installing drivers and without creating a COM port.
 - **File:** it opens the records saved by the device on the microSD (`ECG_nnnn.CSV`)
   or by the interface on the PC, to review them (section 4).
 
@@ -30,14 +30,14 @@ python ecg_monitor_usb.py
 ```
 
 1. Connect the USB cable of the device to the PC (see the wiring below).
-2. In **Puerto** (port), `ECG TD2 (USB)` appears first. If it does not appear, press **↻**.
+2. In **Equipo** (device), `ECG TD2 UTN FRBA (HID 0483:5750)` appears. If it does not appear, press **↻**.
 3. Press **Conectar** (connect). The trace moves to the left and the panel is updated 10 times per second.
 4. **● Grabar CSV** (record CSV) saves what is received in `registros_pc/ECG_PC_<date>_<time>.csv`.
 
 Other ways to start:
 
 ```
-python ecg_monitor_usb.py --puerto COM5                     connects directly
+python ecg_monitor_usb.py --conectar                        connects directly
 python ecg_monitor_usb.py --archivo F:\ECG_0005.CSV         opens a microSD record
 python ecg_monitor_usb.py --archivo F:\ECG_0005.CSV --desde 120    from second 120
 python ecg_monitor_usb.py --demo                            without the board: simulates the USB data with ECG_0003.CSV
@@ -91,9 +91,19 @@ new and used electrodes. Always compare with the same filter (FIR or IIR), becau
 filter changes how much noise passes. Measured values: `ECG_0003` 8.4 µV (without USB); PC
 records of December 15: 4.7 to 13.1 µV (with USB).
 
-## 5. Protocol (text, one line per message, CR LF)
+## 5. Protocol
 
-Every 100 ms the device sends:
+The device is a vendor-defined HID (usage page 0xFF00), with VID 0483 and PID 5750. It
+sends 64-byte reports, which the PC polls every 1 ms:
+
+| Byte | Content |
+|---|---|
+| 0 | Number of valid text bytes (1 to 62). |
+| 1 | Report number (0 to 255, cyclic). If it jumps, a report was lost and the current line is dropped. |
+| 2 to 63 | Text, padded with zeros. |
+
+The text of consecutive reports forms lines, one per message, ended in CR LF. Every
+100 ms the device sends (in 3 to 6 reports):
 
 | Line | Content |
 |---|---|
@@ -102,7 +112,8 @@ Every 100 ms the device sends:
 | `B,<r>` | New valid beat: sample number of the R wave. |
 | `I,ECG_TD2,1,250,1365` | Identification (every 2 s): protocol version, sampling rate and scale. |
 
-As it is text, any serial terminal can show it (PuTTY, Arduino serial monitor, etc.).
+As there is no COM port, a serial terminal (PuTTY, Arduino monitor) does not see this USB:
+the data are read with this interface or with any program that uses HID.
 
 ## 6. Wiring the USB to the board
 
@@ -121,9 +132,9 @@ than 15 cm) and, if possible, twisted together.
 
 | Symptom | Probable cause |
 |---|---|
-| The `ECG TD2` port does not appear | D+ and D− swapped, GND missing, or firmware without USB. |
+| The `ECG TD2` device does not appear | D+ and D− swapped, GND missing, or the board has the previous firmware (with COM port). |
 | Windows says "Unknown USB device" | Inaccurate USB clock: on the device, MENÚ > DIAGNÓSTICO must say `RELOJ HSE ST-LINK`. If it says `HSI INTERNO`, the board is not receiving the 8 MHz from the ST-LINK. |
-| "Access denied" when connecting | Another program has the port open. |
+| "Falta hidapi" (hidapi is missing) when connecting | Install it with `pip install hidapi`. If the package `hid` is installed, remove it: it uses the same name. |
 | The panel shows `---` | The device does not have a reliable signal (same criterion as its screen). |
 | "bloques perdidos" (lost blocks) increases | The PC is not reading in time (another heavy program); it does not affect the device. |
 | The microSD file does not open or its last seconds are missing | The card was removed while recording: the device saves every 1 s, so at most the last second is lost. A cut row at the end is discarded automatically. |

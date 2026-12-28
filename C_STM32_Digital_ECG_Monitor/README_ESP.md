@@ -159,7 +159,7 @@ La señal tiene la prioridad más alta: ni una tarjeta lenta ni un menú interru
 
 ## Habilidades
 - Firmware de tiempo real en C: tareas de FreeRTOS, colas, prioridades y medición de pilas.
-- Periféricos: ADC con timer y DMA, SPI, bus paralelo, USB CDC y sistema de archivos FatFs.
+- Periféricos: ADC con timer y DMA, SPI, bus paralelo, USB (HID y CDC) y sistema de archivos FatFs.
 - Procesamiento digital de señales: filtros FIR e IIR, decimación y detección de latidos con CMSIS-DSP.
 - Validación de un algoritmo con datos reales y sintéticos en Python.
 - Diseño de esquemático y PCB en KiCad, armado y búsqueda de fallas.
@@ -177,6 +177,8 @@ La señal tiene la prioridad más alta: ni una tarjeta lenta ni un menú interru
 | [3_Hardware](3_Hardware) | Shield en KiCad, gabinete en FreeCAD y diagramas de conexión |
 | [Documents](Documents) | Informe y manuales, en español e inglés |
 | [Subtitles](Subtitles) | Subtítulos de los videos, en español e inglés |
+
+> **Versión en desarrollo:** el USB pasó de puerto COM (CDC) a HID (Human Interface Device). Compila y se verificó con una simulación, pero todavía falta probarlo en la placa. El informe, los manuales, los videos y las capturas corresponden a la [versión con puerto COM](https://github.com/FacundoCostarelli/University_Projects/tree/2b4afdf/C_FreeRTOS_Digital_ECG_Monitor), ya probada.
 
 **Documentos:** [informe final](Documents/01_Informe_final_ECG_TD2_Grupo2.pdf) · [anexo de código](Documents/02_Anexo_codigo_ECG_TD2_Grupo2.pdf) · [manual de ingeniería](Documents/03_Manual_de_ingenieria_ECG_TD2_Grupo2.pdf) · [manual de reparaciones](Documents/04_Manual_de_reparaciones_ECG_TD2_Grupo2.pdf) · [manual de usuario](Documents/05_Manual_de_usuario_ECG_TD2_Grupo2.pdf) · [resumen](Documents/06_Resumen_informe_y_manuales_ECG_TD2_Grupo2.pdf)
 

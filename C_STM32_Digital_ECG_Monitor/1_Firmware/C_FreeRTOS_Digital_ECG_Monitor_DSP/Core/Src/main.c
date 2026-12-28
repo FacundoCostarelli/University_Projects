@@ -208,9 +208,9 @@ int main(void)
   ECG_DSP_Start(&huart2);        /* ESP: tarea DSP; ECG por UART para el Serial Plotter | ENG: DSP task; ECG by UART for the Serial Plotter */
   ECG_Logger_Start();            /* ESP: tarea de registro en microSD | ENG: microSD logging task */
   ECG_Keys_Start();              /* ESP: teclado 1x4: pines, cola de eventos y tarea | ENG: 1x4 keypad: pins, event queue and task */
-  ECG_USB_Start();               /* ESP: envio a la PC por USB CDC (el USB lo inicia
+  ECG_USB_Start();               /* ESP: envio a la PC por USB HID (el USB lo inicia
                                     MX_USB_DEVICE_Init() en la defaultTask)
-                                    ENG: transmission to the PC by USB CDC (MX_USB_DEVICE_Init()
+                                    ENG: transmission to the PC by USB HID (MX_USB_DEVICE_Init()
                                     starts the USB in the defaultTask) */
   /* USER CODE END RTOS_THREADS */
 
