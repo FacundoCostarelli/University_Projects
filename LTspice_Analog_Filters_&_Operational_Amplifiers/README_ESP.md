@@ -108,12 +108,16 @@ Este proyecto está licenciado bajo la Licencia Pública General GNU v3.0. Ver e
 
 ## Autores
 - Facundo Costarelli
+- Antonella De Cia
+- Francisco Javier Germaniez
+- Tamara Ríos
+- Juan Fernández: diseño mediante filtrado clásico
 
-Todos los trabajos se hicieron en grupo. Los integrantes figuran en cada informe.
+Todos los trabajos se hicieron en grupo.
 
 ---
 
 ## Reconocimientos
-- Cátedra de Teoría de los Circuitos II, UTN BA.
+- Carlos Navarro, Juan Francisco Balbi, Marcelo Howlin y Leandro Rodríguez Starcman, cátedra de Teoría de los Circuitos II, UTN BA.
 
 **Abreviaturas:** MFB: realimentación múltiple. PCB: circuito impreso. SMD: dispositivo de montaje superficial. UTN BA: Universidad Tecnológica Nacional, Facultad Regional Buenos Aires.

@@ -96,6 +96,8 @@ To use it in another program, copy the `.c` and `.h` files, include the header a
 
 **Facundo Costarelli** — Electronics Engineering Student, UTNBA
 
+With the collaboration of Francisco Javier Germaniez.
+
 ---
 
 ## License

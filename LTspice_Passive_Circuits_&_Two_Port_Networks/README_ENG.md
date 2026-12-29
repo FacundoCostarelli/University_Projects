@@ -98,9 +98,9 @@ This project is licensed under the GNU General Public License v3.0. See the [LIC
 ---
 
 ## Authors
-- Facundo Costarelli
-
-All the works were done in a group. The members are named in each report.
+- Facundo Costarelli and Francisco Javier Germaniez: all the works
+- Pablo Gabriel Avalos, Camila María De Uriarte, Andrea Susana Mallón and Matías Leonel Soto: real components and series RLC circuit
+- Antonella De Cia, Juan Fernández and Tamara Ríos: two-port network works
 
 ---
 

@@ -179,4 +179,5 @@ This project is licensed under the GNU General Public License v3.0.
 ---
 
 ## Acknowledgments
-- Signals and Systems Analysis Department - National Technological University (UTN).
+- Damian Craiem and Alan Elkin Minuchin.
+- Signals and Systems Analysis course - National Technological University (UTN BA).

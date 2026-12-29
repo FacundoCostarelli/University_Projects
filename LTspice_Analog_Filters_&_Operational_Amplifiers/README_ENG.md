@@ -108,12 +108,16 @@ This project is licensed under the GNU General Public License v3.0. See the [LIC
 
 ## Authors
 - Facundo Costarelli
+- Antonella De Cia
+- Francisco Javier Germaniez
+- Tamara Ríos
+- Juan Fernández: design by classical filtering
 
-All the works were done in a group. The members are named in each report.
+All the works were done in a group.
 
 ---
 
 ## Acknowledgments
-- Circuit Theory II course staff, UTN BA.
+- Carlos Navarro, Juan Francisco Balbi, Marcelo Howlin and Leandro Rodríguez Starcman, Circuit Theory II course, UTN BA.
 
 **Abbreviations:** MFB: Multiple Feedback. PCB: Printed Circuit Board. SMD: Surface-Mount Device. UTN BA: National Technological University, Buenos Aires.

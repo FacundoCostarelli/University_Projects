@@ -126,12 +126,14 @@ This project is licensed under the GNU General Public License v3.0. See the [LIC
 
 ## Authors
 - Facundo Costarelli
+- Antonella De Cia and Ariel Sharpe: work 4
 
-Works 1 to 3 are individual. Work 4 was done in a group, whose members are named in the report.
+Works 1 to 3 are individual submissions, with the collaboration of Francisco Javier Germaniez and Pablo Gabriel Avalos.
 
 ---
 
 ## Acknowledgments
 - Electronic Devices and Applied Electronics course staff, UTN BA.
+- Pablo Andrés González Galli, for the collaboration in work 4.
 
 **Abbreviations:** BJT (TBJ in Spanish): Bipolar Junction Transistor. JFET: Junction Field-Effect Transistor. MOSFET: Metal-Oxide-Semiconductor Field-Effect Transistor. UTN BA: National Technological University, Buenos Aires.

@@ -153,7 +153,8 @@ Puedes usar, modificar y distribuir este proyecto respetando los términos de la
 ---
 
 ## Reconocimientos Y Colaboraciones
-- Cátedra de Procesamiento Digital de Señales - Universidad Tecnológica Nacional (UTN BA).
+- Damian Craiem y Alan Elkin Minuchin.
+- Cátedra de Análisis de Señales y Sistemas - Universidad Tecnológica Nacional (UTN BA).
 
 ---
 

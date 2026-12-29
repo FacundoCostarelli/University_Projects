@@ -201,7 +201,7 @@ Una vez realizados todos los pasos de instalación y configuración, se deben re
 ## Problemas comunes
   1. Problemas con dispositivos durante la investigación:
 	  - Descripción: Dificultad para encontrar dispositivos económicos, fáciles de programar y con soporte técnico adecuado.
-	  - Solución: Colaboración con el laboratorio GBIO, que proporcionó el sensor MAX30102 y el módulo WiFi ESP8266, ambos previamente utilizados con éxito por otros estudiantes.
+	  - Solución: Colaboración con el laboratorio GIBIO, que proporcionó el sensor MAX30102 y el módulo WiFi ESP8266, ambos previamente utilizados con éxito por otros estudiantes.
   2. Ruido y falso contacto en el prototipo de hardware:
 	  - Descripción: Problemas de ruido en la comunicación debido a cables largos en el protoboard y falso contacto entre módulos.
 	  - Solución: Diseño de una PCB que fijó los módulos y utilizó pistas cortas. Se empleó una batería en lugar de una fuente de laboratorio.
@@ -287,7 +287,7 @@ Puedes usar, modificar y distribuir este proyecto respetando los términos de la
 ---
 
 ## Reconocimientos Y Colaboraciones
-- Laboratorio de Bio Ingeniería UTN BA [Sitio Web UTN BA-GBIO](https://www.frba.utn.edu.ar/gibio/)
+- Laboratorio de Bio Ingeniería UTN BA [Sitio Web UTN BA-GIBIO](https://www.frba.utn.edu.ar/gibio/)
 - Prof Doctor Ing Leandro Cymberknop			(Electrónica en UTN BA)
 - Prof Ing Mariana Prieto						(Electrónica en UTN BA)
 - Prof Ing Jorge Escola							(Electrónica en UTN BA)

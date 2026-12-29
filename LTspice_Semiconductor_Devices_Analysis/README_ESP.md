@@ -126,12 +126,14 @@ Este proyecto está licenciado bajo la Licencia Pública General GNU v3.0. Ver e
 
 ## Autores
 - Facundo Costarelli
+- Antonella De Cia y Ariel Sharpe: trabajo 4
 
-Los trabajos 1 a 3 son individuales. El trabajo 4 se hizo en grupo, y sus integrantes figuran en el informe.
+Los trabajos 1 a 3 son entregas individuales, con la colaboración de Francisco Javier Germaniez y Pablo Gabriel Avalos.
 
 ---
 
 ## Reconocimientos
 - Cátedras de Dispositivos Electrónicos y Electrónica Aplicada, UTN BA.
+- Pablo Andrés González Galli, por su colaboración en el trabajo 4.
 
 **Abreviaturas:** TBJ: transistor bipolar de juntura. JFET: transistor de efecto de campo de juntura. MOSFET: transistor de efecto de campo metal-óxido-semiconductor. UTN BA: Universidad Tecnológica Nacional, Facultad Regional Buenos Aires.

@@ -176,4 +176,5 @@ Este proyecto está bajo la Licencia Pública General GNU v3.0.
 ---
 
 ## Reconocimientos Y Colaboraciones
-- Cátedra de Análisis de Señales y Sistemas - Universidad Tecnológica Nacional (UTN).
+- Damian Craiem y Alan Elkin Minuchin.
+- Cátedra de Análisis de Señales y Sistemas - Universidad Tecnológica Nacional (UTN BA).

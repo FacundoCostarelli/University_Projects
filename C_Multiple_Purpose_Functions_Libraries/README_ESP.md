@@ -96,6 +96,8 @@ Para usarlo en otro programa, copiar el `.c` y el `.h`, incluir la cabecera y co
 
 **Facundo Costarelli** — Estudiante de Ingeniería Electrónica, UTNBA
 
+Con la colaboración de Francisco Javier Germaniez.
+
 ---
 
 ## Licencia

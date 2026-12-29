@@ -98,9 +98,9 @@ Este proyecto está licenciado bajo la Licencia Pública General GNU v3.0. Ver e
 ---
 
 ## Autores
-- Facundo Costarelli
-
-Todos los trabajos se hicieron en grupo. Los integrantes figuran en cada informe.
+- Facundo Costarelli y Francisco Javier Germaniez: todos los trabajos
+- Pablo Gabriel Avalos, Camila María De Uriarte, Andrea Susana Mallón y Matías Leonel Soto: componentes reales y circuito RLC serie
+- Antonella De Cia, Juan Fernández y Tamara Ríos: trabajos de cuadripolos
 
 ---
 

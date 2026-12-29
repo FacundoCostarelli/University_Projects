@@ -151,7 +151,8 @@ This project is licensed under the GNU General Public License v3.0. You may use,
 ---
 
 ## Acknowledgments
-- Digital Signal Processing Chair - National Technological University (UTN BA).
+- Damian Craiem and Alan Elkin Minuchin.
+- Signals and Systems Analysis course - National Technological University (UTN BA).
 
 ---
 

@@ -108,6 +108,8 @@ Este proyecto está licenciado bajo la Licencia Pública General GNU v3.0. Ver e
 
 ## Autores
 - Facundo Costarelli
+- Francisco Javier Germaniez
+- Pablo Gabriel Avalos
 
 ---
 
