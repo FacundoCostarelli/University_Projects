@@ -1,0 +1,632 @@
+1
+00:00:00,750 --> 00:00:06,977
+Bueno, ¿qué tal? Hago un
+video por si no llegan
+
+2
+00:00:07,017 --> 00:00:12,710
+a andar en clase las
+cosas, o lo que fuera.
+
+3
+00:00:12,750 --> 00:00:17,526
+Primero que nada, este es el circuito.
+
+4
+00:00:17,566 --> 00:00:23,990
+Tenemos configuradas las
+fuentes a 9 V más o menos,
+
+5
+00:00:24,030 --> 00:00:32,750
+9,3, un poquito más. El límite
+de corriente está más o menos,
+
+6
+00:00:32,790 --> 00:00:41,070
+si mal no recuerdo, en 400 mA, una cosa
+así. 300 mA, no es mucho. Tenemos el
+
+7
+00:00:41,110 --> 00:00:48,358
+generador de funciones, que está en 50 Hz,
+
+8
+00:00:48,398 --> 00:00:55,820
+2 volt pico a pico,
+offset cero, fase cero.
+
+9
+00:00:55,860 --> 00:01:01,940
+Y antes de mostrar cómo está
+funcionando: en este momento yo
+
+10
+00:01:01,980 --> 00:01:10,950
+estoy midiendo a la salida de lo
+que es el level shifter, porque
+
+11
+00:01:10,990 --> 00:01:15,077
+estuve haciendo algunos cambios,
+algunas modificaciones en lo que
+
+12
+00:01:15,117 --> 00:01:18,950
+es la última etapa, es decir,
+la del filtro de anti-aliasing,
+
+13
+00:01:18,990 --> 00:01:25,236
+que eso conecta con el
+pin que va a ingresar
+
+14
+00:01:25,276 --> 00:01:30,950
+al ADC del microcontrolador STM32F446RE.
+
+15
+00:01:30,990 --> 00:01:37,950
+Esto es un poco el conexionado, claramente
+es un quilombo. Tiene fuente partida:
+
+16
+00:01:37,990 --> 00:01:41,181
+estamos con el terminal
+menos y el más conectados
+
+17
+00:01:41,221 --> 00:01:43,950
+entre sí, eso me genera una masa flotante.
+
+18
+00:01:43,990 --> 00:01:49,950
+No tengo cuatro fuentes, así que estoy
+usando dos y compartiendo las masas,
+
+19
+00:01:49,990 --> 00:01:54,090
+por lo cual en este video
+no se va a apreciar,
+
+20
+00:01:54,130 --> 00:01:58,950
+por ahí, lo que es la aislación
+galvánica entre masas.
+
+21
+00:01:58,990 --> 00:02:06,200
+Lo importante es lo siguiente:
+la señal de 1 volt está ingresando acá.
+
+22
+00:02:06,240 --> 00:02:11,720
+El del medio es GND, así como el otro
+que está en el medio, blanco, GND.
+
+23
+00:02:11,760 --> 00:02:17,945
+El amarillo y el naranja
+son los VCC positivos,
+
+24
+00:02:17,985 --> 00:02:24,700
+y el marrón y el otro marrón
+son los VCC negativos.
+
+25
+00:02:24,740 --> 00:02:31,940
+Bueno, en este contexto, y usando acá
+un pequeño modulito para ensayar,
+
+26
+00:02:31,980 --> 00:02:37,300
+un conversor DC-DC, es decir,
+pasa de 9 volt a 3,3 volt,
+
+27
+00:02:37,340 --> 00:02:42,465
+tenemos los integraditos
+OP77, cada uno es uno,
+
+28
+00:02:42,505 --> 00:02:47,300
+es decir que cada
+encapsulado trae uno solo.
+
+29
+00:02:47,340 --> 00:02:50,300
+Después tenemos lo del
+medio, que es el IL300.
+
+30
+00:02:50,340 --> 00:02:55,261
+La etapa de acá arriba, de los
+primeros tres, es en sí lo que es
+
+31
+00:02:55,301 --> 00:03:00,300
+la optoaislación. Es decir,
+la señal que ingresa por este sector,
+
+32
+00:03:00,340 --> 00:03:05,300
+el sector de acá, izquierdo,
+atraviesa por acá y va hacia acá,
+
+33
+00:03:05,340 --> 00:03:11,500
+y aparece una aislación galvánica, o sea,
+se separan las masas de la señal de salida
+
+34
+00:03:11,540 --> 00:03:15,780
+en esta etapa con respecto a la entrada.
+
+35
+00:03:15,820 --> 00:03:19,279
+La segunda parte,
+que pareciera ser idéntica,
+
+36
+00:03:19,319 --> 00:03:22,700
+en principio es igual,
+es la realimentación.
+
+37
+00:03:22,740 --> 00:03:26,140
+Dado que en Electrónica Aplicada hacen
+mucho hincapié en la realimentación y la
+
+38
+00:03:26,180 --> 00:03:29,613
+estabilidad de los circuitos, optamos por
+
+39
+00:03:29,653 --> 00:03:33,340
+usar un circuito que
+tuviera realimentación.
+
+40
+00:03:33,380 --> 00:03:38,900
+El circuito lo van a poder encontrar en
+la hoja de datos del IL300. Una cuestión
+
+41
+00:03:38,940 --> 00:03:44,060
+importante es mencionar
+el código. Yo tengo,
+
+42
+00:03:44,100 --> 00:03:50,580
+a ver si se llega a ver
+bien, más o menos...
+
+43
+00:03:50,620 --> 00:03:59,410
+con la luz blanca es medio
+imposible, encima tiene la letra
+
+44
+00:03:59,450 --> 00:04:02,805
+medio oscura. Por ahí no se nota acá,
+
+45
+00:04:02,845 --> 00:04:07,210
+pero dice IL300-D.
+Ese código es importante para
+
+46
+00:04:07,250 --> 00:04:14,750
+la selección de alguna de las resistencias,
+en particular la que se encuentra acá,
+
+47
+00:04:14,790 --> 00:04:21,510
+que en la hoja de datos aparece: 7,5 k.
+Uno la podría poner en función de
+
+48
+00:04:21,550 --> 00:04:28,590
+lo que es el D del IL300:
+va fijándose qué letra le tocó,
+
+49
+00:04:28,630 --> 00:04:31,548
+y ahí cambian un poco algunos parámetros
+
+50
+00:04:31,588 --> 00:04:34,950
+internos del IL300,
+que serían el parámetro K.
+
+51
+00:04:34,990 --> 00:04:40,590
+Ese parámetro K, el propio fabricante te
+da un valor estimativo, va entre 0,08
+
+52
+00:04:40,630 --> 00:04:48,830
+y 0,012, si mal no recuerdo. Pero
+bueno, afecta al funcionamiento del
+
+53
+00:04:48,870 --> 00:04:54,630
+circuito. El circuito que está en la hoja
+de datos asume, o entiendo que asume,
+
+54
+00:04:54,670 --> 00:05:03,030
+no lo dice, que tu VCC es de más o menos
+9 volt. ¿Por qué digo esto? Porque van a
+
+55
+00:05:03,070 --> 00:05:08,388
+encontrar varios componentes,
+en el momento
+
+56
+00:05:08,428 --> 00:05:14,370
+actual en que tengo el
+circuito, que simplemente
+
+57
+00:05:14,410 --> 00:05:21,850
+son componentes básicos y
+normalizados, pero no te dice
+
+58
+00:05:21,890 --> 00:05:29,170
+nada respecto a la alimentación: solo te
+ponen los pines de VCC y VCC negativo, pero
+
+59
+00:05:29,210 --> 00:05:38,490
+no te dice a qué tensión nominal
+corresponde. Lo que se sabe es que estos
+
+60
+00:05:38,530 --> 00:05:41,465
+amplificadorcitos funcionan,
+al menos en la
+
+61
+00:05:41,505 --> 00:05:44,370
+tabla de la hoja de datos, con 15 V. Es lo
+
+62
+00:05:44,410 --> 00:05:50,430
+más clásico de usar, aunque se puede
+usar menos tensión, 12 V, 9 V.
+
+63
+00:05:50,470 --> 00:06:04,520
+El tema es el siguiente, a ver
+si no se me cae acá el teléfono:
+
+64
+00:06:04,560 --> 00:06:13,000
+una vez que sale la señal de acá y va
+para este lado, se realimenta, es decir,
+
+65
+00:06:13,040 --> 00:06:19,160
+se toma una muestra y la va a inyectar.
+La otra parte simplemente va hacia este, que
+
+66
+00:06:19,200 --> 00:06:28,160
+es el MCP6002. Originalmente era el 6022,
+pero lamentablemente el 6022 que conseguí
+
+67
+00:06:28,200 --> 00:06:33,400
+me lo dieron trucho, me lo dieron fake.
+El circuito es otro: el que tiene adentro
+
+68
+00:06:33,440 --> 00:06:40,960
+es el LM358. Eso me trajo un montón
+de problemas al momento de ensayarlo.
+
+69
+00:06:41,000 --> 00:06:45,960
+Como, por ejemplo, que siempre,
+no importa lo que le inyecte de entrada y
+
+70
+00:06:46,000 --> 00:06:50,960
+las configuraciones que vaya tocando entre
+lo que es la realimentación o lo que es
+
+71
+00:06:51,000 --> 00:06:53,960
+alguna de estas resistencias,
+que son las más importantes:
+
+72
+00:06:54,000 --> 00:06:58,960
+esta resistencia de acá,
+esta de acá y estas dos de acá.
+
+73
+00:06:59,000 --> 00:07:02,960
+Estas tres son como las más clave, que te
+regulan la corriente que necesitan los
+
+74
+00:07:03,000 --> 00:07:04,960
+fotodiodos de cada IL300,
+
+75
+00:07:05,000 --> 00:07:07,960
+el que hace la optoaislación y el que
+hace la realimentación, que también la
+
+76
+00:07:08,000 --> 00:07:10,000
+hace con aislación.
+
+77
+00:07:11,000 --> 00:07:14,424
+Ese otro integrado, el 6022,
+si lo tenés trucho,
+
+78
+00:07:14,464 --> 00:07:17,600
+lamentablemente te
+recorta siempre en 2,5 V,
+
+79
+00:07:17,640 --> 00:07:21,640
+una cosa así, te pone un
+techo ahí y te recorta.
+
+80
+00:07:21,680 --> 00:07:27,680
+Elijo en esta ocasión el 6002 porque es
+rail to rail: me permite alcanzar hasta
+
+81
+00:07:27,720 --> 00:07:36,080
+casi su valor de VCC. Su valor de VCC,
+que está elegido como el máximo, es 3,3 V.
+
+82
+00:07:36,120 --> 00:07:43,360
+Queremos que la VCC del MCP6002 sea 3,3 V,
+aunque podría ser más, pero queremos que
+
+83
+00:07:43,400 --> 00:07:51,480
+sea 3,3 V porque el ADC tiene una VREF de
+más o menos 3,3 V. Si uno le inyectara
+
+84
+00:07:51,520 --> 00:08:01,360
+más, lo podría hacer, pero corre el riesgo
+de que la tensión de referencia del ADC
+
+85
+00:08:01,400 --> 00:08:06,040
+sea otra cosa. Entonces, por recomendación
+
+86
+00:08:06,080 --> 00:08:10,720
+de la hoja de datos del fabricante, ST, de
+
+87
+00:08:10,760 --> 00:08:16,200
+la Nucleo, si vos vas a inyectar alguna
+señal a un ADC que tiene su VREF
+
+88
+00:08:16,240 --> 00:08:22,600
+de 3,3 V, la última etapa de acá,
+la que le manda la señal, tiene que tener
+
+89
+00:08:22,640 --> 00:08:29,640
+esa misma VCC. Porque si no, podría
+ser que llegue más tensión a tu última
+
+90
+00:08:29,680 --> 00:08:34,560
+etapa, y eso le lleva más tensión
+al ADC y lo revienta. Finalizado
+
+91
+00:08:34,600 --> 00:08:41,660
+eso, tenemos los puntos de
+medición, que son estos.
+
+92
+00:08:41,700 --> 00:08:46,020
+En este momento estoy viendo acá,
+que es la salida del sumador.
+
+93
+00:08:46,060 --> 00:08:51,740
+Después hay algunos cambios, pero se
+puede ver acá también, y acá también.
+
+94
+00:08:51,780 --> 00:09:02,400
+Bueno, vamos a ver cómo está la señal
+por último. Más o menos ahí se ve.
+
+95
+00:09:02,440 --> 00:09:09,520
+Bien, acá lo que tenemos: la azul es
+la entrada y la amarilla es la salida.
+
+96
+00:09:09,560 --> 00:09:18,600
+Yo le puedo dar acá a F1, parámetro,
+y me da los parámetros de lo que es en este
+
+97
+00:09:18,640 --> 00:09:21,180
+momento el canal 2;
+yo lo configuré para que
+
+98
+00:09:21,220 --> 00:09:23,760
+muestre el canal 2.
+Lo más importante de acá
+
+99
+00:09:23,800 --> 00:09:28,600
+es ver dónde está la mínima y dónde está la
+máxima. La mínima la pusimos más o menos
+
+100
+00:09:28,640 --> 00:09:36,416
+en 300 milivolt, 350 milivolt,
+es decir, 0,35 volt,
+
+101
+00:09:36,456 --> 00:09:43,200
+y la máxima quedó en
+2,88 o 2,9 más o menos.
+
+102
+00:09:44,480 --> 00:09:49,800
+El diseño está pensado para que sea así,
+es decir, que tenga un máximo de 2,95, si
+
+103
+00:09:49,840 --> 00:09:52,858
+mal no recuerdo, y un mínimo de 0,3.
+
+104
+00:09:52,898 --> 00:09:57,360
+Se deja una cota inferior y
+superior, por abajo y por
+
+105
+00:09:57,400 --> 00:09:59,992
+arriba de los valores
+extremos, porque podría
+
+106
+00:10:00,032 --> 00:10:02,800
+ser que por algún sobrepico,
+alguna sobretensión
+
+107
+00:10:02,840 --> 00:10:06,212
+o algo, esto aumente la
+excursión de la señal
+
+108
+00:10:06,252 --> 00:10:09,700
+que le va a llegar al ADC,
+y nuevamente, si te
+
+109
+00:10:09,740 --> 00:10:15,760
+pasás, lo reventás y dañás la placa.
+Entonces, mejor asegurarse de tenerlo así.
+
+110
+00:10:15,800 --> 00:10:23,116
+Esto, para que se entienda:
+¿cómo uno llega acá,
+
+111
+00:10:23,156 --> 00:10:29,400
+cómo lo va modificando, cómo logra que la
+
+112
+00:10:29,440 --> 00:10:33,089
+amarilla esté ahí? Bueno,
+acá hay unos trimmers:
+
+113
+00:10:33,129 --> 00:10:36,240
+el que está arriba es el de la ganancia y
+
+114
+00:10:36,280 --> 00:10:42,680
+el que está abajo es el piso de offset.
+En general, si uno va modificando
+
+115
+00:10:42,720 --> 00:10:48,315
+con un destornillador o algo, puede lograr
+
+116
+00:10:48,355 --> 00:10:53,950
+modificar esto un poco. Vamos apenitas, si
+
+117
+00:10:53,990 --> 00:11:03,070
+es que lo puedo mover un poco. Ahí sube,
+y lo moví apenas. Fíjense que el valor
+
+118
+00:11:03,110 --> 00:11:09,470
+más grande a donde llegó es 3,3
+más o menos. Yo tengo 1 volt por
+
+119
+00:11:09,510 --> 00:11:11,458
+división en cada canal, es decir,
+
+120
+00:11:11,498 --> 00:11:14,590
+tres divisiones y dos rayitas,
+o una rayita y media.
+
+121
+00:11:14,630 --> 00:11:16,590
+O sea que estamos en 3.
+
+122
+00:11:16,630 --> 00:11:21,454
+Bueno, voy a volver al estado normal porque
+me pongo nervioso si no. Que esté así,
+
+123
+00:11:21,630 --> 00:11:22,630
+ahí va.
+
+124
+00:11:23,630 --> 00:11:26,499
+Más o menos, uno va jugando
+un poco con esto del
+
+125
+00:11:26,539 --> 00:11:29,630
+trimmer de la ganancia y
+el del trimmer del offset.
+
+126
+00:11:31,630 --> 00:11:34,590
+Ambos canales en 1 volt por división
+y la base de tiempo en 10 ms:
+
+127
+00:11:34,630 --> 00:11:39,590
+esa es más o menos la configuración ideal
+para poder ver andando el prototipo.
+
+128
+00:11:39,630 --> 00:11:48,530
+Bien, bueno, esto sería todo. Es una
+explicación breve que sirve de introducción,
+
+129
+00:11:48,570 --> 00:11:53,170
+y también para los profesores, para que
+puedan observar el trabajo hecho hasta
+
+130
+00:11:53,210 --> 00:12:00,730
+este momento, por si no funciona
+nada en clase. Bien, bueno, corto
+
+131
+00:12:00,770 --> 00:12:01,770
+acá.

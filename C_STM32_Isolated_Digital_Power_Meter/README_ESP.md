@@ -44,7 +44,7 @@ Multiplicar volts por amperes solo es correcto con cargas simples. Los motores, 
 ---
 
 ## Videos de demostración
-Hacé clic en una imagen para abrir la primera parte de cada ensayo. Los subtítulos en español están en la tabla de abajo; los videos del canal de tensión no tienen. El texto entre corchetes describe la imagen.
+Hacé clic en una imagen para abrir la primera parte de cada ensayo. Los subtítulos en español están en la tabla de abajo. El texto entre corchetes describe la imagen.
 
 | Canal de tensión, 9 V | Canal de tensión, ±15 V |
 | :---: | :---: |
@@ -60,8 +60,8 @@ Hacé clic en una imagen para abrir la primera parte de cada ensayo. Los subtít
 
 | Ensayo | Partes del video | Subtítulos en español |
 | :--- | :--- | :--- |
-| Canal de tensión, 9 V | [1](https://www.youtube.com/watch?v=kMa2PcxsMpk) · [2](https://www.youtube.com/watch?v=0vgHDCKhj8A) | — |
-| Canal de tensión, ±15 V | [1](https://www.youtube.com/watch?v=nJlI8Z9zBPI) · [2](https://www.youtube.com/watch?v=2lBBs8xOWNQ) | — |
+| Canal de tensión, 9 V | [1](https://www.youtube.com/watch?v=kMa2PcxsMpk) · [2](https://www.youtube.com/watch?v=0vgHDCKhj8A) | [1](Subtitles/ESP_Voltage_Channel_9V_1.srt) · [2](Subtitles/ESP_Voltage_Channel_9V_2.srt) |
+| Canal de tensión, ±15 V | [1](https://www.youtube.com/watch?v=nJlI8Z9zBPI) · [2](https://www.youtube.com/watch?v=2lBBs8xOWNQ) | [1](Subtitles/ESP_Voltage_Channel_15V_1.srt) · [2](Subtitles/ESP_Voltage_Channel_15V_2.srt) |
 | Autotransformador | [1](https://www.youtube.com/watch?v=tvnULchhOMw) · [2](https://www.youtube.com/watch?v=eostca4KF6w) · [3](https://www.youtube.com/watch?v=NlyEYO-VAcw) | [1](Subtitles/ESP_Autotransformer_1.srt) · [2](Subtitles/ESP_Autotransformer_2.srt) · [3](Subtitles/ESP_Autotransformer_3_Current_Channel.srt) |
 | Amoladora | [1](https://www.youtube.com/watch?v=CGc5pDABTiY) · [2](https://www.youtube.com/watch?v=LfaIruNX5XU) | [1](Subtitles/ESP_Angle_Grinder_1.srt) · [2](Subtitles/ESP_Angle_Grinder_2.srt) |
 | Bomba de vacío | [1](https://www.youtube.com/watch?v=sKpFBPDF8dY) | [1](Subtitles/ESP_Vacuum_Pump.srt) |

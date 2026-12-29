@@ -1,0 +1,570 @@
+1
+00:00:00,000 --> 00:00:05,477
+A quick update. I worked it out by
+studying and reading the datasheet,
+
+2
+00:00:05,517 --> 00:00:11,467
+and also by testing, because some things
+are not mentioned in the datasheet,
+
+3
+00:00:11,507 --> 00:00:16,000
+they are taken for granted.
+The application note is good.
+
+4
+00:00:17,000 --> 00:00:20,960
+This one is called R5 in my
+circuit, it doesn't matter.
+
+5
+00:00:21,000 --> 00:00:25,960
+The manufacturer's value
+is 470; mine is 1.2 k.
+
+6
+00:00:26,000 --> 00:00:33,960
+This one is called R11 in my circuit;
+the manufacturer also uses 470, I used 680.
+
+7
+00:00:34,000 --> 00:00:38,960
+At first I had them at 470.
+
+8
+00:00:39,000 --> 00:00:45,960
+But there is a problem with the current.
+If you measure the voltage across here
+
+9
+00:00:46,000 --> 00:00:51,180
+and divide it by the resistance,
+it has to be within a range of 5 to 20 mA.
+
+10
+00:00:51,220 --> 00:00:55,760
+What the manufacturer recommends,
+and this is mentioned, is to be close
+
+11
+00:00:55,800 --> 00:01:01,660
+to 10 mA. Right now I have
+8 mA; in other conditions
+
+12
+00:01:01,700 --> 00:01:07,640
+I had 2 mA. The same here:
+now, if I measure the
+
+13
+00:01:07,680 --> 00:01:11,920
+voltage and divide it by the resistance,
+I also get 8 mA. So the currents that
+
+14
+00:01:11,960 --> 00:01:17,580
+appear here and here must be equal,
+and they usually are, although the voltages
+
+15
+00:01:17,620 --> 00:01:23,080
+here and here are different. Different
+voltages but equal currents. This is because
+
+16
+00:01:23,120 --> 00:01:30,880
+the IL300 down here is the one in the
+feedback loop. That is why it takes
+
+17
+00:01:30,920 --> 00:01:35,240
+part of the signal, as I understand it,
+from the current here, which comes from the
+
+18
+00:01:35,280 --> 00:01:39,300
+output, and through this
+op-amp it comes here
+
+19
+00:01:39,340 --> 00:01:43,360
+and is reinjected with
+the IL300 into another
+
+20
+00:01:43,400 --> 00:01:49,520
+op-amp to keep a closed control loop.
+
+21
+00:01:49,560 --> 00:01:52,999
+Apart from that, how did I notice it?
+
+22
+00:01:53,040 --> 00:01:59,560
+By testing, searching online, using
+some AI too, and studying the circuit
+
+23
+00:01:59,600 --> 00:02:00,560
+in depth.
+
+24
+00:02:00,600 --> 00:02:06,800
+This is important to keep in mind, because
+the datasheet does not assume that you
+
+25
+00:02:06,840 --> 00:02:13,800
+will connect stages like this one,
+for example, or any other coupled stage;
+
+26
+00:02:13,840 --> 00:02:18,960
+in this case, an op-amp like this one,
+which works as an anti-aliasing filter
+
+27
+00:02:19,000 --> 00:02:26,680
+and an adder. So you are adding
+a certain load. In terms
+
+28
+00:02:26,720 --> 00:02:30,800
+of impedance it doesn't matter much,
+because it works: the input impedance
+
+29
+00:02:30,840 --> 00:02:42,600
+and the output impedance have no effect
+here because I am using op-amps. Sorry
+
+30
+00:02:42,640 --> 00:02:47,200
+that these ones are joined
+like this: I couldn't find
+
+31
+00:02:47,240 --> 00:02:52,440
+the exact value I needed, so I put two
+in series, two in parallel, like here.
+
+32
+00:02:52,480 --> 00:03:00,100
+These are about 73.5, 74.6 kilohms.
+It is one of the resistors in the feedback
+
+33
+00:03:00,140 --> 00:03:06,040
+loop of the IL300 here. The other
+resistor in the feedback loop
+
+34
+00:03:06,080 --> 00:03:15,800
+is this one and this one. According to
+the manufacturer it is 1 k. I changed it
+
+35
+00:03:15,840 --> 00:03:23,240
+to 3.9 k, which is what
+made the current increase
+
+36
+00:03:23,280 --> 00:03:29,680
+here and here. Before, with the original
+1 k circuit given by the manufacturer, I
+
+37
+00:03:29,720 --> 00:03:35,240
+had a bit more than 2
+mA in both, with these
+
+38
+00:03:35,280 --> 00:03:40,560
+resistor values. And with the original
+470 ohm values given by the manufacturer
+
+39
+00:03:40,600 --> 00:03:46,700
+I had too much: about 50,
+60 mA. That is, if you use the
+
+40
+00:03:46,740 --> 00:03:51,300
+circuit just as the manufacturer
+gives it, here you have 60, 50 mA,
+
+41
+00:03:51,340 --> 00:03:55,857
+and here too, assuming that
+this one and this one are 470.
+
+42
+00:03:55,897 --> 00:03:57,900
+If you change them and use
+
+43
+00:03:57,940 --> 00:04:03,060
+one of 1.2 k and another
+of 680, it drops a lot:
+
+44
+00:04:03,100 --> 00:04:12,820
+here it drops to 2-3 mA,
+and the same here.
+
+45
+00:04:12,860 --> 00:04:19,700
+How do you raise the current? Because
+2-3 mA is not within the 10-20 mA range
+
+46
+00:04:19,740 --> 00:04:23,820
+recommended by the manufacturer;
+ideally an average of 10, 12 mA.
+
+47
+00:04:23,860 --> 00:04:28,940
+If you had 60 or 50 and
+dropped to 2 or 3, how do you
+
+48
+00:04:28,980 --> 00:04:30,900
+bring it to 10-12?
+
+49
+00:04:30,940 --> 00:04:37,020
+Well, what I see... The datasheet
+does not say it, but I noticed it
+
+50
+00:04:37,060 --> 00:04:40,224
+by searching and talking
+a bit with artificial
+
+51
+00:04:40,264 --> 00:04:43,220
+intelligence, with
+Claude Code. By the way,
+
+52
+00:04:43,260 --> 00:04:46,780
+Gemini's guidance was not very accurate,
+it did not convince me. Here
+
+53
+00:04:46,820 --> 00:04:50,620
+the idea made sense: since
+this is the feedback loop, one
+
+54
+00:04:50,660 --> 00:04:53,140
+of these resistors has to be changed.
+This one is harder to change because it is
+
+55
+00:04:53,180 --> 00:04:56,100
+a rather unusual value; this one is easier
+to change because it is a standard value.
+
+56
+00:04:56,140 --> 00:05:06,460
+I used 3.9 k; I had 1 k. This produced
+the increase in current I mentioned
+
+57
+00:05:06,500 --> 00:05:11,140
+before. Now I have a bit more than 8 mA
+here, and a bit more than 8 here too.
+
+58
+00:05:11,180 --> 00:05:16,860
+The other important thing, which the
+datasheet does not mention because it assumes
+
+59
+00:05:16,900 --> 00:05:22,380
+you know it from the previous
+circuits it offers, is that at these
+
+60
+00:05:22,420 --> 00:05:31,140
+terminals, which I marked as VREF2
+and VREF1, you need a voltage
+
+61
+00:05:31,180 --> 00:05:42,300
+between 0.6 and 1.2, more or less.
+With the original 1 k resistor I had
+
+62
+00:05:42,340 --> 00:05:49,320
+about 0.2 here and here.
+That is a very low value:
+
+63
+00:05:49,360 --> 00:05:56,560
+it dropped below the range.
+Now, with 3.9 k, I have
+
+64
+00:05:56,600 --> 00:06:07,840
+about 0.75 volts here and 0.83 here.
+The voltages are practically identical
+
+65
+00:06:07,880 --> 00:06:11,247
+here. They are practically identical,
+
+66
+00:06:11,287 --> 00:06:15,850
+and in the calculation they
+are ideally identical.
+
+67
+00:06:15,890 --> 00:06:25,890
+I increase the reference voltage here and
+the currents here. What did I achieve?
+
+68
+00:06:25,930 --> 00:06:28,075
+By injecting 1.5 volts peak to peak,
+
+69
+00:06:28,115 --> 00:06:31,050
+because I cannot use more
+than that, otherwise it
+
+70
+00:06:31,090 --> 00:06:37,250
+clips, it clips a lot. I inject
+it at the 1 volt terminal.
+
+71
+00:06:37,290 --> 00:06:44,980
+Take that 1 volt loosely:
+it can be 1 volt of...
+
+72
+00:06:45,020 --> 00:06:54,640
+On channel 2, that is, the output...
+the yellow trace right now is the output:
+
+73
+00:06:54,680 --> 00:07:03,760
+it is amplified and shifted up,
+above 0. And I managed to increase the
+
+74
+00:07:03,800 --> 00:07:13,080
+swing, that is, I increased the
+distance, or rather the difference,
+
+75
+00:07:13,120 --> 00:07:16,373
+in volts between the
+minimum and the maximum.
+
+76
+00:07:16,413 --> 00:07:19,520
+I got a minimum close
+to 0.1 volts, I could
+
+77
+00:07:19,560 --> 00:07:22,673
+raise it a little,
+and a maximum of 2 volts.
+
+78
+00:07:22,713 --> 00:07:26,040
+The peak-to-peak value
+is 1.80-something, 1.90.
+
+79
+00:07:26,080 --> 00:07:28,804
+Let's say 1.90.
+It fluctuates a little here
+
+80
+00:07:28,844 --> 00:07:31,760
+because of the knob.
+You barely touch the knob
+
+81
+00:07:31,800 --> 00:07:36,800
+and it changes quite a lot.
+I did not manage to get a swing
+
+82
+00:07:36,840 --> 00:07:44,720
+between 0 and 3.3; a real situation would
+be between 0.35 and 2.95 to leave a margin
+
+83
+00:07:44,760 --> 00:07:47,489
+at the top and at the bottom.
+What I got is a margin,
+
+84
+00:07:47,529 --> 00:07:49,840
+larger at the top than
+at the bottom. I could
+
+85
+00:07:49,880 --> 00:07:53,800
+of course leave a bit more margin at the
+bottom: you adjust the trimmers and that
+
+86
+00:07:53,840 --> 00:07:58,600
+changes. But you have to keep adjusting and
+testing until it is as even as possible,
+
+87
+00:07:58,640 --> 00:08:02,680
+because otherwise it clips at the top or
+at the bottom. I think one of the causes
+
+88
+00:08:02,720 --> 00:08:08,060
+is this feedback servo, the resistors
+that are not all standard values.
+
+89
+00:08:08,100 --> 00:08:13,040
+My other doubt is whether the MCP6022 I
+bought is genuine, because if it were
+
+90
+00:08:13,080 --> 00:08:20,520
+a fake, and they sold me a package
+from China, let's say, with
+
+91
+00:08:20,560 --> 00:08:27,440
+another amplifier inside, it may not be
+working properly either. The MCP6022
+
+92
+00:08:27,480 --> 00:08:33,300
+is rail to rail, that is, I could swing
+the output up to the same value as the
+
+93
+00:08:33,340 --> 00:08:39,460
+MCP6022 supply. I supply the MCP6022
+with 3.3 V, so I should be able
+
+94
+00:08:39,500 --> 00:08:44,012
+to have my output reach
+3.3 V at the maximum.
+
+95
+00:08:44,052 --> 00:08:48,260
+Mine is below that, but it doesn't matter.
+
+96
+00:08:48,300 --> 00:08:53,020
+The point is that it works. Another
+thing: here I tested again with two
+
+97
+00:08:53,060 --> 00:09:03,470
+single-channel supplies,
+symmetrical. And one detail:
+
+98
+00:09:03,510 --> 00:09:11,510
+I connect all the grounds here. I do not
+connect grounds between sides, I don't join
+
+99
+00:09:11,550 --> 00:09:15,578
+the one on this side with
+the one on that side
+
+100
+00:09:15,618 --> 00:09:19,470
+directly on the board.
+I do it here, at 0 V.
+
+101
+00:09:19,510 --> 00:09:24,070
+I was reading that this type
+of connection reduces return
+
+102
+00:09:24,110 --> 00:09:29,919
+problems. Well, that is what
+I found out at this hour.
+
+103
+00:09:29,959 --> 00:09:33,710
+I think that if we want to leave it
+
+104
+00:09:33,750 --> 00:09:37,138
+like this, that is, to have 1.9 volts peak
+
+105
+00:09:37,178 --> 00:09:40,730
+to peak and use it that
+way, it is true that
+
+106
+00:09:40,770 --> 00:09:47,330
+I lose energy. I am losing almost
+30-40% of what I wanted. But if that
+
+107
+00:09:47,370 --> 00:09:55,540
+is acceptable for the circuit to
+work, there is no problem, we can
+
+108
+00:09:55,580 --> 00:09:57,677
+leave it like this. Another point:
+
+109
+00:09:57,717 --> 00:10:00,820
+these trimmers may also be
+a bit unreliable. Maybe
+
+110
+00:10:00,860 --> 00:10:07,580
+this one is already worn,
+and the knob too. I measured 10 k
+
+111
+00:10:07,620 --> 00:10:11,487
+from end to end, though I am
+not sure they are really 10 k.
+
+112
+00:10:11,527 --> 00:10:13,540
+I thought about changing to the
+
+113
+00:10:13,580 --> 00:10:18,580
+ones with a screw on top, which are
+much more precise than these. Maybe
+
+114
+00:10:18,620 --> 00:10:28,500
+that would help. These jump very
+quickly from one value to another: from
+
+115
+00:10:28,540 --> 00:10:36,260
+0 to 10 k in one turn. They are not
+multi-turn. Well, any idea or suggestion
+
+116
+00:10:36,300 --> 00:10:41,060
+is useful to me. I hope it was clear;
+if not, we can talk about it in a video call
+
+117
+00:10:41,100 --> 00:10:43,100
+or in class, wherever.

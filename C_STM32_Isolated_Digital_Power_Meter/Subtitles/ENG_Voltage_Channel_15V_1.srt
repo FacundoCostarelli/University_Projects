@@ -1,0 +1,472 @@
+1
+00:00:00,140 --> 00:00:07,125
+Hi. I am going to show you
+how the circuit ended up
+
+2
+00:00:07,165 --> 00:00:14,150
+connected and some issues
+I have been running into.
+
+3
+00:00:14,190 --> 00:00:20,150
+First of all, the circuit is all connected
+like this, which is obviously a mess.
+
+4
+00:00:20,190 --> 00:00:23,150
+The good news is that the
+circuit as such works.
+
+5
+00:00:23,190 --> 00:00:27,012
+I connected the grounds together,
+and I also joined some
+
+6
+00:00:27,052 --> 00:00:31,150
+isolated grounds, the ones from
+the probes with this ground.
+
+7
+00:00:31,190 --> 00:00:37,230
+Here I am also using a small step-down module,
+I will explain why in a moment, also
+
+8
+00:00:37,270 --> 00:00:38,910
+with its own ground.
+
+9
+00:00:38,950 --> 00:00:43,010
+With the ground connected,
+I generate plus and minus
+
+10
+00:00:43,050 --> 00:00:47,110
+15 volts with these supplies:
+I connect the negative
+
+11
+00:00:47,150 --> 00:00:52,510
+terminal of one to the positive of the other,
+and I have plus 15 volts on this one,
+
+12
+00:00:52,550 --> 00:00:58,350
+this one here, and minus 15 volts on
+the black one here, which is this one
+
+13
+00:00:58,390 --> 00:00:59,350
+over here.
+
+14
+00:00:59,390 --> 00:01:05,990
+Then I have the floating zero,
+or floating ground, which is here.
+
+15
+00:01:06,030 --> 00:01:09,190
+And let's look a little
+
+16
+00:01:09,230 --> 00:01:14,030
+beyond the photos. In the
+photos I showed some things
+
+17
+00:01:14,070 --> 00:01:17,030
+that I have now started to adjust,
+
+18
+00:01:17,070 --> 00:01:20,790
+which I should not have done:
+
+19
+00:01:20,830 --> 00:01:24,550
+I touched a few things
+and now it does not work.
+
+20
+00:01:24,590 --> 00:01:29,510
+First, I am injecting a 2 volt
+peak-to-peak signal, that is, 1 volt peak.
+
+21
+00:01:29,550 --> 00:01:33,051
+The output impedance is set to High Z.
+
+22
+00:01:33,091 --> 00:01:37,710
+Before, it was set to 50
+ohms, and that meant that
+
+23
+00:01:37,750 --> 00:01:41,550
+if I set, for example, 1 volt peak to peak,
+the oscilloscope showed twice that,
+
+24
+00:01:41,590 --> 00:01:42,550
+2 volts peak to peak.
+
+25
+00:01:42,590 --> 00:01:48,150
+Now I set it to high impedance.
+As I understand it, these op-amps
+
+26
+00:01:48,190 --> 00:01:55,670
+here, and other circuit elements,
+but mainly the op-amps,
+
+27
+00:01:55,710 --> 00:01:59,830
+are the reason why high impedance is
+needed. In other words, the stage
+
+28
+00:01:59,870 --> 00:02:06,350
+you are connecting to, the one
+
+29
+00:02:06,390 --> 00:02:12,990
+the generator feeds,
+
+30
+00:02:13,030 --> 00:02:17,630
+has a high input impedance, because the
+signal goes into resistors connected
+
+31
+00:02:17,670 --> 00:02:23,830
+to the terminals of the OP77, which
+is the op-amp and has quite a high
+
+32
+00:02:23,870 --> 00:02:31,410
+input impedance. That is one thing.
+On the other hand, beyond
+
+33
+00:02:31,450 --> 00:02:43,770
+the photos I shared, although the output
+follows the input, the problem is that
+
+34
+00:02:43,810 --> 00:02:53,530
+the MCP6022 amplifier, which is supposed
+to be a level shifter, is not working.
+
+35
+00:02:53,570 --> 00:03:03,090
+The blue one is channel 1, the input.
+Let's look here, channel 1, it shows
+
+36
+00:03:03,130 --> 00:03:07,570
+all the data: peak to peak, maximum,
+minimum, amplitude. I don't know why
+
+37
+00:03:07,610 --> 00:03:11,365
+it relates the amplitude
+to the peak-to-peak value,
+
+38
+00:03:11,405 --> 00:03:13,970
+but it is set that way. Here it has
+
+39
+00:03:14,010 --> 00:03:19,150
+positive and negative values.
+I need to take the signal and
+
+40
+00:03:19,190 --> 00:03:22,512
+raise it, which is why I
+have a level shifter stage,
+
+41
+00:03:22,552 --> 00:03:24,710
+and then apply some amplification,
+
+42
+00:03:24,750 --> 00:03:33,350
+some extra conditioning, to feed it into
+an ADC. Specifically, it is a level
+
+43
+00:03:33,390 --> 00:03:37,590
+shifter that amplifies, that is, it raises
+the level and amplifies it, followed by
+
+44
+00:03:37,630 --> 00:03:47,440
+an anti-aliasing filter stage that
+improves the signal before the ADC.
+
+45
+00:03:47,480 --> 00:03:55,760
+Now channel 2, which is the yellow
+one. It still has a peak-to-peak
+
+46
+00:03:55,800 --> 00:03:59,392
+value of about 2.20 or 2 volts, that is,
+
+47
+00:03:59,432 --> 00:04:03,660
+it has positive and
+negative values: the op-amp
+
+48
+00:04:03,700 --> 00:04:12,120
+did nothing. It did not shift
+the level or amplify it.
+
+49
+00:04:12,160 --> 00:04:19,120
+To supply the MCP6022 op-amp
+stage, which is this one
+
+50
+00:04:19,160 --> 00:04:22,843
+here, I don't know if you can see it,
+
+51
+00:04:22,883 --> 00:04:28,680
+I added this step-down: plus
+15 goes in and 3.3 comes out.
+
+52
+00:04:28,720 --> 00:04:35,680
+I feed the 3.3 right into this port,
+to our friend here, the MCP.
+
+53
+00:04:35,720 --> 00:04:46,350
+If I start adjusting the trimmers,
+this one here is for gain adjustment
+
+54
+00:04:46,390 --> 00:04:52,520
+and this one here is for zero,
+
+55
+00:04:52,560 --> 00:04:58,760
+zero adjustment. I am going to...
+not this one, this one, sorry.
+
+56
+00:04:58,800 --> 00:04:59,760
+Let's see what happens.
+
+57
+00:04:59,800 --> 00:05:07,560
+Here I am adjusting it,
+taking the trimmer to both ends.
+
+58
+00:05:07,600 --> 00:05:11,560
+It seems to want to
+amplify a little, but then
+
+59
+00:05:11,600 --> 00:05:15,920
+it clips. Basically,
+I am getting clipping.
+
+60
+00:05:15,960 --> 00:05:22,360
+The best case would be something like
+this. If I start adjusting a bit,
+
+61
+00:05:22,400 --> 00:05:27,560
+the gain adjustment gets tricky,
+
+62
+00:05:27,600 --> 00:05:33,560
+it may improve a little, but barely.
+
+63
+00:05:33,600 --> 00:05:43,980
+The only thing I can think of is replacing
+the trimmers with higher values.
+
+64
+00:05:44,020 --> 00:05:47,880
+I used 10k trimmers. In the
+simulation, the gain one
+
+65
+00:05:47,920 --> 00:05:53,020
+had to be at a bit more than 5k,
+and the zero one at 3.3k, I think.
+
+66
+00:05:53,060 --> 00:05:58,360
+Since this is not working, I wonder
+about replacing these trimmers with
+
+67
+00:05:58,400 --> 00:06:01,340
+higher values. When I measured
+them, I measured from end to
+
+68
+00:06:01,380 --> 00:06:07,380
+end: the trimmer has three pins, I measured
+across the outer ones and it read 10k.
+
+69
+00:06:17,070 --> 00:06:29,690
+I don't know why it is not
+amplifying. Notice that, as I
+
+70
+00:06:29,730 --> 00:06:36,530
+turn one of the knobs, I adjust one
+thing and then the other. In the photos,
+
+71
+00:06:36,570 --> 00:06:44,670
+I somehow managed, almost by chance,
+to get everything to look right, but
+
+72
+00:06:45,670 --> 00:06:53,890
+not everything is right, because I
+do not have the level shift, and the
+
+73
+00:06:55,810 --> 00:06:59,118
+anti-aliasing filter is not
+working either right now.
+
+74
+00:06:59,158 --> 00:07:02,530
+It is as if the output copied
+the input. I don't know,
+
+75
+00:07:02,570 --> 00:07:11,250
+the MCP6022 is working as a buffer,
+as I understand it, as a follower, because
+
+76
+00:07:11,290 --> 00:07:17,290
+when I change this, it almost copies
+it. It does not fully copy it
+
+77
+00:07:17,330 --> 00:07:23,570
+because it clips, and it should not
+clip. Another option is to change
+
+78
+00:07:23,610 --> 00:07:30,730
+some of the MCP6022 resistors. I think
+
+79
+00:07:30,770 --> 00:07:36,730
+some were 10k and others 2.2k,
+low values. I could replace them with a
+
+80
+00:07:36,770 --> 00:07:43,730
+trimmer and start checking what
+happens and why this is not right. In
+
+81
+00:07:43,770 --> 00:07:48,970
+fact, if you simulate the whole
+circuit together, the simulator
+
+82
+00:07:49,010 --> 00:07:54,130
+does not run it; if you simulate it in parts,
+stage by stage, it does work. I think
+
+83
+00:07:54,170 --> 00:07:57,530
+it must be related to this: at some point
+it clips and the program does not know
+
+84
+00:07:57,570 --> 00:08:10,420
+what to do. And of course
+the IL300 chips, the ones
+
+85
+00:08:10,460 --> 00:08:18,010
+here in the middle, are much more
+sensitive to light and to the
+
+86
+00:08:18,050 --> 00:08:25,330
+signal. Well, that is all. I have been
+trying different things for hours: it is
+
+87
+00:08:25,370 --> 00:08:28,021
+almost half past twelve,
+and I have been at
+
+88
+00:08:28,061 --> 00:08:30,650
+this since eight or a bit earlier, between
+
+89
+00:08:30,690 --> 00:08:35,754
+building it, connecting
+everything and trying
+
+90
+00:08:35,794 --> 00:08:40,290
+not to blow it all up. But the good news
+
+91
+00:08:40,330 --> 00:08:46,210
+is that it works, so we can relax.
+This is the voltage channel.
+
+92
+00:08:46,250 --> 00:08:48,939
+We will have to build
+something for the current
+
+93
+00:08:48,979 --> 00:08:51,610
+channel, which will be
+different, some kind of
+
+94
+00:08:51,650 --> 00:09:00,650
+scale selector, and then
+
+95
+00:09:00,690 --> 00:09:04,030
+test this signal with the ADC. But for now
+
+96
+00:09:04,070 --> 00:09:09,730
+the MCP6022 is not working.
+Any suggestion or question helps.
+
+97
+00:09:09,770 --> 00:09:16,510
+I don't know if it is this instrument,
+if I set something wrong and it is not
+
+98
+00:09:16,550 --> 00:09:19,930
+generating the signal properly, or this
+one, which may be clipping something.
+
+99
+00:09:19,970 --> 00:09:30,650
+So I will leave the video here
+and we can talk about it.

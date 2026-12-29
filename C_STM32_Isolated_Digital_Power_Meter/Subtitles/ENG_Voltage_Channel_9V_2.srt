@@ -1,0 +1,120 @@
+1
+00:00:00,720 --> 00:00:06,729
+A quick update: I added a 100 resistor
+and put its 1 nF capacitor back.
+
+2
+00:00:06,769 --> 00:00:13,034
+I am measuring here at the output,
+that is, what would connect to the ADC,
+
+3
+00:00:13,074 --> 00:00:19,680
+not at the intermediate outputs, although
+they work. And this is what we have.
+
+4
+00:00:19,720 --> 00:00:26,140
+So you can see I am not touching anything:
+here are the parameters, we keep the
+
+5
+00:00:26,180 --> 00:00:31,980
+same minimum, around 0.35,
+and a maximum of 2.80, 2.9.
+
+6
+00:00:32,020 --> 00:00:39,760
+Another detail is that if,
+for example, I measure at an
+
+7
+00:00:39,800 --> 00:00:43,940
+intermediate output, such as this one,
+
+8
+00:00:44,940 --> 00:00:49,980
+I should get the same,
+and we do get the same. In fact,
+
+9
+00:00:50,020 --> 00:00:56,700
+the minimum and the maximum barely changed.
+There is a small thing with the RMS,
+
+10
+00:00:56,740 --> 00:01:04,380
+which changes all the time, but nothing
+more than that. Then, if we measure
+
+11
+00:01:04,420 --> 00:01:07,866
+again... This was at the output
+of the anti-aliasing filter.
+
+12
+00:01:07,906 --> 00:01:09,900
+Now, if we measure, for example, at
+
+13
+00:01:09,940 --> 00:01:21,540
+the level shifter output,
+we get the same signal again.
+
+14
+00:01:21,580 --> 00:01:24,511
+Same settings as before,
+I mean the supplies,
+
+15
+00:01:24,551 --> 00:01:28,340
+and the generator at 1 volt
+peak to peak. This circuit has
+
+16
+00:01:28,380 --> 00:01:35,020
+different inputs:
+it accepts 1 volt peak, 10
+
+17
+00:01:35,060 --> 00:01:38,623
+volts peak, 80, and there
+are some more values.
+
+18
+00:01:38,663 --> 00:01:41,460
+Important: set the generator to Hi-Z,
+
+19
+00:01:41,500 --> 00:01:52,060
+because if you set it as a 50 ohm output
+it will not work. That is, if you set the
+
+20
+00:01:52,100 --> 00:01:57,200
+function generator output to 50 ohms,
+it does not work well. You lose
+
+21
+00:01:57,240 --> 00:02:02,420
+about half of this signal: you inject
+it and on the oscilloscope you see half
+
+22
+00:02:02,460 --> 00:02:05,700
+of what the screen says here.
+
+23
+00:02:05,740 --> 00:02:10,140
+So watch out for that. The reason
+is that you are injecting almost
+
+24
+00:02:10,180 --> 00:02:19,300
+directly into the positive or negative
+input terminals of the OP77, which has
+
+25
+00:02:19,340 --> 00:02:25,740
+its own input impedance.
+Well, that is the update.

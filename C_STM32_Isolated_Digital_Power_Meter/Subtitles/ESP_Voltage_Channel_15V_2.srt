@@ -1,0 +1,621 @@
+1
+00:00:00,000 --> 00:00:05,242
+Bueno, actualizo un poco. Ya lo
+descubrí estudiando y leyendo un poco
+
+2
+00:00:05,282 --> 00:00:10,678
+el datasheet, y además probándolo,
+porque algunas cosas no se mencionan
+
+3
+00:00:10,718 --> 00:00:16,000
+en el datasheet, se dan por asumidas.
+Está buena la application note.
+
+4
+00:00:17,000 --> 00:00:20,960
+Esta de acá en mi circuito
+se llama R5, no importa.
+
+5
+00:00:21,000 --> 00:00:25,960
+La del fabricante vale 470;
+yo la tengo de 1,2 k.
+
+6
+00:00:26,000 --> 00:00:29,638
+Esta de acá se llama R11 en mi circuito;
+
+7
+00:00:29,678 --> 00:00:33,960
+el fabricante también
+pone 470, yo le puse 680.
+
+8
+00:00:34,000 --> 00:00:38,960
+Inicialmente los tenía con 470.
+
+9
+00:00:39,000 --> 00:00:41,983
+Pero hay un problema con la corriente.
+
+10
+00:00:42,023 --> 00:00:45,960
+Es decir, acá, si vos medís
+la tensión que cae acá
+
+11
+00:00:46,000 --> 00:00:51,180
+dividido la resistencia, te tiene que
+quedar en un rango de entre 5 y 20 mA.
+
+12
+00:00:51,220 --> 00:00:55,760
+Lo recomendado por el fabricante,
+eso sí lo menciona, es que esté cercano
+
+13
+00:00:55,800 --> 00:01:01,660
+a los 10 mA. En este momento yo
+tengo 8 mA; en otras circunstancias
+
+14
+00:01:01,700 --> 00:01:07,640
+tenía 2 mA. Lo mismo acá:
+ahora también, si yo mido la
+
+15
+00:01:07,680 --> 00:01:11,920
+tensión y divido por la resistencia,
+tengo 8 mA. Es decir, las corrientes que
+
+16
+00:01:11,960 --> 00:01:14,196
+aparecen acá y acá deben ser iguales,
+
+17
+00:01:14,236 --> 00:01:17,580
+generalmente son iguales,
+aunque las tensiones que caen
+
+18
+00:01:17,620 --> 00:01:20,423
+acá y acá son diferentes.
+Tensiones diferentes
+
+19
+00:01:20,463 --> 00:01:23,080
+pero corrientes iguales.
+Esto tiene que ver
+
+20
+00:01:23,120 --> 00:01:30,880
+con que el IL300 de acá abajo es el del
+lazo de realimentación. Por eso toma
+
+21
+00:01:30,920 --> 00:01:35,240
+parte de la señal, entiendo yo, de la
+corriente que está acá, que viene por la
+
+22
+00:01:35,280 --> 00:01:39,394
+salida, y a través de
+este operacional viene
+
+23
+00:01:39,434 --> 00:01:43,360
+acá y la reinyecta con el IL300 hacia otro
+
+24
+00:01:43,400 --> 00:01:49,520
+operacional para mantener un
+lazo de control realimentado.
+
+25
+00:01:49,560 --> 00:01:52,999
+Bueno, fuera de eso,
+¿cómo me di cuenta de eso?
+
+26
+00:01:53,040 --> 00:01:59,560
+Bueno, probando, buscando en internet,
+un poco de IA también y estudiando a fondo
+
+27
+00:01:59,600 --> 00:02:00,560
+el circuito.
+
+28
+00:02:00,600 --> 00:02:04,126
+Es una cuestión importante
+para tener en cuenta,
+
+29
+00:02:04,166 --> 00:02:06,800
+ya que el datasheet no asume que vos
+
+30
+00:02:06,840 --> 00:02:13,800
+le vas a conectar etapas como esta, por ejemplo,
+o cualquier otra etapa acoplada; en
+
+31
+00:02:13,840 --> 00:02:16,552
+realidad es conectada,
+qué sé yo, un operacional
+
+32
+00:02:16,592 --> 00:02:18,960
+como este que hace un filtro anti-aliasing
+
+33
+00:02:19,000 --> 00:02:26,680
+y un sumador. Digamos, hay cierta carga
+que uno le está agregando. En términos
+
+34
+00:02:26,720 --> 00:02:30,800
+de impedancia eso no importa mucho,
+porque funciona: la impedancia de entrada
+
+35
+00:02:30,840 --> 00:02:36,288
+y la impedancia de salida acá no afectan
+
+36
+00:02:36,328 --> 00:02:42,600
+porque estoy con operacionales.
+Bueno, lamento
+
+37
+00:02:42,640 --> 00:02:47,200
+que esté viendo este, este y este que
+están unidos así: es porque no encontré
+
+38
+00:02:47,240 --> 00:02:52,440
+justo el valor que yo necesitaba y puse
+dos en serie, dos en paralelo, como acá.
+
+39
+00:02:52,480 --> 00:03:00,100
+Los de acá son más o menos 73,5, 74,6 kilo
+ohm. Es una de las resistencias del lazo
+
+40
+00:03:00,140 --> 00:03:02,747
+de realimentación del IL300 que está acá.
+
+41
+00:03:02,787 --> 00:03:06,040
+Otra de las resistencias
+del lazo de realimentación
+
+42
+00:03:06,080 --> 00:03:15,800
+es este y este. Este, en el dato del
+fabricante, dice que vale 1 k. Yo lo cambié
+
+43
+00:03:15,840 --> 00:03:23,240
+por 3,9 k, que es lo que produjo
+que aumente la corriente
+
+44
+00:03:23,280 --> 00:03:29,680
+acá y acá. Antes, con el circuito original
+de 1 k dado por el fabricante, yo
+
+45
+00:03:29,720 --> 00:03:35,240
+tenía 2 mA y pico, y 2 mA y
+piquito, con estos valores de
+
+46
+00:03:35,280 --> 00:03:40,560
+resistencia. Y con los valores de 470
+ohm originales que te da el fabricante
+
+47
+00:03:40,600 --> 00:03:46,700
+tenía demasiado: tenía aproximadamente
+50, 60 mA. Es decir, si uno usa el
+
+48
+00:03:46,740 --> 00:03:51,300
+circuito de la manera como viene del
+fabricante, acá tenés 60, 50 mA,
+
+49
+00:03:51,340 --> 00:03:57,900
+acá también, asumiendo que esta y
+esta son de 470. Uno las cambia, pone
+
+50
+00:03:57,940 --> 00:04:03,060
+una de 1,2 k y otra de 680,
+y entonces te cae bastante:
+
+51
+00:04:03,100 --> 00:04:12,820
+acá cae a 2-3 mA y lo mismo acá.
+
+52
+00:04:12,860 --> 00:04:19,700
+¿Cómo subís la corriente? Porque 2-3 mA
+no está dentro del rango de los 10-20 mA
+
+53
+00:04:19,740 --> 00:04:23,820
+que recomienda el fabricante; idealmente
+te tira un promedio de 10, 12 mA.
+
+54
+00:04:23,860 --> 00:04:28,940
+¿Cómo hacés, si vos tenías 60
+o 50 y te caíste a 2 o 3, para
+
+55
+00:04:28,980 --> 00:04:30,900
+llevarlo a 10-12?
+
+56
+00:04:30,940 --> 00:04:33,824
+Bueno, lo que te
+recomienda y lo que veo...
+
+57
+00:04:33,864 --> 00:04:37,020
+Eso no lo dice en la hoja,
+pero me di cuenta yo
+
+58
+00:04:37,060 --> 00:04:40,258
+buscando y hablando un
+poquito con inteligencia
+
+59
+00:04:40,298 --> 00:04:43,220
+artificial, con Claude
+Code. Aviso: la guía
+
+60
+00:04:43,260 --> 00:04:46,780
+de Gemini no la pegó mucho,
+no me convenció lo que decía. Acá me
+
+61
+00:04:46,820 --> 00:04:50,620
+cerró un poco la idea de que, como este
+es el lazo de la realimentación, una
+
+62
+00:04:50,660 --> 00:04:53,140
+de estas resistencias hay que tocar.
+Esta es más difícil de tocar porque es
+
+63
+00:04:53,180 --> 00:04:56,100
+un valor medio raro; esta es más
+fácil de cambiar porque es comercial.
+
+64
+00:04:56,140 --> 00:05:06,460
+3,9 k le puse, yo tenía 1 k. Esto produjo
+el aumento de corrientes, como mencioné
+
+65
+00:05:06,500 --> 00:05:11,140
+antes. Ahora tengo más o menos 8 y
+piquito de mA, y 8 y pico acá también,
+
+66
+00:05:11,180 --> 00:05:16,860
+de mA. Y lo otro que es importante,
+y no lo menciona en la hoja de datos, asume
+
+67
+00:05:16,900 --> 00:05:22,380
+que lo tenés en cuenta de los circuitos
+anteriores que te ofrece, es que en estos
+
+68
+00:05:22,420 --> 00:05:31,140
+terminales que yo tengo marcados como
+VREF2 y VREF1 te tiene que caer un valor
+
+69
+00:05:31,180 --> 00:05:42,300
+entre 0,6 y 1,2, más o menos. Yo, con la
+resistencia de 1 k original, tenía acá
+
+70
+00:05:42,340 --> 00:05:49,320
+y acá tensiones de aproximadamente
+0,2. Es decir, un valor muy bajo:
+
+71
+00:05:49,360 --> 00:05:56,560
+se me cayó, quedó por debajo del rango.
+Ahora, si yo pongo 3,9 k, tengo acá
+
+72
+00:05:56,600 --> 00:06:07,840
+más o menos 0,75 volt y acá tengo 0,83.
+Son prácticamente idénticos los voltajes
+
+73
+00:06:07,880 --> 00:06:15,850
+acá. Son prácticamente idénticos,
+y en el cálculo idealmente son idénticos.
+
+74
+00:06:15,890 --> 00:06:25,890
+Aumento la tensión de referencia acá y
+las corrientes acá. ¿Qué es lo que logré?
+
+75
+00:06:25,930 --> 00:06:31,050
+Inyectando 1,5 volt pico a pico, porque
+más de eso no le puedo poner, si no se
+
+76
+00:06:31,090 --> 00:06:37,250
+recorta, me recorta mucho.
+Inyectándole en el terminal de 1 volt.
+
+77
+00:06:37,290 --> 00:06:44,980
+Entiéndase 1 volt como algo
+subjetivo: puede ser 1 volt de...
+
+78
+00:06:45,020 --> 00:06:49,042
+En el canal 2, es decir, la salida...
+
+79
+00:06:49,082 --> 00:06:54,640
+yo en este momento tengo
+la amarilla, es la salida:
+
+80
+00:06:54,680 --> 00:06:58,932
+está amplificada, está subida, levantada
+
+81
+00:06:58,972 --> 00:07:03,760
+digamos por encima del 0.
+Y logré aumentar la
+
+82
+00:07:03,800 --> 00:07:09,133
+excursión, es decir,
+logré aumentar la distancia,
+
+83
+00:07:09,173 --> 00:07:13,080
+o la diferencia mejor dicho, que hay
+
+84
+00:07:13,120 --> 00:07:15,883
+en volts entre el mínimo y el máximo.
+
+85
+00:07:15,923 --> 00:07:19,520
+Logré poner un mínimo
+cercano a 0,1 volt, podría
+
+86
+00:07:19,560 --> 00:07:22,668
+subirlo un poquito, y un máximo de 2 volt.
+
+87
+00:07:22,708 --> 00:07:26,040
+El pico a pico me quedó
+de 1,80 y algo, 1,90.
+
+88
+00:07:26,080 --> 00:07:31,760
+Ponele 1,90. Acá fluctúa un poquito por la
+perilla. Acá la perilla, apenas la tocás,
+
+89
+00:07:31,800 --> 00:07:36,800
+ya te cambia bastante. Digamos,
+no logré tener una excursión
+
+90
+00:07:36,840 --> 00:07:40,714
+entre 0 y 3,3; es decir,
+una situación real
+
+91
+00:07:40,754 --> 00:07:44,720
+sería entre 0,35 y 2,95
+para dejar un margen
+
+92
+00:07:44,760 --> 00:07:47,816
+arriba y abajo. Acá lo que
+logré es dejar un margen,
+
+93
+00:07:47,856 --> 00:07:49,840
+más de arriba que de abajo. Podría
+
+94
+00:07:49,880 --> 00:07:51,888
+obviamente dejar un poco
+más de margen abajo,
+
+95
+00:07:51,928 --> 00:07:53,800
+se puede: cada uno toca los trimmers y eso
+
+96
+00:07:53,840 --> 00:07:56,144
+cambia. Pero bueno, hay que ir ajustando y
+
+97
+00:07:56,184 --> 00:07:58,600
+probando hasta que te
+quede lo más parejito,
+
+98
+00:07:58,640 --> 00:08:02,680
+porque si no te recorta arriba o te recorta
+abajo. Yo creo que una de las cuestiones
+
+99
+00:08:02,720 --> 00:08:04,856
+es esto del servo de realimentación,
+
+100
+00:08:04,896 --> 00:08:08,060
+las resistencias que no son
+todas de valor comercial.
+
+101
+00:08:08,100 --> 00:08:13,040
+Y la otra duda que tengo es si el MCP6022
+que compré es original, porque si fuera
+
+102
+00:08:13,080 --> 00:08:16,909
+truchito, o si es trucho
+y me vendieron en el
+
+103
+00:08:16,949 --> 00:08:20,520
+encapsulado, vamos a poner, de China, vino
+
+104
+00:08:20,560 --> 00:08:27,440
+otro ampli, puede ser que ahí tampoco
+esté haciendo bien las cosas. El MCP6022
+
+105
+00:08:27,480 --> 00:08:30,531
+es rail to rail, es decir,
+yo podría excursionar
+
+106
+00:08:30,571 --> 00:08:33,300
+la salida hasta el mismo
+valor que tiene la
+
+107
+00:08:33,340 --> 00:08:39,460
+alimentación del MCP6022. Yo alimento
+con 3,3 V el MCP6022 y debería poder
+
+108
+00:08:39,500 --> 00:08:48,260
+tener mi salida hasta 3,3 V en el máximo.
+La tengo por debajo, pero no importa. La
+
+109
+00:08:48,300 --> 00:08:53,020
+cuestión es que funciona. Otra cosa:
+acá ya probé, de vuelta, con dos
+
+110
+00:08:53,060 --> 00:09:03,470
+fuentes de canal individual, canal
+único, simétrico. Y una cosita: yo
+
+111
+00:09:03,510 --> 00:09:07,315
+las masas, todas las masas,
+las conecto acá.
+
+112
+00:09:07,355 --> 00:09:11,510
+No conecto masas entre lados,
+no pongo, digamos,
+
+113
+00:09:11,550 --> 00:09:19,470
+la de este lado con la de este lado directo
+en la placa. Lo hago acá, en el 0 V. Ahí
+
+114
+00:09:19,510 --> 00:09:24,070
+estuve leyendo un poco que este tipo
+de conexión te reduce problemas
+
+115
+00:09:24,110 --> 00:09:29,985
+de retorno. Bueno, eso es lo
+que descubrí a esta hora.
+
+116
+00:09:30,025 --> 00:09:33,710
+Creo que si se pretende dejarlo en
+
+117
+00:09:33,750 --> 00:09:40,730
+este contexto, es decir, tener un pico a
+pico de 1,9 volt y usarlo así, es verdad,
+
+118
+00:09:40,770 --> 00:09:47,330
+pierdo energía. Estoy perdiendo casi 30-40
+% de lo que yo quería tener. Pero si esto
+
+119
+00:09:47,370 --> 00:09:51,435
+es aceptable para que funcione el circuito
+
+120
+00:09:51,475 --> 00:09:55,540
+y tenerlo así, no hay problema, lo podemos
+
+121
+00:09:55,580 --> 00:10:00,820
+dejar así. Otra cuestión: yo no sé si estos
+trimmers también son medio raros. Quizás
+
+122
+00:10:00,860 --> 00:10:07,580
+este ya lo tengo gastado, la verdad,
+también la perilla. A mí me marcaba entre
+
+123
+00:10:07,620 --> 00:10:13,540
+extremo y extremo 10 k, yo no sé la verdad
+si son de 10 k. Pensé en cambiar a los
+
+124
+00:10:13,580 --> 00:10:18,580
+que son con un tornillo acá arriba, que son
+muchísimo más precisos que estos. Quizás
+
+125
+00:10:18,620 --> 00:10:21,614
+cambiando eso ajusto algo.
+
+126
+00:10:21,654 --> 00:10:28,500
+Porque estos saltan muy rápido
+entre un valor y otro: entre
+
+127
+00:10:28,540 --> 00:10:33,227
+0 y 10 k das una vuelta y
+ya está. No es multivuelta.
+
+128
+00:10:33,267 --> 00:10:36,260
+Bueno, cualquier idea o sugerencia
+
+129
+00:10:36,300 --> 00:10:41,060
+a mí me sirve. No sé si se entendió;
+cualquier cosa lo hablamos en videollamada
+
+130
+00:10:41,100 --> 00:10:43,100
+o en clase, donde sea.

@@ -1,0 +1,500 @@
+1
+00:00:00,140 --> 00:00:07,231
+Bueno, ¿qué tal? Voy a estar acá
+mostrando un poco cómo me quedó el
+
+2
+00:00:07,271 --> 00:00:14,150
+circuito conectado y algunas
+cuestiones que me estaban surgiendo.
+
+3
+00:00:14,190 --> 00:00:20,150
+Lo primero: acá el circuito está todo
+conectado así, esto obviamente es un quilombo.
+
+4
+00:00:20,190 --> 00:00:23,150
+La buena noticia es que
+funciona el circuito como tal.
+
+5
+00:00:23,190 --> 00:00:27,051
+Yo conecté las masas entre sí,
+y algunas masas aisladas que
+
+6
+00:00:27,091 --> 00:00:31,150
+estaban las conecté entre sí,
+las de las puntas con esta masa.
+
+7
+00:00:31,190 --> 00:00:34,798
+Aquí también estoy usando
+un modulito de step-down,
+
+8
+00:00:34,838 --> 00:00:37,230
+que ahora comento por qué, también
+
+9
+00:00:37,270 --> 00:00:38,910
+con su respectiva masa.
+
+10
+00:00:38,950 --> 00:00:43,103
+Con la masa conectada,
+yo genero más menos 15
+
+11
+00:00:43,143 --> 00:00:47,110
+volt con estas fuentes:
+conecto el terminal
+
+12
+00:00:47,150 --> 00:00:52,510
+negativo de una con el positivo de la otra,
+y tengo más 15 volt en este, que sería
+
+13
+00:00:52,550 --> 00:00:58,350
+este que está acá, y tengo menos 15 volt
+con el negro que está acá, que es este
+
+14
+00:00:58,390 --> 00:00:59,350
+que está acá.
+
+15
+00:00:59,390 --> 00:01:05,990
+Luego tengo el cero flotante,
+o la masa flotante, que está acá.
+
+16
+00:01:06,030 --> 00:01:09,190
+Y vamos a ver un poquito
+
+17
+00:01:09,230 --> 00:01:14,030
+más allá de las fotos. En las fotos
+yo mostraba una serie de cosas
+
+18
+00:01:14,070 --> 00:01:17,030
+que ahora, bueno, empecé a tocar,
+
+19
+00:01:17,070 --> 00:01:20,790
+cosa que no debería haber hecho:
+
+20
+00:01:20,830 --> 00:01:24,550
+toqué algunas cositas y ya no funciona.
+
+21
+00:01:24,590 --> 00:01:29,510
+Lo primero es que yo inyecto una señal de
+2 volt pico a pico, es decir, 1 volt pico.
+
+22
+00:01:29,550 --> 00:01:33,610
+Lo tengo en High Z,
+la impedancia de salida.
+
+23
+00:01:33,650 --> 00:01:37,710
+Antes la tenía en 50 ohm,
+y eso producía que
+
+24
+00:01:37,750 --> 00:01:39,608
+yo pusiera, por ejemplo,
+1 volt pico a pico
+
+25
+00:01:39,648 --> 00:01:41,550
+y en el osciloscopio me
+apareciera el doble,
+
+26
+00:01:41,590 --> 00:01:42,550
+2 volt pico a pico.
+
+27
+00:01:42,590 --> 00:01:48,150
+Ahora lo puse en alta impedancia. Entiendo
+que la presencia de estos operacionales
+
+28
+00:01:48,190 --> 00:01:52,485
+que están acá, y diversos
+elementos del circuito,
+
+29
+00:01:52,525 --> 00:01:55,670
+pero más que nada los operacionales,
+
+30
+00:01:55,710 --> 00:01:59,830
+es el motivo por el cual hay que poner
+alta impedancia. O sea que la etapa
+
+31
+00:01:59,870 --> 00:02:06,350
+con la que te estás
+conectando, a la que le
+
+32
+00:02:06,390 --> 00:02:12,990
+estás inyectando el generador,
+
+33
+00:02:13,030 --> 00:02:15,333
+tiene una alta impedancia
+de entrada, porque se está
+
+34
+00:02:15,373 --> 00:02:17,630
+inyectando la señal a unas
+resistencias que cuelgan
+
+35
+00:02:17,670 --> 00:02:23,830
+de los terminales del OP77, que es el
+operacional, que tiene una impedancia
+
+36
+00:02:23,870 --> 00:02:31,410
+grandecita de entrada. Eso por un
+lado. Por otro lado, más allá de
+
+37
+00:02:31,450 --> 00:02:43,770
+las fotos que les comparto, si bien la
+salida copia la entrada, el problema es que
+
+38
+00:02:43,810 --> 00:02:49,167
+no me está funcionando
+el amplificador MCP6022,
+
+39
+00:02:49,207 --> 00:02:53,530
+que se supone que es un level shifter.
+
+40
+00:02:53,570 --> 00:03:03,090
+La azul es el canal 1, la entrada.
+Vamos a mirar acá, canal 1, te dice
+
+41
+00:03:03,130 --> 00:03:07,570
+todos los datos: pico a pico, máximo,
+mínimo, amplitud. La amplitud, no sé por
+
+42
+00:03:07,610 --> 00:03:13,970
+qué, la relaciona con el pico a pico,
+pero está configurado así. Claro, acá tiene
+
+43
+00:03:14,010 --> 00:03:19,150
+valores positivos y negativos.
+Yo necesito pasar la señal,
+
+44
+00:03:19,190 --> 00:03:24,710
+subirla, por eso tengo una etapa level shifter,
+y luego hacer alguna amplificación,
+
+45
+00:03:24,750 --> 00:03:28,881
+un acondicionamiento adicional, para poder
+
+46
+00:03:28,921 --> 00:03:33,350
+ingresarla a un ADC.
+En concreto, es un level
+
+47
+00:03:33,390 --> 00:03:37,590
+shifter que amplifica, o sea, te la sube
+de nivel y te la amplifica, y luego una
+
+48
+00:03:37,630 --> 00:03:47,440
+etapa de un filtro anti-aliasing que te
+mejora la señal para ingresar a un ADC.
+
+49
+00:03:47,480 --> 00:03:55,760
+Y vamos al canal 2, que es el
+amarillo. Bueno, sigue con un pico
+
+50
+00:03:55,800 --> 00:04:03,660
+a pico de 2,20 o 2 volt más o menos,
+es decir, tiene positivo y negativo, no hizo
+
+51
+00:04:03,700 --> 00:04:08,033
+nada en el amplificador
+operacional, es decir,
+
+52
+00:04:08,073 --> 00:04:12,120
+no me la subió de nivel
+ni me la amplificó.
+
+53
+00:04:12,160 --> 00:04:15,744
+Yo, para alimentar la
+etapa del amplificador
+
+54
+00:04:15,784 --> 00:04:19,120
+operacional MCP6022, que es este que está
+
+55
+00:04:19,160 --> 00:04:24,128
+acá, no sé si se ve,
+coloqué este step-down:
+
+56
+00:04:24,168 --> 00:04:28,680
+yo vengo con los más 15 y salgo con 3,3.
+
+57
+00:04:28,720 --> 00:04:35,680
+Inyecto los 3,3 justo en este
+puerto, acá al amigo, al MCP.
+
+58
+00:04:35,720 --> 00:04:41,078
+Si yo empiezo a tocar
+un poco los trimmers,
+
+59
+00:04:41,118 --> 00:04:46,350
+este que está acá es de ajuste de ganancia
+
+60
+00:04:46,390 --> 00:04:52,520
+y este que está acá es de cero,
+
+61
+00:04:52,560 --> 00:04:58,760
+ajuste de cero. Voy a...
+con este no, con este, perdón.
+
+62
+00:04:58,800 --> 00:04:59,760
+Vamos a ver un poquito lo que pasa.
+
+63
+00:04:59,800 --> 00:05:07,560
+Acá voy ajustándolo y estoy llevando
+a los dos extremos el trimmer.
+
+64
+00:05:07,600 --> 00:05:11,560
+Es como que quiere amplificar
+un poquito, pero después
+
+65
+00:05:11,600 --> 00:05:15,920
+recorta. Básicamente,
+estoy teniendo el recorte.
+
+66
+00:05:15,960 --> 00:05:22,360
+El mejor caso sería algo como esto,
+ponele. Si empiezo a tocar un poco,
+
+67
+00:05:22,400 --> 00:05:27,560
+se me complica acá el ajuste de ganancia,
+
+68
+00:05:27,600 --> 00:05:33,560
+por ahí mejora un poco, pero apenitas.
+
+69
+00:05:33,600 --> 00:05:43,980
+Lo único que se me ocurre es cambiar
+los trimmers por valores más altos.
+
+70
+00:05:44,020 --> 00:05:47,880
+Yo puse trimmers de 10k. En la
+simulación, el de ajuste de ganancia
+
+71
+00:05:47,920 --> 00:05:53,020
+tenía que estar en 5k y algo,
+y el de ajuste de cero en 3,3k, creo.
+
+72
+00:05:53,060 --> 00:05:58,360
+Como esto no está funcionando, yo digo:
+por ahí, cambiar estos trimmers por uno
+
+73
+00:05:58,400 --> 00:06:01,340
+de mayor valor. Cuando los
+medí, los medí de punta a
+
+74
+00:06:01,380 --> 00:06:07,380
+punta: el trimmer tiene tres patas,
+yo medí en los extremos y marcaba 10k.
+
+75
+00:06:17,070 --> 00:06:29,690
+No sé por qué no me está amplificando.
+Fíjense que, en la medida en que
+
+76
+00:06:29,730 --> 00:06:33,110
+muevo una de las perillas, ajusto una cosa
+
+77
+00:06:33,150 --> 00:06:36,530
+y ajusto la otra. Obviamente, en las fotos
+
+78
+00:06:36,570 --> 00:06:44,670
+logré de alguna manera, diría casi de
+casualidad, que todo me quedara bien, pero
+
+79
+00:06:45,670 --> 00:06:53,890
+igual no está todo bien, porque no tengo
+la elevación de nivel y tampoco tengo
+
+80
+00:06:55,810 --> 00:06:59,222
+el filtro anti-aliasing
+andando en este momento.
+
+81
+00:06:59,262 --> 00:07:02,530
+Es como que la salida
+copia la entrada. No sé,
+
+82
+00:07:02,570 --> 00:07:11,250
+el MCP6022 está funcionando como un buffer,
+entiendo yo, como un seguidor, porque es
+
+83
+00:07:11,290 --> 00:07:17,290
+algo que, cuando modifico esto,
+casi que la copia. No la copia del todo
+
+84
+00:07:17,330 --> 00:07:23,570
+porque recorta, y no debería recortar.
+Otra cosa, por ahí, es cambiar
+
+85
+00:07:23,610 --> 00:07:30,730
+algunas de las resistencias
+del MCP6022, que creo que
+
+86
+00:07:30,770 --> 00:07:36,730
+algunas eran de 10k y otras de 2,2k,
+valores bajitos. Cambiarlas por algún
+
+87
+00:07:36,770 --> 00:07:43,730
+trimmer y empezar un poco a ver qué pasa
+y por qué no está dando bien esto. Yo
+
+88
+00:07:43,770 --> 00:07:45,778
+creo que, de hecho, la simulación,
+
+89
+00:07:45,818 --> 00:07:48,970
+si uno simula todo el circuito
+junto en el simulador,
+
+90
+00:07:49,010 --> 00:07:54,130
+no te la corre; si lo simulás por partes,
+o sea, por etapas, sí funciona. Creo que
+
+91
+00:07:54,170 --> 00:07:57,530
+debe tener que ver con esto, que en algún
+punto recorta y el programa no sabe
+
+92
+00:07:57,570 --> 00:08:10,420
+qué hacer. Y obviamente los
+IL300, que son los que están
+
+93
+00:08:10,460 --> 00:08:18,010
+acá en el medio, tienen mucha más
+sensibilidad con el tema de la luz y la
+
+94
+00:08:18,050 --> 00:08:20,680
+señal. Pero bueno, eso es todo.
+
+95
+00:08:20,720 --> 00:08:25,330
+Vengo probando hace algunas
+horas distintas cosas: son
+
+96
+00:08:25,370 --> 00:08:30,650
+casi las 12 y media, y desde las ocho que
+estoy con esto, un poquito más, entre que
+
+97
+00:08:30,690 --> 00:08:40,290
+armé, conecté todo y traté de que no volara
+todo por el aire. Pero la buena noticia
+
+98
+00:08:40,330 --> 00:08:46,210
+es que anda, nos quedamos tranquilos de
+que funciona. Este es el canal de tensión.
+
+99
+00:08:46,250 --> 00:08:51,610
+Habrá que armar algo para el canal de corriente,
+que será otra cosa, algún selector
+
+100
+00:08:51,650 --> 00:09:00,650
+de escala, y ver y
+
+101
+00:09:00,690 --> 00:09:04,030
+probar con el ADC a ver qué onda esta
+señal. Pero bueno, en principio no me
+
+102
+00:09:04,070 --> 00:09:09,730
+está funcionando el MCP6022.
+Cualquier sugerencia o consulta me sirve.
+
+103
+00:09:09,770 --> 00:09:16,510
+No sé si será este instrumento,
+que yo configuré algo mal y no me está
+
+104
+00:09:16,550 --> 00:09:19,930
+generando algo bien, o este, que por
+ahí está recortando algo y no lo sé.
+
+105
+00:09:19,970 --> 00:09:30,650
+Así que bueno, dejo acá
+el video y lo charlamos.

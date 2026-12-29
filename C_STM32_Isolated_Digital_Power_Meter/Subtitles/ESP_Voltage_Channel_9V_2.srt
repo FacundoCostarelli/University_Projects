@@ -1,0 +1,124 @@
+1
+00:00:00,720 --> 00:00:07,041
+Bueno, actualizo un poco: le agregué una
+resistencia de 100 y le volví a poner
+
+2
+00:00:07,081 --> 00:00:13,809
+su capacitor de 1 nF. Mido acá en la salida,
+es decir, lo que se conectaría al ADC,
+
+3
+00:00:13,849 --> 00:00:19,680
+no en las salidas intermedias, aunque
+funcionan. Y tenemos lo siguiente.
+
+4
+00:00:19,720 --> 00:00:26,140
+Para que me crean que no estoy tocando nada:
+tenemos los parámetros, mantenemos el
+
+5
+00:00:26,180 --> 00:00:31,980
+mismo mínimo, más o menos de 0,35
+por ahí, y máximo de 2,80, 2,9.
+
+6
+00:00:32,020 --> 00:00:39,760
+Otra particularidad es que si,
+por ejemplo, mido en una
+
+7
+00:00:39,800 --> 00:00:43,940
+salida intermedia, como por ejemplo esta,
+
+8
+00:00:44,940 --> 00:00:49,980
+tendría que tener lo mismo,
+y efectivamente tenemos lo mismo. De hecho,
+
+9
+00:00:50,020 --> 00:00:56,700
+casi ni se inmutó lo que es el mínimo y
+el máximo. Hay una cosita por ahí del RMS
+
+10
+00:00:56,740 --> 00:01:04,380
+que es lo que va cambiando todo el tiempo,
+pero más que eso no. Después, si volvemos
+
+11
+00:01:04,420 --> 00:01:07,692
+a medir... Esto era en la
+salida del anti-aliasing.
+
+12
+00:01:07,732 --> 00:01:09,900
+Ahora, si medimos, por ejemplo, en
+
+13
+00:01:09,940 --> 00:01:21,540
+la salida del level shifter, volvemos
+y tenemos de vuelta la misma señal.
+
+14
+00:01:21,580 --> 00:01:25,262
+Mismas configuraciones que
+antes, digo, las fuentes,
+
+15
+00:01:25,302 --> 00:01:28,340
+y el generador en 1
+volt pico a pico. Tiene
+
+16
+00:01:28,380 --> 00:01:35,020
+distintas entradas este circuito,
+que acepta de 1 volt pico, 10
+
+17
+00:01:35,060 --> 00:01:38,163
+volt pico, 80, y hay algunos valores más.
+
+18
+00:01:38,203 --> 00:01:41,460
+Ah, importante: poner
+en Hi-Z el generador,
+
+19
+00:01:41,500 --> 00:01:52,060
+porque si lo ponen como salida de 50 ohm
+no va a funcionar. O sea, si ponen la
+
+20
+00:01:52,100 --> 00:01:54,875
+salida del generador de
+funciones como 50 ohm,
+
+21
+00:01:54,915 --> 00:01:57,200
+no funciona bien. Perdés de esta señal
+
+22
+00:01:57,240 --> 00:02:02,420
+más o menos la mitad: vos inyectás
+y en el osciloscopio ves la mitad
+
+23
+00:02:02,460 --> 00:02:05,700
+de lo que te dice en pantalla acá.
+
+24
+00:02:05,740 --> 00:02:10,140
+Así que guarda con eso. Tiene que
+ver con que uno está inyectando casi
+
+25
+00:02:10,180 --> 00:02:19,300
+a la entrada de los terminales positivos
+o negativos del OP77, que tiene
+
+26
+00:02:19,340 --> 00:02:25,740
+ahí su impedancia de entrada.
+Bien, eso sería lo que actualizo.

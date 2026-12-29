@@ -44,7 +44,7 @@ Multiplying volts by amperes is only correct for simple loads. Motors, switching
 ---
 
 ## Demo videos
-Click on an image to open the first part of each test. The audio is in Spanish; English subtitles are in this repository, in the table below. The voltage channel videos have no subtitles. Text in brackets describes the image.
+Click on an image to open the first part of each test. The audio is in Spanish; English subtitles are in this repository, in the table below. Text in brackets describes the image.
 
 | Voltage channel, 9 V | Voltage channel, ±15 V |
 | :---: | :---: |
@@ -60,8 +60,8 @@ Click on an image to open the first part of each test. The audio is in Spanish; 
 
 | Test | Video parts | English subtitles |
 | :--- | :--- | :--- |
-| Voltage channel, 9 V | [1](https://www.youtube.com/watch?v=kMa2PcxsMpk) · [2](https://www.youtube.com/watch?v=0vgHDCKhj8A) | — |
-| Voltage channel, ±15 V | [1](https://www.youtube.com/watch?v=nJlI8Z9zBPI) · [2](https://www.youtube.com/watch?v=2lBBs8xOWNQ) | — |
+| Voltage channel, 9 V | [1](https://www.youtube.com/watch?v=kMa2PcxsMpk) · [2](https://www.youtube.com/watch?v=0vgHDCKhj8A) | [1](Subtitles/ENG_Voltage_Channel_9V_1.srt) · [2](Subtitles/ENG_Voltage_Channel_9V_2.srt) |
+| Voltage channel, ±15 V | [1](https://www.youtube.com/watch?v=nJlI8Z9zBPI) · [2](https://www.youtube.com/watch?v=2lBBs8xOWNQ) | [1](Subtitles/ENG_Voltage_Channel_15V_1.srt) · [2](Subtitles/ENG_Voltage_Channel_15V_2.srt) |
 | Autotransformer | [1](https://www.youtube.com/watch?v=tvnULchhOMw) · [2](https://www.youtube.com/watch?v=eostca4KF6w) · [3](https://www.youtube.com/watch?v=NlyEYO-VAcw) | [1](Subtitles/ENG_Autotransformer_1.srt) · [2](Subtitles/ENG_Autotransformer_2.srt) · [3](Subtitles/ENG_Autotransformer_3_Current_Channel.srt) |
 | Angle grinder | [1](https://www.youtube.com/watch?v=CGc5pDABTiY) · [2](https://www.youtube.com/watch?v=LfaIruNX5XU) | [1](Subtitles/ENG_Angle_Grinder_1.srt) · [2](Subtitles/ENG_Angle_Grinder_2.srt) |
 | Vacuum pump | [1](https://www.youtube.com/watch?v=sKpFBPDF8dY) | [1](Subtitles/ENG_Vacuum_Pump.srt) |
