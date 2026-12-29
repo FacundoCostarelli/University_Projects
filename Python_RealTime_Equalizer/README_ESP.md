@@ -114,4 +114,5 @@ Este proyecto está licenciado bajo la Licencia Pública General GNU v3.0. Ver e
 ---
 
 ## Reconocimientos
+- Cátedra de Teoría de los Circuitos I.
 - Universidad Tecnológica Nacional, Facultad Regional Buenos Aires (UTN BA).

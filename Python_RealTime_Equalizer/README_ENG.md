@@ -114,4 +114,5 @@ This project is licensed under the GNU General Public License v3.0. See the [LIC
 ---
 
 ## Acknowledgments
+- Circuit Theory I course.
 - National Technological University, Buenos Aires (UTN BA).

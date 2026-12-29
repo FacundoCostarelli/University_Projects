@@ -49,7 +49,7 @@ Click on an image to open the video on YouTube. The audio is in Spanish; English
 
 | Equipment, microSD and PC interface (4:04) | Keypad, menus and PC interface (11:58) |
 | :---: | :---: |
-| [![Equipment, microSD and PC interface](Images/Video_1_Equipment_And_PC.jpg)](https://www.youtube.com/watch?v=kh6FAXs7zkY) | [![Keypad, menus and PC interface](Images/Video_2_Keypad_And_Menus.jpg)](https://www.youtube.com/watch?v=v5r72WA0Xzk) |
+| [![Equipment, microSD and PC interface](Images/Video_1_Equipment_And_PC.jpg)](https://www.youtube.com/watch?v=bzNfFt1gf0E) | [![Keypad, menus and PC interface](Images/Video_2_Keypad_And_Menus.jpg)](https://www.youtube.com/watch?v=v5r72WA0Xzk) |
 | **Supplies and preparation (2:07)** | **Electrode placement (1:19)** |
 | [![Supplies and preparation](Images/Video_3_Supplies.jpg)](https://www.youtube.com/watch?v=NZqdFWHR8pU) | [![Electrode placement](Images/Video_4_Electrode_Placement.jpg)](https://www.youtube.com/watch?v=OPeWd9hZrCo) |
 | **Equipment on the shield (0:38)** | |
