@@ -49,9 +49,9 @@ Hacé clic en una imagen para abrir el video en YouTube. Los subtítulos de los 
 
 | Equipo, microSD e interfaz de PC (4:04) | Teclado, menús e interfaz de PC (11:58) |
 | :---: | :---: |
-| [![Equipo, microSD e interfaz de PC](Images/Video_1_Equipment_And_PC.jpg)](https://www.youtube.com/watch?v=kh6FAXs7zkY) | [![Teclado, menús e interfaz de PC](Images/Video_2_Keypad_And_Menus.jpg)](https://www.youtube.com/watch?v=25jH-ipq0aA) |
+| [![Equipo, microSD e interfaz de PC](Images/Video_1_Equipment_And_PC.jpg)](https://www.youtube.com/watch?v=kh6FAXs7zkY) | [![Teclado, menús e interfaz de PC](Images/Video_2_Keypad_And_Menus.jpg)](https://www.youtube.com/watch?v=v5r72WA0Xzk) |
 | **Insumos y preparación (2:07)** | **Colocación de electrodos (1:19)** |
-| [![Insumos y preparación](Images/Video_3_Supplies.jpg)](https://www.youtube.com/watch?v=3hZmCh_mFsk) | [![Colocación de electrodos](Images/Video_4_Electrode_Placement.jpg)](https://www.youtube.com/watch?v=VBcKKKHl7Q0) |
+| [![Insumos y preparación](Images/Video_3_Supplies.jpg)](https://www.youtube.com/watch?v=NZqdFWHR8pU) | [![Colocación de electrodos](Images/Video_4_Electrode_Placement.jpg)](https://www.youtube.com/watch?v=OPeWd9hZrCo) |
 | **Equipo sobre el shield (0:38)** | |
 | [![Equipo sobre el shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=kSacya3A-mw) | |
 

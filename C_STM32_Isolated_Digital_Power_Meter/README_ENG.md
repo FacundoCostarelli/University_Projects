@@ -62,7 +62,7 @@ Click on an image to open the first part of each test. The audio is in Spanish; 
 | :--- | :--- | :--- |
 | Voltage channel, 9 V | [1](https://www.youtube.com/watch?v=kMa2PcxsMpk) · [2](https://www.youtube.com/watch?v=0vgHDCKhj8A) | — |
 | Voltage channel, ±15 V | [1](https://www.youtube.com/watch?v=nJlI8Z9zBPI) · [2](https://www.youtube.com/watch?v=2lBBs8xOWNQ) | — |
-| Autotransformer | [1](https://www.youtube.com/watch?v=tvnULchhOMw) · [2](https://www.youtube.com/watch?v=eostca4KF6w) · [3](Project/docs/testing/evidencia-banco/ensayo_autotransformador_pt3.mp4) | [1](Subtitles/ENG_Autotransformer_1.srt) · [2](Subtitles/ENG_Autotransformer_2.srt) · [3](Subtitles/ENG_Autotransformer_3_Current_Channel.srt) |
+| Autotransformer | [1](https://www.youtube.com/watch?v=tvnULchhOMw) · [2](https://www.youtube.com/watch?v=eostca4KF6w) · [3](https://www.youtube.com/watch?v=NlyEYO-VAcw) | [1](Subtitles/ENG_Autotransformer_1.srt) · [2](Subtitles/ENG_Autotransformer_2.srt) · [3](Subtitles/ENG_Autotransformer_3_Current_Channel.srt) |
 | Angle grinder | [1](https://www.youtube.com/watch?v=CGc5pDABTiY) · [2](https://www.youtube.com/watch?v=LfaIruNX5XU) | [1](Subtitles/ENG_Angle_Grinder_1.srt) · [2](Subtitles/ENG_Angle_Grinder_2.srt) |
 | Vacuum pump | [1](https://www.youtube.com/watch?v=sKpFBPDF8dY) | [1](Subtitles/ENG_Vacuum_Pump.srt) |
 | Generator, no load | [1](https://www.youtube.com/watch?v=YyKnEdaqTOw) · [2](https://www.youtube.com/watch?v=b0W6f3tVLWg) | [1](Subtitles/ENG_Generator_No_Load_1.srt) · [2](Subtitles/ENG_Generator_No_Load_2.srt) |
@@ -231,7 +231,7 @@ python -m tools.simulator
 
 ## Authors
 Group 5, course R4053:
-- Enzo Nicolás Belmonte
+- [Enzo Nicolás Belmonte](https://github.com/ebelmonteutn)
 - Facundo Lautaro Costarelli
 - Francisco Javier Germaniez
 - Diego Nicolás González

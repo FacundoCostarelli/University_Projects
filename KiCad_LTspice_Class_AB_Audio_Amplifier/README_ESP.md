@@ -41,7 +41,7 @@ La **realimentación negativa** es la clave del diseño: el circuito compara tod
 
 ## Video de demostración
 
-[![Ensayo del amplificador](Images/Video_1_Amplifier_Test.jpg)](https://youtu.be/KIare6mteYI)
+[![Ensayo del amplificador](Images/Video_1_Amplifier_Test.jpg)](https://www.youtube.com/watch?v=WoYBAlysttY)
 
 *Ensayo de laboratorio: ajuste, barrido de frecuencia y fuentes a máxima potencia (3:29). Hacé clic en la imagen para abrir el video en YouTube. Los [subtítulos en español](Subtitles/ESP_Class_AB_Amplifier_Test.srt) explican cada paso.*
 
@@ -193,7 +193,7 @@ Grupo 4, curso R4053:
 - Sergio Cabezas
 - Luciano Carretoni
 - Facundo Costarelli
-- Maximiliano Ezequiel Montenegro
+- [Maximiliano Ezequiel Montenegro](https://github.com/MaximilianoMontenegro)
 - Magdalena Noé
 
 ---

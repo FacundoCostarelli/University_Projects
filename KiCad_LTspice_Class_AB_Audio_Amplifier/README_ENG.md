@@ -41,7 +41,7 @@ The signal from a phone or a generator has enough voltage but not enough strengt
 
 ## Demo video
 
-[![Test of the amplifier](Images/Video_1_Amplifier_Test.jpg)](https://youtu.be/KIare6mteYI)
+[![Test of the amplifier](Images/Video_1_Amplifier_Test.jpg)](https://www.youtube.com/watch?v=WoYBAlysttY)
 
 *Laboratory test: adjustment, frequency sweep and power supplies at full power (3:29). Click on the image to open the video on YouTube. The audio is in Spanish; the [English subtitles](Subtitles/ENG_Class_AB_Amplifier_Test.srt) are in this repository.*
 
@@ -193,7 +193,7 @@ Group 4, course R4053:
 - Sergio Cabezas
 - Luciano Carretoni
 - Facundo Costarelli
-- Maximiliano Ezequiel Montenegro
+- [Maximiliano Ezequiel Montenegro](https://github.com/MaximilianoMontenegro)
 - Magdalena Noé
 
 ---

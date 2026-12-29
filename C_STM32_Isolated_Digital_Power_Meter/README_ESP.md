@@ -62,7 +62,7 @@ Hacé clic en una imagen para abrir la primera parte de cada ensayo. Los subtít
 | :--- | :--- | :--- |
 | Canal de tensión, 9 V | [1](https://www.youtube.com/watch?v=kMa2PcxsMpk) · [2](https://www.youtube.com/watch?v=0vgHDCKhj8A) | — |
 | Canal de tensión, ±15 V | [1](https://www.youtube.com/watch?v=nJlI8Z9zBPI) · [2](https://www.youtube.com/watch?v=2lBBs8xOWNQ) | — |
-| Autotransformador | [1](https://www.youtube.com/watch?v=tvnULchhOMw) · [2](https://www.youtube.com/watch?v=eostca4KF6w) · [3](Project/docs/testing/evidencia-banco/ensayo_autotransformador_pt3.mp4) | [1](Subtitles/ESP_Autotransformer_1.srt) · [2](Subtitles/ESP_Autotransformer_2.srt) · [3](Subtitles/ESP_Autotransformer_3_Current_Channel.srt) |
+| Autotransformador | [1](https://www.youtube.com/watch?v=tvnULchhOMw) · [2](https://www.youtube.com/watch?v=eostca4KF6w) · [3](https://www.youtube.com/watch?v=NlyEYO-VAcw) | [1](Subtitles/ESP_Autotransformer_1.srt) · [2](Subtitles/ESP_Autotransformer_2.srt) · [3](Subtitles/ESP_Autotransformer_3_Current_Channel.srt) |
 | Amoladora | [1](https://www.youtube.com/watch?v=CGc5pDABTiY) · [2](https://www.youtube.com/watch?v=LfaIruNX5XU) | [1](Subtitles/ESP_Angle_Grinder_1.srt) · [2](Subtitles/ESP_Angle_Grinder_2.srt) |
 | Bomba de vacío | [1](https://www.youtube.com/watch?v=sKpFBPDF8dY) | [1](Subtitles/ESP_Vacuum_Pump.srt) |
 | Generador en vacío | [1](https://www.youtube.com/watch?v=YyKnEdaqTOw) · [2](https://www.youtube.com/watch?v=b0W6f3tVLWg) | [1](Subtitles/ESP_Generator_No_Load_1.srt) · [2](Subtitles/ESP_Generator_No_Load_2.srt) |
@@ -231,7 +231,7 @@ python -m tools.simulator
 
 ## Autores
 Grupo 5, curso R4053:
-- Enzo Nicolás Belmonte
+- [Enzo Nicolás Belmonte](https://github.com/ebelmonteutn)
 - Facundo Lautaro Costarelli
 - Francisco Javier Germaniez
 - Diego Nicolás González
