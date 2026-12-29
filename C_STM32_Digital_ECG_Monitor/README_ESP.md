@@ -53,7 +53,7 @@ Hacé clic en una imagen para abrir el video en YouTube. Los subtítulos de los 
 | **Insumos y preparación (2:07)** | **Colocación de electrodos (1:19)** |
 | [![Insumos y preparación](Images/Video_3_Supplies.jpg)](https://www.youtube.com/watch?v=NZqdFWHR8pU) | [![Colocación de electrodos](Images/Video_4_Electrode_Placement.jpg)](https://www.youtube.com/watch?v=OPeWd9hZrCo) |
 | **Equipo sobre el shield (0:38)** | |
-| [![Equipo sobre el shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=kSacya3A-mw) | |
+| [![Equipo sobre el shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=vDCJLUjAvZQ) | |
 
 **Subtítulos en español:** [equipo y PC](Subtitles/ESP_Video_1_Equipment_microSD_PC.srt) · [teclado y menús](Subtitles/ESP_Video_2_Keypad_Menus_PC.srt) · [insumos](Subtitles/ESP_Video_3_Supplies.srt) · [colocación de electrodos](Subtitles/ESP_Video_4_Electrode_Placement.srt) · [equipo sobre el shield](Subtitles/ESP_Video_5_Equipment_On_Shield.srt)
 

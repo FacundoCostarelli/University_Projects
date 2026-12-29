@@ -53,7 +53,7 @@ Click on an image to open the video on YouTube. The audio is in Spanish; English
 | **Supplies and preparation (2:07)** | **Electrode placement (1:19)** |
 | [![Supplies and preparation](Images/Video_3_Supplies.jpg)](https://www.youtube.com/watch?v=NZqdFWHR8pU) | [![Electrode placement](Images/Video_4_Electrode_Placement.jpg)](https://www.youtube.com/watch?v=OPeWd9hZrCo) |
 | **Equipment on the shield (0:38)** | |
-| [![Equipment on the shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=kSacya3A-mw) | |
+| [![Equipment on the shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=vDCJLUjAvZQ) | |
 
 **English subtitles:** [equipment and PC](Subtitles/ENG_Video_1_Equipment_microSD_PC.srt) · [keypad and menus](Subtitles/ENG_Video_2_Keypad_Menus_PC.srt) · [supplies](Subtitles/ENG_Video_3_Supplies.srt) · [electrode placement](Subtitles/ENG_Video_4_Electrode_Placement.srt) · [equipment on the shield](Subtitles/ENG_Video_5_Equipment_On_Shield.srt)
 
