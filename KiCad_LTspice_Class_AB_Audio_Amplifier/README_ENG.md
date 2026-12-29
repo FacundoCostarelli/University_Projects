@@ -191,7 +191,7 @@ This project is licensed under the GNU General Public License v3.0. See the [LIC
 ## Authors
 Group 4, course R4053:
 - Sergio Cabezas
-- Luciano Carretoni
+- Luciano Carrettoni
 - Facundo Costarelli
 - [Maximiliano Ezequiel Montenegro](https://github.com/MaximilianoMontenegro)
 - Magdalena Noé

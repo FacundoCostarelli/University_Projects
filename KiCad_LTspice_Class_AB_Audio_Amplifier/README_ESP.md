@@ -191,7 +191,7 @@ Este proyecto está licenciado bajo la Licencia Pública General GNU v3.0. Ver e
 ## Autores
 Grupo 4, curso R4053:
 - Sergio Cabezas
-- Luciano Carretoni
+- Luciano Carrettoni
 - Facundo Costarelli
 - [Maximiliano Ezequiel Montenegro](https://github.com/MaximilianoMontenegro)
 - Magdalena Noé
