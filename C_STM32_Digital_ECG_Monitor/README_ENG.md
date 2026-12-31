@@ -105,7 +105,7 @@ flowchart LR
 | USB | 20 | Data to the PC |
 | microSD | 16 | CSV recording, about 25 MB per hour |
 
-The signal has the highest priority: a slow card or a menu never interrupts the measurement. In the worst case, processing uses 1.6 ms of every 100 ms (1.6 % of the CPU). The program takes 114 KB of Flash (22 %) and 59 KB of RAM (46 %).
+The signal has the highest priority: a slow card or a menu never interrupts the measurement. In the worst case, processing uses 1.6 ms of every 100 ms (1.6 % of the CPU). The program takes 113 KB of Flash (22 %) and 54 KB of RAM (42 %).
 
 ---
 
@@ -119,7 +119,7 @@ The signal has the highest priority: a slow card or a menu never interrupts the 
 | :---: | :---: |
 | ![PC interface with clean signal](Images/04_PC_Interface.png) | ![PC interface with noise](Images/05_PC_Interface_Noise.png) |
 
-*The Python application shows the live signal by USB or opens the microSD recordings. With noise, it does not invent values.*
+*The Python application shows the live signal by USB HID, without drivers or a COM port, or opens the microSD recordings. With noise, it does not invent values.*
 
 ---
 
@@ -132,6 +132,7 @@ The signal has the highest priority: a slow card or a menu never interrupts the 
 | Firmware against recalculation on the PC | They differ by 2 bpm or less 98.8 % of the time |
 | QRS duration | 49 to 72 ms |
 | R-wave amplitude | 1.34 to 1.77 mV |
+| USB HID link, 2 minutes | 1200 blocks in 3184 reports, none lost |
 
 **Validation of the quality check.** A recording with clean sections, loose contacts and movement was classified and compared with the first version of the detector:
 
@@ -182,7 +183,7 @@ The signal has the highest priority: a slow card or a menu never interrupts the 
 | [Documents](Documents) | Report and manuals, in English and Spanish |
 | [Subtitles](Subtitles) | Subtitles of the videos, in English and Spanish |
 
-> **Version in development:** the USB changed from a COM port (CDC) to HID (Human Interface Device). It builds and was checked with a simulation, but it has not been tested on the board yet. The report, manuals, videos and screenshots belong to the [version with a COM port](https://github.com/FacundoCostarelli/University_Projects/tree/2b4afdf/C_FreeRTOS_Digital_ECG_Monitor), already tested.
+> **USB change:** at the request of the teaching staff, the USB changed from a COM port (CDC) to HID (Human Interface Device). The new version was tested on the board on 31 December 2026, and the documents and screenshots are up to date. The videos were recorded before, with the [version with a COM port](https://github.com/FacundoCostarelli/University_Projects/tree/2b4afdf/C_FreeRTOS_Digital_ECG_Monitor).
 
 **Documents:** [final report](Documents/ENG_01_Final_Report_ECG.pdf) · [code annex](Documents/ENG_02_Code_Annex_ECG.pdf) · [engineering manual](Documents/ENG_03_Engineering_Manual_ECG.pdf) · [repair manual](Documents/ENG_04_Repair_Manual_ECG.pdf) · [user manual](Documents/ENG_05_User_Manual_ECG.pdf) · [summary](Documents/ENG_06_Summary_ECG.pdf)
 

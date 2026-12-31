@@ -101,7 +101,7 @@ flowchart LR
 | USB | 20 | Datos a la PC |
 | microSD | 16 | Grabación en CSV, unos 25 MB por hora |
 
-La señal tiene la prioridad más alta: ni una tarjeta lenta ni un menú interrumpen la medición. En el peor caso, el procesamiento usa 1,6 ms de cada 100 ms (1,6 % de la CPU). El programa ocupa 114 KB de Flash (22 %) y 59 KB de RAM (46 %).
+La señal tiene la prioridad más alta: ni una tarjeta lenta ni un menú interrumpen la medición. En el peor caso, el procesamiento usa 1,6 ms de cada 100 ms (1,6 % de la CPU). El programa ocupa 113 KB de Flash (22 %) y 54 KB de RAM (42 %).
 
 ---
 
@@ -115,7 +115,7 @@ La señal tiene la prioridad más alta: ni una tarjeta lenta ni un menú interru
 | :---: | :---: |
 | ![Interfaz de PC con señal limpia](Images/04_PC_Interface.png) | ![Interfaz de PC con ruido](Images/05_PC_Interface_Noise.png) |
 
-*La aplicación en Python muestra la señal en vivo por USB o abre los registros de la microSD. Con ruido, no inventa valores.*
+*La aplicación en Python muestra la señal en vivo por USB HID, sin drivers ni puerto COM, o abre los registros de la microSD. Con ruido, no inventa valores.*
 
 ---
 
@@ -128,6 +128,7 @@ La señal tiene la prioridad más alta: ni una tarjeta lenta ni un menú interru
 | Firmware contra el recálculo en la PC | Difieren en 2 lpm o menos el 98,8 % del tiempo |
 | Duración del QRS | 49 a 72 ms |
 | Amplitud de la onda R | 1,34 a 1,77 mV |
+| Enlace USB HID, 2 minutos | 1200 bloques en 3184 reportes, sin pérdidas |
 
 **Validación del control de calidad.** Se clasificó un registro con tramos limpios, contactos sueltos y movimiento, y se comparó con la primera versión del detector:
 
@@ -178,7 +179,7 @@ La señal tiene la prioridad más alta: ni una tarjeta lenta ni un menú interru
 | [Documents](Documents) | Informe y manuales, en español e inglés |
 | [Subtitles](Subtitles) | Subtítulos de los videos, en español e inglés |
 
-> **Versión en desarrollo:** el USB pasó de puerto COM (CDC) a HID (Human Interface Device). Compila y se verificó con una simulación, pero todavía falta probarlo en la placa. El informe, los manuales, los videos y las capturas corresponden a la [versión con puerto COM](https://github.com/FacundoCostarelli/University_Projects/tree/2b4afdf/C_FreeRTOS_Digital_ECG_Monitor), ya probada.
+> **Cambio del USB:** a pedido de la cátedra, el USB pasó de puerto COM (CDC) a HID (Human Interface Device). La versión nueva se probó en la placa el 31/12/2026, y los documentos y las capturas están actualizados. Los videos se grabaron antes, con la [versión con puerto COM](https://github.com/FacundoCostarelli/University_Projects/tree/2b4afdf/C_FreeRTOS_Digital_ECG_Monitor).
 
 **Documentos:** [informe final](Documents/01_Informe_final_ECG_TD2_Grupo2.pdf) · [anexo de código](Documents/02_Anexo_codigo_ECG_TD2_Grupo2.pdf) · [manual de ingeniería](Documents/03_Manual_de_ingenieria_ECG_TD2_Grupo2.pdf) · [manual de reparaciones](Documents/04_Manual_de_reparaciones_ECG_TD2_Grupo2.pdf) · [manual de usuario](Documents/05_Manual_de_usuario_ECG_TD2_Grupo2.pdf) · [resumen](Documents/06_Resumen_informe_y_manuales_ECG_TD2_Grupo2.pdf)
 
