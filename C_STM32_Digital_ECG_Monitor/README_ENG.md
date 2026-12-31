@@ -55,19 +55,17 @@ Click on an image to open the video on YouTube.
 | **03 USB as HID, no COM port (2:34)** |  |
 | [![03 USB as HID, no COM port](https://img.youtube.com/vi/6DbPvxfxPOg/maxresdefault.jpg)](https://www.youtube.com/watch?v=6DbPvxfxPOg) |  |
 
-**In Spanish** ([playlist](https://www.youtube.com/playlist?list=PLdCtHrkuLYBw)):
+**In Spanish**, until the English versions are recorded ([playlist](https://www.youtube.com/playlist?list=PLdCtHrkuLYBw)):
 
-| 01 Electrode placement (1:19) | 02 Keypad, menus and PC interface (11:59) |
+| Supplies and preparation (2:07) | Equipment, microSD and PC interface (4:04) |
 | :---: | :---: |
-| [![01 Electrode placement](Images/Video_4_Electrode_Placement.jpg)](https://www.youtube.com/watch?v=OPeWd9hZrCo) | [![02 Keypad, menus and PC interface](https://img.youtube.com/vi/v5r72WA0Xzk/maxresdefault.jpg)](https://www.youtube.com/watch?v=v5r72WA0Xzk) |
-| **03 Supplies and preparation (2:07)** | **04 Equipment, microSD and PC interface (4:04)** |
-| [![03 Supplies and preparation](https://img.youtube.com/vi/NZqdFWHR8pU/maxresdefault.jpg)](https://www.youtube.com/watch?v=NZqdFWHR8pU) | [![04 Equipment, microSD and PC interface](https://img.youtube.com/vi/bzNfFt1gf0E/maxresdefault.jpg)](https://www.youtube.com/watch?v=bzNfFt1gf0E) |
-| **05 Equipment on the shield (0:39)** | **06 USB as HID, no COM port (2:31)** |
-| [![05 Equipment on the shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=vDCJLUjAvZQ) | [![06 USB as HID, no COM port](https://img.youtube.com/vi/qqE6gA-ZsUk/maxresdefault.jpg)](https://www.youtube.com/watch?v=qqE6gA-ZsUk) |
-| **07 microSD, part 1: recording (2:12)** | **08 microSD, part 2: reading (2:18)** |
-| [![07 microSD, part 1: recording](https://img.youtube.com/vi/vyzX6hb3i48/maxresdefault.jpg)](https://www.youtube.com/watch?v=vyzX6hb3i48) | [![08 microSD, part 2: reading](https://img.youtube.com/vi/9oG5k7-r5pc/maxresdefault.jpg)](https://www.youtube.com/watch?v=9oG5k7-r5pc) |
+| [![Supplies and preparation](https://img.youtube.com/vi/NZqdFWHR8pU/maxresdefault.jpg)](https://www.youtube.com/watch?v=NZqdFWHR8pU) | [![Equipment, microSD and PC interface](https://img.youtube.com/vi/bzNfFt1gf0E/maxresdefault.jpg)](https://www.youtube.com/watch?v=bzNfFt1gf0E) |
+| **Equipment on the shield (0:39)** | **microSD, part 1: recording (2:12)** |
+| [![Equipment on the shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=vDCJLUjAvZQ) | [![microSD, part 1: recording](https://img.youtube.com/vi/vyzX6hb3i48/maxresdefault.jpg)](https://www.youtube.com/watch?v=vyzX6hb3i48) |
+| **microSD, part 2: reading (2:18)** |  |
+| [![microSD, part 2: reading](https://img.youtube.com/vi/9oG5k7-r5pc/maxresdefault.jpg)](https://www.youtube.com/watch?v=9oG5k7-r5pc) |  |
 
-**English subtitles for Spanish videos 01 to 05:** [electrode placement](Subtitles/ENG_Video_4_Electrode_Placement.srt) · [keypad and menus](Subtitles/ENG_Video_2_Keypad_Menus_PC.srt) · [supplies](Subtitles/ENG_Video_3_Supplies.srt) · [equipment and PC](Subtitles/ENG_Video_1_Equipment_microSD_PC.srt) · [equipment on the shield](Subtitles/ENG_Video_5_Equipment_On_Shield.srt)
+**English subtitles for the Spanish videos:** [supplies](Subtitles/ENG_Video_3_Supplies.srt) · [equipment and PC](Subtitles/ENG_Video_1_Equipment_microSD_PC.srt) · [equipment on the shield](Subtitles/ENG_Video_5_Equipment_On_Shield.srt)
 
 ---
 
@@ -191,7 +189,7 @@ The signal has the highest priority: a slow card or a menu never interrupts the 
 | [Documents](Documents) | Report and manuals, in English and Spanish |
 | [Subtitles](Subtitles) | Subtitles of the videos, in English and Spanish |
 
-> **USB change:** at the request of the teaching staff, the USB changed from a COM port (CDC) to HID (Human Interface Device). The new version was tested on the board on 31 December 2026, and the documents and screenshots are up to date. English videos 01 and 02 and Spanish videos 01 to 05 were recorded before, with the [version with a COM port](https://github.com/FacundoCostarelli/University_Projects/tree/2b4afdf/C_FreeRTOS_Digital_ECG_Monitor).
+> **USB change:** at the request of the teaching staff, the USB changed from a COM port (CDC) to HID (Human Interface Device). The new version was tested on the board on 31 December 2026, and the documents and screenshots are up to date. English videos 01 and 02, and the Spanish videos about the supplies, the equipment and the shield, were recorded before, with the [version with a COM port](https://github.com/FacundoCostarelli/University_Projects/tree/2b4afdf/C_FreeRTOS_Digital_ECG_Monitor).
 
 **Documents:** [final report](Documents/ENG_01_Final_Report_ECG.pdf) · [code annex](Documents/ENG_02_Code_Annex_ECG.pdf) · [engineering manual](Documents/ENG_03_Engineering_Manual_ECG.pdf) · [repair manual](Documents/ENG_04_Repair_Manual_ECG.pdf) · [user manual](Documents/ENG_05_User_Manual_ECG.pdf) · [summary](Documents/ENG_06_Summary_ECG.pdf)
 
