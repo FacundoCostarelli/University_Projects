@@ -1,6 +1,6 @@
 # Proyectos de diseño de PCB en Altium Designer
 
-**Descripción Breve:** Tres circuitos impresos diseñados en Altium Designer, desde la captura del esquemático y las bibliotecas propias de componentes hasta el ruteo, la verificación de reglas de diseño, la lista de materiales y el modelo 3D. Se desarrollaron para la materia *Sistemas de Representación* (Ingeniería Electrónica, UTN BA, 2022) y crecen en complejidad: una placa through-hole, su versión de montaje superficial y un kit de evaluación de tecnología mixta para Arduino Nano.
+**Descripción Breve:** Tres circuitos impresos diseñados en Altium Designer, desde la captura del esquemático y las bibliotecas propias de componentes hasta el ruteo, la verificación de reglas de diseño, la lista de materiales y el modelo 3D. Se desarrollaron para la materia *Diseño Asistido por Computadora* (Ingeniería Electrónica, UTN BA, 2022) y crecen en complejidad: una placa through-hole, su versión de montaje superficial y un kit de evaluación de tecnología mixta para Arduino Nano.
 
 ![Kit de evaluación Arduino Nano - vista 3D](Images/Arduino_Kit_3D_Render.png)
 
@@ -99,7 +99,7 @@ cd "University_Projects/Altium_PCB_Design_Projects"
 ## Fuentes De Consulta
 - Hoja de datos NE555 Precision Timer, Texas Instruments.
 - IPC-SM-782A, Surface Mount Design and Land Pattern Standard.
-- Apuntes de la materia Sistemas de Representación, UTN BA.
+- Apuntes de la materia Diseño Asistido por Computadora, UTN BA.
 
 ---
 
@@ -120,6 +120,6 @@ Este proyecto está licenciado bajo la Licencia Pública General GNU v3.0. Ver e
 ---
 
 ## Reconocimientos
-- Cátedra de Sistemas de Representación, Departamento de Ingeniería Electrónica, UTN BA.
+- Cátedra de Diseño Asistido por Computadora, Departamento de Ingeniería Electrónica, UTN BA.
 
 **Abreviaturas:** BOM: lista de materiales. DRC: verificación de reglas de diseño. PCB: circuito impreso. SMD: dispositivo de montaje superficial. UTN BA: Universidad Tecnológica Nacional, Facultad Regional Buenos Aires.

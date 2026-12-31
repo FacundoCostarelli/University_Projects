@@ -44,7 +44,7 @@ Multiplicar volts por amperes solo es correcto con cargas simples. Los motores, 
 ---
 
 ## Videos de demostración
-Hacé clic en una imagen para abrir la primera parte de cada ensayo. Los subtítulos en español están en la tabla de abajo. El texto entre corchetes describe la imagen.
+Hacé clic en una imagen para abrir la primera parte de cada ensayo. La [lista completa](https://www.youtube.com/playlist?list=PLBQY6S1aQId4) tiene los 25 videos. Los subtítulos en español están en la tabla de abajo. El texto entre corchetes describe la imagen.
 
 | Canal de tensión, 9 V | Canal de tensión, ±15 V |
 | :---: | :---: |

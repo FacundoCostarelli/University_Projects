@@ -1,6 +1,6 @@
 # PCB Design Projects in Altium Designer
 
-**Brief Description:** Three printed circuit boards designed in Altium Designer, from schematic capture and custom component libraries to layout, design rule check, bill of materials and 3D model. They were developed for the *Representation Systems* course (Electronic Engineering, UTN BA, 2022) and grow in complexity: a through-hole board, its surface-mount version and a mixed-technology evaluation kit for Arduino Nano.
+**Brief Description:** Three printed circuit boards designed in Altium Designer, from schematic capture and custom component libraries to layout, design rule check, bill of materials and 3D model. They were developed for the *Computer-Aided Design* course (Electronic Engineering, UTN BA, 2022) and grow in complexity: a through-hole board, its surface-mount version and a mixed-technology evaluation kit for Arduino Nano.
 
 ![Arduino Nano evaluation kit - 3D view](Images/Arduino_Kit_3D_Render.png)
 
@@ -99,7 +99,7 @@ cd "University_Projects/Altium_PCB_Design_Projects"
 ## References
 - NE555 Precision Timer datasheet, Texas Instruments.
 - IPC-SM-782A, Surface Mount Design and Land Pattern Standard.
-- Course notes, Representation Systems, UTN BA.
+- Course notes, Computer-Aided Design, UTN BA.
 
 ---
 
@@ -120,6 +120,6 @@ This project is licensed under the GNU General Public License v3.0. See the [LIC
 ---
 
 ## Acknowledgments
-- Representation Systems course staff, Electronic Engineering Department, UTN BA.
+- Computer-Aided Design course staff, Electronic Engineering Department, UTN BA.
 
 **Abbreviations:** BOM: Bill of Materials. DRC: Design Rule Check. PCB: Printed Circuit Board. SMD: Surface-Mount Device. UTN BA: National Technological University, Buenos Aires.

@@ -44,7 +44,7 @@ Multiplying volts by amperes is only correct for simple loads. Motors, switching
 ---
 
 ## Demo videos
-Click on an image to open the first part of each test. The audio is in Spanish; English subtitles are in this repository, in the table below. Text in brackets describes the image.
+Click on an image to open the first part of each test. The [full playlist](https://www.youtube.com/playlist?list=PLHO36ve2_fdM) has the 25 videos. The audio is in Spanish; English subtitles are on YouTube and in this repository, in the table below. Text in brackets describes the image.
 
 | Voltage channel, 9 V | Voltage channel, ±15 V |
 | :---: | :---: |

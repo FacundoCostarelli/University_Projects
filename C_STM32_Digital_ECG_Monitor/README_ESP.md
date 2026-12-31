@@ -45,17 +45,29 @@ El corazón genera una señal de alrededor de una milésima de volt, mezclada co
 ---
 
 ## Videos de demostración
-Hacé clic en una imagen para abrir el video en YouTube. Los subtítulos de los cinco videos, en español e inglés, están en este repositorio.
+Hacé clic en una imagen para abrir el video en YouTube.
 
-| Equipo, microSD e interfaz de PC (4:04) | Teclado, menús e interfaz de PC (11:58) |
+**En español** ([lista de reproducción](https://www.youtube.com/playlist?list=PLdCtHrkuLYBw)):
+
+| 01 Colocación de los electrodos (1:19) | 02 Teclado, menús e interfaz de PC (11:59) |
 | :---: | :---: |
-| [![Equipo, microSD e interfaz de PC](Images/Video_1_Equipment_And_PC.jpg)](https://www.youtube.com/watch?v=bzNfFt1gf0E) | [![Teclado, menús e interfaz de PC](Images/Video_2_Keypad_And_Menus.jpg)](https://www.youtube.com/watch?v=v5r72WA0Xzk) |
-| **Insumos y preparación (2:07)** | **Colocación de electrodos (1:19)** |
-| [![Insumos y preparación](Images/Video_3_Supplies.jpg)](https://www.youtube.com/watch?v=NZqdFWHR8pU) | [![Colocación de electrodos](Images/Video_4_Electrode_Placement.jpg)](https://www.youtube.com/watch?v=OPeWd9hZrCo) |
-| **Equipo sobre el shield (0:38)** | |
-| [![Equipo sobre el shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=vDCJLUjAvZQ) | |
+| [![01 Colocación de los electrodos](Images/Video_4_Electrode_Placement.jpg)](https://www.youtube.com/watch?v=OPeWd9hZrCo) | [![02 Teclado, menús e interfaz de PC](https://img.youtube.com/vi/v5r72WA0Xzk/maxresdefault.jpg)](https://www.youtube.com/watch?v=v5r72WA0Xzk) |
+| **03 Insumos y preparación (2:07)** | **04 Equipo, microSD e interfaz de PC (4:04)** |
+| [![03 Insumos y preparación](https://img.youtube.com/vi/NZqdFWHR8pU/maxresdefault.jpg)](https://www.youtube.com/watch?v=NZqdFWHR8pU) | [![04 Equipo, microSD e interfaz de PC](https://img.youtube.com/vi/bzNfFt1gf0E/maxresdefault.jpg)](https://www.youtube.com/watch?v=bzNfFt1gf0E) |
+| **05 Equipo sobre el shield (0:39)** | **06 USB como HID, sin puerto COM (2:31)** |
+| [![05 Equipo sobre el shield](Images/Video_5_Equipment_On_Shield.jpg)](https://www.youtube.com/watch?v=vDCJLUjAvZQ) | [![06 USB como HID, sin puerto COM](https://img.youtube.com/vi/qqE6gA-ZsUk/maxresdefault.jpg)](https://www.youtube.com/watch?v=qqE6gA-ZsUk) |
+| **07 microSD, parte 1: grabación (2:12)** | **08 microSD, parte 2: lectura (2:18)** |
+| [![07 microSD, parte 1: grabación](https://img.youtube.com/vi/vyzX6hb3i48/maxresdefault.jpg)](https://www.youtube.com/watch?v=vyzX6hb3i48) | [![08 microSD, parte 2: lectura](https://img.youtube.com/vi/9oG5k7-r5pc/maxresdefault.jpg)](https://www.youtube.com/watch?v=9oG5k7-r5pc) |
 
-**Subtítulos en español:** [equipo y PC](Subtitles/ESP_Video_1_Equipment_microSD_PC.srt) · [teclado y menús](Subtitles/ESP_Video_2_Keypad_Menus_PC.srt) · [insumos](Subtitles/ESP_Video_3_Supplies.srt) · [colocación de electrodos](Subtitles/ESP_Video_4_Electrode_Placement.srt) · [equipo sobre el shield](Subtitles/ESP_Video_5_Equipment_On_Shield.srt)
+**En inglés** ([lista de reproducción](https://www.youtube.com/playlist?list=PLTE4PkWQHF54)):
+
+| 01 Electrode placement (2:09) | 02 Keypad, menus and PC interface (12:02) |
+| :---: | :---: |
+| [![01 Electrode placement](Images/Video_4_Electrode_Placement.jpg)](https://www.youtube.com/watch?v=5Jjcu_wGMfg) | [![02 Keypad, menus and PC interface](https://img.youtube.com/vi/F6AOVSfcDJI/maxresdefault.jpg)](https://www.youtube.com/watch?v=F6AOVSfcDJI) |
+| **03 USB as HID, no COM port (2:34)** |  |
+| [![03 USB as HID, no COM port](https://img.youtube.com/vi/6DbPvxfxPOg/maxresdefault.jpg)](https://www.youtube.com/watch?v=6DbPvxfxPOg) |  |
+
+**Subtítulos en español de los videos 01 a 05:** [colocación de electrodos](Subtitles/ESP_Video_4_Electrode_Placement.srt) · [teclado y menús](Subtitles/ESP_Video_2_Keypad_Menus_PC.srt) · [insumos](Subtitles/ESP_Video_3_Supplies.srt) · [equipo y PC](Subtitles/ESP_Video_1_Equipment_microSD_PC.srt) · [equipo sobre el shield](Subtitles/ESP_Video_5_Equipment_On_Shield.srt)
 
 ---
 
@@ -179,7 +191,7 @@ La señal tiene la prioridad más alta: ni una tarjeta lenta ni un menú interru
 | [Documents](Documents) | Informe y manuales, en español e inglés |
 | [Subtitles](Subtitles) | Subtítulos de los videos, en español e inglés |
 
-> **Cambio del USB:** a pedido de la cátedra, el USB pasó de puerto COM (CDC) a HID (Human Interface Device). La versión nueva se probó en la placa el 31/12/2026, y los documentos y las capturas están actualizados. Los videos se grabaron antes, con la [versión con puerto COM](https://github.com/FacundoCostarelli/University_Projects/tree/2b4afdf/C_FreeRTOS_Digital_ECG_Monitor).
+> **Cambio del USB:** a pedido de la cátedra, el USB pasó de puerto COM (CDC) a HID (Human Interface Device). La versión nueva se probó en la placa el 31/12/2026, y los documentos y las capturas están actualizados. Los videos 01 a 05 en español y los videos 01 y 02 en inglés se grabaron antes, con la [versión con puerto COM](https://github.com/FacundoCostarelli/University_Projects/tree/2b4afdf/C_FreeRTOS_Digital_ECG_Monitor).
 
 **Documentos:** [informe final](Documents/01_Informe_final_ECG_TD2_Grupo2.pdf) · [anexo de código](Documents/02_Anexo_codigo_ECG_TD2_Grupo2.pdf) · [manual de ingeniería](Documents/03_Manual_de_ingenieria_ECG_TD2_Grupo2.pdf) · [manual de reparaciones](Documents/04_Manual_de_reparaciones_ECG_TD2_Grupo2.pdf) · [manual de usuario](Documents/05_Manual_de_usuario_ECG_TD2_Grupo2.pdf) · [resumen](Documents/06_Resumen_informe_y_manuales_ECG_TD2_Grupo2.pdf)
 

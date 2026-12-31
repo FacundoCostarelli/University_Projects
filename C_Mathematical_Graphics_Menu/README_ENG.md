@@ -43,7 +43,7 @@ For each function the program asks for the coefficients, the x interval and the 
 ---
 
 ## Demo Videos
-Full playlist, in Spanish: [Mathematical Graphics Menu](https://www.youtube.com/playlist?list=PLJ6_LB1a1MI28qo2MP76MHQNBKqyr4AbD).
+Full playlist, in Spanish with English subtitles: [Mathematical Graphics Menu](https://www.youtube.com/playlist?list=PLY5voQPq6g4Q).
 
 English subtitles for the 10 videos (`.srt` files, in the same order as the table): [Subtitles](Subtitles).
 

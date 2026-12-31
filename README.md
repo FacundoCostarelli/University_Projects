@@ -70,11 +70,13 @@ Projects developed during the Electronic Engineering degree at the National Tech
 ---
 
 ## Videos
-Demos published on the channel [Electronics With Facundo](https://www.youtube.com/@ElectronicsWithFacundo):
+Demos published on the channel [Electronics With Facundo](https://www.youtube.com/@ElectronicsWithFacundo). The pulse oximeter and ECG monitor videos are in English. The equalizer and DTMF demos have no narration, and the others are in Spanish with English subtitles:
 
 | [![Pulse oximeter](https://img.youtube.com/vi/URdDrjCLyfk/hqdefault.jpg)](https://www.youtube.com/watch?v=URdDrjCLyfk) | [![Real-time equalizer](https://img.youtube.com/vi/2fusliT_QJ0/hqdefault.jpg)](https://www.youtube.com/watch?v=2fusliT_QJ0) | [![DTMF encoder and decoder](https://img.youtube.com/vi/3kiu5b1uXbg/hqdefault.jpg)](https://www.youtube.com/watch?v=3kiu5b1uXbg) | [![Mathematical graphics menu](https://img.youtube.com/vi/Cr-MmHAJQ5A/hqdefault.jpg)](https://www.youtube.com/watch?v=Cr-MmHAJQ5A) |
 | :---: | :---: | :---: | :---: |
 | [Pulse oximeter](Cplusplus_Pulse_Oximeter/README_ENG.md) | [Real-time equalizer](Python_RealTime_Equalizer/README_ENG.md) | [DTMF encoder and decoder](MATLAB_DTMF_Signal_Encoding_&_Decoding/README_ENG.md) | [Mathematical graphics menu](C_Mathematical_Graphics_Menu/README_ENG.md) |
+| [![Digital ECG monitor](https://img.youtube.com/vi/F6AOVSfcDJI/hqdefault.jpg)](https://www.youtube.com/watch?v=F6AOVSfcDJI) | [![Isolated digital power meter](https://img.youtube.com/vi/CGc5pDABTiY/hqdefault.jpg)](https://www.youtube.com/watch?v=CGc5pDABTiY) | [![Class AB audio amplifier](https://img.youtube.com/vi/WoYBAlysttY/hqdefault.jpg)](https://www.youtube.com/watch?v=WoYBAlysttY) | [![Multisite SpO₂ probe](https://img.youtube.com/vi/1K4XcBGGPJE/hqdefault.jpg)](https://www.youtube.com/watch?v=1K4XcBGGPJE) |
+| [Digital ECG monitor](C_STM32_Digital_ECG_Monitor/README_ENG.md) | [Isolated digital power meter](C_STM32_Isolated_Digital_Power_Meter/README_ENG.md) | [Class AB audio amplifier](KiCad_LTspice_Class_AB_Audio_Amplifier/README_ENG.md) | [Multisite SpO₂ probe](Research_&_Magazine_Publishing/Preliminary_Assessment_of_a_Multisite_SpO%E2%82%82_Probe_for_Clinical_Application/README_ENG.md) |
 
 ---
 
