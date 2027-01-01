@@ -39,7 +39,7 @@ architecture Behavioral of myLatchD_Clr is
 
 begin
 
-    process (ena, d)
+    process (ena, clr, d)
     begin
         if (clr = '1') then -- [ESP] Clear Asinc --> va justo encima del if que evalua "ena" / [ENG] Asynchronous clear --> goes right above the if that checks "ena"
             q <= '0';

@@ -8,7 +8,7 @@ entity deco3a8Ena_tb is
 end deco3a8Ena_tb;
 
 architecture Behavioral of deco3a8Ena_tb is
-component deco3a8Ena is
+component deco3a8eEna is
     Port ( w : in STD_LOGIC_VECTOR (2 downto 0);
            e : in STD_LOGIC;
            y : out STD_LOGIC_VECTOR (7 downto 0));
@@ -24,7 +24,7 @@ begin
 
 
 -- [ESP] Instancia del dispositivo a testear / [ENG] Instance of the device under test --
-uut : deco3a8Ena port map (
+uut : deco3a8eEna port map (
         w => w,
         e => e,
         y => y

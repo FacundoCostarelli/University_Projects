@@ -52,8 +52,8 @@ begin
     "100" when (a_s > b_s) else
     "001";
     
-    aMayorQueB<= cmp(0);
+    aMayorQueB <= cmp(2);
     aIgualB <= cmp(1);
-    aMenorQueB <= cmp(2);
+    aMenorQueB <= cmp(0);
 
 end Behavioral;

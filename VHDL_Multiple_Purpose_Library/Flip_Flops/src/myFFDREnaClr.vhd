@@ -36,17 +36,17 @@ architecture Behavioral of myFFDREnaClr is
 
 begin
 
-  process(clk)
+  process(clk, clr)
         begin
-            if(rising_edge(clk)) then
-                if(ena = '1' XOR clr = '0') then -- [ESP] Enable, para FFD Sinc --> va justo debajo del if que evalua el "clk" / [ENG] Synchronous enable --> goes right under the if that checks "clk"
+            if(clr = '1') then -- [ESP] Clear asincronico / [ENG] Asynchronous clear
+                q <= '0';
+            elsif(rising_edge(clk)) then
+                if(ena = '1') then -- [ESP] Enable, para FFD Sinc --> va justo debajo del if que evalua el "clk" / [ENG] Synchronous enable --> goes right under the if that checks "clk"
                     if (rst = '1') then -- [ESP] Reset Sinc --> va justo debajo del if que evalua "clk" / [ENG] Synchronous reset --> goes right under the if that checks "clk"
                         q <= '0';
                     else
                         q <= d;
                     end if;
-                elsif(ena = '0' XOR clr = '1') then
-                    q <= '0';
                 end if;
             end if;
         end process;  

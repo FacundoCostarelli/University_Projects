@@ -64,7 +64,7 @@ begin
         Port Map (gray => entrada, binario => gray_to_bin_out);
 
     -- [ESP] Elige la salida con 'sel' / [ENG] Select output using 'sel'
-    salida_S <= bin_to_gray_out when (sel = '0') else gray_to_bin_out;
+    salida_S <= bin_to_gray_out when (sel = '1') else gray_to_bin_out;
     salida <= salida_S;
 
 end Behavioral;

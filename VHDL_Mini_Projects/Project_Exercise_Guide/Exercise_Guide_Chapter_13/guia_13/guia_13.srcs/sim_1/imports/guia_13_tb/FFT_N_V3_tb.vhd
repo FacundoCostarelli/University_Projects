@@ -38,7 +38,7 @@ end FFT_N_V3_tb;
 
 architecture Behavioral of FFT_N_V3_tb is
 
-component FFT_N is
+component FFT_N_V3 is
     Generic (N : integer := 4);
     Port ( clk : in std_logic;
     rst : in std_logic;
@@ -60,7 +60,7 @@ constant clk_period : time := 10 ns;
 begin
 
 -- [ESP] Instancia de la unidad bajo prueba (UUT) / [ENG] Instantiate the Unit Under Test (UUT) --
-uut: FFT_N port map (
+uut: FFT_N_V3 port map (
         clk => clk,
         rst => rst,
         t => t,

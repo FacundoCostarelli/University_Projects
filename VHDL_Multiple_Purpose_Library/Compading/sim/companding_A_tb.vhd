@@ -91,7 +91,7 @@ begin
 
         -- [ESP] Entrada: CHORD = "000", ABCD = "1011", S = '0'
         -- [ENG] Input: CHORD = "000", ABCD = "1011", S = '0'
-        entrada_tb <= "010000001011";  -- [ESP] salida esperada: 00001011 / [ENG] expected output: 00001011
+        entrada_tb <= "0000000001011";  -- [ESP] salida esperada: 00001011 / [ENG] expected output: 00001011
         wait for sck_period_tb;
 
         -- [ESP] Entrada: CHORD = "111", ABCD = "1100", S = '1'
@@ -99,14 +99,14 @@ begin
         entrada_tb <= "1111001100000"; -- [ESP] salida esperada: 11111100 / [ENG] expected output: 11111100
         wait for sck_period_tb;
 
-        -- [ESP] Entrada: CHORD = "011", ABCD = "1111", S = '0'
-        -- [ENG] Input: CHORD = "011", ABCD = "1111", S = '0'
-        entrada_tb <= "0011110000000"; -- [ESP] salida esperada: 00111111 / [ENG] expected output: 00111111
+        -- [ESP] Entrada: CHORD = "110", ABCD = "1110", S = '0'
+        -- [ENG] Input: CHORD = "110", ABCD = "1110", S = '0'
+        entrada_tb <= "0011110000000"; -- [ESP] salida esperada: 01101110 / [ENG] expected output: 01101110
         wait for sck_period_tb;
 
-        -- [ESP] Entrada: CHORD = "001", ABCD = "0110", S = '1'
-        -- [ENG] Input: CHORD = "001", ABCD = "0110", S = '1'
-        entrada_tb <= "1000011000000"; -- [ESP] salida esperada: 10010110 / [ENG] expected output: 10010110
+        -- [ESP] Entrada: CHORD = "011", ABCD = "1000", S = '1'
+        -- [ENG] Input: CHORD = "011", ABCD = "1000", S = '1'
+        entrada_tb <= "1000011000000"; -- [ESP] salida esperada: 10111000 / [ENG] expected output: 10111000
         wait for sck_period_tb;
 
         -- [ESP] Esperar y finalizar / [ENG] Wait and finish

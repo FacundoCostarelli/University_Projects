@@ -32,18 +32,19 @@ use IEEE.STD_LOGIC_1164.ALL;
 --library UNISIM;
 --use UNISIM.VComponents.all;
 
-entity FFT_N_tb is
+entity FFT_N_V3_tb is
     Generic (N : integer := 4);
-end FFT_N_tb;
+end FFT_N_V3_tb;
 
-architecture Behavioral of FFT_N_tb is
-component FFT_N is
-Generic (N : integer := 4);
-Port ( clk : in std_logic;
-rst : in std_logic;
-ena : in std_logic;
-t : in std_logic_vector (N - 1 downto 0);
-q : out std_logic_vector (N - 1 downto 0)
+architecture Behavioral of FFT_N_V3_tb is
+
+component FFT_N_V3 is
+    Generic (N : integer := 4);
+    Port ( clk : in std_logic;
+    rst : in std_logic;
+    ena : in std_logic;
+    t : in std_logic_vector (N - 1 downto 0);
+    q : out std_logic_vector (N - 1 downto 0)
 );
 end component;
 
@@ -59,7 +60,7 @@ constant clk_period : time := 10 ns;
 begin
 
 -- [ESP] Instancia de la unidad bajo prueba (UUT) / [ENG] Instantiate the Unit Under Test (UUT) --
-uut: FFT_N port map (
+uut: FFT_N_V3 port map (
         clk => clk,
         rst => rst,
         t => t,

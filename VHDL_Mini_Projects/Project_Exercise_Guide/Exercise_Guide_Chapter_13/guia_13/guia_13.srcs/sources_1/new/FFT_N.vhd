@@ -84,7 +84,7 @@ begin
                         q_next(i) := not q_S(i);
                     end if;
                 end loop;
-                    q_S <= q_next (N - 2 downto 0) & t_S(0);            
+                    q_S <= q_next;            
             end if;
         end if;
     end process;

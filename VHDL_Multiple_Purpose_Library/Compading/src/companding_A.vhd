@@ -117,14 +117,14 @@ end process;
 
     s_bit     <= RegIn_q(12);
     RegOut_d <= 
-        s_bit & "000" & RegIn_q(3 downto  0 ) when RegIn_q(4)   = '0' else
-        s_bit & "001" & RegIn_q(4 downto  1 ) when RegIn_q(5)   = '1' else
-        s_bit & "010" & RegIn_q(5 downto  2 ) when RegIn_q(6)   = '1' else
-        s_bit & "011" & RegIn_q(6 downto  3 ) when RegIn_q(7)   = '1' else
-        s_bit & "100" & RegIn_q(7 downto  4 ) when RegIn_q(8)   = '1' else
-        s_bit & "101" & RegIn_q(8 downto  5 ) when RegIn_q(9)   = '1' else
-        s_bit & "110" & RegIn_q(9 downto  6 ) when RegIn_q(10)  = '1' else
         s_bit & "111" & RegIn_q(10 downto 7 ) when RegIn_q(11)  = '1' else
+        s_bit & "110" & RegIn_q(9 downto  6 ) when RegIn_q(10)  = '1' else
+        s_bit & "101" & RegIn_q(8 downto  5 ) when RegIn_q(9)   = '1' else
+        s_bit & "100" & RegIn_q(7 downto  4 ) when RegIn_q(8)   = '1' else
+        s_bit & "011" & RegIn_q(6 downto  3 ) when RegIn_q(7)   = '1' else
+        s_bit & "010" & RegIn_q(5 downto  2 ) when RegIn_q(6)   = '1' else
+        s_bit & "001" & RegIn_q(4 downto  1 ) when RegIn_q(5)   = '1' else
+        s_bit & "000" & RegIn_q(3 downto  0 ) when RegIn_q(11 downto 4) = "00000000" else
        (others => '0'); -- [ESP] error o indefinido / [ENG] error or undefined
 
 end Behavioral;

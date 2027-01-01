@@ -57,7 +57,6 @@ begin
     sOv_s <= (not(r(N-1)) and not(a(N-1)) and b(N-1)) or
               (r(N-1) and a(N-1) and not(b(N-1)));
 
-    ov <= sOv_s when(sel = '1') else rOv_s;
-    ov <= sOv_s when(sel = '1') else rOv_s;
+    ov <= rOv_s when(sel = '1') else sOv_s;
             
 end Behavioral;

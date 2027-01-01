@@ -10,13 +10,13 @@ end sumadorRestador_tb;
 
 architecture Behavioral of sumadorRestador_tb is
 
-component sumadorRestador is
+component SumadorRestador_N_Bits_Signed_Overflow is
     Generic (N: integer := 4);
     Port ( a : in STD_LOGIC_VECTOR (N - 1 downto 0);
            b : in STD_LOGIC_VECTOR (N - 1 downto 0);
-           s_r : in STD_LOGIC;
+           sel : in STD_LOGIC;
            ov : out STD_LOGIC;
-           resultado : out STD_LOGIC_VECTOR (N - 1 downto 0));
+           res : out STD_LOGIC_VECTOR (N - 1 downto 0));
 end component;
 
     signal a : STD_LOGIC_VECTOR (N - 1 downto 0);
@@ -27,12 +27,12 @@ end component;
 
 begin
 
-uut: sumadorRestador PORT MAP (
+uut: SumadorRestador_N_Bits_Signed_Overflow PORT MAP (
       a => a,          
       b => b,
-      s_r => s_r,
+      sel => s_r,
       ov => ov,
-      resultado => resultado
+      res => resultado
     );
 
 stim_proc: process
