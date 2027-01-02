@@ -3,7 +3,7 @@
 **English** | [Español](README_ESP.md)
 
 **Brief Description:**
-Program that receives text commands from a PC through the serial port, checks that they are correct and changes the blinking of an LED. The work is divided among three FreeRTOS tasks that never waste processor time waiting. Individual exercise of Digital Techniques II, Electronic Engineering, UTN BA, 2026.
+Program that receives text commands from a PC through the serial port, checks that they are correct and changes the blinking of an LED. The work is divided among three FreeRTOS tasks that use no processor time while they wait for a command. Individual exercise of Digital Techniques II, Electronic Engineering, UTN BA, 2026.
 
 ---
 

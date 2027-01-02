@@ -3,7 +3,7 @@
 [English](README_ENG.md) | **Español**
 
 **Descripción Breve:**
-Programa que recibe comandos de texto desde una PC por el puerto serie, verifica que sean correctos y cambia el parpadeo de un LED. El trabajo se reparte entre tres tareas de FreeRTOS que nunca gastan procesador esperando. Ejercicio individual de Técnicas Digitales II, Ingeniería Electrónica, UTN BA, 2026.
+Programa que recibe comandos de texto desde una PC por el puerto serie, verifica que sean correctos y cambia el parpadeo de un LED. El trabajo se reparte entre tres tareas de FreeRTOS que no gastan procesador mientras esperan un comando. Ejercicio individual de Técnicas Digitales II, Ingeniería Electrónica, UTN BA, 2026.
 
 ---
 

@@ -35,13 +35,15 @@
 
 ![Esquemático NE555 through-hole](Images/NE555_THT_Schematic.png)
 
-Oscilador astable que hace destellar un LED rojo de 5 mm. El mismo esquemático se ruteó dos veces: en una sola capa de cobre y en dos.
+Oscilador astable pensado para hacer destellar un LED rojo de 5 mm. El mismo esquemático se ruteó dos veces: en una sola capa de cobre y en dos.
 
 - Valores del esquemático: R2 = 72 kΩ, R3 = 360 kΩ, C2 = 1 µF, por lo que f ≈ 1,44 / ((R2 + 2·R3)·C2) ≈ **1,8 Hz**, con un ciclo de trabajo cercano al 55 %.
 - Verificación de reglas de diseño del 24 de junio de 2022: **0 violaciones** en ambas versiones.
 - Salidas PDF: [esquemático](1_NE555_Astable_Through_Hole/PDF_Outputs/TP1_Astable_R00_SchDoc.pdf), [placa](1_NE555_Astable_Through_Hole/PDF_Outputs/TP1_Astable_R00_Board.pdf) y [BOM](1_NE555_Astable_Through_Hole/PDF_Outputs/TP1_Astable_R00_BOM.pdf).
 
 > El PDF del BOM corresponde a una revisión anterior e indica R2 = 15 kΩ. El valor del esquemático es 72 kΩ.
+
+**Error conocido: el LED D1 está al revés**, en el esquemático y en las dos placas. El ánodo va a la salida del NE555 y el cátodo, a través de R1, a la alimentación, así que no enciende. Se corrige al armar la placa: hay que soldar D1 girado 180° respecto del dibujo. La señal de salida en J2 no tiene este problema.
 
 ---
 
@@ -50,6 +52,8 @@ Oscilador astable que hace destellar un LED rojo de 5 mm. El mismo esquemático 
 ![Esquemático NE555 SMD](Images/NE555_SMD_Schematic.png)
 
 Rediseño de la placa anterior con componentes de montaje superficial: pasivos y LED 0805, y el NE555 en encapsulado SOIC-8. Incluye su propia biblioteca de footprints. Verificación de reglas de diseño del 16 de julio de 2022: **0 violaciones**.
+
+**Error conocido:** el LED D1 también está al revés, como en el Proyecto 1, y se corrige igual.
 
 ---
 
@@ -71,6 +75,15 @@ Placa que conecta un Arduino Nano con un conjunto de periféricos listos para us
 | Alimentación | Jack de DC PJ-002BH |
 
 Archivos: [BOM en Excel](3_Arduino_Nano_Evaluation_Kit/Kit_Arduino_R00_Corregido_Costarelli.xlsx) y [modelo 3D STEP](3_Arduino_Nano_Evaluation_Kit/Kit_Arduino_R00_Corregido_Costarelli.step). Es la versión corregida, aprobada en febrero de 2023. La PCB y su biblioteca de footprints son obra de Briia.
+
+**Errores conocidos**, los dos en las conexiones de la pantalla:
+
+| Error | Consecuencia | Corrección |
+| :--- | :--- | :--- |
+| La luz de fondo está al revés: la pata 15 (ánodo) va a GND y la 16 (cátodo) a +5 V, a través de R5 | La luz de fondo no enciende | Intercambiar las conexiones de las patas 15 y 16 |
+| R3 (1,1 kΩ) y R4 (3,3 kΩ) están intercambiadas | El contraste queda muy bajo: la pantalla recibe 1,25 V entre VDD y V0, y su hoja de datos recomienda 3,7 V | Montar 3,3 kΩ en R3 y 1,1 kΩ en R4: da 3,75 V |
+
+Los errores de los tres proyectos se detectaron después, al revisar los esquemáticos. La verificación de reglas de diseño no controla este tipo de error.
 
 ---
 
@@ -98,6 +111,7 @@ cd "University_Projects/Altium_PCB_Design_Projects"
 
 ## Fuentes De Consulta
 - Hoja de datos NE555 Precision Timer, Texas Instruments.
+- [Hoja de datos WH1602B](https://www.winstar.com.tw/uploads/editor/files/WH1602B-16x2-datasheet.pdf), Winstar.
 - IPC-SM-782A, Surface Mount Design and Land Pattern Standard.
 - Apuntes de la materia Diseño Asistido por Computadora, UTN BA.
 
