@@ -21,7 +21,6 @@ function r = ramp(x)
     %[ENG] Calculating the ramp using logical multiplication.
     % 
 
-[Image of a ramp function graph]
 
 	r = x.*(x > 0);
 end

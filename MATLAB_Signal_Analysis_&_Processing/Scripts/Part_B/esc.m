@@ -21,7 +21,6 @@ function u = esc(x)
     %[ENG] Creating the step function using a logical comparison.
     % 
 
-[Image of a unit step function graph]
 
 	u = double(x >= 0);
 end
